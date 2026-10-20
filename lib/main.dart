@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:cargo_setu/routes/app_pages.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/connectivity_service.dart';
+import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/theme_controller.dart';
 import 'package:cargo_setu/util/constant.dart';
@@ -22,8 +23,16 @@ void main() {
       await GetStorage.init();
 
       // Initialize core services
-      Get.put(SessionService());
+      final session = Get.put(SessionService());
       Get.put(ConnectivityService());
+
+      // Re-register for push on a warm start if the user is already logged
+      // in and had previously granted notification permission — silent, no
+      // prompt (requestPermissionAndRegister(), which does prompt, is only
+      // called from the notification bell).
+      if (session.isLoggedIn.value) {
+        unawaited(PushService().registerCurrentDevice());
+      }
 
       // ─── Global Error Handling ───────────────────────────────
       // Override Flutter's default error widget (red screen) with custom error screen

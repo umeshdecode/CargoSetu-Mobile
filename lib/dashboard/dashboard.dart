@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
+import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -209,7 +210,10 @@ class DashboardScreen extends StatelessWidget {
       ),
       actions: [
         IconButton(
-          onPressed: () {},
+          // The one discoverable, intentional moment this app asks for push
+          // permission (contextually, not on first launch) — no inbox is
+          // backed by this yet, NotificationsScreen is still a placeholder.
+          onPressed: () => PushService().requestPermissionAndRegister(),
           icon: const Icon(
             Icons.notifications_none_rounded,
             color: Color(0xFF0F172A),

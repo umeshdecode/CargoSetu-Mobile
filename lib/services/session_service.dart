@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cargo_setu/auth/login_controller.dart';
 import 'package:cargo_setu/network/api_request.dart';
+import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/util/constant.dart';
+import 'package:cargo_setu/util/url_const.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -129,6 +132,11 @@ class SessionService extends GetxService {
 
     log('✅ Session saved: user=$userName, staffId=$staffIdVal, '
         'roles=${roles.length}, permissions=${permissions.length}');
+
+    // Silent: only re-registers if notification permission was already
+    // granted on a previous run. First-time permission is asked for from the
+    // notification bell, not here.
+    unawaited(PushService().registerCurrentDevice());
   }
 
   /// Update company status.
@@ -160,7 +168,18 @@ class SessionService extends GetxService {
   }
 
   /// Clear all session data (logout).
+  ///
+  /// Single source of truth for ending a session — unregisters this device's
+  /// push token and tells the backend the session ended (both best-effort,
+  /// fire-and-forget) before clearing local state. ApiRequest's own
+  /// session-expiry logout delegates here too, so a token-expiry logout
+  /// unregisters push the same way an explicit logout tap does.
   void clearSession() {
+    if (isLoggedIn.value) {
+      unawaited(PushService().unregisterCurrentDevice());
+      unawaited(_notifyBackendLogout());
+    }
+
     _storage.remove(Constant.token);
     _storage.remove(Constant.userSession);
     _storage.remove(Constant.staffInfo);
@@ -187,6 +206,16 @@ class SessionService extends GetxService {
     }
 
     log('🔒 Session cleared');
+  }
+
+  /// Best-effort, fire-and-forget: tells the backend the session ended.
+  /// Errors are swallowed — local logout proceeds regardless of network state.
+  Future<void> _notifyBackendLogout() async {
+    try {
+      await ApiRequest().post(url: Urls.logout, data: {});
+    } catch (e) {
+      log('⚠️ Backend logout call failed (ignored): $e');
+    }
   }
 
   /// Check if user is a SuperAdmin or CompanyAdmin.

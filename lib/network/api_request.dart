@@ -204,8 +204,13 @@ class ApiRequest {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    // /auth/logout is excluded from refresh-and-retry: it is itself called
+    // from clearSession() during a force-logout, so retrying it on 401/403
+    // would recurse (failed logout -> force-logout -> logout call -> ...).
+    final isLogoutCall = err.requestOptions.uri.toString().contains('/auth/logout');
     if ((err.response?.statusCode == 401 || err.response?.statusCode == 403) &&
         !_isRefreshing &&
+        !isLogoutCall &&
         !_isPublicUrl(err.requestOptions.uri.toString())) {
       _isRefreshing = true;
 
@@ -299,26 +304,29 @@ class ApiRequest {
     }
   }
 
-  /// Force logout: clear all session data and redirect to login screen.
-  /// Shows a snackbar so the user knows why they were logged out.
+  /// Force logout: delegate to SessionService.clearSession() — the single
+  /// source of truth for ending a session — then redirect to login.
+  ///
+  /// This used to clear storage directly here instead of going through
+  /// SessionService, which meant a token-expiry logout never unregistered
+  /// the device's push token. Routing through clearSession() closes that gap.
   void _forceLogout() {
     log('🔒 Session expired — forcing logout');
 
-    // Clear all stored data
-    _storage.remove(Constant.token);
-    _storage.remove(Constant.userSession);
-    _storage.remove(Constant.staffInfo);
-    _storage.remove(Constant.companyStatus);
-    _storage.remove(Constant.companyData);
-    _storage.remove(Constant.refreshTokenKey);
-    _storage.remove(Constant.userRoles);
-    _storage.remove(Constant.userPermissions);
-    _storage.remove(Constant.staffId);
-    _storage.remove(Constant.userName);
-    _storage.remove(Constant.userEmail);
-
     if (Get.isRegistered<SessionService>()) {
-      Get.find<SessionService>().isLoggedIn.value = false;
+      Get.find<SessionService>().clearSession();
+    } else {
+      _storage.remove(Constant.token);
+      _storage.remove(Constant.userSession);
+      _storage.remove(Constant.staffInfo);
+      _storage.remove(Constant.companyStatus);
+      _storage.remove(Constant.companyData);
+      _storage.remove(Constant.refreshTokenKey);
+      _storage.remove(Constant.userRoles);
+      _storage.remove(Constant.userPermissions);
+      _storage.remove(Constant.staffId);
+      _storage.remove(Constant.userName);
+      _storage.remove(Constant.userEmail);
     }
 
     // Navigate to login and show message

@@ -19,7 +19,10 @@ android {
         applicationId = "com.example.cargo_setu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Pinned to 23 (not flutter.minSdkVersion) because firebase_messaging's current
+        // Android library requires minSdkVersion 23 - leaving this at Flutter's own
+        // default (which can be lower) fails the manifest merge at build time.
+        minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

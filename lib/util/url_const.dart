@@ -15,9 +15,14 @@ class Urls {
   static const String checkUser = "$baseUrl/auth/check-user";
   static const String googleLogin = "$baseUrl/auth/google/login";
   static const String googleSignup = "$baseUrl/auth/google/signup";
+  static const String logout = "$baseUrl/auth/logout";
 
   // ─── TOKEN ──────────────────────────────────────────────
   static const String refreshToken = "$baseUrl/api/v2/cargosetu/refreshtoken";
+
+  // ─── PUSH NOTIFICATIONS (FCM) ───────────────────────────
+  static const String pushTokens = "$baseUrl/api/v2/cargosetu/push-tokens";
+  static const String pushTokenCurrent = "$pushTokens/current";
 
   // ─── COMPANY ────────────────────────────────────────────
   static const String company = "$baseUrl/api/v2/cargosetu/company";
