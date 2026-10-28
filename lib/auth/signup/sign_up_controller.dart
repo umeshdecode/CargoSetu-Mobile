@@ -59,7 +59,25 @@ class SignUpController extends GetxController {
       log("SIGNUP REQUEST => ${jsonEncode(request.toJson())}");
 
       // Step 1: Register
-      await _signUpProvider.register(request);
+      final registerResponse = await _signUpProvider.register(request);
+      final rawRegData = registerResponse.data;
+      final Map<String, dynamic>? regMap = rawRegData is Map
+          ? Map<String, dynamic>.from(rawRegData)
+          : (rawRegData is String && rawRegData.trim().startsWith('{')
+              ? Map<String, dynamic>.from(jsonDecode(rawRegData.trim()) as Map)
+              : null);
+      if (regMap != null) {
+        final code = regMap['responseCode'];
+        if (code != null && code != 200 && code != 201) {
+          final msg = regMap['responseMessage'] ??
+              regMap['responseMessege'] ??
+              regMap['message'] ??
+              regMap['error'] ??
+              "Registration failed";
+          AppSnackbar.error(msg.toString());
+          return false;
+        }
+      }
       log("✅ Registration successful");
 
       // Step 2: Auto-login with same credentials

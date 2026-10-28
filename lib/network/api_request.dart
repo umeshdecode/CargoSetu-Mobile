@@ -188,6 +188,9 @@ class ApiRequest {
 
   /// Attach Bearer token to all non-public requests.
   void _onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (!options.path.startsWith('http://') && !options.path.startsWith('https://')) {
+      options.path = 'http://${options.path}';
+    }
     final token = _storage.read(Constant.token);
     final isPublicEndpoint = _isPublicUrl(options.uri.toString());
 
