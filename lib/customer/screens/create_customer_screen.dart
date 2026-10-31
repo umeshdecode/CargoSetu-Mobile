@@ -1166,20 +1166,27 @@ class CreateCustomerScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.receipt, size: 16, color: AppColors.secondary),
-                              SizedBox(width: 6),
-                              Text(
-                                'Total Shifting Amount (with GST)',
-                                style: TextStyle(
-                                  color: AppColors.onSurfaceVariant,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                          const Expanded(
+                            child: Row(
+                              children: [
+                                Icon(Icons.receipt, size: 16, color: AppColors.secondary),
+                                SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Total Shifting Amount (with GST)',
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color: AppColors.onSurfaceVariant,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 6),
                           Text(
                             '₹${ctrl.totalAmount.value.toStringAsFixed(2)}',
                             style: const TextStyle(

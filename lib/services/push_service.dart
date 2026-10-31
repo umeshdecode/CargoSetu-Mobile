@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'dart:io' show Platform;
-import 'dart:math';
+import 'dart:math' show Random;
 
 import 'package:cargo_setu/firebase_options.dart';
 import 'package:cargo_setu/network/api_request.dart';
