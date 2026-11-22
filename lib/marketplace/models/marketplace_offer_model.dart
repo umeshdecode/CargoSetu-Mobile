@@ -36,6 +36,27 @@ class MarketplaceOfferModel {
   final OfferStatus? latestCounterStatus;
   final String? latestCounterRemarks;
 
+  /// Company that wrote this particular offer row (bidder for bids, owner for owner counters).
+  final int? createdByCompanyId;
+
+  /// Company expected to respond. Only set while the offer is PENDING.
+  final int? awaitingCompanyId;
+
+  /// Booking created when this offer was accepted.
+  final int? bookingId;
+
+  /// True when this offer is the live one and [myCompanyId] is the party being waited on.
+  bool isAwaiting(int? myCompanyId) =>
+      status == OfferStatus.PENDING &&
+      myCompanyId != null &&
+      awaitingCompanyId == myCompanyId;
+
+  /// True when [myCompanyId] wrote this pending offer and is waiting for the other side.
+  bool isMinePending(int? myCompanyId) =>
+      status == OfferStatus.PENDING &&
+      myCompanyId != null &&
+      createdByCompanyId == myCompanyId;
+
   int? get offeredByCompanyId => bidderCompanyId;
   String? get offeredByCompanyName => bidderCompanyName;
 
@@ -74,6 +95,9 @@ class MarketplaceOfferModel {
     this.latestCounterAmount,
     this.latestCounterStatus,
     this.latestCounterRemarks,
+    this.createdByCompanyId,
+    this.awaitingCompanyId,
+    this.bookingId,
   });
 
   factory MarketplaceOfferModel.fromJson(Map<String, dynamic> json) {
@@ -127,6 +151,9 @@ class MarketplaceOfferModel {
           ? OfferStatus.fromString(json['latestCounterStatus'].toString())
           : null,
       latestCounterRemarks: json['latestCounterRemarks']?.toString(),
+      createdByCompanyId: (json['createdByCompanyId'] as num?)?.toInt(),
+      awaitingCompanyId: (json['awaitingCompanyId'] as num?)?.toInt(),
+      bookingId: (json['bookingId'] as num?)?.toInt(),
     );
   }
 
@@ -134,6 +161,7 @@ class MarketplaceOfferModel {
     return {
       'amount': offeredAmount,
       if (paymentTerms != null) 'paymentTerms': paymentTerms!.name,
+      if (advancePercentage != null) 'advancePercentage': advancePercentage,
       if (validUntil != null) 'validUntil': validUntil,
       if (remarks != null) 'message': remarks,
     };

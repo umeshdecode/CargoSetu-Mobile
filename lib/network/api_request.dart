@@ -198,6 +198,15 @@ class ApiRequest {
     handler.next(options);
   }
 
+  /// A 403 whose body is one of our own GenericDataDTO responses is a business-rule refusal
+  /// ("you cannot bid on your own listing"), not an expired session. Refreshing the token and
+  /// retrying would fail the same way and then log the user out.
+  static bool _isBusinessRefusal(DioException err) {
+    if (err.response?.statusCode != 403) return false;
+    final data = err.response?.data;
+    return data is Map && data.containsKey('responseMessege');
+  }
+
   /// Handle 401/403 by refreshing token and retrying.
   /// If refresh also fails with 401/403/connection error → force logout.
   Future<void> _onError(
@@ -205,6 +214,7 @@ class ApiRequest {
     ErrorInterceptorHandler handler,
   ) async {
     if ((err.response?.statusCode == 401 || err.response?.statusCode == 403) &&
+        !_isBusinessRefusal(err) &&
         !_isRefreshing &&
         !_isPublicUrl(err.requestOptions.uri.toString())) {
       _isRefreshing = true;

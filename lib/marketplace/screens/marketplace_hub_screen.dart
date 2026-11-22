@@ -1,6 +1,7 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controllers/marketplace_hub_controller.dart';
@@ -11,6 +12,7 @@ import '../widgets/load_card_widget.dart';
 import '../widgets/truck_card_widget.dart';
 import '../widgets/marketplace_filter_sheet.dart';
 import '../widgets/offer_bottom_sheet.dart';
+import '../widgets/collapsible_post_button.dart';
 import 'booking_detail_screen.dart';
 import 'create_load_post_screen.dart';
 import 'create_truck_post_screen.dart';
@@ -23,17 +25,54 @@ import 'marketplace_chat_screen.dart';
 /// Central discovery and transaction hub for the CargoSetu Two-Sided Marketplace.
 /// Enables shippers to discover available truck capacity, truckers to find freight loads,
 /// and both parties to manage My Bids, My Booking Requests, Incoming Requests, and My Listings.
-class MarketplaceHubScreen extends StatelessWidget {
+class MarketplaceHubScreen extends StatefulWidget {
   final MarketplaceHubController? hubController;
 
   const MarketplaceHubScreen({super.key, this.hubController});
 
   @override
-  Widget build(BuildContext context) {
-    final MarketplaceHubController controller =
-        hubController ??
-        Get.put<MarketplaceHubController>(MarketplaceHubController());
+  State<MarketplaceHubScreen> createState() => _MarketplaceHubScreenState();
+}
 
+/// Owns the controller's lifetime: it is created with the screen and deleted with it, so a
+/// different user logging in on the same device never sees the previous user's marketplace data.
+class _MarketplaceHubScreenState extends State<MarketplaceHubScreen> {
+  late final MarketplaceHubController _controller;
+  bool _ownsController = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.hubController != null) {
+      _controller = widget.hubController!;
+    } else if (Get.isRegistered<MarketplaceHubController>()) {
+      _controller = Get.find<MarketplaceHubController>();
+      _controller.refreshIfStale();
+    } else {
+      _controller = Get.put<MarketplaceHubController>(MarketplaceHubController());
+      _ownsController = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController) {
+      Get.delete<MarketplaceHubController>();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _MarketplaceHubView(controller: _controller);
+}
+
+class _MarketplaceHubView extends StatelessWidget {
+  final MarketplaceHubController controller;
+
+  const _MarketplaceHubView({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: _buildAppBar(context, controller),
@@ -104,6 +143,26 @@ class MarketplaceHubScreen extends StatelessWidget {
                         ),
                       ],
                       InkWell(
+                        onTap: () async {
+                          final ok = await controller.saveCurrentFiltersAsAlert();
+                          Get.snackbar(
+                            ok ? 'Alert Saved' : 'Could Not Save Alert',
+                            ok
+                                ? "We'll notify you when a matching ${controller.currentTabIndex.value == 1 ? 'truck' : 'load'} is posted."
+                                : controller.lastActionError,
+                            snackPosition: SnackPosition.TOP,
+                          );
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          child: Icon(
+                            Icons.notifications_active_outlined,
+                            size: 18,
+                            color: AppColors.primaryBlue,
+                          ),
+                        ),
+                      ),
+                      InkWell(
                         onTap: controller.clearFilters,
                         child: const Padding(
                           padding: EdgeInsets.symmetric(
@@ -156,8 +215,21 @@ class MarketplaceHubScreen extends StatelessWidget {
           }),
 
           // ─── Feed / Activity Content ───
+          // Scrolling down tucks the Post button into the right edge so it never covers
+          // a card's Bid / Request button; scrolling back up brings it out again.
           Expanded(
-            child: Obx(() {
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: (n) {
+                if (n.metrics.axis != Axis.vertical) return false;
+                if (n.direction == ScrollDirection.reverse) {
+                  controller.postButtonCollapsed.value = true;
+                } else if (n.direction == ScrollDirection.forward &&
+                    n.metrics.pixels <= n.metrics.minScrollExtent + 8) {
+                  controller.postButtonCollapsed.value = false;
+                }
+                return false;
+              },
+              child: Obx(() {
               if (controller.isLoading.value &&
                   controller.currentTabIndex.value != 2) {
                 return const Center(child: CircularProgressIndicator());
@@ -177,6 +249,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                 return _buildMyActivitySection(context, controller);
               }
             }),
+            ),
           ),
         ],
       ),
@@ -254,6 +327,8 @@ class MarketplaceHubScreen extends StatelessWidget {
               controller.setTab(2);
             } else if (val == 'wallet') {
               Get.to(() => const MarketplaceWalletScreen());
+            } else if (val == 'alerts') {
+              _showSavedSearchesSheet(context, controller);
             }
           },
           itemBuilder: (context) => [
@@ -296,6 +371,20 @@ class MarketplaceHubScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 10),
                   Text('Incoming Requests', style: TextStyle(fontSize: 14)),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: 'alerts',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.notifications_active_outlined,
+                    size: 18,
+                    color: Color(0xFF334155),
+                  ),
+                  SizedBox(width: 10),
+                  Text('Saved Searches & Alerts', style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -434,7 +523,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                     child: Text(
                       '$badgeCount',
                       style: const TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                       ),
@@ -450,90 +539,206 @@ class MarketplaceHubScreen extends StatelessWidget {
   }
 
   Widget _buildLoadsList(MarketplaceHubController controller) {
-    if (controller.loads.isEmpty) {
-      return _buildEmptyState(
-        title: 'No Loads Found',
-        subtitle:
-            'There are no active freight load postings matching your filters right now.',
-        buttonLabel: 'Post a Load',
-        onButtonTap: () async {
-          final created = await Get.to(() => const CreateLoadPostScreen());
-          if (created == true) controller.fetchLoads();
-        },
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: controller.fetchLoads,
-      color: AppColors.primaryBlue,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: controller.loads.length,
-        itemBuilder: (context, index) {
-          final load = controller.loads[index];
-          return LoadCardWidget(
-            load: load,
-            onTap: () => Get.to(
-              () => LoadDetailScreen(load: load, service: controller.service),
+    final listView = controller.loads.isEmpty
+        ? _scrollableEmpty(
+            _buildEmptyState(
+              title: 'No Loads Found',
+              subtitle: controller.hasActiveFilters
+                  ? 'No active loads match your filters. Try a wider radius, or save this search to get an alert.'
+                  : 'There are no active freight load postings right now.',
+              buttonLabel: 'Post a Load',
+              onButtonTap: () async {
+                final created = await Get.to(() => const CreateLoadPostScreen());
+                if (created == true) controller.fetchLoads();
+              },
             ),
-            onBidTap: () {
-              OfferBottomSheet.show(
-                context: context,
-                title: 'Submit Offer',
-                routeSubtitle: '${load.originCity} → ${load.destinationCity}',
-                targetPrice: load.askingPrice,
-                onSubmit: (amount, advancePct, terms, remarks) {
-                  controller.submitBidOnLoad(
-                    load: load,
-                    amount: amount,
-                    advancePct: advancePct,
-                    terms: terms,
-                    remarks: remarks,
-                  );
-                },
-              );
+          )
+        : NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
+                controller.loadMoreLoads();
+              }
+              return false;
             },
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: controller.loads.length + 1,
+              itemBuilder: (context, index) {
+                if (index == controller.loads.length) {
+                  return _listFooter(controller, controller.loadsHasMore.value);
+                }
+                final load = controller.loads[index];
+                return LoadCardWidget(
+                  load: load,
+                  onTap: () async {
+                    final changed = await Get.to(
+                      () => LoadDetailScreen(load: load, service: controller.service),
+                    );
+                    if (changed == true) controller.fetchLoads();
+                  },
+                  onBidTap: () {
+                    OfferBottomSheet.show(
+                      context: context,
+                      title: 'Submit Offer',
+                      routeSubtitle: '${load.originCity} → ${load.destinationCity}',
+                      targetPrice: load.askingPrice,
+                      initialTerms: load.paymentTerms,
+                      initialAdvancePct: load.advancePercentage,
+                      onSubmit: (amount, advancePct, terms, remarks) {
+                        controller.submitBidOnLoad(
+                          load: load,
+                          amount: amount,
+                          advancePct: advancePct,
+                          terms: terms,
+                          remarks: remarks,
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           );
-        },
-      ),
+
+    return Column(
+      children: [
+        _sortBar<LoadSort>(
+          values: LoadSort.values,
+          selected: controller.loadSort.value,
+          labelOf: (s) => s.label,
+          onSelected: controller.setLoadSort,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: controller.fetchLoads,
+            color: AppColors.primaryBlue,
+            child: listView,
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildTrucksList(MarketplaceHubController controller) {
-    if (controller.trucks.isEmpty) {
-      return _buildEmptyState(
-        title: 'No Available Trucks',
-        subtitle:
-            controller.filterOrigin.value != null ||
-                controller.filterDestination.value != null
-            ? 'No trucks found within ${controller.filterRadiusKm.value.round()} km of the selected route corridor.'
-            : 'There are no active truck capacity postings right now.',
-        buttonLabel: 'Post Available Truck',
-        onButtonTap: () async {
-          final created = await Get.to(() => const CreateTruckPostScreen());
-          if (created == true) controller.fetchTrucks();
-        },
+    final listView = controller.trucks.isEmpty
+        ? _scrollableEmpty(
+            _buildEmptyState(
+              title: 'No Available Trucks',
+              subtitle:
+                  controller.filterOrigin.value != null ||
+                      controller.filterDestination.value != null
+                  ? 'No trucks found within ${controller.filterRadiusKm.value.round()} km of the selected route corridor.'
+                  : 'There are no active truck capacity postings right now.',
+              buttonLabel: 'Post Available Truck',
+              onButtonTap: () async {
+                final created = await Get.to(() => const CreateTruckPostScreen());
+                if (created == true) controller.fetchTrucks();
+              },
+            ),
+          )
+        : NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
+                controller.loadMoreTrucks();
+              }
+              return false;
+            },
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: controller.trucks.length + 1,
+              itemBuilder: (context, index) {
+                if (index == controller.trucks.length) {
+                  return _listFooter(controller, controller.trucksHasMore.value);
+                }
+                final truck = controller.trucks[index];
+                return TruckCardWidget(
+                  truck: truck,
+                  onTap: () async {
+                    final changed = await Get.to(
+                      () => TruckDetailScreen(truck: truck, service: controller.service),
+                    );
+                    if (changed == true) controller.fetchTrucks();
+                  },
+                  onBookTap: () => Get.to(
+                    () => TruckDetailScreen(truck: truck, service: controller.service),
+                  ),
+                );
+              },
+            ),
+          );
+
+    return Column(
+      children: [
+        _sortBar<TruckSort>(
+          values: TruckSort.values,
+          selected: controller.truckSort.value,
+          labelOf: (s) => s.label,
+          onSelected: controller.setTruckSort,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: controller.fetchTrucks,
+            color: AppColors.primaryBlue,
+            child: listView,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Makes an empty state pull-to-refreshable (RefreshIndicator needs a scrollable child).
+  Widget _scrollableEmpty(Widget child) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Widget _listFooter(MarketplaceHubController controller, bool hasMore) {
+    if (hasMore || controller.isLoadingMore.value) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        ),
       );
     }
+    return const SizedBox(height: 72); // room above the FAB
+  }
 
-    return RefreshIndicator(
-      onRefresh: controller.fetchTrucks,
-      color: AppColors.primaryBlue,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: controller.trucks.length,
-        itemBuilder: (context, index) {
-          final truck = controller.trucks[index];
-          return TruckCardWidget(
-            truck: truck,
-            onTap: () => Get.to(
-              () =>
-                  TruckDetailScreen(truck: truck, service: controller.service),
-            ),
-            onBookTap: () => Get.to(
-              () =>
-                  TruckDetailScreen(truck: truck, service: controller.service),
-            ),
+  Widget _sortBar<T>({
+    required List<T> values,
+    required T selected,
+    required String Function(T) labelOf,
+    required void Function(T) onSelected,
+  }) {
+    return Container(
+      color: Colors.white,
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        itemCount: values.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final value = values[i];
+          return ChoiceChip(
+            label: Text(labelOf(value), style: const TextStyle(fontSize: 12)),
+            selected: value == selected,
+            onSelected: (_) => onSelected(value),
+            selectedColor: AppColors.primaryBlueLight,
+            visualDensity: VisualDensity.compact,
           );
         },
       ),
@@ -558,9 +763,11 @@ class MarketplaceHubScreen extends StatelessWidget {
               child: Row(
                 children: [
                   _activitySubChip(
-                    label: 'My Bids (${controller.myBids.length})',
+                    label:
+                        'My Bids (${controller.myBids.where((o) => o.status != OfferStatus.COUNTERED).length})',
                     icon: Icons.gavel_outlined,
                     isSelected: subTab == 0,
+                    badgeCount: controller.bidsAwaitingMeCount,
                     onTap: () => controller.setActivitySubTab(0),
                   ),
                   const SizedBox(width: 8),
@@ -574,7 +781,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   _activitySubChip(
                     label:
-                        'Incoming Requests (${controller.incomingBookings.length + controller.incomingOffers.length})',
+                        'Incoming Requests (${controller.incomingBookings.length + controller.incomingOffers.where((o) => o.status != OfferStatus.COUNTERED).length})',
                     icon: Icons.move_to_inbox_outlined,
                     isSelected: subTab == 2,
                     badgeCount: incomingCount,
@@ -596,8 +803,35 @@ class MarketplaceHubScreen extends StatelessWidget {
         const Divider(height: 1, color: Color(0xFFE2E8F0)),
         Expanded(
           child: Obx(() {
-            if (controller.isActivityLoading.value) {
+            final nothingLoaded = controller.myBids.isEmpty &&
+                controller.myOutgoingBookings.isEmpty &&
+                controller.incomingBookings.isEmpty &&
+                controller.incomingOffers.isEmpty &&
+                controller.myLoads.isEmpty &&
+                controller.myTrucks.isEmpty;
+            // Only block the screen on the first load; later refreshes keep the lists visible.
+            if (controller.isActivityLoading.value && nothingLoaded) {
               return const Center(child: CircularProgressIndicator());
+            }
+            if (controller.activityError.value.isNotEmpty && nothingLoaded) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off, size: 44, color: Color(0xFFEF4444)),
+                      const SizedBox(height: 10),
+                      Text(controller.activityError.value, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: controller.fetchMyActivity,
+                        child: const Text('Try Again'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
             }
             final subTab = controller.activitySubTabIndex.value;
             if (subTab == 0) {
@@ -662,7 +896,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                 child: Text(
                   '$badgeCount',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: isSelected ? AppColors.primaryBlue : Colors.white,
                   ),
@@ -680,13 +914,21 @@ class MarketplaceHubScreen extends StatelessWidget {
     BuildContext context,
     MarketplaceHubController controller,
   ) {
-    if (controller.myBids.isEmpty) {
-      return _buildEmptyState(
+    final bids = controller.myBids
+        .where((o) => o.status != OfferStatus.COUNTERED)
+        .toList();
+    if (bids.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: controller.fetchMyActivity,
+        child: _scrollableEmpty(
+          _buildEmptyState(
         title: 'No Bids Submitted Yet',
         subtitle:
             'Bids and price offers you place on freight loads or trucks will appear here.',
         buttonLabel: 'Browse Loads',
         onButtonTap: () => controller.setTab(0),
+          ),
+        ),
       );
     }
 
@@ -700,10 +942,11 @@ class MarketplaceHubScreen extends StatelessWidget {
       onRefresh: controller.fetchMyActivity,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: controller.myBids.length,
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: bids.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final offer = controller.myBids[index];
+          final offer = bids[index];
           return _buildOfferActivityCard(
             context: context,
             controller: controller,
@@ -722,12 +965,17 @@ class MarketplaceHubScreen extends StatelessWidget {
     MarketplaceHubController controller,
   ) {
     if (controller.myOutgoingBookings.isEmpty) {
-      return _buildEmptyState(
+      return RefreshIndicator(
+        onRefresh: controller.fetchMyActivity,
+        child: _scrollableEmpty(
+          _buildEmptyState(
         title: 'No Outgoing Booking Requests',
         subtitle:
             'Truck capacity requests you send to transporters will appear here with live approval status.',
         buttonLabel: 'Find Trucks',
         onButtonTap: () => controller.setTab(1),
+          ),
+        ),
       );
     }
 
@@ -762,14 +1010,21 @@ class MarketplaceHubScreen extends StatelessWidget {
     BuildContext context,
     MarketplaceHubController controller,
   ) {
-    if (controller.incomingBookings.isEmpty &&
-        controller.incomingOffers.isEmpty) {
-      return _buildEmptyState(
+    final offers = controller.incomingOffers
+        .where((o) => o.status != OfferStatus.COUNTERED)
+        .toList();
+    if (controller.incomingBookings.isEmpty && offers.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: controller.fetchMyActivity,
+        child: _scrollableEmpty(
+          _buildEmptyState(
         title: 'No Incoming Requests Yet',
         subtitle:
             'Booking requests and bids received on your load or truck listings will appear here for approval.',
         buttonLabel: 'Create Listing',
         onButtonTap: () => _showPostChoiceSheet(context, controller),
+          ),
+        ),
       );
     }
 
@@ -809,7 +1064,7 @@ class MarketplaceHubScreen extends StatelessWidget {
               ),
             ),
           ],
-          if (controller.incomingOffers.isNotEmpty) ...[
+          if (offers.isNotEmpty) ...[
             const Padding(
               padding: EdgeInsets.only(top: 6, bottom: 10),
               child: Text(
@@ -821,7 +1076,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                 ),
               ),
             ),
-            ...controller.incomingOffers.map(
+            ...offers.map(
               (o) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _buildOfferActivityCard(
@@ -845,12 +1100,17 @@ class MarketplaceHubScreen extends StatelessWidget {
     MarketplaceHubController controller,
   ) {
     if (controller.myLoads.isEmpty && controller.myTrucks.isEmpty) {
-      return _buildEmptyState(
+      return RefreshIndicator(
+        onRefresh: controller.fetchMyActivity,
+        child: _scrollableEmpty(
+          _buildEmptyState(
         title: 'You Have No Active Posts',
         subtitle:
             'Post loads or truck availability to connect with freight partners across India.',
         buttonLabel: 'Create Post',
         onButtonTap: () => _showPostChoiceSheet(context, controller),
+          ),
+        ),
       );
     }
 
@@ -873,16 +1133,35 @@ class MarketplaceHubScreen extends StatelessWidget {
               ),
             ),
             ...controller.myLoads.map(
-              (load) => LoadCardWidget(
-                load: load,
-                onTap: () => Get.to(
-                  () =>
-                      LoadDetailScreen(load: load, service: controller.service),
-                ),
-                onBidTap: () => Get.to(
-                  () =>
-                      LoadDetailScreen(load: load, service: controller.service),
-                ),
+              (load) => Column(
+                children: [
+                  LoadCardWidget(
+                    load: load,
+                    onTap: () => Get.to(
+                      () =>
+                          LoadDetailScreen(load: load, service: controller.service),
+                    ),
+                    onBidTap: () => Get.to(
+                      () =>
+                          LoadDetailScreen(load: load, service: controller.service),
+                    ),
+                  ),
+                  if (load.listingId != null &&
+                      load.status != ListingStatus.BOOKED &&
+                      load.status != ListingStatus.IN_PROGRESS &&
+                      load.status != ListingStatus.COMPLETED &&
+                      load.status != ListingStatus.CLOSED &&
+                      load.status != ListingStatus.CANCELLED)
+                    _editPostBar(() async {
+                      final updated = await Get.to(() => CreateLoadPostScreen(existing: load));
+                      if (updated == true) {
+                        controller.fetchMyActivity();
+                        controller.fetchLoads();
+                      }
+                    }),
+                  if (load.status == ListingStatus.EXPIRED && load.listingId != null)
+                    _renewBanner(controller, load.listingId!, isLoad: true),
+                ],
               ),
             ),
           ],
@@ -899,20 +1178,39 @@ class MarketplaceHubScreen extends StatelessWidget {
               ),
             ),
             ...controller.myTrucks.map(
-              (truck) => TruckCardWidget(
-                truck: truck,
-                onTap: () => Get.to(
-                  () => TruckDetailScreen(
+              (truck) => Column(
+                children: [
+                  TruckCardWidget(
                     truck: truck,
-                    service: controller.service,
+                    onTap: () => Get.to(
+                      () => TruckDetailScreen(
+                        truck: truck,
+                        service: controller.service,
+                      ),
+                    ),
+                    onBookTap: () => Get.to(
+                      () => TruckDetailScreen(
+                        truck: truck,
+                        service: controller.service,
+                      ),
+                    ),
                   ),
-                ),
-                onBookTap: () => Get.to(
-                  () => TruckDetailScreen(
-                    truck: truck,
-                    service: controller.service,
-                  ),
-                ),
+                  if (truck.listingId != null &&
+                      truck.status != ListingStatus.BOOKED &&
+                      truck.status != ListingStatus.IN_PROGRESS &&
+                      truck.status != ListingStatus.COMPLETED &&
+                      truck.status != ListingStatus.CLOSED &&
+                      truck.status != ListingStatus.CANCELLED)
+                    _editPostBar(() async {
+                      final updated = await Get.to(() => CreateTruckPostScreen(existing: truck));
+                      if (updated == true) {
+                        controller.fetchMyActivity();
+                        controller.fetchTrucks();
+                      }
+                    }),
+                  if (truck.status == ListingStatus.EXPIRED && truck.listingId != null)
+                    _renewBanner(controller, truck.listingId!, isLoad: false),
+                ],
               ),
             ),
           ],
@@ -935,10 +1233,12 @@ class MarketplaceHubScreen extends StatelessWidget {
     final counterpartName = isIncoming
         ? (offer.offeredByCompanyName ?? 'Bidder Company')
         : (offer.listingOwnerCompanyName ?? 'Listing Owner');
-    final canAct = isIncoming
-        ? (offer.status == OfferStatus.PENDING ||
-              offer.status == OfferStatus.COUNTERED)
-        : (offer.status == OfferStatus.COUNTERED);
+    // In "Incoming" I am the listing owner; in "My Bids" I am the bidder. Only the live PENDING
+    // offer is actionable, and only by the party it is waiting on (never its author).
+    final myCompanyId = isIncoming ? offer.listingOwnerCompanyId : offer.bidderCompanyId;
+    final canAct = offer.isAwaiting(myCompanyId);
+    final canWithdraw = offer.isMinePending(myCompanyId);
+    final isCounterFromOtherSide = canAct && offer.parentOfferId != null;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -953,37 +1253,48 @@ class MarketplaceHubScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryBlueLight,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      offer.listingNumber ?? (offer.listingType?.name ?? 'BID'),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryBlue,
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBlueLight,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          offer.listingNumber ?? (offer.listingType?.name ?? 'BID'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryBlue,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    counterpartName,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF334155),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        counterpartName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF334155),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               _buildOfferStatusBadge(offer.status),
             ],
           ),
@@ -1027,7 +1338,10 @@ class MarketplaceHubScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    isIncoming ? 'Offered Rate' : 'Your Bid',
+                    offer.createdByCompanyId != null &&
+                            offer.createdByCompanyId == offer.listingOwnerCompanyId
+                        ? (isIncoming ? 'Your Counter' : 'Owner Counter')
+                        : (isIncoming ? 'Offered Rate' : 'Your Bid'),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF64748B),
@@ -1087,21 +1401,18 @@ class MarketplaceHubScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: () async {
                     final ok = await controller.acceptOffer(offer.id!);
-                    if (ok) {
-                      Get.snackbar(
-                        'Offer Accepted',
-                        'Booking has been confirmed from this offer!',
-                        backgroundColor: const Color(0xFF059669),
-                        colorText: Colors.white,
-                      );
-                    }
+                    Get.snackbar(
+                      ok ? 'Offer Accepted' : 'Could Not Accept Offer',
+                      ok
+                          ? (controller.lastActionMessage ??
+                                'Booking confirmed. Find it under My Bookings.')
+                          : controller.lastActionError,
+                      backgroundColor: ok ? const Color(0xFF059669) : const Color(0xFF991B1B),
+                      colorText: Colors.white,
+                    );
                   },
                   icon: const Icon(Icons.check, size: 15),
-                  label: Text(
-                    offer.status == OfferStatus.COUNTERED && !isIncoming
-                        ? 'Accept Counter'
-                        : 'Accept',
-                  ),
+                  label: Text(isCounterFromOtherSide ? 'Accept Counter' : 'Accept'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF059669),
                     foregroundColor: Colors.white,
@@ -1115,8 +1426,9 @@ class MarketplaceHubScreen extends StatelessWidget {
                       context: context,
                       title: 'Send Counter-Offer',
                       routeSubtitle: routeText,
-                      targetPrice:
-                          offer.latestCounterAmount ?? offer.offeredAmount,
+                      targetPrice: offer.offeredAmount,
+                      initialTerms: offer.paymentTerms,
+                      initialAdvancePct: offer.advancePercentage,
                       onSubmit: (amount, advancePct, terms, remarks) async {
                         final ok = await controller.sendCounterOffer(
                           offerId: offer.id!,
@@ -1125,14 +1437,14 @@ class MarketplaceHubScreen extends StatelessWidget {
                           paymentTerms: terms,
                           remarks: remarks,
                         );
-                        if (ok) {
-                          Get.snackbar(
-                            'Counter-Offer Sent',
-                            'Proposed ₹${amount.toStringAsFixed(0)}',
-                            backgroundColor: AppColors.primaryBlue,
-                            colorText: Colors.white,
-                          );
-                        }
+                        Get.snackbar(
+                          ok ? 'Counter-Offer Sent' : 'Counter-Offer Failed',
+                          ok
+                              ? 'Proposed ₹${amount.toStringAsFixed(0)}'
+                              : controller.lastActionError,
+                          backgroundColor: ok ? AppColors.primaryBlue : const Color(0xFF991B1B),
+                          colorText: Colors.white,
+                        );
                       },
                     );
                   },
@@ -1147,14 +1459,12 @@ class MarketplaceHubScreen extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () async {
                     final ok = await controller.rejectOffer(offer.id!);
-                    if (ok) {
-                      Get.snackbar(
-                        'Offer Rejected',
-                        'Offer has been declined.',
-                        backgroundColor: const Color(0xFF991B1B),
-                        colorText: Colors.white,
-                      );
-                    }
+                    Get.snackbar(
+                      ok ? 'Offer Rejected' : 'Could Not Reject',
+                      ok ? 'Offer has been declined.' : controller.lastActionError,
+                      backgroundColor: const Color(0xFF991B1B),
+                      colorText: Colors.white,
+                    );
                   },
                   icon: const Icon(Icons.close, size: 15),
                   label: const Text('Reject'),
@@ -1165,6 +1475,34 @@ class MarketplaceHubScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              if (canWithdraw && offer.id != null)
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final ok = await controller.rejectOffer(offer.id!);
+                    Get.snackbar(
+                      ok ? 'Offer Withdrawn' : 'Could Not Withdraw',
+                      ok ? 'Your offer has been withdrawn.' : controller.lastActionError,
+                      snackPosition: SnackPosition.TOP,
+                    );
+                  },
+                  icon: const Icon(Icons.undo, size: 15),
+                  label: const Text('Withdraw'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF475569),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              if (offer.id != null &&
+                  (offer.parentOfferId != null || offer.status == OfferStatus.ACCEPTED))
+                TextButton.icon(
+                  onPressed: () => _showOfferThread(context, controller, offer.id!, currencyFormatter),
+                  icon: const Icon(Icons.history, size: 15),
+                  label: const Text('History'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF475569),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
               TextButton.icon(
                 onPressed: () async {
                   final targetCompanyId = isIncoming
@@ -1224,8 +1562,12 @@ class MarketplaceHubScreen extends StatelessWidget {
         isIncoming &&
         (booking.status == BookingStatus.PENDING_APPROVAL ||
             booking.status == BookingStatus.REQUESTED);
+    // A counter can only be answered by the side that did not send it.
     final canRespondCounter =
-        !isIncoming && booking.status == BookingStatus.COUNTERED;
+        booking.status == BookingStatus.COUNTERED &&
+        (booking.lastActionByCompanyId == null ||
+            booking.lastActionByCompanyId !=
+                (isIncoming ? booking.listingOwnerCompanyId : booking.requestedByCompanyId));
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -1251,37 +1593,44 @@ class MarketplaceHubScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        booking.bookingNumber ?? 'BOOKING REQ',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF334155),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          booking.bookingNumber ?? 'BOOKING REQ',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF334155),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      counterpartName,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF334155),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          counterpartName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF334155),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 _buildBookingStatusBadge(booking.status),
               ],
             ),
@@ -1395,6 +1744,8 @@ class MarketplaceHubScreen extends StatelessWidget {
                           backgroundColor: const Color(0xFF059669),
                           colorText: Colors.white,
                         );
+                      } else {
+                        Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
                       }
                     },
                     icon: const Icon(Icons.check, size: 15),
@@ -1549,6 +1900,8 @@ class MarketplaceHubScreen extends StatelessWidget {
             backgroundColor: AppColors.primaryBlue,
             colorText: Colors.white,
           );
+        } else {
+          Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
         }
       },
     );
@@ -1592,6 +1945,8 @@ class MarketplaceHubScreen extends StatelessWidget {
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
+        } else {
+          Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
         }
       },
     );
@@ -1619,7 +1974,7 @@ class MarketplaceHubScreen extends StatelessWidget {
       ),
       child: Text(
         status.displayName.toUpperCase(),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: fg),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: fg),
       ),
     );
   }
@@ -1647,7 +2002,7 @@ class MarketplaceHubScreen extends StatelessWidget {
       ),
       child: Text(
         status.displayName.toUpperCase(),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: fg),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: fg),
       ),
     );
   }
@@ -1725,6 +2080,228 @@ class MarketplaceHubScreen extends StatelessWidget {
     );
   }
 
+  /// "Edit post" action shown under each of my editable listings in My Activity.
+  Widget _editPostBar(VoidCallback onEdit) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          onPressed: onEdit,
+          icon: const Icon(Icons.edit_outlined, size: 16),
+          label: const Text('Edit post'),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primaryBlue,
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _renewBanner(MarketplaceHubController controller, int listingId, {required bool isLoad}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.timer_off_outlined, size: 18, color: Color(0xFF92400E)),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Expired — no longer visible to others.',
+              style: TextStyle(fontSize: 12.5, color: Color(0xFF92400E)),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              final ok = await controller.renewListing(listingId, isLoad: isLoad);
+              Get.snackbar(
+                ok ? 'Listing Renewed' : 'Could Not Renew',
+                ok ? 'Your listing is live again for 72 hours.' : controller.lastActionError,
+                snackPosition: SnackPosition.TOP,
+              );
+            },
+            child: const Text('Renew'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Bottom sheet with the full negotiation history of an offer.
+  void _showOfferThread(
+    BuildContext context,
+    MarketplaceHubController controller,
+    int offerId,
+    NumberFormat currencyFormatter,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: FutureBuilder<List<MarketplaceOfferModel>>(
+            future: controller.loadOfferThread(offerId),
+            builder: (ctx, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const SizedBox(
+                  height: 160,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              final thread = snap.data ?? const <MarketplaceOfferModel>[];
+              if (thread.isEmpty) {
+                return SizedBox(
+                  height: 120,
+                  child: Center(child: Text(controller.lastActionError)),
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Negotiation History',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(ctx).size.height * 0.6,
+                    ),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: thread.length,
+                      separatorBuilder: (_, __) => const Divider(height: 16),
+                      itemBuilder: (_, i) {
+                        final step = thread[i];
+                        final byOwner = step.createdByCompanyId != null &&
+                            step.createdByCompanyId == step.listingOwnerCompanyId;
+                        final who = byOwner
+                            ? (step.listingOwnerCompanyName ?? 'Listing owner')
+                            : (step.bidderCompanyName ?? 'Bidder');
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              i == 0 ? Icons.gavel_outlined : Icons.swap_horiz,
+                              size: 18,
+                              color: AppColors.primaryBlue,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${i == 0 ? 'Bid' : 'Counter'} by $who',
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                  ),
+                                  if (step.remarks != null && step.remarks!.isNotEmpty)
+                                    Text(
+                                      step.remarks!,
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                    ),
+                                  Text(
+                                    step.status.name,
+                                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              currencyFormatter.format(step.offeredAmount),
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Lists saved searches; tapping one applies it, the bin deletes it.
+  void _showSavedSearchesSheet(BuildContext context, MarketplaceHubController controller) {
+    controller.fetchSavedSearches();
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Obx(() {
+            final items = controller.savedSearches;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Saved Searches & Alerts',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Set a filter, then tap the bell in the filter bar to save it. '
+                  "We'll notify you when a matching listing is posted.",
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                const SizedBox(height: 12),
+                if (items.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: Text('No saved searches yet.')),
+                  )
+                else
+                  ...items.map(
+                    (search) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        search.searchType == 'TRUCK'
+                            ? Icons.local_shipping_outlined
+                            : Icons.inventory_2_outlined,
+                        color: AppColors.primaryBlue,
+                      ),
+                      title: Text(search.label, style: const TextStyle(fontSize: 14)),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        controller.applySavedSearch(search);
+                      },
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                        tooltip: 'Delete',
+                        onPressed: search.id == null
+                            ? null
+                            : () => controller.deleteSavedSearch(search.id!),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
   Widget _buildErrorState(MarketplaceHubController controller) {
     return Center(
       child: Padding(
@@ -1754,15 +2331,11 @@ class MarketplaceHubScreen extends StatelessWidget {
     BuildContext context,
     MarketplaceHubController controller,
   ) {
-    return FloatingActionButton.extended(
-      onPressed: () => _showPostChoiceSheet(context, controller),
-      backgroundColor: AppColors.primaryBlue,
-      foregroundColor: Colors.white,
-      elevation: 4,
-      icon: const Icon(Icons.add, size: 20),
-      label: const Text(
-        'Post on Marketplace',
-        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+    return Obx(
+      () => CollapsiblePostButton(
+        collapsed: controller.postButtonCollapsed.value,
+        onPressed: () => _showPostChoiceSheet(context, controller),
+        onExpand: () => controller.postButtonCollapsed.value = false,
       ),
     );
   }
@@ -1819,6 +2392,8 @@ class MarketplaceHubScreen extends StatelessWidget {
                   () => const CreateLoadPostScreen(),
                 );
                 if (created == true) {
+                  // Jump to Find Loads so the new post (tagged "Your post") is visible.
+                  controller.currentTabIndex.value = 0;
                   controller.fetchLoads();
                   controller.fetchMyActivity();
                 }
@@ -1851,6 +2426,7 @@ class MarketplaceHubScreen extends StatelessWidget {
                   () => const CreateTruckPostScreen(),
                 );
                 if (created == true) {
+                  controller.currentTabIndex.value = 1;
                   controller.fetchTrucks();
                   controller.fetchMyActivity();
                 }

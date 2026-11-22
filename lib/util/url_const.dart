@@ -4,7 +4,7 @@ class Urls {
   /// Defaults to deployed production backend: https://code-setu-app.onrender.com
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.1.6:31201',
+    defaultValue: 'http://127.0.0.1:31201',
   );
 
   // ─── AUTH ───────────────────────────────────────────────
@@ -101,6 +101,7 @@ class Urls {
   static String marketplaceLoadPublish(int id) =>
       "$marketplaceLoads/$id/publish";
   static String marketplaceLoadClose(int id) => "$marketplaceLoads/$id/close";
+  static String marketplaceLoadRenew(int id) => "$marketplaceLoads/$id/renew";
 
   static const String marketplaceTrucks = "$marketplace/trucks";
   static const String marketplaceMyTrucks = "$marketplaceTrucks/my";
@@ -108,6 +109,7 @@ class Urls {
   static String marketplaceTruckPublish(int id) =>
       "$marketplaceTrucks/$id/publish";
   static String marketplaceTruckClose(int id) => "$marketplaceTrucks/$id/close";
+  static String marketplaceTruckRenew(int id) => "$marketplaceTrucks/$id/renew";
 
   static const String marketplaceOffers = "$marketplace/offers";
   static const String marketplaceMyOffers = "$marketplaceOffers/my";
@@ -119,6 +121,9 @@ class Urls {
       "$marketplaceOffers/$id/reject";
   static String marketplaceOfferCounter(int id) =>
       "$marketplaceOffers/$id/counter";
+  static const String marketplaceIncomingOffers = "$marketplaceOffers/incoming";
+  static String marketplaceOfferThread(int id) =>
+      "$marketplaceOffers/$id/thread";
 
   static const String marketplaceBookings = "$marketplace/bookings";
   static String marketplaceBookListing(int listingId) =>
@@ -172,6 +177,7 @@ class Urls {
   static const String marketplaceRecommendations =
       "$marketplaceMatches/recommendations";
   static const String marketplaceAlerts = "$marketplaceMatches/alerts";
+  static String marketplaceAlertById(int id) => "$marketplaceAlerts/$id";
 
   static const String marketplaceRatings = "$marketplace/ratings";
   static String marketplaceRatingsForBooking(int bookingId) =>

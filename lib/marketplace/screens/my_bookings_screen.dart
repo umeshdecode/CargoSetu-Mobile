@@ -154,7 +154,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                       child: Text(
                         '$pendingIncoming',
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
@@ -285,8 +285,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         isIncoming &&
         (booking.status == BookingStatus.PENDING_APPROVAL ||
             booking.status == BookingStatus.REQUESTED);
+    // A counter can only be answered by the side that did not send it.
     final canRequesterActOnCounter =
-        !isIncoming && booking.status == BookingStatus.COUNTERED;
+        booking.status == BookingStatus.COUNTERED &&
+        (booking.lastActionByCompanyId == null ||
+            booking.lastActionByCompanyId !=
+                (isIncoming ? booking.listingOwnerCompanyId : booking.requestedByCompanyId));
 
     return Container(
       decoration: BoxDecoration(
@@ -648,6 +652,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         colorText: Colors.white,
       );
       _loadBookings();
+    } else {
+      Get.snackbar(
+        'Could Not Accept',
+        _service.lastError ?? 'Could not accept this booking. Please try again.',
+        backgroundColor: const Color(0xFF991B1B),
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -708,6 +719,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             colorText: Colors.white,
           );
           _loadBookings();
+        } else {
+          Get.snackbar(
+            'Counter Not Sent',
+            _service.lastError ?? 'Could not send the counter. Please try again.',
+            backgroundColor: const Color(0xFF991B1B),
+            colorText: Colors.white,
+          );
         }
       },
     );
@@ -835,7 +853,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
       ),
     );
   }

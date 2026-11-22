@@ -8,6 +8,31 @@ import '../models/marketplace_booking_model.dart';
 import '../models/marketplace_enums.dart';
 import '../services/marketplace_service.dart';
 
+/// Sort orders offered on the Find Loads tab (mapped to backend sortBy/sortDir).
+enum LoadSort {
+  newest('Newest first', 'createdAt', 'desc'),
+  pickupSoonest('Pickup soonest', 'pickupFrom', 'asc'),
+  priceHigh('Price: high to low', 'askingPrice', 'desc'),
+  priceLow('Price: low to high', 'askingPrice', 'asc');
+
+  final String label;
+  final String sortBy;
+  final String sortDir;
+  const LoadSort(this.label, this.sortBy, this.sortDir);
+}
+
+/// Sort orders offered on the Find Trucks tab. [nearest] lets the backend rank by route distance.
+enum TruckSort {
+  nearest('Nearest to route', null, null),
+  newest('Newest first', 'createdAt', 'desc'),
+  capacity('Most capacity', 'availableCapacity', 'desc');
+
+  final String label;
+  final String? sortBy;
+  final String? sortDir;
+  const TruckSort(this.label, this.sortBy, this.sortDir);
+}
+
 class MarketplaceHubController extends GetxController {
   final MarketplaceService _service;
 
@@ -15,6 +40,9 @@ class MarketplaceHubController extends GetxController {
     : _service = service ?? MarketplaceService();
 
   MarketplaceService get service => _service;
+
+  static const int _pageSize = 20;
+  static const Duration _activityFreshFor = Duration(seconds: 30);
 
   // Main Tab State: 0 = Find Loads, 1 = Find Trucks, 2 = My Activity
   final RxInt currentTabIndex = 0.obs;
@@ -26,6 +54,28 @@ class MarketplaceHubController extends GetxController {
   // Feed Data State
   final RxList<LoadPostModel> loads = <LoadPostModel>[].obs;
   final RxList<TruckPostModel> trucks = <TruckPostModel>[].obs;
+  final RxBool loadsHasMore = false.obs;
+  final RxBool trucksHasMore = false.obs;
+  final RxBool isLoadingMore = false.obs;
+  final RxBool isLoadsLoading = false.obs;
+  final RxBool isTrucksLoading = false.obs;
+  final RxString loadsError = ''.obs;
+  final RxString trucksError = ''.obs;
+  int _loadsPage = 0;
+  int _trucksPage = 0;
+  bool _loadsStale = true;
+  bool _trucksStale = true;
+
+  // Each new search bumps the id; responses for an older id are ignored, so a slow
+  // earlier request can never overwrite the results of a newer filter.
+  int _loadsRequestId = 0;
+  int _trucksRequestId = 0;
+
+  final Rx<LoadSort> loadSort = LoadSort.newest.obs;
+
+  /// The Post button tucks into the screen edge while the user scrolls through the feed.
+  final RxBool postButtonCollapsed = false.obs;
+  final Rx<TruckSort> truckSort = TruckSort.nearest.obs;
 
   // My Activity Data State
   final RxList<LoadPostModel> myLoads = <LoadPostModel>[].obs;
@@ -37,10 +87,23 @@ class MarketplaceHubController extends GetxController {
       <MarketplaceBookingModel>[].obs;
   final RxList<MarketplaceOfferModel> incomingOffers =
       <MarketplaceOfferModel>[].obs;
+  final RxList<SavedSearchModel> savedSearches = <SavedSearchModel>[].obs;
+  DateTime? _activityFetchedAt;
 
-  final RxBool isLoading = false.obs;
   final RxBool isActivityLoading = false.obs;
-  final RxString errorMessage = ''.obs;
+  final RxString activityError = ''.obs;
+
+  /// Loading flag for the currently visible feed tab (kept for existing callers).
+  RxBool get isLoading =>
+      currentTabIndex.value == 1 ? isTrucksLoading : isLoadsLoading;
+
+  /// Error for the currently visible feed tab (kept for existing callers).
+  RxString get errorMessage =>
+      currentTabIndex.value == 1 ? trucksError : loadsError;
+
+  /// Message from the last failed action, for snackbars.
+  String get lastActionError =>
+      _service.lastError ?? 'Something went wrong. Please try again.';
 
   // Active Filter & Route Corridor State
   final Rx<String?> filterOrigin = Rx<String?>(null);
@@ -52,6 +115,11 @@ class MarketplaceHubController extends GetxController {
   final RxDouble filterRadiusKm = 200.0.obs;
   final Rx<CargoType?> filterCargoType = Rx<CargoType?>(null);
 
+  bool get hasActiveFilters =>
+      filterOrigin.value != null ||
+      filterDestination.value != null ||
+      filterCargoType.value != null;
+
   double? get filterRouteDistanceKm => LocationService.estimateCityDistanceKm(
     originLat: filterOriginLat.value,
     originLng: filterOriginLng.value,
@@ -61,6 +129,7 @@ class MarketplaceHubController extends GetxController {
     destCity: filterDestination.value,
   );
 
+  /// Requests and offers that are waiting for *my* response.
   int get pendingIncomingCount {
     final pendingB = incomingBookings
         .where(
@@ -70,14 +139,14 @@ class MarketplaceHubController extends GetxController {
         )
         .length;
     final pendingO = incomingOffers
-        .where(
-          (o) =>
-              o.status == OfferStatus.PENDING ||
-              o.status == OfferStatus.COUNTERED,
-        )
+        .where((o) => o.isAwaiting(o.listingOwnerCompanyId))
         .length;
     return pendingB + pendingO;
   }
+
+  /// Counter-offers on my bids that are waiting for my answer.
+  int get bidsAwaitingMeCount =>
+      myBids.where((o) => o.isAwaiting(o.bidderCompanyId)).length;
 
   @override
   void onInit() {
@@ -87,12 +156,12 @@ class MarketplaceHubController extends GetxController {
 
   void setTab(int index) {
     currentTabIndex.value = index;
-    if (index == 0 && loads.isEmpty) {
+    if (index == 0 && (loads.isEmpty || _loadsStale)) {
       fetchLoads();
-    } else if (index == 1 && trucks.isEmpty) {
+    } else if (index == 1 && (trucks.isEmpty || _trucksStale)) {
       fetchTrucks();
     } else if (index == 2) {
-      fetchMyActivity();
+      fetchMyActivity(force: false);
     }
   }
 
@@ -100,65 +169,167 @@ class MarketplaceHubController extends GetxController {
     activitySubTabIndex.value = subIndex;
   }
 
+  /// Called when the screen becomes visible again: refreshes whatever is out of date.
+  void refreshIfStale() {
+    setTab(currentTabIndex.value);
+  }
+
   Future<void> fetchMarketplaceFeed() async {
-    isLoading.value = true;
-    errorMessage.value = '';
+    await Future.wait([fetchLoads(), fetchTrucks()]);
+  }
+
+  // ─── FIND LOADS ─────────────────────────────────────────────
+
+  (double, double)? _originCoords() =>
+      (filterOriginLat.value != null && filterOriginLng.value != null)
+      ? (filterOriginLat.value!, filterOriginLng.value!)
+      : LocationService.lookupCityCoordinates(filterOrigin.value);
+
+  (double, double)? _destCoords() =>
+      (filterDestLat.value != null && filterDestLng.value != null)
+      ? (filterDestLat.value!, filterDestLng.value!)
+      : LocationService.lookupCityCoordinates(filterDestination.value);
+
+  /// Loads the first page of the load board for the current filters and sort.
+  Future<void> fetchLoads() async {
+    final requestId = ++_loadsRequestId;
+    isLoadsLoading.value = loads.isEmpty;
+    loadsError.value = '';
     try {
-      await Future.wait([fetchLoads(), fetchTrucks()]);
-    } catch (e) {
-      errorMessage.value = 'Failed to load marketplace listings.';
+      final page = await _searchLoads(0);
+      if (requestId != _loadsRequestId) return;
+      loads.assignAll(page.items);
+      _loadsPage = 0;
+      loadsHasMore.value = page.hasMore;
+      _loadsStale = false;
+    } on MarketplaceException catch (e) {
+      if (requestId != _loadsRequestId) return;
+      loadsError.value = e.message;
     } finally {
-      isLoading.value = false;
+      if (requestId == _loadsRequestId) isLoadsLoading.value = false;
     }
   }
 
-  Future<void> fetchLoads() async {
+  Future<void> loadMoreLoads() async {
+    if (isLoadingMore.value || !loadsHasMore.value) return;
+    final requestId = _loadsRequestId;
+    isLoadingMore.value = true;
     try {
-      final results = await _service.searchLoads(
-        originCity: filterOrigin.value,
-        destinationCity: filterDestination.value,
-        cargoType: filterCargoType.value?.name,
-      );
-      loads.assignAll(results);
-    } catch (e) {
-      errorMessage.value = 'Failed to load loads feed.';
+      final page = await _searchLoads(_loadsPage + 1);
+      if (requestId != _loadsRequestId) return;
+      final known = loads.map((l) => l.listingId).toSet();
+      loads.addAll(page.items.where((l) => !known.contains(l.listingId)));
+      _loadsPage = page.page;
+      loadsHasMore.value = page.hasMore;
+    } on MarketplaceException catch (e) {
+      Get.snackbar('Could not load more', e.message, snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isLoadingMore.value = false;
     }
   }
+
+  Future<MarketplacePage<LoadPostModel>> _searchLoads(int page) {
+    final origin = filterOrigin.value != null ? _originCoords() : null;
+    return _service.searchLoadsPage(
+      originCity: filterOrigin.value,
+      destinationCity: filterDestination.value,
+      originLat: origin?.$1,
+      originLng: origin?.$2,
+      radiusKm: filterRadiusKm.value,
+      cargoType: filterCargoType.value?.name,
+      sortBy: loadSort.value.sortBy,
+      sortDir: loadSort.value.sortDir,
+      page: page,
+      size: _pageSize,
+    );
+  }
+
+  void setLoadSort(LoadSort sort) {
+    if (loadSort.value == sort) return;
+    loadSort.value = sort;
+    fetchLoads();
+  }
+
+  // ─── FIND TRUCKS ────────────────────────────────────────────
 
   Future<void> fetchTrucks() async {
+    final requestId = ++_trucksRequestId;
+    isTrucksLoading.value = trucks.isEmpty;
+    trucksError.value = '';
     try {
-      final orig = filterOrigin.value;
-      final dest = filterDestination.value;
-      final (double, double)? oCoords =
-          (filterOriginLat.value != null && filterOriginLng.value != null)
-          ? (filterOriginLat.value!, filterOriginLng.value!)
-          : LocationService.lookupCityCoordinates(orig);
-      final (double, double)? dCoords =
-          (filterDestLat.value != null && filterDestLng.value != null)
-          ? (filterDestLat.value!, filterDestLng.value!)
-          : LocationService.lookupCityCoordinates(dest);
-
-      final results = await _service.searchTrucks(
-        currentCity: orig,
-        routeTo: dest,
-        originLat: oCoords?.$1,
-        originLng: oCoords?.$2,
-        destinationLat: dCoords?.$1,
-        destinationLng: dCoords?.$2,
-        radiusKm: filterRadiusKm.value,
-      );
-      trucks.assignAll(results);
-    } catch (e) {
-      errorMessage.value = 'Failed to load trucks feed.';
+      final page = await _searchTrucks(0);
+      if (requestId != _trucksRequestId) return;
+      trucks.assignAll(page.items);
+      _trucksPage = 0;
+      trucksHasMore.value = page.hasMore;
+      _trucksStale = false;
+    } on MarketplaceException catch (e) {
+      if (requestId != _trucksRequestId) return;
+      trucksError.value = e.message;
+    } finally {
+      if (requestId == _trucksRequestId) isTrucksLoading.value = false;
     }
   }
 
-  Future<void> fetchMyListings() async {
-    await fetchMyActivity();
+  Future<void> loadMoreTrucks() async {
+    if (isLoadingMore.value || !trucksHasMore.value) return;
+    final requestId = _trucksRequestId;
+    isLoadingMore.value = true;
+    try {
+      final page = await _searchTrucks(_trucksPage + 1);
+      if (requestId != _trucksRequestId) return;
+      final known = trucks.map((t) => t.listingId).toSet();
+      trucks.addAll(page.items.where((t) => !known.contains(t.listingId)));
+      _trucksPage = page.page;
+      trucksHasMore.value = page.hasMore;
+    } on MarketplaceException catch (e) {
+      Get.snackbar('Could not load more', e.message, snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isLoadingMore.value = false;
+    }
   }
 
-  Future<void> fetchMyActivity() async {
+  Future<MarketplacePage<TruckPostModel>> _searchTrucks(int page) {
+    final o = _originCoords();
+    final d = _destCoords();
+    return _service.searchTrucksPage(
+      currentCity: filterOrigin.value,
+      routeTo: filterDestination.value,
+      originLat: o?.$1,
+      originLng: o?.$2,
+      destinationLat: d?.$1,
+      destinationLng: d?.$2,
+      radiusKm: filterRadiusKm.value,
+      sortBy: truckSort.value.sortBy,
+      sortDir: truckSort.value.sortDir,
+      page: page,
+      size: _pageSize,
+    );
+  }
+
+  void setTruckSort(TruckSort sort) {
+    if (truckSort.value == sort) return;
+    truckSort.value = sort;
+    fetchTrucks();
+  }
+
+  // ─── MY ACTIVITY ────────────────────────────────────────────
+
+  Future<void> fetchMyListings() async {
+    await fetchMyActivity(force: true);
+  }
+
+  /// Refreshes My Activity. Skipped when the data is younger than 30 s unless [force].
+  Future<void> fetchMyActivity({bool force = true}) async {
+    final fetchedAt = _activityFetchedAt;
+    if (!force &&
+        fetchedAt != null &&
+        DateTime.now().difference(fetchedAt) < _activityFreshFor) {
+      return;
+    }
+    if (isActivityLoading.value) return;
     isActivityLoading.value = true;
+    activityError.value = '';
     try {
       final results = await Future.wait([
         _service.getMyLoads(),
@@ -166,34 +337,29 @@ class MarketplaceHubController extends GetxController {
         _service.getMyOffers(),
         _service.getMyBookings(role: 'OUTGOING'),
         _service.getMyBookings(role: 'INCOMING'),
+        _service.getIncomingOffers(),
       ]);
 
-      final loadedMyLoads = results[0] as List<LoadPostModel>;
-      final loadedMyTrucks = results[1] as List<TruckPostModel>;
-      myLoads.assignAll(loadedMyLoads);
-      myTrucks.assignAll(loadedMyTrucks);
+      myLoads.assignAll(results[0] as List<LoadPostModel>);
+      myTrucks.assignAll(results[1] as List<TruckPostModel>);
       myBids.assignAll(results[2] as List<MarketplaceOfferModel>);
       myOutgoingBookings.assignAll(results[3] as List<MarketplaceBookingModel>);
       incomingBookings.assignAll(results[4] as List<MarketplaceBookingModel>);
+      incomingOffers.assignAll(results[5] as List<MarketplaceOfferModel>);
+      _activityFetchedAt = DateTime.now();
 
-      // Fetch incoming offers for the user's own listings
-      final listingIds = <int>{
-        ...loadedMyLoads.map((l) => l.listingId).whereType<int>(),
-        ...loadedMyTrucks.map((t) => t.listingId).whereType<int>(),
-      };
-
-      final collectedOffers = <MarketplaceOfferModel>[];
-      for (final listingId in listingIds) {
-        final offers = await _service.getOffersForListing(listingId);
-        collectedOffers.addAll(offers);
+      final everythingEmpty = results.every((r) => r.isEmpty);
+      if (everythingEmpty && _service.lastError != null) {
+        activityError.value = _service.lastError!;
       }
-      incomingOffers.assignAll(collectedOffers);
     } catch (e) {
-      // Preserve existing lists on partial error
+      activityError.value = 'Could not load your activity. Pull down to retry.';
     } finally {
       isActivityLoading.value = false;
     }
   }
+
+  // ─── FILTERS ────────────────────────────────────────────────
 
   void applyFilters(
     String? origin,
@@ -215,14 +381,7 @@ class MarketplaceHubController extends GetxController {
     if (radiusKm != null && radiusKm > 0) {
       filterRadiusKm.value = radiusKm;
     }
-    if (currentTabIndex.value == 0) {
-      fetchLoads();
-    } else if (currentTabIndex.value == 1) {
-      fetchTrucks();
-    } else {
-      fetchLoads();
-      fetchTrucks();
-    }
+    _refreshFeedsForNewFilters();
   }
 
   void clearFilters() {
@@ -234,8 +393,59 @@ class MarketplaceHubController extends GetxController {
     filterDestLat.value = null;
     filterDestLng.value = null;
     filterRadiusKm.value = 200.0;
-    fetchMarketplaceFeed();
+    _refreshFeedsForNewFilters();
   }
+
+  /// Clears the feeds (so the spinner shows) and reloads the visible one; the other tab
+  /// is marked stale and reloads when opened.
+  void _refreshFeedsForNewFilters() {
+    _loadsStale = true;
+    _trucksStale = true;
+    loads.clear();
+    trucks.clear();
+    if (currentTabIndex.value == 1) {
+      fetchTrucks();
+    } else {
+      fetchLoads();
+    }
+  }
+
+  // ─── SAVED SEARCHES ─────────────────────────────────────────
+
+  Future<void> fetchSavedSearches() async {
+    savedSearches.assignAll(await _service.getSavedSearches());
+  }
+
+  /// Saves the current filters as an alert for the visible tab (loads or trucks).
+  Future<bool> saveCurrentFiltersAsAlert() async {
+    if (filterOrigin.value == null && filterDestination.value == null) {
+      _service.lastError = 'Pick an origin or destination first.';
+      return false;
+    }
+    final ok = await _service.saveSearch(
+      SavedSearchModel(
+        searchType: currentTabIndex.value == 1 ? 'TRUCK' : 'LOAD',
+        originCity: filterOrigin.value,
+        destinationCity: filterDestination.value,
+        cargoType: currentTabIndex.value == 1 ? null : filterCargoType.value,
+      ),
+    );
+    if (ok) await fetchSavedSearches();
+    return ok;
+  }
+
+  Future<bool> deleteSavedSearch(int id) async {
+    final ok = await _service.deleteSavedSearch(id);
+    if (ok) savedSearches.removeWhere((s) => s.id == id);
+    return ok;
+  }
+
+  void applySavedSearch(SavedSearchModel search) {
+    currentTabIndex.value = search.searchType == 'TRUCK' ? 1 : 0;
+    applyFilters(search.originCity, search.destinationCity, search.cargoType);
+  }
+
+  // ─── OFFERS ─────────────────────────────────────────────────
 
   Future<void> submitBidOnLoad({
     required LoadPostModel load,
@@ -259,9 +469,13 @@ class MarketplaceHubController extends GetxController {
       remarks: remarks,
     );
 
-    final success = await _service.submitOffer(offer);
-    if (Get.isDialogOpen ?? false) {
-      Get.back();
+    bool success = false;
+    try {
+      success = await _service.submitOffer(offer);
+    } finally {
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
     }
 
     if (success) {
@@ -276,8 +490,8 @@ class MarketplaceHubController extends GetxController {
       fetchMyActivity();
     } else {
       Get.snackbar(
-        'Submission Failed',
-        'Could not submit bid. Please check your network and try again.',
+        'Bid Not Submitted',
+        lastActionError,
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFFDC2626),
@@ -285,14 +499,21 @@ class MarketplaceHubController extends GetxController {
     }
   }
 
+  /// Accepts an offer. The backend creates and confirms the booking in the same step.
   Future<bool> acceptOffer(int offerId) async {
-    final ok = await _service.acceptOffer(offerId);
-    if (ok) {
+    final bookingId = await _service.acceptOfferForBooking(offerId);
+    if (bookingId != null) {
+      _loadsStale = true;
+      _trucksStale = true;
       await fetchMyActivity();
     }
-    return ok;
+    return bookingId != null;
   }
 
+  /// Message the backend returned for the last successful action (e.g. the booking number).
+  String? get lastActionMessage => _service.lastMessage;
+
+  /// Rejects an offer waiting on me, or withdraws my own pending offer.
   Future<bool> rejectOffer(int offerId) async {
     final ok = await _service.rejectOffer(offerId);
     if (ok) {
@@ -313,7 +534,7 @@ class MarketplaceHubController extends GetxController {
       MarketplaceOfferModel(
         offeredAmount: amount,
         advancePercentage: advancePct,
-        paymentTerms: paymentTerms ?? PaymentTermType.ADVANCE_PERCENT,
+        paymentTerms: paymentTerms,
         remarks: remarks,
       ),
     );
@@ -322,6 +543,11 @@ class MarketplaceHubController extends GetxController {
     }
     return ok;
   }
+
+  Future<List<MarketplaceOfferModel>> loadOfferThread(int offerId) =>
+      _service.getOfferThread(offerId);
+
+  // ─── BOOKINGS ───────────────────────────────────────────────
 
   Future<bool> acceptBookingRequest(
     int bookingId, {
@@ -334,6 +560,8 @@ class MarketplaceHubController extends GetxController {
       driverId: driverId,
     );
     if (res != null) {
+      _loadsStale = true;
+      _trucksStale = true;
       await fetchMyActivity();
       return true;
     }
@@ -373,6 +601,22 @@ class MarketplaceHubController extends GetxController {
       reason,
     );
     if (ok) {
+      await fetchMyActivity();
+    }
+    return ok;
+  }
+
+  // ─── MY LISTINGS ────────────────────────────────────────────
+
+  /// Re-publishes an expired listing for another 72 hours.
+  Future<bool> renewListing(int listingId, {required bool isLoad}) async {
+    final ok = await _service.renewListing(listingId, isLoad: isLoad);
+    if (ok) {
+      if (isLoad) {
+        _loadsStale = true;
+      } else {
+        _trucksStale = true;
+      }
       await fetchMyActivity();
     }
     return ok;

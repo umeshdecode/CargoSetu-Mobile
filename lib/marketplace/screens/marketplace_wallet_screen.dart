@@ -155,7 +155,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                 child: const Text(
                   'Escrow Protected',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF34D399),
                   ),

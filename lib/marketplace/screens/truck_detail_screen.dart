@@ -2,8 +2,10 @@ import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'marketplace_chat_screen.dart';
+import 'create_truck_post_screen.dart';
 import 'my_bookings_screen.dart';
 import '../models/truck_post_model.dart';
 import '../models/marketplace_booking_model.dart';
@@ -388,18 +390,27 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                       ),
                     ],
                   ),
-                  if (truck.pricePerKm != null && truck.pricePerKm! > 0) ...[
+                  if ((truck.pricePerKm != null && truck.pricePerKm! > 0) ||
+                      (truck.fixedFreight != null && truck.fixedFreight! > 0)) ...[
                     const SizedBox(height: 12),
                     const Divider(height: 1, color: Color(0xFFF1F5F9)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
+                        if (truck.pricePerKm != null && truck.pricePerKm! > 0)
                         Expanded(
                           child: _infoPair(
                             'Estimated Rate',
                             '₹${truck.pricePerKm!.toStringAsFixed(0)} / km',
                           ),
                         ),
+                        if (truck.fixedFreight != null && truck.fixedFreight! > 0)
+                          Expanded(
+                            child: _infoPair(
+                              truck.priceNegotiable ? 'Route Price (Negotiable)' : 'Route Price (Fixed)',
+                              '₹${NumberFormat.decimalPattern('en_IN').format(truck.fixedFreight!.round())}',
+                            ),
+                          ),
                         if (truck.minimumPrice != null)
                           Expanded(
                             child: _infoPair(
@@ -447,6 +458,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                     ),
                     Row(
                       children: [
+                        if (!truck.isOwn)
                         IconButton.filled(
                           onPressed: () => _startChat(context),
                           icon: const Icon(Icons.chat_bubble_outline, size: 18),
@@ -478,6 +490,32 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             const SizedBox(height: 24),
 
             // ─── Request Capacity CTA ───
+            if (truck.isOwn)
+              Column(
+                children: [
+                  _buildOwnPostNotice(truck.createdAt),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final updated = await Get.to(() => CreateTruckPostScreen(existing: truck));
+                        // Close the (now stale) detail view so the list refreshes.
+                        if (updated == true) Get.back(result: true);
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit Post', style: TextStyle(fontWeight: FontWeight.w700)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryBlue,
+                        side: const BorderSide(color: AppColors.primaryBlue),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
             Row(
               children: [
                 OutlinedButton.icon(
@@ -541,7 +579,10 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
 
   void _showBookingDialog(BuildContext context) {
     final freightCtrl = TextEditingController(
-      text: truck.minimumPrice != null && truck.minimumPrice! > 0
+      // Start from the truck's quoted route price, else its minimum freight.
+      text: truck.fixedFreight != null && truck.fixedFreight! > 0
+          ? truck.fixedFreight!.toStringAsFixed(0)
+          : truck.minimumPrice != null && truck.minimumPrice! > 0
           ? truck.minimumPrice!.toStringAsFixed(0)
           : '',
     );
@@ -551,12 +592,25 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           : '',
     );
     final remarksCtrl = TextEditingController();
+    final advancePct = ValueNotifier<int>(50);
 
     Get.defaultDialog(
       title: 'Request Truck Capacity',
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      content: Column(
+      // The form can be taller than the space left above the keyboard, so cap its
+      // height to what is visible (title + buttons need ~170px) and let it scroll.
+      content: Builder(
+        builder: (dialogCtx) {
+          final mq = MediaQuery.of(dialogCtx);
+          final maxH = (mq.size.height - mq.viewInsets.bottom - mq.padding.vertical - 170)
+              .clamp(120.0, mq.size.height * 0.6)
+              .toDouble();
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxH),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -590,15 +644,37 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          ValueListenableBuilder<int>(
+            valueListenable: advancePct,
+            builder: (_, value, __) => DropdownButtonFormField<int>(
+              value: value,
+              decoration: const InputDecoration(
+                labelText: 'Advance Payment',
+                border: OutlineInputBorder(),
+              ),
+              items: const [0, 25, 50, 75, 100]
+                  .map((p) => DropdownMenuItem(value: p, child: Text('$p% advance')))
+                  .toList(),
+              onChanged: (p) {
+                if (p != null) advancePct.value = p;
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: remarksCtrl,
             maxLines: 2,
+            maxLength: 500,
             decoration: const InputDecoration(
               labelText: 'Notes / Pickup Instructions (Optional)',
               border: OutlineInputBorder(),
             ),
           ),
         ],
+              ),
+            ),
+          );
+        },
       ),
       textConfirm: 'Send Booking Request',
       textCancel: 'Cancel',
@@ -615,6 +691,15 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           );
           return;
         }
+        final available = truck.availableCapacity;
+        if (available != null && capacity > available) {
+          Get.snackbar(
+            'Too Much Capacity',
+            'This truck has only $available ${truck.capacityUnit.name} available.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          return;
+        }
 
         Get.back();
         Get.dialog(
@@ -623,10 +708,9 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
         );
 
         final svc = service ?? MarketplaceService();
+        // The vehicle and driver belong to the transporter; the backend takes them from the truck post.
         final booking = MarketplaceBookingModel(
           listingId: truck.listingId,
-          vehicleId: truck.vehicleId,
-          driverId: truck.driverId,
           agreedFreight: amount,
           proposedFreight: amount,
           requestedCapacity: capacity > 0 ? capacity : truck.availableCapacity,
@@ -637,7 +721,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
               ? remarksCtrl.text.trim()
               : null,
           paymentTerms: PaymentTermType.ADVANCE_PERCENT,
-          advancePercentage: 50,
+          advancePercentage: advancePct.value,
           bookingStatus: BookingStatus.PENDING_APPROVAL,
         );
 
@@ -657,8 +741,47 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             backgroundColor: const Color(0xFFFFFBEB),
             colorText: const Color(0xFF92400E),
           );
+        } else {
+          Get.snackbar(
+            'Booking Request Not Sent',
+            svc.lastError ?? 'Could not send the booking request. Please try again.',
+            snackPosition: SnackPosition.TOP,
+            backgroundColor: const Color(0xFFFEF2F2),
+            colorText: const Color(0xFFDC2626),
+          );
         }
       },
+    );
+  }
+
+  /// Shown instead of the bid/request/chat actions on my own company's post.
+  Widget _buildOwnPostNotice(String? createdAt) {
+    String when = '';
+    if (createdAt != null) {
+      try {
+        when = ' on ${DateFormat('dd MMM yyyy, h:mm a').format(DateTime.parse(createdAt).toLocal())}';
+      } catch (_) {}
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.storefront_outlined, color: Color(0xFF92400E)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'This is your company\'s post$when. Bids and requests from others appear under My Activity.',
+              style: const TextStyle(fontSize: 13, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

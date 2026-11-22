@@ -14,7 +14,10 @@ import '../widgets/city_autocomplete_field.dart';
 class CreateLoadPostScreen extends StatefulWidget {
   final MarketplaceService? service;
 
-  const CreateLoadPostScreen({super.key, this.service});
+  /// When set, the screen edits this load instead of creating a new one.
+  final LoadPostModel? existing;
+
+  const CreateLoadPostScreen({super.key, this.service, this.existing});
 
   @override
   State<CreateLoadPostScreen> createState() => _CreateLoadPostScreenState();
@@ -63,6 +66,49 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
   bool _isSubmitting = false;
 
+  bool get _isEdit => widget.existing?.listingId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillFromExisting();
+  }
+
+  /// Edit mode: fill the form with the load being edited.
+  void _prefillFromExisting() {
+    final l = widget.existing;
+    if (l == null) return;
+    String num(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+    _originCityCtrl.text = l.originCity;
+    _originStateCtrl.text = l.originState ?? '';
+    _originAddressCtrl.text = l.originAddress ?? '';
+    _originLat = l.originLat;
+    _originLng = l.originLng;
+    _destCityCtrl.text = l.destinationCity;
+    _destStateCtrl.text = l.destinationState ?? '';
+    _destAddressCtrl.text = l.destinationAddress ?? '';
+    _destLat = l.destinationLat;
+    _destLng = l.destinationLng;
+    _pickupDate = DateTime.tryParse(l.pickupFrom ?? '') ?? _pickupDate;
+    _deliveryDate = DateTime.tryParse(l.deliveryTo ?? l.deliveryFrom ?? '') ?? _deliveryDate;
+    _cargoType = l.cargoType;
+    _weightCtrl.text = num(l.weight);
+    _weightUnit = l.weightUnit;
+    _volumeCtrl.text = num(l.volume);
+    _packageCountCtrl.text = l.packageCount?.toString() ?? '';
+    _descriptionCtrl.text = l.cargoDescription ?? '';
+    // Dropdowns assert if the value is not one of their items, so only take known values.
+    const bodyTypes = ['Open Body', 'Container / Closed', 'Flatbed', 'Trailer', 'Refrigerated'];
+    const truckTypes = ['Any Standard Truck', '32 Ft Multi-Axle', '24 Ft Open', '19 Ft Container', 'Tata 407 / Pickup'];
+    if (bodyTypes.contains(l.requiredBodyType)) _bodyType = l.requiredBodyType!;
+    if (truckTypes.contains(l.requiredTruckType)) _truckType = l.requiredTruckType!;
+    _lengthCtrl.text = num(l.requiredTruckLength);
+    _priceCtrl.text = num(l.askingPrice);
+    if (l.priceType == 'FIXED' || l.priceType == 'PER_TON') _priceType = l.priceType!;
+    _paymentTerms = l.paymentTerms;
+    if (l.advancePercentage != null) _advancePct = l.advancePercentage!;
+  }
+
   double? get _estimatedDistanceKm => LocationService.estimateCityDistanceKm(
     originLat: _originLat,
     originLng: _originLng,
@@ -103,8 +149,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Post Freight Load',
+        title: Text(
+          _isEdit ? 'Edit Load Post' : 'Post Freight Load',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -190,9 +236,16 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                             size: 12,
                             color: Color(0xFFEF4444),
                           ),
-                          validator: (v) => v?.trim().isEmpty == true
-                              ? 'Destination city is required'
-                              : null,
+                          validator: (v) {
+                            if (v?.trim().isEmpty == true) {
+                              return 'Destination city is required';
+                            }
+                            if (v!.trim().toLowerCase() ==
+                                _originCityCtrl.text.trim().toLowerCase()) {
+                              return 'Destination must differ from origin';
+                            }
+                            return null;
+                          },
                           onLocationSelected: (loc) {
                             setState(() {
                               _destStateCtrl.text = loc.state;
@@ -312,9 +365,13 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                           controller: _weightCtrl,
                           label: 'Weight *',
                           hint: 'e.g. 15.5',
-                          keyboardType: TextInputType.number,
-                          validator: (v) =>
-                              v?.trim().isEmpty == true ? 'Required' : null,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: (v) {
+                            final w = double.tryParse(v?.trim() ?? '');
+                            if (v == null || v.trim().isEmpty) return 'Required';
+                            if (w == null || w <= 0) return 'Enter a weight above 0';
+                            return null;
+                          },
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -564,8 +621,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
-                          'Publish Load on Marketplace',
+                      : Text(
+                          _isEdit ? 'Save Changes' : 'Publish Load on Marketplace',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -584,6 +641,18 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
   Future<void> _submitPost() async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (_deliveryDate != null &&
+        _pickupDate != null &&
+        _deliveryDate!.isBefore(DateUtils.dateOnly(_pickupDate!))) {
+      Get.snackbar(
+        'Check Dates',
+        'Delivery date cannot be before the pickup date.',
+        backgroundColor: Colors.amber.shade700,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
     if (_pickupDate == null) {
       Get.snackbar(
         'Pickup Date Required',
@@ -596,7 +665,11 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
     setState(() => _isSubmitting = true);
 
-    final pickupStr = DateFormat("yyyy-MM-dd'T'HH:mm:ss").format(_pickupDate!);
+    // The date picker returns midnight; for a pickup today use the current time so the
+    // backend never receives a pickup that is already in the past.
+    final now = DateTime.now();
+    final pickupAt = DateUtils.isSameDay(_pickupDate, now) ? now : _pickupDate!;
+    final pickupStr = DateFormat("yyyy-MM-dd'T'HH:mm:ss").format(pickupAt);
     final deliveryStr = _deliveryDate != null
         ? DateFormat("yyyy-MM-dd'T'HH:mm:ss").format(_deliveryDate!)
         : null;
@@ -633,7 +706,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       cargoDescription: _descriptionCtrl.text.trim().isEmpty
           ? null
           : _descriptionCtrl.text.trim(),
-      weight: double.tryParse(_weightCtrl.text.trim()) ?? 1.0,
+      weight: double.tryParse(_weightCtrl.text.trim()),
       weightUnit: _weightUnit,
       volume: double.tryParse(_volumeCtrl.text.trim()),
       packageCount: int.tryParse(_packageCountCtrl.text.trim()),
@@ -647,14 +720,20 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       routeDistanceKm: _estimatedDistanceKm,
     );
 
-    final success = await _service.createLoadPost(model);
+    final success = _isEdit
+        ? await _service.updateLoadPost(widget.existing!.listingId!, model)
+        : await _service.createLoadPost(model);
+    if (!mounted) return;
     setState(() => _isSubmitting = false);
 
     if (success) {
-      Get.back();
+      // Tell the hub a load was created so it refreshes its feed.
+      Get.back(result: true);
       Get.snackbar(
-        'Load Published!',
-        'Your freight load has been published. Fleet operators and truckers can now discover and bid on it.',
+        _isEdit ? 'Load Updated' : 'Load Published!',
+        _isEdit
+            ? 'Your load post has been updated.'
+            : 'Your freight load has been published. Fleet operators and truckers can now discover and bid on it.',
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFECFDF5),
         colorText: const Color(0xFF065F46),
@@ -663,7 +742,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
     } else {
       Get.snackbar(
         'Submission Failed',
-        'Could not publish load. Please check details and try again.',
+        _service.lastError ?? 'Could not publish load. Please check details and try again.',
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFFDC2626),
