@@ -9,6 +9,7 @@ import '../widgets/offer_bottom_sheet.dart';
 import '../services/marketplace_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'marketplace_chat_screen.dart';
+import 'create_load_post_screen.dart';
 
 /// Comprehensive specification and bidding screen for a freight load.
 /// Displays route, distance, commodity characteristics, truck requirements, and commercial terms
@@ -436,6 +437,7 @@ class LoadDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (!load.isOwn)
                   IconButton.filled(
                     onPressed: () => _startChat(context),
                     icon: const Icon(Icons.chat_bubble_outline, size: 18),
@@ -446,6 +448,7 @@ class LoadDetailScreen extends StatelessWidget {
                     tooltip: 'Chat with Shipper',
                   ),
                   const SizedBox(width: 8),
+                  if (!load.isOwn)
                   IconButton.filled(
                     onPressed: () => _makePhoneCall(null),
                     icon: const Icon(Icons.call, size: 18),
@@ -462,6 +465,32 @@ class LoadDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ─── Bottom Action CTA ───
+            if (load.isOwn)
+              Column(
+                children: [
+                  _buildOwnPostNotice(load.createdAt),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final updated = await Get.to(() => CreateLoadPostScreen(existing: load));
+                        // Close the (now stale) detail view so the list refreshes.
+                        if (updated == true) Get.back(result: true);
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit Post', style: TextStyle(fontWeight: FontWeight.w700)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryBlue,
+                        side: const BorderSide(color: AppColors.primaryBlue),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
             Row(
               children: [
                 OutlinedButton.icon(
@@ -507,7 +536,7 @@ class LoadDetailScreen extends StatelessWidget {
                               remarks: remarks,
                             );
                             final success = await service.submitOffer(offer);
-                            Get.back(); // close loader
+                            if (Get.isDialogOpen ?? false) Get.back(); // close loader
                             if (success) {
                               Get.snackbar(
                                 'Bid Placed!',
@@ -515,6 +544,14 @@ class LoadDetailScreen extends StatelessWidget {
                                 snackPosition: SnackPosition.TOP,
                                 backgroundColor: const Color(0xFFECFDF5),
                                 colorText: const Color(0xFF065F46),
+                              );
+                            } else {
+                              Get.snackbar(
+                                'Bid Not Placed',
+                                service.lastError ?? 'Could not submit your bid. Please try again.',
+                                snackPosition: SnackPosition.TOP,
+                                backgroundColor: const Color(0xFFFEF2F2),
+                                colorText: const Color(0xFFDC2626),
                               );
                             }
                           },
@@ -544,6 +581,37 @@ class LoadDetailScreen extends StatelessWidget {
             const SizedBox(height: 20),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Shown instead of the bid/request/chat actions on my own company's post.
+  Widget _buildOwnPostNotice(String? createdAt) {
+    String when = '';
+    if (createdAt != null) {
+      try {
+        when = ' on ${DateFormat('dd MMM yyyy, h:mm a').format(DateTime.parse(createdAt).toLocal())}';
+      } catch (_) {}
+    }
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.storefront_outlined, color: Color(0xFF92400E)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'This is your company\'s post$when. Bids and requests from others appear under My Activity.',
+              style: const TextStyle(fontSize: 13, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

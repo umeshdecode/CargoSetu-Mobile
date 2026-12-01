@@ -88,6 +88,24 @@ class LoadCardWidget extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (load.isOwn) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'YOUR POST',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF92400E),
+                                ),
+                              ),
+                            ),
+                          ],
                           if (load.companyName != null &&
                               load.companyName!.isNotEmpty) ...[
                             const SizedBox(width: 8),
@@ -277,6 +295,25 @@ class LoadCardWidget extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (load.isOwn)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule, size: 14, color: Color(0xFF92400E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            load.createdAt != null
+                                ? 'Posted ${_formatPosted(load.createdAt!)}'
+                                : 'Posted by you',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
@@ -361,6 +398,16 @@ class LoadCardWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  /// "21 Nov, 2:30 PM" in the device's local time.
+  String _formatPosted(String isoDate) {
+    try {
+      return DateFormat('dd MMM, h:mm a').format(DateTime.parse(isoDate).toLocal());
+    } catch (_) {
+      return isoDate;
+    }
   }
 
   String _formatDate(String isoDate) {

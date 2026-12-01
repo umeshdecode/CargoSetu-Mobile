@@ -18,7 +18,10 @@ class CreateTruckPostScreen extends StatefulWidget {
   final MarketplaceService? service;
   final VehicleService? vehicleService;
 
-  const CreateTruckPostScreen({super.key, this.service, this.vehicleService});
+  /// When set, the screen edits this post instead of creating a new one.
+  final TruckPostModel? existing;
+
+  const CreateTruckPostScreen({super.key, this.service, this.vehicleService, this.existing});
 
   @override
   State<CreateTruckPostScreen> createState() => _CreateTruckPostScreenState();
@@ -76,6 +79,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
   // Pricing
   final _ratePerKmCtrl = TextEditingController();
   final _minPriceCtrl = TextEditingController();
+  final _fixedFreightCtrl = TextEditingController();
+  bool _priceNegotiable = true;
+
+  bool get _isEdit => widget.existing?.listingId != null;
 
   bool _isSubmitting = false;
 
@@ -132,7 +139,47 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     super.initState();
     _service = widget.service ?? MarketplaceService();
     _vehicleService = widget.vehicleService ?? VehicleService();
+    _prefillFromExisting();
     _loadFleetData();
+  }
+
+  /// Edit mode: fill the form with the post being edited.
+  void _prefillFromExisting() {
+    final t = widget.existing;
+    if (t == null) return;
+    String num(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString());
+    _selectedVehicleId = t.vehicleId;
+    _selectedDriverId = t.driverId;
+    _currentCityCtrl.text = t.currentCity;
+    _currentStateCtrl.text = t.currentState ?? '';
+    _currentLat = t.currentLat;
+    _currentLng = t.currentLng;
+    _routeToCtrl.text = t.routeTo ?? '';
+    _routeToStateCtrl.text = t.routeToState ?? '';
+    _routeToLat = t.routeToLat;
+    _routeToLng = t.routeToLng;
+    _returnRouteCtrl.text = t.returnRoute ?? '';
+    _availableFrom = DateTime.tryParse(t.availableFrom ?? '') ?? _availableFrom;
+    _availableTo = DateTime.tryParse(t.availableTo ?? '') ?? _availableTo;
+    _capacityCtrl.text = num(t.availableCapacity);
+    _capacityUnit = t.capacityUnit;
+    _vehicleNumberCtrl.text = t.vehicleNumber ?? '';
+    if (t.truckType != null && t.truckType!.trim().isNotEmpty) {
+      if (!_truckTypeOptions.contains(t.truckType!.trim())) _truckTypeOptions.add(t.truckType!.trim());
+      _truckType = t.truckType!.trim();
+    }
+    if (t.bodyType != null && t.bodyType!.trim().isNotEmpty) {
+      if (!_bodyTypeOptions.contains(t.bodyType!.trim())) _bodyTypeOptions.add(t.bodyType!.trim());
+      _bodyType = t.bodyType!.trim();
+    }
+    _lengthFeetCtrl.text = num(t.truckLengthFeet);
+    _passingCapacityCtrl.text = num(t.passingCapacityTons);
+    _driverNameCtrl.text = t.driverName ?? '';
+    _driverPhoneCtrl.text = t.driverPhone ?? '';
+    _ratePerKmCtrl.text = num(t.pricePerKm);
+    _minPriceCtrl.text = num(t.minimumPrice);
+    _fixedFreightCtrl.text = num(t.fixedFreight);
+    _priceNegotiable = t.priceNegotiable;
   }
 
   Future<void> _loadFleetData() async {
@@ -151,6 +198,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         setState(() {
           _myVehicles = results[0] as List<VehicleModel>;
           _myDrivers = results[1] as List<DriverModel>;
+          // Never keep a selection that is not in the (company-scoped) list: the
+          // dropdown would assert.
+          if (!_myVehicles.any((v) => v.id == _selectedVehicleId)) _selectedVehicleId = null;
+          if (!_myDrivers.any((d) => d.id == _selectedDriverId)) _selectedDriverId = null;
           _isLoadingFleet = false;
           _fleetLoadError = null;
         });
@@ -237,6 +288,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     _driverPhoneCtrl.dispose();
     _ratePerKmCtrl.dispose();
     _minPriceCtrl.dispose();
+    _fixedFreightCtrl.dispose();
     super.dispose();
   }
 
@@ -252,8 +304,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Post Available Truck',
+        title: Text(
+          _isEdit ? 'Edit Truck Post' : 'Post Available Truck',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -383,8 +435,13 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   size: 14,
                   color: Color(0xFFEF4444),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Required';
+                  if (v.trim().toLowerCase() == _currentCityCtrl.text.trim().toLowerCase()) {
+                    return 'Must differ from current city';
+                  }
+                  return null;
+                },
                 onChanged: (_) => setState(() {
                   _routeToLat = null;
                   _routeToLng = null;
@@ -615,7 +672,13 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Required';
-                  if (double.tryParse(v.trim()) == null) return 'Invalid';
+                  final cap = double.tryParse(v.trim());
+                  if (cap == null) return 'Invalid';
+                  if (cap <= 0) return 'Must be above 0';
+                  final passing = double.tryParse(_passingCapacityCtrl.text.trim());
+                  if (passing != null && passing > 0 && cap > passing) {
+                    return 'Exceeds passing capacity';
+                  }
                   return null;
                 },
               ),
@@ -768,6 +831,32 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        _buildTextField(
+          label: 'Fixed Price for this Route (₹)',
+          hint: 'e.g. 70000 for the whole trip',
+          controller: _fixedFreightCtrl,
+          keyboardType: TextInputType.number,
+          prefixText: '₹ ',
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Quote a per-km rate, a fixed price for the whole route, or both.',
+          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _priceNegotiable,
+          onChanged: (v) => setState(() => _priceNegotiable = v),
+          title: const Text(
+            'Price is negotiable',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Shippers can send you a counter-offer.',
+            style: TextStyle(fontSize: 12),
+          ),
+        ),
       ],
     );
   }
@@ -794,7 +883,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   valueColor: AlwaysStoppedAnimation(Colors.white),
                 ),
               )
-            : const Row(
+            : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -804,7 +893,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Publish Truck Availability',
+                    _isEdit ? 'Save Changes' : 'Publish Truck Availability',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -1108,6 +1197,17 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
       return;
     }
 
+    if (_availableTo != null && _availableTo!.isBefore(DateUtils.dateOnly(_availableFrom!))) {
+      Get.snackbar(
+        'Check Dates',
+        'Available-to date cannot be before the available-from date.',
+        backgroundColor: Colors.amber.shade700,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     try {
@@ -1157,15 +1257,19 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             : null,
         pricePerKm: double.tryParse(_ratePerKmCtrl.text.trim()),
         minimumPrice: double.tryParse(_minPriceCtrl.text.trim()),
+        fixedFreight: double.tryParse(_fixedFreightCtrl.text.trim()),
+        priceNegotiable: _priceNegotiable,
       );
 
-      final success = await _service.createTruckPost(truck);
+      final success = _isEdit
+          ? await _service.updateTruckPost(widget.existing!.listingId!, truck)
+          : await _service.createTruckPost(truck);
 
       if (success) {
         Get.back(result: true);
         Get.snackbar(
           'Success',
-          'Your truck has been posted to the marketplace!',
+          _isEdit ? 'Your truck post has been updated.' : 'Your truck has been posted to the marketplace!',
           backgroundColor: const Color(0xFF059669),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -1174,7 +1278,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
       } else {
         Get.snackbar(
           'Error',
-          'Could not post truck. Please check details and try again.',
+          _service.lastError ?? 'Could not post truck. Please check details and try again.',
           backgroundColor: Colors.red.shade700,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -1184,7 +1288,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     } catch (e) {
       Get.snackbar(
         'Error',
-        'An error occurred: $e',
+        'Could not post truck. Please try again.',
         backgroundColor: Colors.red.shade700,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

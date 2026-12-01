@@ -30,6 +30,10 @@ class TruckPostModel {
   final String? truckStatus;
   final double? pricePerKm;
   final double? minimumPrice;
+
+  /// Lump-sum price for the whole route (instead of, or as well as, a per-km rate).
+  final double? fixedFreight;
+  final bool priceNegotiable;
   final String? companyName;
   final String? vehicleNumber;
   final String? vehicleType;
@@ -48,6 +52,9 @@ class TruckPostModel {
   final double? distanceFromCorridorKm;
   final String? distanceType;
   final String? createdAt;
+
+  /// True when this post belongs to my company (backend `ownListing`).
+  final bool isOwn;
 
   TruckPostModel({
     this.id,
@@ -79,6 +86,8 @@ class TruckPostModel {
     this.truckStatus = 'EMPTY_STANDING',
     this.pricePerKm,
     this.minimumPrice,
+    this.fixedFreight,
+    this.priceNegotiable = true,
     this.companyName,
     this.vehicleNumber,
     this.vehicleType,
@@ -97,6 +106,7 @@ class TruckPostModel {
     this.distanceFromCorridorKm,
     this.distanceType,
     this.createdAt,
+    this.isOwn = false,
   });
 
   factory TruckPostModel.fromJson(Map<String, dynamic> json) {
@@ -130,6 +140,8 @@ class TruckPostModel {
       truckStatus: json['truckStatus']?.toString(),
       pricePerKm: (json['pricePerKm'] as num?)?.toDouble(),
       minimumPrice: (json['minimumPrice'] as num?)?.toDouble(),
+      fixedFreight: (json['fixedFreight'] as num?)?.toDouble(),
+      priceNegotiable: json['priceNegotiable'] != false,
       companyName: json['companyName']?.toString(),
       vehicleNumber: json['vehicleNumber']?.toString(),
       vehicleType: json['vehicleType']?.toString(),
@@ -150,7 +162,17 @@ class TruckPostModel {
           ?.toDouble(),
       distanceType: json['distanceType']?.toString(),
       createdAt: json['createdAt']?.toString(),
+      isOwn: json['ownListing'] == true,
     );
+  }
+
+  /// Total capacity sent to the API: the vehicle's passing capacity, never below what is offered.
+  double? get _totalCapacityForSubmit {
+    final passing = passingCapacityTons;
+    final available = availableCapacity;
+    if (passing == null) return available;
+    if (available == null) return passing;
+    return passing >= available ? passing : available;
   }
 
   Map<String, dynamic> toJson() {
@@ -177,12 +199,16 @@ class TruckPostModel {
       if (routeToLat != null) 'routeToLat': routeToLat,
       if (routeToLng != null) 'routeToLng': routeToLng,
       if (returnRoute != null) 'returnRoute': returnRoute,
-      'totalCapacity': passingCapacityTons ?? availableCapacity ?? 10.0,
-      'availableCapacity': availableCapacity ?? 10.0,
+      // No silent defaults: the form requires capacity, the backend validates it.
+      if (_totalCapacityForSubmit != null)
+        'totalCapacity': _totalCapacityForSubmit,
+      if (availableCapacity != null) 'availableCapacity': availableCapacity,
       'capacityUnit': capacityUnit.name,
       'truckStatus': truckStatus ?? 'EMPTY_STANDING',
       if (pricePerKm != null) 'pricePerKm': pricePerKm,
       if (minimumPrice != null) 'minimumPrice': minimumPrice,
+      if (fixedFreight != null) 'fixedFreight': fixedFreight,
+      'priceNegotiable': priceNegotiable,
     };
   }
 }

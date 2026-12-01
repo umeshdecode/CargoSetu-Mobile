@@ -10,6 +10,26 @@ class ChatConversationModel {
   final String? status;
   final String? lastMessageAt;
 
+  /// Names of both companies, and the one I'm talking to.
+  final String? participant1Name;
+  final String? participant2Name;
+  final int? otherPartyCompanyId;
+
+  /// What the chat is about, e.g. "Load LD-20261121-7KQ2XM" and "Ahmedabad → Mumbai".
+  final String? contextTitle;
+  final String? contextRoute;
+  final String? listingType;
+  final String? lastMessage;
+  final int unreadCount;
+
+  /// Best available name for the other company.
+  String get displayName {
+    for (final n in [otherPartyName, participant2Name, participant1Name]) {
+      if (n != null && n.trim().isNotEmpty) return n.trim();
+    }
+    return 'Marketplace partner';
+  }
+
   ChatConversationModel({
     this.id,
     this.listingId,
@@ -21,6 +41,14 @@ class ChatConversationModel {
     this.otherPartyName,
     this.status,
     this.lastMessageAt,
+    this.participant1Name,
+    this.participant2Name,
+    this.otherPartyCompanyId,
+    this.contextTitle,
+    this.contextRoute,
+    this.listingType,
+    this.lastMessage,
+    this.unreadCount = 0,
   });
 
   factory ChatConversationModel.fromJson(Map<String, dynamic> json) {
@@ -35,6 +63,14 @@ class ChatConversationModel {
       otherPartyName: json['otherPartyName']?.toString(),
       status: json['status']?.toString(),
       lastMessageAt: json['lastMessageAt']?.toString(),
+      participant1Name: json['participant1Name']?.toString(),
+      participant2Name: json['participant2Name']?.toString(),
+      otherPartyCompanyId: (json['otherPartyCompanyId'] as num?)?.toInt(),
+      contextTitle: json['contextTitle']?.toString(),
+      contextRoute: json['contextRoute']?.toString(),
+      listingType: json['listingType']?.toString(),
+      lastMessage: json['lastMessage']?.toString(),
+      unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
     );
   }
 }

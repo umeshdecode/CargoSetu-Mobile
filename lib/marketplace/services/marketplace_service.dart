@@ -1,9 +1,10 @@
 import 'dart:developer';
+import 'package:dio/dio.dart' show Response;
 import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/util/constant.dart';
 import 'package:cargo_setu/util/url_const.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Response;
 import 'package:get_storage/get_storage.dart';
 import '../models/load_post_model.dart';
 import '../models/truck_post_model.dart';
@@ -20,6 +21,39 @@ class MarketplaceService {
   late final ApiRequest _api = _injectedApi ?? ApiRequest();
 
   MarketplaceService({ApiRequest? api}) : _injectedApi = api;
+
+  /// User-facing message from the most recent failed call (backend `responseMessege`
+  /// when available). Cleared by every successful call.
+  String? lastError;
+
+  /// Message the backend returned with the most recent successful call, if any.
+  String? lastMessage;
+
+  /// A call succeeded only if the HTTP status is 2xx AND the body's `responseCode`
+  /// (when present) is 2xx. Older endpoints reported failures inside a 200 body.
+  bool _isOk(Response response) {
+    final status = response.statusCode ?? 0;
+    final body = response.data;
+    final bodyCode = body is Map ? (body['responseCode'] as num?)?.toInt() : null;
+    final ok = status >= 200 && status < 300 &&
+        (bodyCode == null || (bodyCode >= 200 && bodyCode < 300));
+    lastError = ok ? null : (_messageFromBody(body) ?? 'Request failed ($status)');
+    lastMessage = ok ? _messageFromBody(body) : null;
+    return ok;
+  }
+
+  static String? _messageFromBody(dynamic body) {
+    if (body is Map) {
+      final msg = body['responseMessege'] ?? body['responseMessage'] ?? body['message'];
+      if (msg != null && msg.toString().trim().isNotEmpty) return msg.toString().trim();
+    }
+    return null;
+  }
+
+  void _recordError(Object e, String operation) {
+    lastError = ApiRequest.formatErrorMessage(e);
+    log('❌ $operation error: $e');
+  }
 
   int? _resolveCurrentStaffId(int? explicitStaffId) {
     if (explicitStaffId != null && explicitStaffId > 0) return explicitStaffId;
@@ -86,7 +120,7 @@ class MarketplaceService {
         queryParams: query.isNotEmpty ? query : null,
       );
 
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -100,7 +134,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ searchLoads error: $e');
+      _recordError(e, 'searchLoads');
       return [];
     }
   }
@@ -123,7 +157,7 @@ class MarketplaceService {
         queryParams: query.isNotEmpty ? query : null,
       );
 
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -137,7 +171,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getMyLoads error: $e');
+      _recordError(e, 'getMyLoads');
       return [];
     }
   }
@@ -145,7 +179,7 @@ class MarketplaceService {
   Future<LoadPostModel?> getLoadDetails(int id) async {
     try {
       final response = await _api.get(url: Urls.marketplaceLoadById(id));
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic>) {
@@ -154,7 +188,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ getLoadDetails error: $e');
+      _recordError(e, 'getLoadDetails');
       return null;
     }
   }
@@ -165,9 +199,9 @@ class MarketplaceService {
         url: Urls.marketplaceLoads,
         data: model.toJson(),
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ createLoadPost error: $e');
+      _recordError(e, 'createLoadPost');
       return false;
     }
   }
@@ -175,9 +209,9 @@ class MarketplaceService {
   Future<bool> publishLoad(int id) async {
     try {
       final response = await _api.post(url: Urls.marketplaceLoadPublish(id));
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ publishLoad error: $e');
+      _recordError(e, 'publishLoad');
       return false;
     }
   }
@@ -185,9 +219,9 @@ class MarketplaceService {
   Future<bool> closeLoad(int id) async {
     try {
       final response = await _api.post(url: Urls.marketplaceLoadClose(id));
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ closeLoad error: $e');
+      _recordError(e, 'closeLoad');
       return false;
     }
   }
@@ -255,7 +289,7 @@ class MarketplaceService {
         queryParams: query.isNotEmpty ? query : null,
       );
 
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -269,7 +303,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ searchTrucks error: $e');
+      _recordError(e, 'searchTrucks');
       return [];
     }
   }
@@ -292,7 +326,7 @@ class MarketplaceService {
         queryParams: query.isNotEmpty ? query : null,
       );
 
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -306,7 +340,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getMyTrucks error: $e');
+      _recordError(e, 'getMyTrucks');
       return [];
     }
   }
@@ -314,7 +348,7 @@ class MarketplaceService {
   Future<TruckPostModel?> getTruckDetails(int id) async {
     try {
       final response = await _api.get(url: Urls.marketplaceTruckById(id));
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic>) {
@@ -323,7 +357,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ getTruckDetails error: $e');
+      _recordError(e, 'getTruckDetails');
       return null;
     }
   }
@@ -334,9 +368,9 @@ class MarketplaceService {
         url: Urls.marketplaceTrucks,
         data: model.toJson(),
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ createTruckPost error: $e');
+      _recordError(e, 'createTruckPost');
       return false;
     }
   }
@@ -344,9 +378,9 @@ class MarketplaceService {
   Future<bool> publishTruck(int id) async {
     try {
       final response = await _api.post(url: Urls.marketplaceTruckPublish(id));
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ publishTruck error: $e');
+      _recordError(e, 'publishTruck');
       return false;
     }
   }
@@ -354,9 +388,9 @@ class MarketplaceService {
   Future<bool> closeTruck(int id) async {
     try {
       final response = await _api.post(url: Urls.marketplaceTruckClose(id));
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ closeTruck error: $e');
+      _recordError(e, 'closeTruck');
       return false;
     }
   }
@@ -366,7 +400,7 @@ class MarketplaceService {
   Future<List<MarketplaceOfferModel>> getMyOffers() async {
     try {
       final response = await _api.get(url: Urls.marketplaceMyOffers);
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -380,7 +414,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getMyOffers error: $e');
+      _recordError(e, 'getMyOffers');
       return [];
     }
   }
@@ -390,7 +424,7 @@ class MarketplaceService {
       final response = await _api.get(
         url: Urls.marketplaceOffersForListing(listingId),
       );
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -404,7 +438,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getOffersForListing error: $e');
+      _recordError(e, 'getOffersForListing');
       return [];
     }
   }
@@ -420,9 +454,9 @@ class MarketplaceService {
         url: Urls.marketplaceOffersForListing(listingId),
         data: offer.toJson(),
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ submitOffer error: $e');
+      _recordError(e, 'submitOffer');
       return false;
     }
   }
@@ -432,9 +466,9 @@ class MarketplaceService {
       final response = await _api.post(
         url: Urls.marketplaceOfferAccept(offerId),
       );
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ acceptOffer error: $e');
+      _recordError(e, 'acceptOffer');
       return false;
     }
   }
@@ -444,9 +478,9 @@ class MarketplaceService {
       final response = await _api.post(
         url: Urls.marketplaceOfferReject(offerId),
       );
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ rejectOffer error: $e');
+      _recordError(e, 'rejectOffer');
       return false;
     }
   }
@@ -473,9 +507,9 @@ class MarketplaceService {
         url: Urls.marketplaceOfferCounter(offerId),
         data: payload,
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ counterOffer error: $e');
+      _recordError(e, 'counterOffer');
       return false;
     }
   }
@@ -496,7 +530,7 @@ class MarketplaceService {
         queryParams: query.isNotEmpty ? query : null,
       );
 
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -510,7 +544,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getMyBookings error: $e');
+      _recordError(e, 'getMyBookings');
       return [];
     }
   }
@@ -520,7 +554,7 @@ class MarketplaceService {
       final response = await _api.get(
         url: Urls.marketplaceBookingById(bookingId),
       );
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic>) {
@@ -529,7 +563,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ getBookingDetails error: $e');
+      _recordError(e, 'getBookingDetails');
       return null;
     }
   }
@@ -540,9 +574,9 @@ class MarketplaceService {
           ? Urls.marketplaceBookListing(booking.listingId!)
           : Urls.marketplaceBookings;
       final response = await _api.post(url: url, data: booking.toJson());
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ createBooking error: $e');
+      _recordError(e, 'createBooking');
       return false;
     }
   }
@@ -553,15 +587,15 @@ class MarketplaceService {
     int? driverId,
   }) async {
     try {
-      final query = <String, dynamic>{
+      final body = <String, dynamic>{
         if (vehicleId != null) 'vehicleId': vehicleId,
         if (driverId != null) 'driverId': driverId,
       };
       final response = await _api.post(
         url: Urls.marketplaceBookingAccept(bookingId),
-        queryParams: query.isNotEmpty ? query : null,
+        data: body.isNotEmpty ? body : null,
       );
-      if (response.statusCode == 200) {
+      if (_isOk(response)) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic> && data.containsKey('id')) {
@@ -575,7 +609,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ acceptBooking error: $e');
+      _recordError(e, 'acceptBooking');
       return null;
     }
   }
@@ -592,7 +626,7 @@ class MarketplaceService {
             'reason': reason.trim(),
         },
       );
-      if (response.statusCode == 200) {
+      if (_isOk(response)) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic> && data.containsKey('id')) {
@@ -607,7 +641,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ rejectBooking error: $e');
+      _recordError(e, 'rejectBooking');
       return null;
     }
   }
@@ -623,14 +657,15 @@ class MarketplaceService {
       final response = await _api.post(
         url: Urls.marketplaceBookingCounter(bookingId),
         data: {
-          'counterFreight': counterFreight,
+          // Backend field is `proposedFreight` (it also accepts `counterFreight` as an alias).
+          'proposedFreight': counterFreight,
           if (paymentTerms != null) 'paymentTerms': paymentTerms.name,
           if (advancePercentage != null) 'advancePercentage': advancePercentage,
           if (remarks != null && remarks.trim().isNotEmpty)
             'remarks': remarks.trim(),
         },
       );
-      if (response.statusCode == 200) {
+      if (_isOk(response)) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic> && data.containsKey('id')) {
@@ -646,7 +681,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ counterBooking error: $e');
+      _recordError(e, 'counterBooking');
       return null;
     }
   }
@@ -661,9 +696,9 @@ class MarketplaceService {
         url: Urls.marketplaceBookingCancel(bookingId),
         data: {'reasonCode': reasonCode, 'reasonText': reasonText},
       );
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ cancelBooking error: $e');
+      _recordError(e, 'cancelBooking');
       return false;
     }
   }
@@ -673,7 +708,7 @@ class MarketplaceService {
   Future<MarketplaceTripModel?> getTrip(int tripId) async {
     try {
       final response = await _api.get(url: Urls.marketplaceTripById(tripId));
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic>) {
@@ -682,7 +717,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ getTrip error: $e');
+      _recordError(e, 'getTrip');
       return null;
     }
   }
@@ -690,7 +725,7 @@ class MarketplaceService {
   Future<List<MarketplaceTripModel>> getActiveTrips() async {
     try {
       final response = await _api.get(url: Urls.marketplaceActiveTrips);
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -704,7 +739,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getActiveTrips error: $e');
+      _recordError(e, 'getActiveTrips');
       return [];
     }
   }
@@ -714,7 +749,7 @@ class MarketplaceService {
       final response = await _api.get(
         url: Urls.marketplaceTripTimeline(tripId),
       );
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -728,7 +763,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getTripTimeline error: $e');
+      _recordError(e, 'getTripTimeline');
       return [];
     }
   }
@@ -739,9 +774,9 @@ class MarketplaceService {
         url: Urls.marketplaceTripEvents(tripId),
         data: event.toJson(),
       );
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ addTripEvent error: $e');
+      _recordError(e, 'addTripEvent');
       return false;
     }
   }
@@ -757,9 +792,9 @@ class MarketplaceService {
         url: Urls.marketplaceTripLocation(tripId),
         data: {'lat': lat, 'lng': lng, 'source': ?source},
       );
-      return response.statusCode == 200;
+      return _isOk(response);
     } catch (e) {
-      log('❌ updateLocation error: $e');
+      _recordError(e, 'updateLocation');
       return false;
     }
   }
@@ -769,7 +804,7 @@ class MarketplaceService {
   Future<WalletStatementModel?> getWalletStatement() async {
     try {
       final response = await _api.get(url: Urls.marketplaceWalletStatement);
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
         if (data is Map<String, dynamic>) {
@@ -778,7 +813,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ getWalletStatement error: $e');
+      _recordError(e, 'getWalletStatement');
       return null;
     }
   }
@@ -788,7 +823,7 @@ class MarketplaceService {
   Future<List<ChatConversationModel>> getConversations() async {
     try {
       final response = await _api.get(url: Urls.marketplaceConversations);
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -802,7 +837,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getConversations error: $e');
+      _recordError(e, 'getConversations');
       return [];
     }
   }
@@ -816,7 +851,7 @@ class MarketplaceService {
       final response = await _api.get(
         url: Urls.marketplaceMessages(conversationId),
       );
-      if (response.statusCode == 200 && response.data != null) {
+      if (_isOk(response) && response.data != null) {
         final body = response.data;
         dynamic rawList = body is Map
             ? (body['dataList'] ?? body['data'])
@@ -830,7 +865,7 @@ class MarketplaceService {
       }
       return [];
     } catch (e) {
-      log('❌ getMessages error: $e');
+      _recordError(e, 'getMessages');
       return [];
     }
   }
@@ -855,7 +890,7 @@ class MarketplaceService {
             'initialMessage': initialMessage.trim(),
         },
       );
-      if ((response.statusCode == 200 || response.statusCode == 201) &&
+      if (_isOk(response) &&
           response.data != null) {
         final body = response.data;
         final data = body is Map ? (body['data'] ?? body) : body;
@@ -865,7 +900,7 @@ class MarketplaceService {
       }
       return null;
     } catch (e) {
-      log('❌ startConversation error: $e');
+      _recordError(e, 'startConversation');
       return null;
     }
   }
@@ -876,9 +911,9 @@ class MarketplaceService {
         url: Urls.marketplaceMessages(conversationId),
         data: {'message': message, 'messageType': 'TEXT'},
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ sendMessage error: $e');
+      _recordError(e, 'sendMessage');
       return false;
     }
   }
@@ -888,9 +923,9 @@ class MarketplaceService {
       final response = await _api.post(
         url: Urls.marketplaceConversationRead(conversationId),
       );
-      return response.statusCode == 200 || response.statusCode == 204;
+      return _isOk(response);
     } catch (e) {
-      log('❌ markMessagesAsRead error: $e');
+      _recordError(e, 'markMessagesAsRead');
       return false;
     }
   }
@@ -903,9 +938,9 @@ class MarketplaceService {
         url: Urls.marketplaceDisputes,
         data: dispute.toJson(),
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ raiseDispute error: $e');
+      _recordError(e, 'raiseDispute');
       return false;
     }
   }
@@ -916,10 +951,334 @@ class MarketplaceService {
         url: Urls.marketplaceRatings,
         data: rating.toJson(),
       );
-      return response.statusCode == 200 || response.statusCode == 201;
+      return _isOk(response);
     } catch (e) {
-      log('❌ submitRating error: $e');
+      _recordError(e, 'submitRating');
       return false;
     }
+  }
+
+  // ─── PAGED FEEDS (throw on failure so the UI can show an error state) ──────
+
+  MarketplacePage<T> _parsePage<T>(
+    Response response,
+    T Function(Map<String, dynamic>) fromJson,
+    int requestedPage,
+    int requestedSize,
+  ) {
+    if (!_isOk(response)) {
+      throw MarketplaceException(lastError ?? 'Could not load listings');
+    }
+    final body = response.data;
+    final raw = body is Map ? (body['dataList'] ?? body['data']) : body;
+    final items = raw is List
+        ? raw.whereType<Map<String, dynamic>>().map(fromJson).toList()
+        : <T>[];
+    final totalPages = body is Map ? (body['totalPages'] as num?)?.toInt() : null;
+    final currentPage =
+        body is Map ? (body['currentPageNumber'] as num?)?.toInt() ?? requestedPage : requestedPage;
+    final hasMore = totalPages != null
+        ? currentPage + 1 < totalPages
+        : items.length >= requestedSize;
+    return MarketplacePage<T>(items: items, page: currentPage, hasMore: hasMore);
+  }
+
+  Future<MarketplacePage<LoadPostModel>> searchLoadsPage({
+    String? originCity,
+    String? destinationCity,
+    double? originLat,
+    double? originLng,
+    double? radiusKm,
+    String? cargoType,
+    String? sortBy,
+    String? sortDir,
+    int page = 0,
+    int size = 20,
+  }) async {
+    final query = <String, dynamic>{
+      'page': page,
+      'size': size,
+      if (originCity != null && originCity.trim().isNotEmpty) 'originCity': originCity.trim(),
+      if (destinationCity != null && destinationCity.trim().isNotEmpty)
+        'destinationCity': destinationCity.trim(),
+      if (originLat != null && originLng != null) ...{
+        'originLat': originLat,
+        'originLng': originLng,
+        'radiusKm': radiusKm ?? 200.0,
+      },
+      if (cargoType != null && cargoType.isNotEmpty) 'cargoType': cargoType,
+      if (sortBy != null) 'sortBy': sortBy,
+      if (sortDir != null) 'sortDir': sortDir,
+    };
+    try {
+      final response = await _api.get(url: Urls.marketplaceLoads, queryParams: query);
+      return _parsePage(response, LoadPostModel.fromJson, page, size);
+    } on MarketplaceException {
+      rethrow;
+    } catch (e) {
+      _recordError(e, 'searchLoadsPage');
+      throw MarketplaceException(lastError ?? 'Could not load loads');
+    }
+  }
+
+  Future<MarketplacePage<TruckPostModel>> searchTrucksPage({
+    String? currentCity,
+    String? routeTo,
+    double? originLat,
+    double? originLng,
+    double? destinationLat,
+    double? destinationLng,
+    double? radiusKm,
+    String? sortBy,
+    String? sortDir,
+    int page = 0,
+    int size = 20,
+  }) async {
+    final hasRoute = (currentCity?.trim().isNotEmpty ?? false) ||
+        (routeTo?.trim().isNotEmpty ?? false) ||
+        originLat != null ||
+        destinationLat != null;
+    final query = <String, dynamic>{
+      'page': page,
+      'size': size,
+      if (currentCity != null && currentCity.trim().isNotEmpty) 'currentCity': currentCity.trim(),
+      if (routeTo != null && routeTo.trim().isNotEmpty) 'routeTo': routeTo.trim(),
+      if (originLat != null) 'originLat': originLat,
+      if (originLng != null) 'originLng': originLng,
+      if (destinationLat != null) 'destinationLat': destinationLat,
+      if (destinationLng != null) 'destinationLng': destinationLng,
+      if (hasRoute) 'radiusKm': radiusKm ?? 200.0,
+      if (sortBy != null) 'sortBy': sortBy,
+      if (sortDir != null) 'sortDir': sortDir,
+    };
+    try {
+      final response = await _api.get(url: Urls.marketplaceTrucks, queryParams: query);
+      return _parsePage(response, TruckPostModel.fromJson, page, size);
+    } on MarketplaceException {
+      rethrow;
+    } catch (e) {
+      _recordError(e, 'searchTrucksPage');
+      throw MarketplaceException(lastError ?? 'Could not load trucks');
+    }
+  }
+
+  // ─── NEGOTIATION ───────────────────────────────────────────
+
+  /// Every offer received on my own listings, in one request.
+  Future<List<MarketplaceOfferModel>> getIncomingOffers() async {
+    try {
+      final response = await _api.get(url: Urls.marketplaceIncomingOffers);
+      if (_isOk(response) && response.data != null) {
+        final body = response.data;
+        final raw = body is Map ? (body['dataList'] ?? body['data']) : body;
+        if (raw is List) {
+          return raw
+              .whereType<Map<String, dynamic>>()
+              .map(MarketplaceOfferModel.fromJson)
+              .toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      _recordError(e, 'getIncomingOffers');
+      return [];
+    }
+  }
+
+  /// Full negotiation history (bid + counters), oldest first.
+  Future<List<MarketplaceOfferModel>> getOfferThread(int offerId) async {
+    try {
+      final response = await _api.get(url: Urls.marketplaceOfferThread(offerId));
+      if (_isOk(response) && response.data != null) {
+        final body = response.data;
+        final raw = body is Map ? (body['dataList'] ?? body['data']) : body;
+        if (raw is List) {
+          return raw
+              .whereType<Map<String, dynamic>>()
+              .map(MarketplaceOfferModel.fromJson)
+              .toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      _recordError(e, 'getOfferThread');
+      return [];
+    }
+  }
+
+  /// Accepts an offer. Returns the booking id the backend created, or null on failure.
+  Future<int?> acceptOfferForBooking(int offerId) async {
+    try {
+      final response = await _api.post(url: Urls.marketplaceOfferAccept(offerId));
+      if (!_isOk(response)) return null;
+      final body = response.data;
+      final data = body is Map ? body['data'] : null;
+      return data is Map ? (data['bookingId'] as num?)?.toInt() ?? -1 : -1;
+    } catch (e) {
+      _recordError(e, 'acceptOfferForBooking');
+      return null;
+    }
+  }
+
+  /// Transporter assigns their vehicle and driver to a booking (this also starts the trip).
+  Future<MarketplaceBookingModel?> assignVehicleDriver(
+    int bookingId, {
+    required int vehicleId,
+    required int driverId,
+  }) async {
+    try {
+      final response = await _api.post(
+        url: Urls.marketplaceBookingAssign(bookingId),
+        data: {'vehicleId': vehicleId, 'driverId': driverId},
+      );
+      if (!_isOk(response)) return null;
+      final body = response.data;
+      final data = body is Map ? body['data'] : null;
+      return data is Map<String, dynamic> ? MarketplaceBookingModel.fromJson(data) : null;
+    } catch (e) {
+      _recordError(e, 'assignVehicleDriver');
+      return null;
+    }
+  }
+
+  /// Updates my load post (keyed by its listing id).
+  Future<bool> updateLoadPost(int listingId, LoadPostModel load) async {
+    try {
+      final response = await _api.put(url: Urls.marketplaceLoadById(listingId), data: load.toJson());
+      return _isOk(response);
+    } catch (e) {
+      _recordError(e, 'updateLoadPost');
+      return false;
+    }
+  }
+
+  /// Updates my truck availability post (keyed by its listing id).
+  Future<bool> updateTruckPost(int listingId, TruckPostModel truck) async {
+    try {
+      final response = await _api.put(url: Urls.marketplaceTruckById(listingId), data: truck.toJson());
+      return _isOk(response);
+    } catch (e) {
+      _recordError(e, 'updateTruckPost');
+      return false;
+    }
+  }
+
+  // ─── LISTING LIFECYCLE ─────────────────────────────────────
+
+  /// Re-publishes an expired listing (or extends an active one) for another 72 hours.
+  Future<bool> renewListing(int listingId, {required bool isLoad}) async {
+    try {
+      final response = await _api.post(
+        url: isLoad ? Urls.marketplaceLoadRenew(listingId) : Urls.marketplaceTruckRenew(listingId),
+      );
+      return _isOk(response);
+    } catch (e) {
+      _recordError(e, 'renewListing');
+      return false;
+    }
+  }
+
+  // ─── SAVED SEARCHES / ALERTS ───────────────────────────────
+
+  Future<List<SavedSearchModel>> getSavedSearches() async {
+    try {
+      final response = await _api.get(url: Urls.marketplaceAlerts);
+      if (_isOk(response) && response.data != null) {
+        final body = response.data;
+        final raw = body is Map ? (body['dataList'] ?? body['data']) : body;
+        if (raw is List) {
+          return raw.whereType<Map<String, dynamic>>().map(SavedSearchModel.fromJson).toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      _recordError(e, 'getSavedSearches');
+      return [];
+    }
+  }
+
+  Future<bool> saveSearch(SavedSearchModel search) async {
+    try {
+      final response = await _api.post(url: Urls.marketplaceAlerts, data: search.toJson());
+      return _isOk(response);
+    } catch (e) {
+      _recordError(e, 'saveSearch');
+      return false;
+    }
+  }
+
+  Future<bool> deleteSavedSearch(int id) async {
+    try {
+      final response = await _api.delete(url: Urls.marketplaceAlertById(id));
+      return _isOk(response);
+    } catch (e) {
+      _recordError(e, 'deleteSavedSearch');
+      return false;
+    }
+  }
+}
+
+/// One page of a marketplace feed.
+class MarketplacePage<T> {
+  final List<T> items;
+  final int page;
+  final bool hasMore;
+
+  const MarketplacePage({required this.items, required this.page, required this.hasMore});
+}
+
+/// Thrown by the paged feed methods so callers can show the backend's message.
+class MarketplaceException implements Exception {
+  final String message;
+  MarketplaceException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// A saved marketplace search that also acts as a "notify me" alert.
+class SavedSearchModel {
+  final int? id;
+
+  /// LOAD = alert me about new loads; TRUCK = alert me about new trucks.
+  final String searchType;
+  final String? originCity;
+  final String? destinationCity;
+  final CargoType? cargoType;
+  final double? minCapacity;
+  final double? maxPrice;
+
+  const SavedSearchModel({
+    this.id,
+    required this.searchType,
+    this.originCity,
+    this.destinationCity,
+    this.cargoType,
+    this.minCapacity,
+    this.maxPrice,
+  });
+
+  factory SavedSearchModel.fromJson(Map<String, dynamic> json) => SavedSearchModel(
+        id: (json['id'] as num?)?.toInt(),
+        searchType: json['searchType']?.toString() ?? 'LOAD',
+        originCity: json['originCity']?.toString(),
+        destinationCity: json['destinationCity']?.toString(),
+        cargoType: json['cargoType'] != null ? CargoType.fromString(json['cargoType'].toString()) : null,
+        minCapacity: (json['minCapacity'] as num?)?.toDouble(),
+        maxPrice: (json['maxPrice'] as num?)?.toDouble(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'searchType': searchType,
+        if (originCity != null && originCity!.isNotEmpty) 'originCity': originCity,
+        if (destinationCity != null && destinationCity!.isNotEmpty) 'destinationCity': destinationCity,
+        if (cargoType != null) 'cargoType': cargoType!.name,
+        if (minCapacity != null) 'minCapacity': minCapacity,
+        if (maxPrice != null) 'maxPrice': maxPrice,
+      };
+
+  String get label {
+    final route = '${originCity ?? 'Anywhere'} → ${destinationCity ?? 'Anywhere'}';
+    return searchType == 'TRUCK' ? 'Trucks: $route' : 'Loads: $route';
   }
 }

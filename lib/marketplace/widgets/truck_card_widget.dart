@@ -82,6 +82,24 @@ class TruckCardWidget extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (truck.isOwn) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'YOUR POST',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF92400E),
+                                ),
+                              ),
+                            ),
+                          ],
                           if (truck.companyName != null &&
                               truck.companyName!.isNotEmpty) ...[
                             const SizedBox(width: 8),
@@ -286,6 +304,12 @@ class TruckCardWidget extends StatelessWidget {
                         Icons.currency_rupee,
                         '₹${truck.pricePerKm!.toStringAsFixed(0)} / km',
                       ),
+                    if (truck.fixedFreight != null && truck.fixedFreight! > 0)
+                      _specPill(
+                        Icons.sell_outlined,
+                        '₹${NumberFormat.decimalPattern('en_IN').format(truck.fixedFreight!.round())} trip'
+                        '${truck.priceNegotiable ? ' · Negotiable' : ''}',
+                      ),
                   ],
                 ),
 
@@ -317,6 +341,25 @@ class TruckCardWidget extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (truck.isOwn)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule, size: 14, color: Color(0xFF92400E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            truck.createdAt != null
+                                ? 'Posted ${_formatPosted(truck.createdAt!)}'
+                                : 'Posted by you',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
@@ -372,6 +415,16 @@ class TruckCardWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  /// "21 Nov, 2:30 PM" in the device's local time.
+  String _formatPosted(String isoDate) {
+    try {
+      return DateFormat('dd MMM, h:mm a').format(DateTime.parse(isoDate).toLocal());
+    } catch (_) {
+      return isoDate;
+    }
   }
 
   String _formatDate(String isoDate) {

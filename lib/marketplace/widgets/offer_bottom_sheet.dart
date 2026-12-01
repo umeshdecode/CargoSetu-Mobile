@@ -10,6 +10,8 @@ class OfferBottomSheet extends StatefulWidget {
   final String title;
   final String routeSubtitle;
   final double? targetPrice;
+  final PaymentTermType? initialTerms;
+  final int? initialAdvancePct;
   final Function(
     double amount,
     int advancePct,
@@ -23,6 +25,8 @@ class OfferBottomSheet extends StatefulWidget {
     required this.title,
     required this.routeSubtitle,
     this.targetPrice,
+    this.initialTerms,
+    this.initialAdvancePct,
     required this.onSubmit,
   });
 
@@ -31,6 +35,8 @@ class OfferBottomSheet extends StatefulWidget {
     required String title,
     required String routeSubtitle,
     double? targetPrice,
+    PaymentTermType? initialTerms,
+    int? initialAdvancePct,
     required Function(
       double amount,
       int advancePct,
@@ -47,6 +53,8 @@ class OfferBottomSheet extends StatefulWidget {
         title: title,
         routeSubtitle: routeSubtitle,
         targetPrice: targetPrice,
+        initialTerms: initialTerms,
+        initialAdvancePct: initialAdvancePct,
         onSubmit: onSubmit,
       ),
     );
@@ -60,6 +68,9 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _remarksController = TextEditingController();
   int _selectedAdvance = 50;
+
+  /// Sanity cap to catch typos (an extra zero or two) before they reach the other party.
+  static const double _maxOfferAmount = 10000000;
   PaymentTermType _selectedTerms = PaymentTermType.ADVANCE_PERCENT;
 
   @override
@@ -68,6 +79,9 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
     if (widget.targetPrice != null && widget.targetPrice! > 0) {
       _amountController.text = widget.targetPrice!.toStringAsFixed(0);
     }
+    // Counter-offers start from the terms already on the table instead of resetting them.
+    if (widget.initialTerms != null) _selectedTerms = widget.initialTerms!;
+    if (widget.initialAdvancePct != null) _selectedAdvance = widget.initialAdvancePct!;
   }
 
   @override
@@ -304,6 +318,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             TextField(
               controller: _remarksController,
               maxLines: 2,
+              maxLength: 500,
               decoration: InputDecoration(
                 hintText: 'e.g., Toll included, loading by shipper',
                 hintStyle: const TextStyle(
@@ -333,10 +348,12 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                 onPressed: () {
                   final amount =
                       double.tryParse(_amountController.text.trim()) ?? 0.0;
-                  if (amount <= 0) {
+                  if (amount <= 0 || amount > _maxOfferAmount) {
                     Get.snackbar(
                       'Invalid Amount',
-                      'Please enter a valid offer amount.',
+                      amount <= 0
+                          ? 'Please enter a valid offer amount.'
+                          : 'That amount looks too high. Please check the figure.',
                       snackPosition: SnackPosition.TOP,
                       backgroundColor: const Color(0xFFFEF2F2),
                       colorText: const Color(0xFFDC2626),

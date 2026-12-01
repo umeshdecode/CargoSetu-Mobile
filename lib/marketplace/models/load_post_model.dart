@@ -42,6 +42,9 @@ class LoadPostModel {
   final String? routeDistanceType;
   final String? createdAt;
 
+  /// True when this post belongs to my company (backend `ownListing`).
+  final bool isOwn;
+
   LoadPostModel({
     this.id,
     this.listingId,
@@ -83,6 +86,7 @@ class LoadPostModel {
     this.routeDistanceKm,
     this.routeDistanceType,
     this.createdAt,
+    this.isOwn = false,
   });
 
   factory LoadPostModel.fromJson(Map<String, dynamic> json) {
@@ -129,6 +133,7 @@ class LoadPostModel {
       routeDistanceKm: (json['routeDistanceKm'] as num?)?.toDouble(),
       routeDistanceType: json['routeDistanceType']?.toString(),
       createdAt: json['createdAt']?.toString(),
+      isOwn: json['ownListing'] == true,
     );
   }
 

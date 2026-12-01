@@ -37,6 +37,8 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
   List<ChatMessageModel> _messages = [];
   List<ChatConversationModel> _conversations = [];
   int? _activeConversationId;
+  /// Company name shown in the app bar while a conversation is open from the list.
+  String? _activeTitle;
 
   String? get _currentStaffName {
     if (widget.currentUserName != null &&
@@ -139,7 +141,10 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
           onPressed: () {
             if (_activeConversationId != null &&
                 widget.conversationId == null) {
-              setState(() => _activeConversationId = null);
+              setState(() {
+                _activeConversationId = null;
+                _activeTitle = null;
+              });
               _loadConversations();
             } else {
               Get.back();
@@ -147,7 +152,7 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
           },
         ),
         title: Text(
-          widget.title,
+          _activeConversationId != null && _activeTitle != null ? _activeTitle! : widget.title,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -214,47 +219,127 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final convo = _conversations[index];
+        final isLoad = convo.listingType == 'LOAD_POST';
+        final context2 = [
+          if (convo.contextTitle != null) convo.contextTitle!,
+          if (convo.contextRoute != null) convo.contextRoute!,
+        ].join(' · ');
+        final when = DateTime.tryParse(convo.lastMessageAt ?? '');
         return Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: convo.unreadCount > 0 ? const Color(0xFFBFDBFE) : const Color(0xFFE2E8F0),
+            ),
           ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
-            ),
-            leading: const CircleAvatar(
-              backgroundColor: Color(0xFFEFF6FF),
-              child: Icon(Icons.business, color: Color(0xFF2563EB), size: 20),
-            ),
-            title: Text(
-              convo.otherPartyName ?? 'Marketplace Counterpart',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
-              ),
-            ),
-            subtitle: convo.lastMessageAt != null
-                ? Text(
-                    DateFormat('dd MMM, hh:mm a').format(
-                      DateTime.tryParse(convo.lastMessageAt!) ?? DateTime.now(),
-                    ),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF64748B),
-                    ),
-                  )
-                : null,
-            trailing: const Icon(Icons.chevron_right, color: Color(0xFF94A3B8)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
             onTap: () {
               if (convo.id != null) {
-                setState(() => _activeConversationId = convo.id);
+                setState(() {
+                  _activeConversationId = convo.id;
+                  _activeTitle = convo.displayName;
+                });
                 _loadMessages(convo.id!);
               }
             },
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    backgroundColor: const Color(0xFFEFF6FF),
+                    child: Icon(
+                      convo.listingType == null
+                          ? Icons.business
+                          : (isLoad ? Icons.inventory_2_outlined : Icons.local_shipping_outlined),
+                      color: const Color(0xFF2563EB),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                convo.displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
+                            if (when != null)
+                              Text(
+                                DateFormat('dd MMM, h:mm a').format(when.toLocal()),
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              ),
+                          ],
+                        ),
+                        if (context2.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            context2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2563EB),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                convo.lastMessage?.trim().isNotEmpty == true
+                                    ? convo.lastMessage!.trim()
+                                    : 'No messages yet',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: const Color(0xFF475569),
+                                  fontWeight: convo.unreadCount > 0 ? FontWeight.w700 : FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            if (convo.unreadCount > 0)
+                              Container(
+                                margin: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2563EB),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${convo.unreadCount}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -357,7 +442,7 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
                       'hh:mm a',
                     ).format(DateTime.tryParse(msg.sentAt!) ?? DateTime.now()),
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       color: isMe ? Colors.white70 : const Color(0xFF94A3B8),
                     ),
                   ),

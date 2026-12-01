@@ -355,7 +355,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                   Text(
                     stages[stageIdx]['title'] as String,
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
                       color: isCurrent
                           ? AppColors.primary
