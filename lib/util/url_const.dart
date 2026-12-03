@@ -98,6 +98,21 @@ class Urls {
   static String catalogueModelById(int id) => "$catalogueModels/$id";
   static const String catalogueSearch = "$catalogueModels/search";
 
+  // ─── TRIP ────────────────────────────────────────────────
+  static const String trip = "$baseUrl/api/v2/cargosetu/trip";
+  static String tripById(int id) => "$trip/$id";
+  static const String tripStatusHistory =
+      "$baseUrl/api/v2/cargosetu/trip-status-history";
+  static const String tripDocument =
+      "$baseUrl/api/v2/cargosetu/trip-document";
+  static String tripDocumentsByTrip(int tripId) =>
+      "$tripDocument/by-trip/$tripId";
+
+  // ─── VEHICLE LOCATION (LIVE TRACKING) ───────────────────
+  static const String vehicleLocation = "$baseUrl/api/v2/cargosetu/vehicle/location";
+  static String vehicleLocationLatest(int vehicleId) =>
+      "$baseUrl/api/v2/cargosetu/vehicle/$vehicleId/location";
+
   // ─── MARKETPLACE ─────────────────────────────────────────
   static const String marketplace = "$baseUrl/api/v2/cargosetu/marketplace";
   static const String marketplaceLoads = "$marketplace/loads";
