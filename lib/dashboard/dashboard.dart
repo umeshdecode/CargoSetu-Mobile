@@ -4,6 +4,7 @@ import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/trip/screens/trip_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -89,7 +90,12 @@ class DashboardScreen extends StatelessWidget {
             _buildFleetCard(
               icon: Icons.route_outlined,
               label: 'Trip Tracking',
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TripListScreen()),
+                );
+              },
             ),
             const SizedBox(height: 10),
             _buildFleetCard(

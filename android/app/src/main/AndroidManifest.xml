@@ -4,12 +4,20 @@
     <!-- Required on Android 13+ (API 33+) to actually show notifications; firebase_messaging's
          requestPermission() triggers this system dialog, but the app must declare it too. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
     <application
         android:label="cargo_setu"
         android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Reused from the web app's env.js key as a starting point — Google Maps
+             Android keys are usually restricted by SHA-1 + package name, so this
+             will likely need its own Android-restricted key before release. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBJMMItJT9bMQlbJK8RnXhHi5rLrICje0s" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
