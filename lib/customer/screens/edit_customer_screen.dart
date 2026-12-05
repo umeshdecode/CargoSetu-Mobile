@@ -1,5 +1,6 @@
 import 'package:cargo_setu/customer/controllers/edit_customer_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
+import 'package:cargo_setu/customer/widgets/customer_profile_section.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,15 +57,22 @@ class EditCustomerScreen extends StatelessWidget {
                 children: [
                   _buildHeaderCard(ctrl),
                   const SizedBox(height: 14),
+                  CustomerTypeSelector(form: ctrl.profile),
+                  CustomerBusinessCard(form: ctrl.profile),
+                  const SizedBox(height: 16),
                   _buildPersonalDetailsCard(ctrl),
-                  const SizedBox(height: 16),
-                  _buildShiftingTabBar(ctrl),
-                  const SizedBox(height: 12),
-                  _buildShiftStatusBanner(ctrl),
-                  const SizedBox(height: 16),
-                  _buildShiftingDetailsCard(context, ctrl),
-                  const SizedBox(height: 16),
-                  _buildChargesCard(ctrl),
+                  CustomerBillingCard(form: ctrl.profile),
+                  CustomerAddressesCard(form: ctrl.profile),
+                  if (ctrl.profile.showShifting) ...[
+                    const SizedBox(height: 16),
+                    _buildShiftingTabBar(ctrl),
+                    const SizedBox(height: 12),
+                    _buildShiftStatusBanner(ctrl),
+                    const SizedBox(height: 16),
+                    _buildShiftingDetailsCard(context, ctrl),
+                    const SizedBox(height: 16),
+                    _buildChargesCard(ctrl),
+                  ],
                 ],
               ),
             ),
@@ -655,7 +663,9 @@ class EditCustomerScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          ShiftingAddressDetails(key: ObjectKey(ctrl.currentShifting), shifting: ctrl.currentShifting),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(

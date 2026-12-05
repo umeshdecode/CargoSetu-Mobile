@@ -1,6 +1,8 @@
 import 'dart:developer';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,6 +18,8 @@ class CustomerManagementController extends GetxController {
   // Search & Filter
   final RxString searchQuery = ''.obs;
   final RxString selectedFilter = 'All'.obs; // 'All', 'In Progress', 'Completed'
+  /// CUSTOMER_TYPE code to filter by on the server, or null for all types.
+  final RxnString selectedType = RxnString();
 
   final int _pageSize = 15;
   int _currentPage = 0;
@@ -24,6 +28,12 @@ class CustomerManagementController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    OptionController.to.load(const [OptionLists.customerType]);
+    fetchCustomers(refresh: true);
+  }
+
+  void selectType(String? code) {
+    selectedType.value = code;
     fetchCustomers(refresh: true);
   }
 
@@ -42,6 +52,9 @@ class CustomerManagementController extends GetxController {
 
       final searchable = [
         customer.fullName,
+        customer.customerCode ?? '',
+        customer.gstin,
+        customer.legalName,
         customer.mobileNo,
         customer.alternateMobileNo,
         customer.email,
@@ -72,6 +85,7 @@ class CustomerManagementController extends GetxController {
       final list = await _service.getCustomers(
         pageNumber: _currentPage,
         pageSize: _pageSize,
+        type: selectedType.value,
       );
 
       if (refresh) {

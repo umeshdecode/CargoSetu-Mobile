@@ -1,5 +1,6 @@
 import 'package:cargo_setu/customer/controllers/create_customer_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
+import 'package:cargo_setu/customer/widgets/customer_profile_section.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,15 +57,28 @@ class CreateCustomerScreen extends StatelessWidget {
               children: [
                 _buildRegistrationBanner(ctrl),
                 const SizedBox(height: 14),
+                CustomerTypeSelector(form: ctrl.profile),
+                CustomerBusinessCard(form: ctrl.profile),
+                const SizedBox(height: 16),
                 _buildPersonalDetailsCard(ctrl),
-                const SizedBox(height: 16),
-                _buildShiftingTabBar(ctrl),
-                const SizedBox(height: 12),
-                _buildShiftStatusBanner(ctrl),
-                const SizedBox(height: 16),
-                Obx(() => _buildShiftingDetailsCard(context, ctrl)),
-                const SizedBox(height: 16),
-                Obx(() => _buildChargesCard(ctrl)),
+                CustomerBillingCard(form: ctrl.profile),
+                CustomerAddressesCard(form: ctrl.profile),
+                // Shifting job: shown for packers & movers; optional when the company does both.
+                Obx(() => !ctrl.profile.showShifting
+                    ? const SizedBox.shrink()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 16),
+                          _buildShiftingTabBar(ctrl),
+                          const SizedBox(height: 12),
+                          _buildShiftStatusBanner(ctrl),
+                          const SizedBox(height: 16),
+                          Obx(() => _buildShiftingDetailsCard(context, ctrl)),
+                          const SizedBox(height: 16),
+                          Obx(() => _buildChargesCard(ctrl)),
+                        ],
+                      )),
               ],
             ),
           ),
@@ -386,13 +400,13 @@ class CreateCustomerScreen extends StatelessWidget {
                     child: const Icon(Icons.person, color: AppColors.secondary, size: 18),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Customer Personal Details',
+                  Obx(() => Text(
+                    ctrl.profile.isBusiness ? 'Contact Person' : 'Customer Personal Details',
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                    ),
+                    )),
                   ),
                 ],
               ),
@@ -414,7 +428,7 @@ class CreateCustomerScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: Obx(() => _buildValidatedInput(
-                      label: 'First Name *',
+                      label: ctrl.profile.isBusiness ? 'First Name' : 'First Name *',
                       controller: ctrl.firstNameCtrl,
                       errorText: ctrl.firstNameError.value,
                       hintText: 'Enter first name',
@@ -423,7 +437,7 @@ class CreateCustomerScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Obx(() => _buildValidatedInput(
-                      label: 'Last Name *',
+                      label: 'Last Name',
                       controller: ctrl.lastNameCtrl,
                       errorText: ctrl.lastNameError.value,
                       hintText: 'Enter last name',
@@ -756,7 +770,9 @@ class CreateCustomerScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          ShiftingAddressDetails(key: ObjectKey(ctrl.currentShifting), shifting: ctrl.currentShifting),
+          const SizedBox(height: 8),
 
           // Date pickers row
           Row(

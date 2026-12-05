@@ -1,7 +1,29 @@
 import 'dart:developer';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/network/api_request.dart';
+import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/util/url_const.dart';
+
+/// Outcome of a create/update: [ok] plus the server's message (e.g. a GSTIN error).
+class CustomerSaveResult {
+  final bool ok;
+  final String? message;
+  const CustomerSaveResult(this.ok, [this.message]);
+}
+
+/// Customers that already use a mobile number or GSTIN.
+class DuplicateCheck {
+  final List<Map<String, dynamic>> mobileMatches;
+  final List<Map<String, dynamic>> gstinMatches;
+  final bool blocked;
+  const DuplicateCheck({this.mobileMatches = const [], this.gstinMatches = const [], this.blocked = false});
+
+  static String nameOf(Map<String, dynamic> m) {
+    final code = m['customerCode']?.toString();
+    final name = m['displayName']?.toString() ?? '';
+    return code != null && code.isNotEmpty ? '$name ($code)' : name;
+  }
+}
 
 class CustomerService {
   final ApiRequest _api = ApiRequest();
@@ -10,6 +32,10 @@ class CustomerService {
   Future<List<CustomerModel>> getCustomers({
     int pageNumber = 0,
     int pageSize = 10,
+    String? type,
+    String? tag,
+    String? role,
+    String? query,
   }) async {
     try {
       final response = await _api.get(
@@ -17,6 +43,10 @@ class CustomerService {
         queryParams: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
+          if (type != null && type.isNotEmpty) 'type': type,
+          if (tag != null && tag.isNotEmpty) 'tag': tag,
+          if (role != null && role.isNotEmpty) 'role': role,
+          if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
         },
       );
 
@@ -64,47 +94,70 @@ class CustomerService {
     }
   }
 
-  /// Create a new customer
-  Future<bool> createCustomer(CustomerModel customer) async {
+  /// Create a new customer. A validation error from the server comes back as the result's message.
+  Future<CustomerSaveResult> createCustomer(CustomerModel customer) async {
     try {
       final response = await _api.post(
         url: '${Urls.baseUrl}/api/v2/cargosetu/customer',
         data: customer.toJson(),
       );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final body = response.data;
-        if (body is Map && body['responseCode'] != null) {
-          return body['responseCode'] == 200 || body['responseCode'] == 201;
-        }
-        return true;
-      }
-      return false;
+      return _saveResult(response.statusCode, response.data);
     } catch (e) {
-      log('❌ Create customer error: $e');
+      log('❌ createCustomer error: $e');
       rethrow;
     }
   }
 
-  /// Update an existing customer
-  Future<bool> updateCustomer(CustomerModel customer) async {
+  /// Update an existing customer. A validation error from the server comes back as the result's message.
+  Future<CustomerSaveResult> updateCustomer(CustomerModel customer) async {
     try {
       final response = await _api.put(
         url: '${Urls.baseUrl}/api/v2/cargosetu/customer',
         data: customer.toJson(),
       );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final body = response.data;
-        if (body is Map && body['responseCode'] != null) {
-          return body['responseCode'] == 200 || body['responseCode'] == 201;
-        }
-        return true;
-      }
-      return false;
+      return _saveResult(response.statusCode, response.data);
     } catch (e) {
-      log('❌ Update customer error: $e');
+      log('❌ updateCustomer error: $e');
       rethrow;
+    }
+  }
+
+  CustomerSaveResult _saveResult(int? statusCode, dynamic body) {
+    final message = body is Map ? body['responseMessege']?.toString() : null;
+    if (statusCode == 200 || statusCode == 201) {
+      if (body is Map && body['responseCode'] != null) {
+        final code = body['responseCode'];
+        return CustomerSaveResult(code == 200 || code == 201, message);
+      }
+      return CustomerSaveResult(true, message);
+    }
+    return CustomerSaveResult(false, message);
+  }
+
+  /// Customers of this company with the same mobile (warning) or GSTIN (blocks saving).
+  Future<DuplicateCheck> checkDuplicate({String? mobile, String? gstin, int? excludeCustomerId}) async {
+    try {
+      final response = await _api.get(
+        url: '${Urls.baseUrl}/api/v2/cargosetu/customer/check-duplicate',
+        queryParams: {
+          if (mobile != null && mobile.trim().isNotEmpty) 'mobile': mobile.trim(),
+          if (gstin != null && gstin.trim().isNotEmpty) 'gstin': gstin.trim().toUpperCase(),
+          if (excludeCustomerId != null) 'excludeCustomerId': excludeCustomerId,
+        },
+      );
+      final data = response.data is Map ? (response.data as Map)['data'] : null;
+      if (data is! Map) return const DuplicateCheck();
+      List<Map<String, dynamic>> maps(dynamic v) =>
+          v is List ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+      return DuplicateCheck(
+        mobileMatches: maps(data['mobileMatches']),
+        gstinMatches: maps(data['gstinMatches']),
+        blocked: data['blocked'] == true,
+      );
+    } catch (e) {
+      // The server still blocks a duplicate GSTIN on save, so a failed check is not fatal.
+      log('⚠️ Duplicate check failed: $e');
+      return const DuplicateCheck();
     }
   }
 
@@ -130,52 +183,9 @@ class CustomerService {
     }
   }
 
-  /// Fetch shifting types
+  /// Shifting type labels from the server option list SHIFTING_TYPE.
   Future<List<String>> getShiftingTypes() async {
-    try {
-      final response = await _api.get(
-        url: '${Urls.baseUrl}/api/v2/cargosetu/shifts/shifting-types',
-      );
-
-      if (response.statusCode == 200 && response.data != null) {
-        final body = response.data;
-        final list = body is Map ? (body['data'] ?? body['dataList'] ?? []) : body;
-        if (list is List) {
-          return list.map((e) => e.toString()).toList();
-        }
-      }
-      return const [
-        'House Shifting',
-        'Office Shifting',
-        'Factory Shifting',
-        'Mall Shifting',
-        'Shop Shifting',
-        'Warehouse Shifting',
-        'Goods Shifting',
-        'Govt. Related Shifting',
-        'Medical Item Shifting',
-        'Electronic Item Shift',
-        'Liquid Items Shift',
-        'Industrial Items Shift',
-        'Others',
-      ];
-    } catch (e) {
-      log('⚠️ Get shifting types fallback: $e');
-      return const [
-        'House Shifting',
-        'Office Shifting',
-        'Factory Shifting',
-        'Mall Shifting',
-        'Shop Shifting',
-        'Warehouse Shifting',
-        'Goods Shifting',
-        'Govt. Related Shifting',
-        'Medical Item Shifting',
-        'Electronic Item Shift',
-        'Liquid Items Shift',
-        'Industrial Items Shift',
-        'Others',
-      ];
-    }
+    await OptionController.to.load(const ['SHIFTING_TYPE']);
+    return OptionController.to.list('SHIFTING_TYPE').map((o) => o.label).toList();
   }
 }

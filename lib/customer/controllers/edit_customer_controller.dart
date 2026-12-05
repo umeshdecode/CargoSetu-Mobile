@@ -1,6 +1,8 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/customer/controllers/customer_duplicate_guard.dart';
+import 'package:cargo_setu/customer/controllers/customer_profile_form.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
@@ -14,7 +16,7 @@ class EditCustomerController extends GetxController {
   final isLoading = false.obs;
   final isSaving = false.obs;
 
-  // Shifting types observable (initialized with default 13 types, updated from API)
+  // Shifting type labels from the server option list SHIFTING_TYPE
   final shiftingTypesList = <String>[...ShiftingTypeHelper.defaultTypes].obs;
 
   // Personal details controllers
@@ -24,6 +26,9 @@ class EditCustomerController extends GetxController {
   late final TextEditingController altMobileCtrl;
   late final TextEditingController emailCtrl;
   late final TextEditingController workEmailCtrl;
+
+  /// Customer type, business details, billing, terms, roles, tags and branch addresses.
+  late final CustomerProfileForm profile;
 
   // Multiple shiftings list & active tab
   final shiftings = <CustomerShiftingItem>[].obs;
@@ -70,6 +75,8 @@ class EditCustomerController extends GetxController {
   void onInit() {
     super.onInit();
     _initFromCustomer(initialCustomer);
+    profile = CustomerProfileForm(initialCustomer);
+    profile.loadOptions();
     loadFullCustomerDetails();
     loadShiftingTypes();
   }
@@ -172,12 +179,13 @@ class EditCustomerController extends GetxController {
   }
 
   Future<void> updateCustomer() async {
-    if (firstNameCtrl.text.trim().isEmpty) {
+    if (!profile.isBusiness && firstNameCtrl.text.trim().isEmpty) {
       _showFastTopError('Please enter customer first name');
       return;
     }
-    if (lastNameCtrl.text.trim().isEmpty) {
-      _showFastTopError('Please enter customer last name');
+    final profileError = profile.validate(hasPersonName: firstNameCtrl.text.trim().isNotEmpty);
+    if (profileError != null) {
+      _showFastTopError(profileError);
       return;
     }
     if (mobileCtrl.text.trim().isEmpty) {
@@ -186,7 +194,7 @@ class EditCustomerController extends GetxController {
     }
 
     String? firstErrorMessage;
-    for (int i = 0; i < shiftings.length; i++) {
+    for (int i = 0; profile.showShifting && i < shiftings.length; i++) {
       final s = shiftings[i];
       s.fromCityError.value = '';
       s.toCityError.value = '';
@@ -217,7 +225,16 @@ class EditCustomerController extends GetxController {
 
     isSaving.value = true;
     try {
-      final shiftingModels = shiftings.map((s) => s.toShiftingModel()).toList();
+      final ok = await confirmNoDuplicateCustomer(
+        _service,
+        mobile: mobileCtrl.text.trim() != initialCustomer.mobileNo ? mobileCtrl.text.trim() : null,
+        gstin: profile.gstinCtrl.text.trim(),
+        excludeCustomerId: initialCustomer.customerId,
+      );
+      if (!ok) return;
+
+      final withShifting = profile.showShifting;
+      final shiftingModels = withShifting ? shiftings.map((s) => s.toShiftingModel()).toList() : <Shifting>[];
       final firstShift = shiftings.first;
 
       final updatedCustomer = CustomerModel(
@@ -239,13 +256,15 @@ class EditCustomerController extends GetxController {
         shiftReachedDate: firstShift.expectedDeliveryDate.value,
         shiftings: shiftingModels,
       );
+      updatedCustomer.customerCode = initialCustomer.customerCode;
+      profile.applyTo(updatedCustomer);
 
-      final success = await _service.updateCustomer(updatedCustomer);
-      if (success) {
+      final result = await _service.updateCustomer(updatedCustomer);
+      if (result.ok) {
         Get.back(result: true);
         AppSnackbar.success('Customer updated successfully!');
       } else {
-        _showFastTopError('Failed to update customer');
+        _showFastTopError(result.message ?? 'Failed to update customer');
       }
     } catch (e) {
       _showFastTopError(e.toString());
@@ -262,6 +281,7 @@ class EditCustomerController extends GetxController {
     altMobileCtrl.dispose();
     emailCtrl.dispose();
     workEmailCtrl.dispose();
+    profile.dispose();
     for (var s in shiftings) {
       s.dispose();
     }

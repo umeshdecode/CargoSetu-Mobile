@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/options/option_controller.dart';
 
 class ExtraCharge {
   int? extraChargesId;
@@ -141,6 +142,16 @@ class Shifting {
   int? shiftCompletedById;
   double tokenMoney;
   Charges charges;
+  // Address details used for survey and quotation (Phase B)
+  int? fromFloor;
+  int? toFloor;
+  bool? fromLift;
+  bool? toLift;
+  String? fromPincode;
+  String? toPincode;
+  String? fromState;
+  String? toState;
+  DateTime? surveyDate;
 
   Shifting({
     this.shiftingId,
@@ -156,6 +167,15 @@ class Shifting {
     this.shiftCompletedById,
     this.tokenMoney = 0.0,
     Charges? charges,
+    this.fromFloor,
+    this.toFloor,
+    this.fromLift,
+    this.toLift,
+    this.fromPincode,
+    this.toPincode,
+    this.fromState,
+    this.toState,
+    this.surveyDate,
   }) : charges = charges ?? Charges();
 
   static DateTime? _parseDate(dynamic val) {
@@ -198,6 +218,15 @@ class Shifting {
       shiftCompletedById: json['shiftCompletedById'] as int?,
       tokenMoney: token,
       charges: chargesObj,
+      fromFloor: (json['fromFloor'] as num?)?.toInt(),
+      toFloor: (json['toFloor'] as num?)?.toInt(),
+      fromLift: json['fromLift'] as bool?,
+      toLift: json['toLift'] as bool?,
+      fromPincode: json['fromPincode']?.toString(),
+      toPincode: json['toPincode']?.toString(),
+      fromState: json['fromState']?.toString(),
+      toState: json['toState']?.toString(),
+      surveyDate: _parseDate(json['surveyDate']),
     );
   }
 
@@ -219,6 +248,77 @@ class Shifting {
         'tokenMoney': tokenMoney,
         'charges': charges.toJson(),
         'chargesDTO': charges.toJson(),
+        if (fromFloor != null) 'fromFloor': fromFloor,
+        if (toFloor != null) 'toFloor': toFloor,
+        if (fromLift != null) 'fromLift': fromLift,
+        if (toLift != null) 'toLift': toLift,
+        if (_has(fromPincode)) 'fromPincode': fromPincode,
+        if (_has(toPincode)) 'toPincode': toPincode,
+        if (_has(fromState)) 'fromState': fromState,
+        if (_has(toState)) 'toState': toState,
+        if (surveyDate != null) 'surveyDate': surveyDate!.toIso8601String().substring(0, 10),
+      };
+
+  static bool _has(String? v) => v != null && v.trim().isNotEmpty;
+}
+
+/// Extra address of a customer: a branch, godown or consignee point, optionally with its own GSTIN.
+class CustomerAddressModel {
+  int? addressId;
+  String label;
+  String contactPerson;
+  String contactNo;
+  String address;
+  String city;
+  String state;
+  String? stateCode;
+  String pincode;
+  String gstin;
+  bool defaultBilling;
+  bool defaultDelivery;
+
+  CustomerAddressModel({
+    this.addressId,
+    this.label = '',
+    this.contactPerson = '',
+    this.contactNo = '',
+    this.address = '',
+    this.city = '',
+    this.state = '',
+    this.stateCode,
+    this.pincode = '',
+    this.gstin = '',
+    this.defaultBilling = false,
+    this.defaultDelivery = false,
+  });
+
+  factory CustomerAddressModel.fromJson(Map<String, dynamic> j) => CustomerAddressModel(
+        addressId: (j['addressId'] as num?)?.toInt(),
+        label: j['label']?.toString() ?? '',
+        contactPerson: j['contactPerson']?.toString() ?? '',
+        contactNo: j['contactNo']?.toString() ?? '',
+        address: j['address']?.toString() ?? '',
+        city: j['city']?.toString() ?? '',
+        state: j['state']?.toString() ?? '',
+        stateCode: j['stateCode']?.toString(),
+        pincode: j['pincode']?.toString() ?? '',
+        gstin: j['gstin']?.toString() ?? '',
+        defaultBilling: j['defaultBilling'] == true,
+        defaultDelivery: j['defaultDelivery'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        if (addressId != null) 'addressId': addressId,
+        'label': label,
+        'contactPerson': contactPerson,
+        'contactNo': contactNo,
+        'address': address,
+        'city': city,
+        'state': state,
+        'pincode': pincode,
+        'gstin': gstin,
+        'defaultBilling': defaultBilling,
+        'defaultDelivery': defaultDelivery,
       };
 }
 
@@ -242,6 +342,27 @@ class CustomerModel {
   String? uuid;
   List<Shifting> shiftings;
 
+  // Party profile (Phase B). Codes come from the server option lists.
+  String? customerCode;
+  String? customerType;
+  String displayName;
+  String legalName;
+  String gstin;
+  String pan;
+  String? stateCode;
+  String contactPerson;
+  String billingAddress;
+  String billingCity;
+  String billingState;
+  String billingPincode;
+  int? creditDays;
+  double? creditLimit;
+  String? defaultLrPaymentTerm;
+  String notes;
+  List<String> roles;
+  List<String> tags;
+  List<CustomerAddressModel> addresses;
+
   CustomerModel({
     this.customerId,
     this.firstName = '',
@@ -261,11 +382,37 @@ class CustomerModel {
     this.companyId,
     this.uuid,
     List<Shifting>? shiftings,
-  }) : shiftings = shiftings ?? [Shifting()];
+    this.customerCode,
+    this.customerType,
+    this.displayName = '',
+    this.legalName = '',
+    this.gstin = '',
+    this.pan = '',
+    this.stateCode,
+    this.contactPerson = '',
+    this.billingAddress = '',
+    this.billingCity = '',
+    this.billingState = '',
+    this.billingPincode = '',
+    this.creditDays,
+    this.creditLimit,
+    this.defaultLrPaymentTerm,
+    this.notes = '',
+    List<String>? roles,
+    List<String>? tags,
+    List<CustomerAddressModel>? addresses,
+  })  : shiftings = shiftings ?? [Shifting()],
+        roles = roles ?? [],
+        tags = tags ?? [],
+        addresses = addresses ?? [];
 
-  String get fullName => '$firstName $lastName'.trim().isNotEmpty
-      ? '$firstName $lastName'.trim()
-      : 'Customer --';
+  String get fullName {
+    if (displayName.trim().isNotEmpty) return displayName.trim();
+    return '$firstName $lastName'.trim().isNotEmpty ? '$firstName $lastName'.trim() : 'Customer --';
+  }
+
+  static List<String> _strings(dynamic v) =>
+      v is List ? v.map((e) => e.toString()).toList() : <String>[];
 
   String get routeSummary {
     if (shiftings.isNotEmpty) {
@@ -333,7 +480,32 @@ class CustomerModel {
       shiftReachedDate: reachedDate,
       companyId: json['companyId'] as int?,
       uuid: json['uuid']?.toString(),
-      shiftings: parsedShiftings.isNotEmpty ? parsedShiftings : [Shifting()],
+      // A customer may have no shifting (e.g. a transport client).
+      shiftings: parsedShiftings,
+      customerCode: json['customerCode']?.toString(),
+      customerType: json['customerType']?.toString(),
+      displayName: json['displayName']?.toString() ?? '',
+      legalName: json['legalName']?.toString() ?? '',
+      gstin: json['gstin']?.toString() ?? '',
+      pan: json['pan']?.toString() ?? '',
+      stateCode: json['stateCode']?.toString(),
+      contactPerson: json['contactPerson']?.toString() ?? '',
+      billingAddress: json['billingAddress']?.toString() ?? '',
+      billingCity: json['billingCity']?.toString() ?? '',
+      billingState: json['billingState']?.toString() ?? '',
+      billingPincode: json['billingPincode']?.toString() ?? '',
+      creditDays: (json['creditDays'] as num?)?.toInt(),
+      creditLimit: (json['creditLimit'] as num?)?.toDouble(),
+      defaultLrPaymentTerm: json['defaultLrPaymentTerm']?.toString(),
+      notes: json['notes']?.toString() ?? '',
+      roles: _strings(json['roles']),
+      tags: _strings(json['tags']),
+      addresses: json['addresses'] is List
+          ? (json['addresses'] as List)
+              .whereType<Map>()
+              .map((a) => CustomerAddressModel.fromJson(Map<String, dynamic>.from(a)))
+              .toList()
+          : [],
     );
   }
 
@@ -349,6 +521,23 @@ class CustomerModel {
         'isShiftCompleted': isCustomerCompleted,
         'shiftCompleted': isCustomerCompleted,
         'shiftings': shiftings.map((s) => s.toJson()).toList(),
+        if (customerType != null) 'customerType': customerType,
+        'displayName': displayName,
+        'legalName': legalName,
+        'gstin': gstin,
+        'pan': pan,
+        'contactPerson': contactPerson,
+        'billingAddress': billingAddress,
+        'billingCity': billingCity,
+        'billingState': billingState,
+        'billingPincode': billingPincode,
+        if (creditDays != null) 'creditDays': creditDays,
+        if (creditLimit != null) 'creditLimit': creditLimit,
+        if (defaultLrPaymentTerm != null) 'defaultLrPaymentTerm': defaultLrPaymentTerm,
+        'notes': notes,
+        'roles': roles,
+        'tags': tags,
+        'addresses': addresses.map((a) => a.toJson()).toList(),
       };
 
   Map<String, dynamic> toDeletePayload() => {
@@ -367,21 +556,11 @@ class CustomerModel {
 class ShiftingTypeHelper {
   ShiftingTypeHelper._();
 
-  static const List<String> defaultTypes = [
-    'House Shifting',
-    'Office Shifting',
-    'Factory Shifting',
-    'Mall Shifting',
-    'Shop Shifting',
-    'Warehouse Shifting',
-    'Goods Shifting',
-    'Govt. Related Shifting',
-    'Medical Item Shifting',
-    'Electronic Item Shift',
-    'Liquid Items Shift',
-    'Industrial Items Shift',
-    'Others',
-  ];
+  /// Shifting type labels from the server option list SHIFTING_TYPE (loaded at startup).
+  static List<String> get defaultTypes {
+    final labels = OptionController.to.list('SHIFTING_TYPE').map((o) => o.label).toList();
+    return labels.isNotEmpty ? labels : const ['House Shifting'];
+  }
 
   static const Map<String, String> legacyMap = {
     'medical': 'Medical Item Shifting',
@@ -536,6 +715,17 @@ class CustomerShiftingItem {
   final RxString fromCityError = ''.obs;
   final RxString toCityError = ''.obs;
 
+  // Address details for survey/quotation (floors, lift, pincode, state)
+  final TextEditingController fromFloorCtrl = TextEditingController();
+  final TextEditingController toFloorCtrl = TextEditingController();
+  final TextEditingController fromPincodeCtrl = TextEditingController();
+  final TextEditingController toPincodeCtrl = TextEditingController();
+  final RxBool fromLift = false.obs;
+  final RxBool toLift = false.obs;
+  final RxnString fromState = RxnString();
+  final RxnString toState = RxnString();
+  final Rx<DateTime?> surveyDate = Rx<DateTime?>(null);
+
   CustomerShiftingItem({
     this.shiftingId,
     this.chargeId,
@@ -645,7 +835,7 @@ class CustomerShiftingItem {
   }
 
   factory CustomerShiftingItem.fromShifting(Shifting s) {
-    return CustomerShiftingItem(
+    final item = CustomerShiftingItem(
       shiftingId: s.shiftingId,
       chargeId: s.charges.chargeId,
       fromCity: s.shiftFromCity,
@@ -659,6 +849,16 @@ class CustomerShiftingItem {
       charges: s.charges,
       tokenMoney: s.tokenMoney,
     );
+    item.fromFloorCtrl.text = s.fromFloor?.toString() ?? '';
+    item.toFloorCtrl.text = s.toFloor?.toString() ?? '';
+    item.fromPincodeCtrl.text = s.fromPincode ?? '';
+    item.toPincodeCtrl.text = s.toPincode ?? '';
+    item.fromLift.value = s.fromLift ?? false;
+    item.toLift.value = s.toLift ?? false;
+    item.fromState.value = (s.fromState?.isNotEmpty ?? false) ? s.fromState : null;
+    item.toState.value = (s.toState?.isNotEmpty ?? false) ? s.toState : null;
+    item.surveyDate.value = s.surveyDate;
+    return item;
   }
 
   void addExtraCharge([ExtraCharge? ec]) {
@@ -800,10 +1000,23 @@ class CustomerShiftingItem {
       isShiftCompleted: isShiftCompleted.value,
       tokenMoney: double.tryParse(advancePaidCtrl.text) ?? 0.0,
       charges: charges,
+      fromFloor: int.tryParse(fromFloorCtrl.text.trim()),
+      toFloor: int.tryParse(toFloorCtrl.text.trim()),
+      fromLift: fromLift.value,
+      toLift: toLift.value,
+      fromPincode: fromPincodeCtrl.text.trim(),
+      toPincode: toPincodeCtrl.text.trim(),
+      fromState: fromState.value,
+      toState: toState.value,
+      surveyDate: surveyDate.value,
     );
   }
 
   void dispose() {
+    fromFloorCtrl.dispose();
+    toFloorCtrl.dispose();
+    fromPincodeCtrl.dispose();
+    toPincodeCtrl.dispose();
     shiftFromCityCtrl.dispose();
     shiftToCityCtrl.dispose();
     fromAddressCtrl.dispose();

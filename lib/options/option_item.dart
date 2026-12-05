@@ -44,4 +44,13 @@ class OptionLists {
   static const gtaTaxMode = 'GTA_TAX_MODE';
   static const brandColor = 'BRAND_COLOR';
   static const documentType = 'DOCUMENT_TYPE';
+  static const indianState = 'INDIAN_STATE';
+  static const customerType = 'CUSTOMER_TYPE';
+  static const customerTag = 'CUSTOMER_TAG';
+  static const partyRole = 'PARTY_ROLE';
+  static const lrPaymentTerm = 'LR_PAYMENT_TERM';
+  static const shiftingType = 'SHIFTING_TYPE';
+
+  /// Every list the customer forms use.
+  static const customerForm = [customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState];
 }

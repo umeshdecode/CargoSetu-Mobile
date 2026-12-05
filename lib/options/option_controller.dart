@@ -7,7 +7,8 @@ import 'package:get/get.dart';
 
 /// Loads and caches server-managed option lists for dropdowns and choice cards.
 class OptionController extends GetxController {
-  final ApiRequest _api = ApiRequest();
+  // Created on first use so the controller can be built without storage (e.g. in tests).
+  ApiRequest get _api => ApiRequest();
 
   final RxMap<String, List<OptionItem>> lists = <String, List<OptionItem>>{}.obs;
   final RxBool isLoading = false.obs;
