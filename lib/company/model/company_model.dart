@@ -332,32 +332,10 @@ class CompanyModel {
     return const [];
   }
 
-  // ─── Business type helpers ─────────────────────────────
-  static const String packersMovers = 'PACKERS_MOVERS';
-  static const String transport = 'TRANSPORT';
-  static const String both = 'BOTH';
-
-  String get effectiveBusinessType => businessType ?? packersMovers;
-  bool get isPackersMovers =>
-      effectiveBusinessType == packersMovers || effectiveBusinessType == both;
-  bool get isTransport =>
-      effectiveBusinessType == transport || effectiveBusinessType == both;
-
   /// True when the backend enabled [module] for this company. Older backends
   /// send no module list, so everything stays visible there.
   bool hasModule(String module) =>
       enabledModules.isEmpty || enabledModules.contains(module);
-
-  static String businessTypeLabel(String? type) {
-    switch (type) {
-      case transport:
-        return 'Transport';
-      case both:
-        return 'Packers & Movers + Transport';
-      default:
-        return 'Packers & Movers';
-    }
-  }
 
   static String _cleanDigits(String? value) {
     if (value == null) return '';

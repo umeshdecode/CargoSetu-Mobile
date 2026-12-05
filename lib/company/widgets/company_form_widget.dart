@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cargo_setu/company/model/company_model.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/section_header.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Reusable, futuristic company form widget used by both create and edit screens.
@@ -93,8 +96,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   int _currentStep = 0;
   static const _stepTitles = ['Business type', 'Legal & GST', 'Address', 'Branding & bank'];
   String? _businessType;
-  String _gstRegType = 'REGULAR';
-  String _gtaTaxMode = 'RCM';
+  // Codes from server option lists (GST_REG_TYPE, GTA_TAX_MODE); defaults
+  // come from the list once it loads.
+  String? _gstRegType;
+  String? _gtaTaxMode;
+  final OptionController _options = OptionController.to;
   String? _brandColor;
   File? _sealFile;
   File? _signatureFile;
@@ -111,10 +117,6 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   late final TextEditingController _accountNoCtrl;
   late final TextEditingController _ifscCtrl;
   late final TextEditingController _bankBranchCtrl;
-
-  static const _brandColors = [
-    '#1E3A8A', '#2563EB', '#0F766E', '#15803D', '#B45309', '#B91C1C', '#7C3AED', '#334155',
-  ];
 
   static final _gstinRegex =
       RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$');
@@ -152,10 +154,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _mainBranchCtrl = TextEditingController(text: c?.mainBranch ?? '');
     _websiteCtrl = TextEditingController(text: c?.website ?? '');
 
-    _businessType = c?.businessType ?? (c != null ? CompanyModel.packersMovers : null);
-    _gstRegType = c?.gstRegType ??
-        ((c != null && (c.gstNumber ?? '').isEmpty) ? 'UNREGISTERED' : 'REGULAR');
-    _gtaTaxMode = c?.gtaTaxMode ?? 'RCM';
+    _businessType = c?.businessType;
+    _gstRegType = c?.gstRegType;
+    _gtaTaxMode = c?.gtaTaxMode;
+    _loadOptions();
     _brandColor = c?.brandColor;
     _legalNameCtrl = TextEditingController(text: c?.legalName ?? '');
     _tradeNameCtrl = TextEditingController(text: c?.tradeName ?? '');
@@ -386,6 +388,50 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     }
   }
 
+  static const _optionLists = [
+    OptionLists.businessType,
+    OptionLists.gstRegType,
+    OptionLists.gtaTaxMode,
+    OptionLists.brandColor,
+  ];
+
+  Future<void> _loadOptions({bool force = false}) async {
+    await _options.load(_optionLists, force: force);
+    if (!mounted) return;
+    setState(() {
+      if (_isEditMode) {
+        _businessType ??= _options.defaultCode(OptionLists.businessType);
+      }
+      _gstRegType ??= _defaultGstRegType();
+      _gtaTaxMode ??= _options.defaultCode(OptionLists.gtaTaxMode);
+    });
+  }
+
+  /// Existing company without a GSTIN starts on a type that needs none.
+  String? _defaultGstRegType() {
+    final hasGstin = (widget.company?.gstNumber ?? '').isNotEmpty;
+    if (_isEditMode && !hasGstin) {
+      for (final o in _options.list(OptionLists.gstRegType)) {
+        if (!o.metaBool('requiresGstin', fallback: true)) return o.code;
+      }
+    }
+    return _options.defaultCode(OptionLists.gstRegType);
+  }
+
+  bool get _gstinRequired =>
+      _options.find(OptionLists.gstRegType, _gstRegType)?.metaBool('requiresGstin', fallback: true) ?? true;
+
+  bool get _isGtaBusiness =>
+      _options.find(OptionLists.businessType, _businessType)?.metaBool('gta') ?? false;
+
+  static const Map<String, IconData> _iconByName = {
+    'inventory_2': Icons.inventory_2_outlined,
+    'local_shipping': Icons.local_shipping_outlined,
+    'hub': Icons.hub_outlined,
+    'business': Icons.business_outlined,
+    'warehouse': Icons.warehouse_outlined,
+  };
+
   /// Validates the fields of the step on screen (only that step is built).
   bool _validateCurrentStep() {
     setState(() => _autoValidateMode = AutovalidateMode.onUserInteraction);
@@ -435,10 +481,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           ? _tollFreeCtrl.text.trim()
           : null,
       panNumber: _panCtrl.text.trim().toUpperCase(),
-      gstNumber: _gstRegType == 'UNREGISTERED' ? '' : _gstCtrl.text.trim().toUpperCase(),
+      gstNumber: _gstinRequired ? _gstCtrl.text.trim().toUpperCase() : '',
       businessType: _businessType,
       gstRegType: _gstRegType,
-      gtaTaxMode: (_businessType == CompanyModel.packersMovers) ? null : _gtaTaxMode,
+      gtaTaxMode: _isGtaBusiness ? _gtaTaxMode : null,
       legalName: _t(_legalNameCtrl),
       tradeName: _t(_tradeNameCtrl),
       pincode: _t(_pincodeCtrl),
@@ -1057,26 +1103,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
   // ─── Step 1: Business type ───────────────────────────────
   List<Widget> _businessTypeStep() {
-    final options = [
-      (
-        CompanyModel.packersMovers,
-        Icons.inventory_2_outlined,
-        'Packers & Movers',
-        'Household and office shifting: survey, quotation, packing list, LR and invoice.',
-      ),
-      (
-        CompanyModel.transport,
-        Icons.local_shipping_outlined,
-        'Transport / Fleet (GTA)',
-        'Freight for businesses: consignment booking, LR/bilty, challan, POD and freight bill.',
-      ),
-      (
-        CompanyModel.both,
-        Icons.hub_outlined,
-        'Both',
-        'You do shifting and also carry freight. You get every module.',
-      ),
-    ];
+    final options = _options.list(OptionLists.businessType);
     return [
       _buildCardContainer(
         icon: Icons.category_outlined,
@@ -1090,14 +1117,43 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ),
+          if (options.isEmpty) _optionsLoadingOrError(),
           for (final o in options) ...[
-            _businessTypeCard(o.$1, o.$2, o.$3, o.$4),
+            _businessTypeCard(
+              o.code,
+              _iconByName[o.icon] ?? Icons.category_outlined,
+              o.label,
+              o.description ?? '',
+            ),
             const SizedBox(height: 12),
           ],
         ],
       ),
       const SizedBox(height: 20),
     ];
+  }
+
+  Widget _optionsLoadingOrError() {
+    return Obx(() {
+      if (_options.isLoading.value) {
+        return const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      return Column(
+        children: [
+          Text(
+            _options.error.value ?? 'Options are not available.',
+            style: const TextStyle(fontSize: 12.5, color: AppColors.error),
+          ),
+          TextButton(
+            onPressed: () => _loadOptions(force: true),
+            child: const Text('Try again'),
+          ),
+        ],
+      );
+    });
   }
 
   Widget _businessTypeCard(String value, IconData icon, String title, String subtitle) {
@@ -1150,7 +1206,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   // ─── Step 2: Legal & GST ─────────────────────────────────
   Widget _choiceChips({
     required List<(String, String)> options,
-    required String value,
+    required String? value,
     required ValueChanged<String> onChanged,
   }) {
     return Wrap(
@@ -1183,9 +1239,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       );
 
   List<Widget> _taxSection() {
-    final registered = _gstRegType != 'UNREGISTERED';
-    final showGta = _businessType == CompanyModel.transport ||
-        _businessType == CompanyModel.both;
+    final registered = _gstinRequired;
+    final showGta = _isGtaBusiness;
     return [
       _buildCardContainer(
         icon: Icons.receipt_long,
@@ -1209,10 +1264,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 16),
           _label('GST registration'),
           _choiceChips(
-            options: const [
-              ('REGULAR', 'Regular'),
-              ('COMPOSITION', 'Composition'),
-              ('UNREGISTERED', 'Not registered'),
+            options: [
+              for (final o in _options.list(OptionLists.gstRegType)) (o.code, o.label),
             ],
             value: _gstRegType,
             onChanged: (v) => setState(() => _gstRegType = v),
@@ -1288,19 +1341,19 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             const SizedBox(height: 16),
             _label('GST on freight (GTA)'),
             _choiceChips(
-              options: const [
-                ('RCM', 'Reverse charge (customer pays)'),
-                ('FORWARD_5', 'Forward 5%, no ITC'),
-                ('FORWARD_18', 'Forward 18%, with ITC'),
+              options: [
+                for (final o in _options.list(OptionLists.gtaTaxMode)) (o.code, o.label),
               ],
               value: _gtaTaxMode,
               onChanged: (v) => setState(() => _gtaTaxMode = v),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Most transporters use reverse charge. Forward charge needs a yearly declaration; check with your CA.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-            ),
+            if ((_options.find(OptionLists.gtaTaxMode, _gtaTaxMode)?.description ?? '').isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                _options.find(OptionLists.gtaTaxMode, _gtaTaxMode)!.description!,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              ),
+            ],
           ],
         ],
       ),
@@ -1419,7 +1472,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final hex in _brandColors)
+              for (final hex in _options
+                  .list(OptionLists.brandColor)
+                  .map((o) => o.metaString('hex') ?? o.code)
+                  .where((h) => RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(h)))
                 GestureDetector(
                   onTap: () => setState(() => _brandColor = hex),
                   child: Container(

@@ -27,6 +27,7 @@ class Urls {
   // ─── COMPANY ────────────────────────────────────────────
   static const String company = "$baseUrl/api/v2/cargosetu/company";
   static const String currentCompany = "$company/currentCompany";
+  static const String options = "$baseUrl/api/v2/cargosetu/options";
 
   // ─── STAFF / PROFILE ───────────────────────────────────
   static const String staff = "$baseUrl/api/v2/cargosetu/staff";
