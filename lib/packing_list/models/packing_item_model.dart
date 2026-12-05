@@ -10,6 +10,13 @@ class PackingItemModel {
   final bool packed;
   final bool loaded;
   final bool unloaded;
+  /// ITEM_VOLUME code (e.g. SOFA_3); gives the item's volume for the truck suggestion.
+  final String? itemType;
+  final int quantity;
+  /// Declared value of one item, in rupees (for insurance on the quotation).
+  final double? declaredValue;
+  /// Volume of one item in cubic feet; empty uses the item type's volume.
+  final double? cft;
 
   PackingItemModel({
     this.id,
@@ -23,6 +30,10 @@ class PackingItemModel {
     this.packed = false,
     this.loaded = false,
     this.unloaded = false,
+    this.itemType,
+    this.quantity = 1,
+    this.declaredValue,
+    this.cft,
   });
 
   factory PackingItemModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +49,10 @@ class PackingItemModel {
       packed: json['packed'] ?? false,
       loaded: json['loaded'] ?? false,
       unloaded: json['unloaded'] ?? false,
+      itemType: json['itemType']?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      declaredValue: (json['declaredValue'] as num?)?.toDouble(),
+      cft: (json['cft'] as num?)?.toDouble(),
     );
   }
 
@@ -54,6 +69,10 @@ class PackingItemModel {
       'packed': packed,
       'loaded': loaded,
       'unloaded': unloaded,
+      'itemType': itemType,
+      'quantity': quantity,
+      'declaredValue': declaredValue,
+      'cft': cft,
     };
   }
 
@@ -69,6 +88,12 @@ class PackingItemModel {
     bool? packed,
     bool? loaded,
     bool? unloaded,
+    String? itemType,
+    int? quantity,
+    double? declaredValue,
+    double? cft,
+    bool clearItemType = false,
+    bool clearDeclaredValue = false,
   }) {
     return PackingItemModel(
       id: id ?? this.id,
@@ -82,6 +107,10 @@ class PackingItemModel {
       packed: packed ?? this.packed,
       loaded: loaded ?? this.loaded,
       unloaded: unloaded ?? this.unloaded,
+      itemType: clearItemType ? null : (itemType ?? this.itemType),
+      quantity: quantity ?? this.quantity,
+      declaredValue: clearDeclaredValue ? null : (declaredValue ?? this.declaredValue),
+      cft: cft ?? this.cft,
     );
   }
 }

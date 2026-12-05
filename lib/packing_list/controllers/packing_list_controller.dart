@@ -214,6 +214,9 @@ class PackingListController extends GetxController {
     required String conditionStatus,
     String roomName = 'General',
     String remarks = '',
+    String? itemType,
+    int quantity = 1,
+    double? declaredValue,
   }) async {
     final shifting = selectedShifting.value;
     if (shifting == null) return false;
@@ -232,6 +235,9 @@ class PackingListController extends GetxController {
         packageNumber: finalPkgNo,
         conditionStatus: conditionStatus.trim().isEmpty ? 'Good' : conditionStatus.trim(),
         remarks: remarks.trim(),
+        itemType: itemType,
+        quantity: quantity < 1 ? 1 : quantity,
+        declaredValue: declaredValue,
       );
 
       PackingItemModel? created;

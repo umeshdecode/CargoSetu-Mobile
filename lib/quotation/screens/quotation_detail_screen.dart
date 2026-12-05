@@ -1,0 +1,470 @@
+import 'package:cargo_setu/customer/services/template_service.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
+import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_snackbar.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/quotation_model.dart';
+import '../services/quotation_api.dart';
+import '../widgets/quotation_widgets.dart';
+import 'quotation_builder_screen.dart';
+
+/// One saved quotation: totals, lines, revisions, and the actions its status allows.
+class QuotationDetailScreen extends StatefulWidget {
+  final String uuid;
+  const QuotationDetailScreen({super.key, required this.uuid});
+
+  @override
+  State<QuotationDetailScreen> createState() => _QuotationDetailScreenState();
+}
+
+class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
+  final _api = QuotationApi();
+  late String _uuid = widget.uuid;
+  QuotationModel? _q;
+  String? _error;
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    OptionController.to.load(OptionLists.quotation);
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final q = await _api.get(_uuid);
+      if (mounted) setState(() => _q = q);
+    } catch (e) {
+      if (mounted) setState(() => _error = QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Runs an action with a busy indicator, then shows the refreshed quotation.
+  Future<void> _run(Future<QuotationModel?> Function() action, {String? done}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final q = await action();
+      if (q != null && mounted) {
+        _uuid = q.uuid ?? _uuid;
+        await _load();
+      }
+      if (done != null) AppSnackbar.success(done);
+    } catch (e) {
+      AppSnackbar.error(QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _edit() async {
+    final saved = await Get.to<QuotationModel>(() => QuotationBuilderScreen(uuid: _uuid));
+    if (saved != null) {
+      _uuid = saved.uuid ?? _uuid;
+      _load();
+    }
+  }
+
+  Future<void> _revise() async {
+    final ok = await _confirm('Revise quotation',
+        'A new draft revision is made from this one. The customer keeps this version until you send the revision.');
+    if (!ok) return;
+    QuotationModel? draft;
+    await _run(() async => draft = await _api.revise(_uuid));
+    if (draft != null) await _edit();
+  }
+
+  Future<void> _accept() async {
+    final ok = await _confirm('Mark accepted',
+        'The customer accepted ${_q!.displayNo} for ${formatInr(_q!.grandTotal)}. Other open revisions are closed.');
+    if (ok) await _run(() => _api.accept(_uuid), done: 'Quotation accepted');
+  }
+
+  Future<void> _delete() async {
+    final ok = await _confirm('Delete draft', 'This draft will be deleted.');
+    if (!ok) return;
+    setState(() => _busy = true);
+    try {
+      await _api.delete(_uuid);
+      AppSnackbar.success('Draft deleted');
+      Get.back();
+    } catch (e) {
+      AppSnackbar.error(QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _reject() async {
+    final reasons = OptionController.to.list(OptionLists.quoteRejectReason);
+    String? reason = OptionController.to.defaultCode(OptionLists.quoteRejectReason);
+    final note = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Mark rejected'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OptionDropdown(
+                label: 'Reason',
+                options: reasons,
+                value: reason,
+                onChanged: (v) => setLocal(() => reason = v),
+              ),
+              const SizedBox(height: 10),
+              TextField(controller: note, maxLines: 2, decoration: const InputDecoration(labelText: 'Note (optional)')),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Reject')),
+          ],
+        ),
+      ),
+    );
+    final text = note.text.trim();
+    note.dispose();
+    if (ok == true && reason != null) {
+      await _run(() => _api.reject(_uuid, reason: reason!, note: text.isEmpty ? null : text), done: 'Marked rejected');
+    }
+  }
+
+  Future<String?> _savePdf() async {
+    final bytes = await _api.pdf(_uuid);
+    final name = '${_q!.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
+    return TemplateService().savePdfToFile(bytes: bytes, fileName: 'Quotation_$name');
+  }
+
+  Future<void> _openPdf() async {
+    setState(() => _busy = true);
+    try {
+      final path = await _savePdf();
+      if (path == null) throw QuotationApiException('Could not save the PDF on this phone.');
+      final uri = Uri.file(path);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        AppSnackbar.info('Saved to $path', title: 'PDF saved');
+      }
+    } catch (e) {
+      AppSnackbar.error(QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Marks sent (numbering a draft), saves the PDF and opens the customer's WhatsApp chat.
+  Future<void> _sendWhatsApp() async {
+    await _run(() async {
+      final sent = _q!.status == QuotationStatus.draft ? await _api.send(_uuid) : _q!;
+      _uuid = sent.uuid ?? _uuid;
+      _q = sent;
+      final path = await _savePdf();
+      final phone = (sent.customerMobile ?? '').replaceAll(RegExp(r'[^\d]'), '');
+      final text = Uri.encodeComponent(
+          'Quotation ${sent.displayNo} for ${formatInr(sent.grandTotal, whole: true)}, valid till ${formatDay(sent.validTill)}.');
+      final url = Uri.parse('https://wa.me/$phone?text=$text');
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+        if (path != null) AppSnackbar.info('PDF saved to $path. Attach it in the chat.', title: 'WhatsApp opened');
+      } else {
+        AppSnackbar.error('Could not open WhatsApp');
+      }
+      return sent;
+    });
+  }
+
+  Future<void> _sendEmail() async {
+    await _run(() => _api.send(_uuid, email: true), done: 'Quotation emailed to the customer');
+  }
+
+  Future<void> _markSent() async {
+    await _run(() => _api.send(_uuid), done: 'Marked as sent');
+  }
+
+  Future<void> _share() async {
+    final q = _q!;
+    final draft = q.status == QuotationStatus.draft;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(draft ? 'Send quotation' : 'Share quotation',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            ),
+            if (draft)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text('Sending gives the quotation its number and locks it. Changes after that need a revision.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+              ),
+            ListTile(
+              leading: const Icon(Icons.chat_outlined, color: Color(0xFF16A34A)),
+              title: const Text('WhatsApp'),
+              onTap: () => Navigator.of(ctx).pop('whatsapp'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.email_outlined, color: AppColors.secondary),
+              title: const Text('Email PDF to customer'),
+              onTap: () => Navigator.of(ctx).pop('email'),
+            ),
+            if (draft)
+              ListTile(
+                leading: const Icon(Icons.done_all, color: AppColors.secondary),
+                title: const Text('Mark as sent (shared another way)'),
+                onTap: () => Navigator.of(ctx).pop('mark'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFDC2626)),
+              title: Text(draft ? 'Preview PDF' : 'Open PDF'),
+              onTap: () => Navigator.of(ctx).pop('pdf'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    switch (choice) {
+      case 'whatsapp':
+        await _sendWhatsApp();
+      case 'email':
+        await _sendEmail();
+      case 'mark':
+        await _markSent();
+      case 'pdf':
+        await _openPdf();
+    }
+  }
+
+  Future<bool> _confirm(String title, String message) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('OK')),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _q;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColors.primary),
+        title: Text(q?.displayNo ?? 'Quotation',
+            style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
+        actions: [
+          if (q != null && q.status == QuotationStatus.draft)
+            IconButton(tooltip: 'Delete draft', icon: const Icon(Icons.delete_outline), onPressed: _busy ? null : _delete),
+          if (q != null)
+            IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _openPdf),
+        ],
+        bottom: _busy ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2)) : null,
+      ),
+      body: _body(),
+      bottomNavigationBar: q == null ? null : _actions(q),
+    );
+  }
+
+  Widget _body() {
+    if (_loading && _q == null) return const Center(child: CircularProgressIndicator());
+    if (_error != null && _q == null) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(padding: const EdgeInsets.all(16), child: Text(_error!, textAlign: TextAlign.center)),
+          TextButton(onPressed: _load, child: const Text('Try again')),
+        ]),
+      );
+    }
+    final q = _q!;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        children: [
+          CustomerFormCard(
+            icon: Icons.person_outline,
+            title: q.customerName,
+            trailing: QuotationStatusBadge(q.status),
+            children: [
+              if (q.customerCode != null || (q.customerMobile ?? '').isNotEmpty)
+                Text([q.customerCode, q.customerMobile].where((s) => s != null && s.isNotEmpty).join(' · ')),
+              if ((q.customerGstin ?? '').isNotEmpty) Text('GSTIN ${q.customerGstin}'),
+              const SizedBox(height: 8),
+              AmountRow('Type', OptionController.to.labelOf(OptionLists.quoteType, q.quoteType)),
+              AmountRow('Date', formatDay(q.quoteDate)),
+              AmountRow('Valid till', formatDay(q.validTill)),
+              if (q.route.isNotEmpty) AmountRow('Route', q.route),
+              if (q.moveDate != null) AmountRow(q.isMove ? 'Move date' : 'Pickup date', formatDay(q.moveDate)),
+              if ((q.declaredValue ?? 0) > 0) AmountRow('Declared value', formatInr(q.declaredValue, whole: true)),
+              if ((q.itemCount ?? 0) > 0)
+                AmountRow('Survey', '${q.itemCount} items · ${numText(q.totalCft ?? 0)} CFT'),
+              if ((q.suggestedTruckLabel ?? '').isNotEmpty)
+                AmountRow('Truck', '${q.suggestedTruckLabel}${(q.truckTrips ?? 1) > 1 ? ' × ${q.truckTrips}' : ''}'),
+              if (q.status == QuotationStatus.rejected && q.rejectReason != null)
+                AmountRow('Rejected',
+                    '${OptionController.to.labelOf(OptionLists.quoteRejectReason, q.rejectReason)}${(q.rejectNote ?? '').isNotEmpty ? ': ${q.rejectNote}' : ''}',
+                    color: const Color(0xFFDC2626)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          CustomerFormCard(
+            icon: Icons.receipt_long_outlined,
+            title: 'Charges',
+            children: [
+              for (final l in q.lines)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(l.description, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(
+                            [
+                              if ((l.sacCode ?? '').isNotEmpty) 'SAC ${l.sacCode}',
+                              'GST ${numText(l.gstRate)}%',
+                              if (l.reverseCharge) 'RCM',
+                            ].join(' · '),
+                            style: const TextStyle(fontSize: 11.5, color: AppColors.onSurfaceVariant),
+                          ),
+                        ]),
+                      ),
+                      Text(formatInr(l.amount)),
+                    ],
+                  ),
+                ),
+              const Divider(),
+              AmountRow('Subtotal', formatInr(q.subtotal)),
+              if (q.subtotal - q.taxableTotal > 0.004) AmountRow('Discount', '- ${formatInr(q.subtotal - q.taxableTotal)}'),
+              if (q.cgst > 0) AmountRow('CGST', formatInr(q.cgst)),
+              if (q.sgst > 0) AmountRow('SGST', formatInr(q.sgst)),
+              if (q.igst > 0) AmountRow('IGST', formatInr(q.igst)),
+              if (q.roundOff != 0) AmountRow('Round off', formatInr(q.roundOff)),
+              AmountRow('Grand total', formatInr(q.grandTotal), bold: true),
+              if ((q.advanceAmount ?? 0) > 0) AmountRow('Advance', formatInr(q.advanceAmount)),
+              if (q.rcmTax > 0)
+                Text('GST of ${formatInr(q.rcmTax)} is payable by the customer under reverse charge.',
+                    style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+            ],
+          ),
+          if (q.revisions.length > 1) ...[
+            const SizedBox(height: 12),
+            CustomerFormCard(
+              icon: Icons.history,
+              title: 'Revisions',
+              children: [
+                for (final r in q.revisions)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    selected: r.uuid == q.uuid,
+                    title: Text(r.displayNo),
+                    subtitle: Text(formatDay(r.createdAt)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(formatInr(r.grandTotal, whole: true)),
+                      const SizedBox(width: 8),
+                      QuotationStatusBadge(r.status),
+                    ]),
+                    onTap: r.uuid == q.uuid
+                        ? null
+                        : () {
+                            _uuid = r.uuid;
+                            _load();
+                          },
+                  ),
+              ],
+            ),
+          ],
+          if ((q.terms ?? '').isNotEmpty || (q.notes ?? '').isNotEmpty) ...[
+            const SizedBox(height: 12),
+            CustomerFormCard(
+              icon: Icons.notes_outlined,
+              title: 'Terms and notes',
+              children: [
+                if ((q.notes ?? '').isNotEmpty) Text(q.notes!),
+                if ((q.terms ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(q.terms!, style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+                ],
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _actions(QuotationModel q) {
+    final buttons = <Widget>[];
+    void add(String label, IconData icon, VoidCallback onTap, {bool primary = false}) {
+      buttons.add(Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: primary
+              ? ElevatedButton.icon(
+                  onPressed: _busy ? null : onTap,
+                  icon: Icon(icon, size: 18),
+                  label: Text(label),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                )
+              : OutlinedButton.icon(
+                  onPressed: _busy ? null : onTap,
+                  icon: Icon(icon, size: 18),
+                  label: Text(label),
+                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
+                ),
+        ),
+      ));
+    }
+
+    if (q.status == QuotationStatus.draft) {
+      add('Edit', Icons.edit_outlined, _edit);
+      add('Send', Icons.send_outlined, _share, primary: true);
+    } else {
+      if (q.canReject) add('Reject', Icons.thumb_down_alt_outlined, _reject);
+      if (q.canRevise) add('Revise', Icons.edit_note, _revise);
+      if (q.canAccept) add('Accept', Icons.check_circle_outline, _accept, primary: true);
+      if (q.status == QuotationStatus.sent || q.status == QuotationStatus.accepted) {
+        add('Share', Icons.share_outlined, _share, primary: !q.canAccept);
+      }
+    }
+    if (buttons.isEmpty) return const SizedBox.shrink();
+    return SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Row(children: buttons)));
+  }
+}

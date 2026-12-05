@@ -43,6 +43,15 @@ class Urls {
   static const String roles = "$baseUrl/api/v2/cargosetu/role";
   static const String permissions = "$baseUrl/api/v2/cargosetu/permission";
 
+  // ─── QUOTATIONS (saved, numbered) ──────────────────────
+  static const String quotations = "$baseUrl/api/v2/cargosetu/quotation";
+  static const String quotationPrefill = "$quotations/prefill";
+  static const String quotationSurvey = "$quotations/survey";
+  static const String quotationCalculate = "$quotations/calculate";
+  static const String quotationChargeHeads = "$quotations/charge-heads";
+  static String quotation(String uuid) => "$quotations/$uuid";
+  static String quotationAction(String uuid, String action) => "$quotations/$uuid/$action";
+
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";
   static const String templatesByType = "$templates/by-type";
