@@ -4,7 +4,7 @@ import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/edit_customer_screen.dart';
-import 'package:cargo_setu/customer/widgets/quotation_generation_dialog.dart';
+import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
@@ -747,7 +747,10 @@ class CustomerManagementScreen extends StatelessWidget {
                       if (action == 'delete') {
                         ctrl.confirmDeleteCustomer(context, customer);
                       } else if (action == 'quotation') {
-                        QuotationGenerationDialog.show(context, customer: customer);
+                        Get.to(() => QuotationListScreen(
+                              customerId: customer.customerId,
+                              title: 'Quotations · ${customer.displayName.isNotEmpty ? customer.displayName : customer.fullName}',
+                            ));
                       } else if (action == 'invoice') {
                         AppSnackbar.info('Generating invoice for ${customer.fullName}...', title: 'Invoice');
                       }
@@ -759,7 +762,7 @@ class CustomerManagementScreen extends StatelessWidget {
                           children: [
                             Icon(Icons.receipt_long, size: 18, color: AppColors.secondary),
                             SizedBox(width: 8),
-                            Text('Generate Quotation'),
+                            Text('Quotations'),
                           ],
                         ),
                       ),

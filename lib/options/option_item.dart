@@ -51,9 +51,24 @@ class OptionLists {
   static const lrPaymentTerm = 'LR_PAYMENT_TERM';
   static const shiftingType = 'SHIFTING_TYPE';
   static const countryDialCode = 'COUNTRY_DIAL_CODE';
+  static const quoteType = 'QUOTE_TYPE';
+  static const chargeHead = 'CHARGE_HEAD';
+  static const rateBasis = 'RATE_BASIS';
+  static const quotationStatus = 'QUOTATION_STATUS';
+  static const quoteRejectReason = 'QUOTE_REJECT_REASON';
+  static const gstRate = 'GST_RATE';
+  static const quotationRule = 'QUOTATION_RULE';
+  static const itemVolume = 'ITEM_VOLUME';
+  static const truckSize = 'TRUCK_SIZE';
 
   /// Every list the customer forms use.
   static const customerForm = [
     customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode,
+  ];
+
+  /// Every list the quotation screens use.
+  static const quotation = [
+    quoteType, chargeHead, rateBasis, quotationStatus, quoteRejectReason, gstRate, truckSize,
+    lrPaymentTerm, indianState,
   ];
 }

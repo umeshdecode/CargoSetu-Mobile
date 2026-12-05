@@ -1,3 +1,6 @@
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/packing_list/controllers/packing_list_controller.dart';
 import 'package:cargo_setu/packing_list/models/packing_item_model.dart';
 import 'package:cargo_setu/quotation/screens/template_preview_screen.dart';
@@ -422,9 +425,13 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
   late final TextEditingController pkgNoCtrl;
   late final TextEditingController roomNameCtrl;
   late final TextEditingController remarksCtrl;
+  late final TextEditingController quantityCtrl;
+  late final TextEditingController declaredValueCtrl;
 
   late String selectedCategory;
   late String selectedCondition;
+  /// ITEM_VOLUME code; gives the volume used for the truck suggestion on the quotation.
+  String? selectedItemType;
 
   @override
   void initState() {
@@ -438,6 +445,14 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
     pkgNoCtrl = TextEditingController(text: defaultPkgNo);
     roomNameCtrl = TextEditingController(text: widget.item?.roomName ?? 'General');
     remarksCtrl = TextEditingController(text: widget.item?.remarks ?? '');
+    quantityCtrl = TextEditingController(text: '${widget.item?.quantity ?? 1}');
+    final declared = widget.item?.declaredValue;
+    declaredValueCtrl = TextEditingController(
+        text: declared == null ? '' : (declared == declared.roundToDouble() ? '${declared.toInt()}' : '$declared'));
+    selectedItemType = widget.item?.itemType;
+    OptionController.to.load([OptionLists.itemVolume]).then((_) {
+      if (mounted) setState(() {});
+    });
 
     selectedCategory = widget.item?.category ?? 'Furniture';
     selectedCondition = widget.item?.conditionStatus ?? 'Good';
@@ -449,6 +464,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
     pkgNoCtrl.dispose();
     roomNameCtrl.dispose();
     remarksCtrl.dispose();
+    quantityCtrl.dispose();
+    declaredValueCtrl.dispose();
     super.dispose();
   }
 
@@ -460,9 +477,16 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
     }
 
     final isEdit = widget.item != null && widget.itemIndex != null;
+    final quantity = int.tryParse(quantityCtrl.text.trim()) ?? 1;
+    final declaredValue = double.tryParse(declaredValueCtrl.text.trim());
 
     if (isEdit) {
       final updated = widget.item!.copyWith(
+        itemType: selectedItemType,
+        clearItemType: selectedItemType == null,
+        quantity: quantity < 1 ? 1 : quantity,
+        declaredValue: declaredValue,
+        clearDeclaredValue: declaredValue == null,
         itemName: name,
         packageNumber: pkgNoCtrl.text.trim(),
         roomName: roomNameCtrl.text.trim(),
@@ -485,6 +509,9 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
         category: selectedCategory,
         conditionStatus: selectedCondition,
         remarks: remarksCtrl.text.trim(),
+        itemType: selectedItemType,
+        quantity: quantity,
+        declaredValue: declaredValue,
       );
 
       if (ok) {
@@ -492,6 +519,9 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
           setState(() {
             itemNameCtrl.clear();
             remarksCtrl.clear();
+            quantityCtrl.text = '1';
+            declaredValueCtrl.clear();
+            selectedItemType = null;
             pkgNoCtrl.text = widget.controller.generateNextBoxNo();
           });
         } else {
@@ -700,6 +730,38 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // ─── SURVEY: TYPE, QUANTITY, DECLARED VALUE ──
+                    OptionDropdown(
+                      label: 'Item type (for volume and truck size)',
+                      options: OptionController.to.list(OptionLists.itemVolume),
+                      value: selectedItemType,
+                      hint: 'Choose the closest item',
+                      onChanged: (v) => setState(() => selectedItemType = v),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CustomerInput(
+                            label: 'Quantity',
+                            controller: quantityCtrl,
+                            digitsOnly: true,
+                            maxLength: 4,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: CustomerInput(
+                            label: 'Declared value each (₹)',
+                            controller: declaredValueCtrl,
+                            digitsOnly: true,
+                            maxLength: 9,
                           ),
                         ),
                       ],

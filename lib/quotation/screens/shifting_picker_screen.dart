@@ -4,16 +4,16 @@ import 'package:intl/intl.dart';
 import '../../theme/app_colors.dart';
 import '../controllers/quotation_controller.dart';
 import '../models/shifting_list_model.dart';
-import 'template_preview_screen.dart';
 
-class QuotationScreen extends StatefulWidget {
-  const QuotationScreen({super.key});
+/// Picks the shifting a new move quotation is for. Returns the chosen [ShiftingListItem].
+class ShiftingPickerScreen extends StatefulWidget {
+  const ShiftingPickerScreen({super.key});
 
   @override
-  State<QuotationScreen> createState() => _QuotationScreenState();
+  State<ShiftingPickerScreen> createState() => _ShiftingPickerScreenState();
 }
 
-class _QuotationScreenState extends State<QuotationScreen> {
+class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
   final QuotationController _controller = Get.put(QuotationController());
   final ScrollController _scrollController = ScrollController();
 
@@ -48,7 +48,7 @@ class _QuotationScreenState extends State<QuotationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Quotations',
+              'Choose shifting',
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 19,
@@ -244,7 +244,7 @@ class _QuotationScreenState extends State<QuotationScreen> {
         border: Border.all(color: AppColors.surfaceContainerHigh.withValues(alpha: 0.6)),
       ),
       child: InkWell(
-        onTap: () => Get.to(() => TemplatePreviewScreen(shifting: item)),
+        onTap: () => Get.back(result: item),
         borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -404,10 +404,10 @@ class _QuotationScreenState extends State<QuotationScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () => Get.to(() => TemplatePreviewScreen(shifting: item)),
+                  onPressed: () => Get.back(result: item),
                   icon: const Icon(Icons.receipt_long, size: 18),
                   label: const Text(
-                    'Generate Quotation',
+                    'Quote for this shifting',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   style: ElevatedButton.styleFrom(
