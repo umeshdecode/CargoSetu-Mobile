@@ -4,6 +4,8 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+export 'package:cargo_setu/widgets/dial_code_picker.dart' show flagOf, dialCodeDigits;
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
 
 const _errorColor = Color(0xFFBA1A1A);
 
@@ -228,19 +230,6 @@ class _UpperCaseFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
       newValue.copyWith(text: newValue.text.toUpperCase());
-}
-
-/// Flag emoji from an ISO 3166 code (meta "iso" of COUNTRY_DIAL_CODE), e.g. IN → 🇮🇳.
-String flagOf(String? iso) {
-  if (iso == null || iso.length != 2) return '🌐';
-  final up = iso.toUpperCase();
-  return String.fromCharCodes(up.codeUnits.map((c) => 0x1F1E6 + c - 65));
-}
-
-/// Digits expected after a dial code (meta "digits"), or null when unknown.
-int? dialCodeDigits(String? code) {
-  final d = OptionController.to.find(OptionLists.countryDialCode, code)?.meta['digits'];
-  return d is num ? d.toInt() : null;
 }
 
 /// Phone field with a country code picker. Codes come from the server list COUNTRY_DIAL_CODE.

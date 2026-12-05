@@ -4,9 +4,9 @@ import 'dart:developer';
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/session_service.dart';
-import 'package:cargo_setu/util/constant.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
-import 'package:country_picker/country_picker.dart';
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
+import 'package:cargo_setu/options/option_controller.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -32,6 +32,8 @@ class LoginController extends GetxController {
     super.onInit();
     userNameController.addListener(_validateEmailLogin);
     passwordController.addListener(_validateEmailLogin);
+    // Country codes come from the COUNTRY_DIAL_CODE table.
+    OptionController.to.loadDialCodes().then((_) => countryCode.value = defaultDialCode());
   }
 
   void _validateEmailLogin() {
@@ -44,7 +46,7 @@ class LoginController extends GetxController {
   final otpController = TextEditingController();
 
   /// COUNTRY CODE
-  RxString countryCode = "+91".obs;
+  RxString countryCode = fallbackDialCode.obs;
 
   /// UI STATES
   final isLoading = false.obs;
@@ -55,27 +57,10 @@ class LoginController extends GetxController {
   /// COUNTRY PICKER
   ////////////////////////
   void showCountryCodeDialog(BuildContext context) {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (Country country) {
-        countryCode.value = "+${country.phoneCode}";
-        update(); // needed if GetBuilder is used
-      },
-      countryListTheme: CountryListThemeData(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-        inputDecoration: InputDecoration(
-          hintText: "Search country",
-          prefixIcon: Icon(Icons.search, color: Colors.grey.shade600),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Constant.BTN_ROUNDED_CORNER),
-          ),
-        ),
-      ),
-    );
+    showDialCodePicker(context, onSelect: (code) {
+      countryCode.value = code;
+      update(); // needed if GetBuilder is used
+    });
   }
 
   ////////////////////////

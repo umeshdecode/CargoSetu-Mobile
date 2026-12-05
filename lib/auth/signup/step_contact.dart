@@ -1,6 +1,7 @@
 import 'package:cargo_setu/theme/app_theme.dart';
 import 'package:cargo_setu/util/textfield.dart';
-import 'package:country_picker/country_picker.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,7 +19,7 @@ class _StepContactState extends State<StepContact> {
   late final TextEditingController mobileController;
 
   /// DEFAULT COUNTRY CODE
-  String countryCode = "+91";
+  String countryCode = fallbackDialCode;
 
   @override
   void initState() {
@@ -26,6 +27,21 @@ class _StepContactState extends State<StepContact> {
 
     /// Restore mobile if user comes back
     final storedMobile = widget.data['mobile'] ?? "";
+    final restored = storedMobile.startsWith("+");
+
+    // Country codes come from the COUNTRY_DIAL_CODE table.
+    OptionController.to.loadDialCodes().then((_) {
+      if (!mounted) return;
+      final split = splitDialCode(storedMobile);
+      setState(() {
+        if (split != null) {
+          countryCode = split.$1;
+          mobileController.text = split.$2;
+        } else if (!restored) {
+          countryCode = defaultDialCode();
+        }
+      });
+    });
 
     if (storedMobile.startsWith("+")) {
       final match = RegExp(r'^(\+\d{1,3})(\d+)$').firstMatch(storedMobile);
@@ -47,28 +63,15 @@ class _StepContactState extends State<StepContact> {
   }
 
   void _showCountryPicker() {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (country) {
-        setState(() {
-          countryCode = "+${country.phoneCode}";
-        });
-        _updateMobile();
-      },
-      countryListTheme: CountryListThemeData(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        inputDecoration: InputDecoration(
-          hintText: "Search country",
-          prefixIcon: Icon(Icons.search, color: AppTheme.colorIconGrey),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-    );
+    showDialCodePicker(context, onSelect: (code) {
+      setState(() => countryCode = code);
+      _updateMobile();
+    });
   }
 
   void _updateMobile() {
     widget.data['mobile'] = "$countryCode${mobileController.text}";
+    widget.data['mobileCode'] = countryCode;
     widget.onChanged();
   }
 
@@ -115,8 +118,11 @@ class _StepContactState extends State<StepContact> {
               if (v == null || v.isEmpty) {
                 return "Mobile number is required";
               }
-              if (v.length < 8) {
-                return "Enter valid mobile number";
+              final digits = dialCodeDigits(countryCode);
+              if (digits != null ? v.length != digits : v.length < 8) {
+                return digits != null
+                    ? "Mobile number must be $digits digits for $countryCode"
+                    : "Enter valid mobile number";
               }
               return null;
             },

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -38,7 +39,7 @@ class SignUpController extends GetxController {
 
         /// 📱 MOBILE DETAILS (DYNAMIC)
         mobileNumber: data['mobile']!,
-        mobileCode: data['mobileCode'] ?? "+91",
+        mobileCode: data['mobileCode'] ?? defaultDialCode(),
 
         /// 🏢 USER DETAILS
         staffType: "STAFF",

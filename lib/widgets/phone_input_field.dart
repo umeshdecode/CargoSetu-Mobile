@@ -1,8 +1,8 @@
-import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../util/constant.dart';
+import 'dial_code_picker.dart';
 
 /// Reusable phone input field with country code picker.
 /// Used in company form, signup, and any phone number fields.
@@ -18,7 +18,7 @@ class PhoneInputField extends StatefulWidget {
   const PhoneInputField({
     super.key,
     required this.label,
-    this.initialCode = '+91',
+    this.initialCode = fallbackDialCode,
     this.initialNumber,
     this.isRequired = false,
     this.onCodeChanged,
@@ -48,29 +48,10 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
   }
 
   void _showCountryPicker() {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (Country country) {
-        setState(() {
-          _countryCode = '+${country.phoneCode}';
-        });
-        widget.onCodeChanged?.call(_countryCode);
-      },
-      countryListTheme: CountryListThemeData(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-        inputDecoration: InputDecoration(
-          hintText: 'Search country',
-          prefixIcon: Icon(Icons.search, color: Colors.grey.shade600),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(Constant.BTN_ROUNDED_CORNER),
-          ),
-        ),
-      ),
-    );
+    showDialCodePicker(context, onSelect: (code) {
+      setState(() => _countryCode = code);
+      widget.onCodeChanged?.call(_countryCode);
+    });
   }
 
   @override

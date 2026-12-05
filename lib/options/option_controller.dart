@@ -35,6 +35,23 @@ class OptionController extends GetxController {
     return items.firstWhere((o) => o.isDefault, orElse: () => items.first).code;
   }
 
+  /// Loads COUNTRY_DIAL_CODE through the public single-list endpoint, so login and
+  /// signup can show it before the user has a token.
+  Future<bool> loadDialCodes() async {
+    if (lists.containsKey(OptionLists.countryDialCode)) return true;
+    try {
+      final response = await _api.get(url: '${Urls.options}/${OptionLists.countryDialCode}');
+      final rows = (response.data as Map)['dataList'] as List?;
+      if (rows == null) throw Exception('No dial codes');
+      lists[OptionLists.countryDialCode] =
+          rows.map((e) => OptionItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      return true;
+    } catch (e) {
+      log('Failed to load dial codes: $e');
+      return false;
+    }
+  }
+
   /// Fetches any of [listCodes] not loaded yet (all of them with [force]).
   Future<bool> load(List<String> listCodes, {bool force = false}) async {
     final missing = force ? listCodes : listCodes.where((c) => !lists.containsKey(c)).toList();
