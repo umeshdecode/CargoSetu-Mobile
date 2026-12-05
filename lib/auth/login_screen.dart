@@ -15,18 +15,27 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  /// This screen's own controller. A fresh one per screen so the form starts empty.
+  late final LoginController _controller;
+
   @override
   void initState() {
     super.initState();
     if (Get.isRegistered<LoginController>()) {
       Get.delete<LoginController>(force: true);
     }
-    Get.put(LoginController());
+    // permanent: GetX would otherwise remove it when an older '/login' route closes,
+    // since both routes have the same name. dispose() removes it instead.
+    _controller = Get.put(LoginController(), permanent: true);
   }
 
   @override
   void dispose() {
-    if (Get.isRegistered<LoginController>()) {
+    // Only remove our own controller. When the login route is opened again (e.g. a
+    // session-expiry redirect while login is already showing), the new screen's
+    // initState runs before this dispose; deleting blindly removed the new screen's
+    // controller and crashed it with "LoginController not found".
+    if (Get.isRegistered<LoginController>() && identical(Get.find<LoginController>(), _controller)) {
       Get.delete<LoginController>(force: true);
     }
     super.dispose();
