@@ -108,55 +108,78 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 22),
 
             // ─── AUTO-GENERATE DOCUMENTS ───────────────
+            // Tiles follow the company's business type (packers & movers,
+            // transport or both), as reported by the backend.
             _buildSectionLabel('AUTO-GENERATE DOCUMENTS'),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildDocCard(
+            Obx(() {
+              final company = Get.find<CompanyController>().currentCompany.value;
+              bool has(String m) => company == null || company.hasModule(m);
+              final cards = <Widget>[
+                if (has('SURVEY_QUOTATION') || has('FREIGHT_QUOTATION'))
+                  _buildDocCard(
                     icon: Icons.calculate_outlined,
                     label: 'Quotations',
                     onTap: () { Get.toNamed(AppRoutes.quotations); },
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildDocCard(
+                if (has('INVOICE'))
+                  _buildDocCard(
                     icon: Icons.receipt_long_outlined,
                     label: 'Invoices',
                     onTap: () {},
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildDocCard(
+                if (has('LR'))
+                  _buildDocCard(
                     icon: Icons.description_outlined,
                     label: 'LR Copies',
                     onTap: () {},
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildDocCard(
+                if (has('PACKING_LIST'))
+                  _buildDocCard(
                     icon: Icons.inventory_2_outlined,
                     label: 'Packing Lists',
                     onTap: () {
                       Get.toNamed(AppRoutes.packingList);
                     },
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildFleetCard(
-              icon: Icons.swap_horiz_outlined,
-              label: 'Shifting Mgmt',
-              onTap: () {},
-            ),
+                if (has('CONSIGNMENT'))
+                  _buildDocCard(
+                    icon: Icons.local_shipping_outlined,
+                    label: 'Consignments',
+                    onTap: () {},
+                  ),
+                if (has('CHALLAN'))
+                  _buildDocCard(
+                    icon: Icons.assignment_outlined,
+                    label: 'Challans & POD',
+                    onTap: () {},
+                  ),
+              ];
+              return Column(
+                children: [
+                  for (var i = 0; i < cards.length; i += 2) ...[
+                    Row(
+                      children: [
+                        Expanded(child: cards[i]),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: i + 1 < cards.length
+                              ? cards[i + 1]
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (has('SHIFTING'))
+                    _buildFleetCard(
+                      icon: Icons.swap_horiz_outlined,
+                      label: 'Shifting Mgmt',
+                      onTap: () {},
+                    ),
+                ],
+              );
+            }),
             const SizedBox(height: 24),
           ],
         ),
