@@ -637,7 +637,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 label: 'Chassis Number',
                 hint: 'Unique chassis identifier',
                 textCapitalization: TextCapitalization.characters,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: 14),
               _buildTextField(
@@ -645,7 +644,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 label: 'Engine Number',
                 hint: 'Unique engine identifier',
                 textCapitalization: TextCapitalization.characters,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
               ),
             ]),
             const SizedBox(height: 20),

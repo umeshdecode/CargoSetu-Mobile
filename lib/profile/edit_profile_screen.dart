@@ -7,6 +7,8 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
+import 'package:cargo_setu/widgets/phone_input_field.dart';
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -35,7 +37,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
   late final TextEditingController _emailCtrl;
-  late final TextEditingController _mobileCtrl;
+  late String _mobileCode;
+  late String _mobileNumber;
   late final TextEditingController _altMobileCtrl;
   late final TextEditingController _addressCtrl;
   late final TextEditingController _cityCtrl;
@@ -59,7 +62,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _firstNameCtrl = TextEditingController(text: s.firstName);
     _lastNameCtrl = TextEditingController(text: s.lastName);
     _emailCtrl = TextEditingController(text: s.email ?? '');
-    _mobileCtrl = TextEditingController(text: s.mobileNumber ?? '');
+    _mobileCode = (s.mobileCode?.trim().isNotEmpty ?? false)
+        ? s.mobileCode!.trim()
+        : fallbackDialCode;
+    _mobileNumber = s.mobileNumber ?? '';
     _altMobileCtrl = TextEditingController(text: s.alternateMobile ?? '');
     _addressCtrl = TextEditingController(text: s.address ?? '');
     _cityCtrl = TextEditingController(text: s.city ?? '');
@@ -77,7 +83,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
     _emailCtrl.dispose();
-    _mobileCtrl.dispose();
     _altMobileCtrl.dispose();
     _addressCtrl.dispose();
     _cityCtrl.dispose();
@@ -171,10 +176,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               // ── CONTACT ────────────────────────────
               _sectionHeader('Contact Details'),
               const SizedBox(height: 12),
-              _buildField('Mobile Number', _mobileCtrl,
-                  keyboardType: TextInputType.phone,
-                  maxLength: 12,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly]),
+              PhoneInputField(
+                label: 'Mobile Number',
+                initialCode: _mobileCode,
+                initialNumber: _mobileNumber,
+                onCodeChanged: (code) => _mobileCode = code,
+                onNumberChanged: (number) => _mobileNumber = number,
+              ),
+              const SizedBox(height: 14),
               _buildField('Alternate Mobile', _altMobileCtrl,
                   keyboardType: TextInputType.phone,
                   maxLength: 12,
@@ -623,7 +632,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       firstName: _firstNameCtrl.text.trim(),
       lastName: _lastNameCtrl.text.trim(),
       email: _emailCtrl.text.trim(),
-      mobileNumber: _mobileCtrl.text.trim(),
+      mobileCode: _mobileCode,
+      mobileNumber: _mobileNumber.trim(),
       alternateMobile: _altMobileCtrl.text.trim(),
       address: _addressCtrl.text.trim(),
       city: _cityCtrl.text.trim(),

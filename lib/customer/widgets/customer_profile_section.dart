@@ -293,13 +293,9 @@ class CustomerAddressesCard extends StatelessWidget {
           const SizedBox(height: 8),
           CustomerInput(label: 'GSTIN of this branch', controller: a.gstinCtrl, upperCase: true, maxLength: 15),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: CustomerInput(label: 'Contact person', controller: a.contactPersonCtrl)),
-              const SizedBox(width: 8),
-              Expanded(child: CustomerInput(label: 'Contact no', controller: a.contactNoCtrl, digitsOnly: true, maxLength: 10)),
-            ],
-          ),
+          CustomerInput(label: 'Contact person', controller: a.contactPersonCtrl),
+          const SizedBox(height: 8),
+          PhoneInput(label: 'Contact no', code: a.contactCode, controller: a.contactNoCtrl),
           Obx(() => Wrap(
                 spacing: 8,
                 children: [

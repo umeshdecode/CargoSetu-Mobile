@@ -10,6 +10,8 @@ import '../widgets/city_autocomplete_field.dart';
 import '../../vehicle_management/services/vehicle_service.dart';
 import '../../vehicle_management/models/vehicle_model.dart';
 import '../../vehicle_management/models/driver_model.dart';
+import '../../widgets/dial_code_picker.dart';
+import '../../widgets/phone_input_field.dart';
 
 /// Professional multi-step form to post available truck capacity.
 /// Tailored for transporters, fleet operators, and single-truck owners.
@@ -74,7 +76,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
   // Driver Contact
   final _driverNameCtrl = TextEditingController();
-  final _driverPhoneCtrl = TextEditingController();
+  String _driverPhoneCode = fallbackDialCode;
+  String _driverPhoneNumber = '';
 
   // Pricing
   final _ratePerKmCtrl = TextEditingController();
@@ -175,7 +178,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     _lengthFeetCtrl.text = num(t.truckLengthFeet);
     _passingCapacityCtrl.text = num(t.passingCapacityTons);
     _driverNameCtrl.text = t.driverName ?? '';
-    _driverPhoneCtrl.text = t.driverPhone ?? '';
+    _driverPhoneCode = (t.driverPhoneCode?.trim().isNotEmpty ?? false)
+        ? t.driverPhoneCode!.trim()
+        : fallbackDialCode;
+    _driverPhoneNumber = t.driverPhone ?? '';
     _ratePerKmCtrl.text = num(t.pricePerKm);
     _minPriceCtrl.text = num(t.minimumPrice);
     _fixedFreightCtrl.text = num(t.fixedFreight);
@@ -267,7 +273,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         if (matches.isNotEmpty) {
           final d = matches.first;
           _driverNameCtrl.text = d.name;
-          _driverPhoneCtrl.text = d.phoneNumber;
+          _driverPhoneCode = (d.phoneCode?.trim().isNotEmpty ?? false)
+              ? d.phoneCode!.trim()
+              : fallbackDialCode;
+          _driverPhoneNumber = d.phoneNumber;
         }
       }
     });
@@ -285,7 +294,6 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     _passingCapacityCtrl.dispose();
     _lengthFeetCtrl.dispose();
     _driverNameCtrl.dispose();
-    _driverPhoneCtrl.dispose();
     _ratePerKmCtrl.dispose();
     _minPriceCtrl.dispose();
     _fixedFreightCtrl.dispose();
@@ -793,11 +801,13 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           controller: _driverNameCtrl,
         ),
         const SizedBox(height: 12),
-        _buildTextField(
+        PhoneInputField(
+          key: ValueKey('driverPhone_$_driverPhoneCode$_driverPhoneNumber'),
           label: 'Driver Mobile Number',
-          hint: 'e.g. 9876543210',
-          controller: _driverPhoneCtrl,
-          keyboardType: TextInputType.phone,
+          initialCode: _driverPhoneCode,
+          initialNumber: _driverPhoneNumber,
+          onCodeChanged: (code) => _driverPhoneCode = code,
+          onNumberChanged: (number) => _driverPhoneNumber = number,
         ),
       ],
     );
@@ -1252,8 +1262,11 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         driverName: _driverNameCtrl.text.trim().isNotEmpty
             ? _driverNameCtrl.text.trim()
             : null,
-        driverPhone: _driverPhoneCtrl.text.trim().isNotEmpty
-            ? _driverPhoneCtrl.text.trim()
+        driverPhone: _driverPhoneNumber.trim().isNotEmpty
+            ? _driverPhoneNumber.trim()
+            : null,
+        driverPhoneCode: _driverPhoneNumber.trim().isNotEmpty
+            ? _driverPhoneCode
             : null,
         pricePerKm: double.tryParse(_ratePerKmCtrl.text.trim()),
         minimumPrice: double.tryParse(_minPriceCtrl.text.trim()),

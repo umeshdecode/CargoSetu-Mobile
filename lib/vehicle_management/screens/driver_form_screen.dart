@@ -1,5 +1,7 @@
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
+import 'package:cargo_setu/widgets/phone_input_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/driver_controller.dart';
@@ -18,7 +20,8 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
-  late TextEditingController _phoneController;
+  late String _phoneCode;
+  late String _phoneNumber;
   late TextEditingController _emailController;
   late TextEditingController _licenseController;
   late TextEditingController _expController;
@@ -38,7 +41,10 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     final d = widget.driver;
 
     _nameController = TextEditingController(text: d?.name ?? '');
-    _phoneController = TextEditingController(text: d?.phoneNumber ?? '');
+    _phoneCode = (d?.phoneCode?.trim().isNotEmpty ?? false)
+        ? d!.phoneCode!.trim()
+        : fallbackDialCode;
+    _phoneNumber = d?.phoneNumber ?? '';
     _emailController = TextEditingController(text: d?.email ?? '');
     _licenseController = TextEditingController(text: d?.licenseNumber ?? '');
     _expController = TextEditingController(text: d?.experienceYears != null ? d!.experienceYears.toString() : '');
@@ -61,7 +67,6 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _phoneController.dispose();
     _emailController.dispose();
     _licenseController.dispose();
     _expController.dispose();
@@ -111,12 +116,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
       return;
     }
 
-    if (_licenseExpiryDate == null) {
-      AppSnackbar.error('License expiry date is required');
-      return;
-    }
-
-    if (_licenseExpiryDate!.isBefore(DateTime.now())) {
+    if (_licenseExpiryDate != null && _licenseExpiryDate!.isBefore(DateTime.now())) {
       AppSnackbar.error('License expiry date must be in the future');
       return;
     }
@@ -126,7 +126,8 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     final success = await controller.saveDriver(
       id: widget.driver?.id,
       name: _nameController.text.trim(),
-      phoneNumber: _phoneController.text.trim(),
+      phoneNumber: _phoneNumber.trim(),
+      phoneCode: _phoneCode,
       email: _emailController.text.trim(),
       licenseNumber: _licenseController.text.trim().toUpperCase(),
       licenseExpiryDate: _formatDate(_licenseExpiryDate),
@@ -221,15 +222,17 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  _buildTextField(
-                    label: 'Phone Number *',
-                    controller: _phoneController,
-                    hint: 'e.g. 9876543210',
-                    keyboardType: TextInputType.phone,
+                  PhoneInputField(
+                    label: 'Phone Number',
+                    isRequired: true,
+                    initialCode: _phoneCode,
+                    initialNumber: _phoneNumber,
+                    onCodeChanged: (code) => _phoneCode = code,
+                    onNumberChanged: (number) => _phoneNumber = number,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Phone number is required';
                       final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
-                      if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
+                      if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
                         return 'Enter a valid 10-15 digit phone number';
                       }
                       return null;
@@ -237,12 +240,12 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Email Address *',
+                    label: 'Email Address',
                     controller: _emailController,
                     hint: 'e.g. driver@cargosetu.com',
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Email is required';
+                      if (v == null || v.trim().isEmpty) return null;
                       if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address';
                       return null;
                     },
@@ -257,18 +260,14 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                 icon: Icons.assignment_ind_outlined,
                 children: [
                   _buildTextField(
-                    label: 'Driving License Number *',
+                    label: 'Driving License Number',
                     controller: _licenseController,
                     hint: 'e.g. DL-1420230001234',
                     textCapitalization: TextCapitalization.characters,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'License number is required';
-                      return null;
-                    },
                   ),
                   const SizedBox(height: 12),
                   _buildDateTile(
-                    label: 'License Expiry Date *',
+                    label: 'License Expiry Date',
                     date: _licenseExpiryDate,
                     onTap: () {
                       _pickDate(

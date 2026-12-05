@@ -43,6 +43,7 @@ class TruckPostModel {
   final double? passingCapacityTons;
   final String? driverName;
   final String? driverPhone;
+  final String? driverPhoneCode;
   final String? verificationStatus;
   final double? overallRating;
   final int? completedTrips;
@@ -97,6 +98,7 @@ class TruckPostModel {
     this.passingCapacityTons,
     this.driverName,
     this.driverPhone,
+    this.driverPhoneCode,
     this.verificationStatus,
     this.overallRating,
     this.completedTrips,
@@ -151,6 +153,7 @@ class TruckPostModel {
       passingCapacityTons: (json['passingCapacityTons'] as num?)?.toDouble(),
       driverName: json['driverName']?.toString(),
       driverPhone: json['driverPhone']?.toString(),
+      driverPhoneCode: json['driverPhoneCountryCode']?.toString(),
       verificationStatus: json['verificationStatus']?.toString(),
       overallRating: (json['overallRating'] as num?)?.toDouble(),
       completedTrips: (json['completedTrips'] as num?)?.toInt(),

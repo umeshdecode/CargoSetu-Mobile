@@ -2,6 +2,7 @@ class DriverModel {
   final int? id;
   final String name;
   final String phoneNumber;
+  final String? phoneCode;
   final String email;
   final String licenseNumber;
   final String? licenseExpiryDate;
@@ -16,6 +17,7 @@ class DriverModel {
     this.id,
     required this.name,
     required this.phoneNumber,
+    this.phoneCode,
     required this.email,
     required this.licenseNumber,
     this.licenseExpiryDate,
@@ -40,6 +42,7 @@ class DriverModel {
       id: json['id'] is int ? json['id'] : (json['id'] != null ? int.tryParse(json['id'].toString()) : null),
       name: (json['name'] ?? '').toString(),
       phoneNumber: (json['phoneNumber'] ?? '').toString(),
+      phoneCode: json['phoneCountryCode']?.toString(),
       email: (json['email'] ?? '').toString(),
       licenseNumber: (json['licenseNumber'] ?? '').toString(),
       licenseExpiryDate: json['licenseExpiryDate']?.toString(),
@@ -59,6 +62,7 @@ class DriverModel {
       if (id != null) 'id': id,
       'name': name,
       'phoneNumber': phoneNumber,
+      if (phoneCode != null) 'phoneCountryCode': phoneCode,
       'email': email,
       'licenseNumber': licenseNumber,
       if (licenseExpiryDate != null) 'licenseExpiryDate': licenseExpiryDate,
@@ -73,6 +77,7 @@ class DriverModel {
     int? id,
     String? name,
     String? phoneNumber,
+    String? phoneCode,
     String? email,
     String? licenseNumber,
     String? licenseExpiryDate,
@@ -87,6 +92,7 @@ class DriverModel {
       id: id ?? this.id,
       name: name ?? this.name,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      phoneCode: phoneCode ?? this.phoneCode,
       email: email ?? this.email,
       licenseNumber: licenseNumber ?? this.licenseNumber,
       licenseExpiryDate: licenseExpiryDate ?? this.licenseExpiryDate,

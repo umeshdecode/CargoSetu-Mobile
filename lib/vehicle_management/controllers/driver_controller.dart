@@ -58,6 +58,7 @@ class DriverController extends GetxController {
     int? id,
     required String name,
     required String phoneNumber,
+    String? phoneCode,
     required String email,
     required String licenseNumber,
     required String licenseExpiryDate,
@@ -71,6 +72,7 @@ class DriverController extends GetxController {
       final payload = {
         'name': name.trim(),
         'phoneNumber': phoneNumber.trim(),
+        if (phoneCode != null) 'phoneCountryCode': phoneCode,
         'email': email.trim(),
         'licenseNumber': licenseNumber.trim().toUpperCase(),
         'licenseExpiryDate': licenseExpiryDate,

@@ -12,6 +12,7 @@ class CustomerAddressForm {
   final TextEditingController labelCtrl;
   final TextEditingController contactPersonCtrl;
   final TextEditingController contactNoCtrl;
+  final RxString contactCode;
   final TextEditingController addressCtrl;
   final TextEditingController cityCtrl;
   final TextEditingController pincodeCtrl;
@@ -25,6 +26,10 @@ class CustomerAddressForm {
         labelCtrl = TextEditingController(text: a?.label ?? ''),
         contactPersonCtrl = TextEditingController(text: a?.contactPerson ?? ''),
         contactNoCtrl = TextEditingController(text: a?.contactNo ?? ''),
+        contactCode = ((a?.contactCountryCode?.isNotEmpty ?? false)
+                ? a!.contactCountryCode!
+                : (OptionController.to.defaultCode(OptionLists.countryDialCode) ?? ''))
+            .obs,
         addressCtrl = TextEditingController(text: a?.address ?? ''),
         cityCtrl = TextEditingController(text: a?.city ?? ''),
         pincodeCtrl = TextEditingController(text: a?.pincode ?? ''),
@@ -38,6 +43,7 @@ class CustomerAddressForm {
         label: labelCtrl.text.trim(),
         contactPerson: contactPersonCtrl.text.trim(),
         contactNo: contactNoCtrl.text.trim(),
+        contactCountryCode: contactCode.value.isEmpty ? null : contactCode.value,
         address: addressCtrl.text.trim(),
         city: cityCtrl.text.trim(),
         state: state.value ?? '',

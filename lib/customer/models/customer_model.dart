@@ -268,6 +268,7 @@ class CustomerAddressModel {
   String label;
   String contactPerson;
   String contactNo;
+  String? contactCountryCode;
   String address;
   String city;
   String state;
@@ -282,6 +283,7 @@ class CustomerAddressModel {
     this.label = '',
     this.contactPerson = '',
     this.contactNo = '',
+    this.contactCountryCode,
     this.address = '',
     this.city = '',
     this.state = '',
@@ -297,6 +299,7 @@ class CustomerAddressModel {
         label: j['label']?.toString() ?? '',
         contactPerson: j['contactPerson']?.toString() ?? '',
         contactNo: j['contactNo']?.toString() ?? '',
+        contactCountryCode: j['contactCountryCode']?.toString(),
         address: j['address']?.toString() ?? '',
         city: j['city']?.toString() ?? '',
         state: j['state']?.toString() ?? '',
@@ -312,6 +315,7 @@ class CustomerAddressModel {
         'label': label,
         'contactPerson': contactPerson,
         'contactNo': contactNo,
+        if (contactCountryCode != null) 'contactCountryCode': contactCountryCode,
         'address': address,
         'city': city,
         'state': state,
