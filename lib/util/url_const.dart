@@ -7,6 +7,17 @@ class Urls {
     defaultValue: 'http://127.0.0.1:31201',
   );
 
+  // ─── MAPTILER ───────────────────────────────────────────
+  /// MapTiler Cloud API key, configurable via --dart-define=MAPTILER_API_KEY=<key>
+  static const String mapTilerApiKey = String.fromEnvironment(
+    'MAPTILER_API_KEY',
+    defaultValue: '',
+  );
+
+  /// MapTiler Cloud style URL for use as MapLibreMap's styleString.
+  static String mapTilerStyleUrl([String mapId = 'streets-v4']) =>
+      'https://api.maptiler.com/maps/$mapId/style.json?key=$mapTilerApiKey';
+
   // ─── AUTH ───────────────────────────────────────────────
   static const String login = "$baseUrl/auth/login";
   static const String register = "$baseUrl/auth/user/register";
