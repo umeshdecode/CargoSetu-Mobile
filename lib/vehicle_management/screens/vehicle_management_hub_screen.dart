@@ -1,17 +1,66 @@
-import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/vehicle_management_controller.dart';
+import '../controllers/vehicle_controller.dart';
+import '../controllers/driver_controller.dart';
 import '../models/vehicle_assignment_model.dart';
+import 'package:cargo_setu/routes/app_routes.dart';
+import 'driver_form_screen.dart';
+import 'vehicle_form_screen.dart';
+import 'vehicles_list_body.dart';
+import 'drivers_list_body.dart';
 
-class VehicleManagementHubScreen extends StatelessWidget {
+/// The three fleet modules shown as swipeable, slide-transition tabs on one
+/// screen: Vehicles, Drivers and Assign. See requirements this screen must
+/// satisfy: default tab is Vehicles, no sub-navigation/sub-routes for the
+/// tabs themselves, swipe + tap-to-switch, and a FAB that tracks the tab.
+class VehicleManagementHubScreen extends StatefulWidget {
   const VehicleManagementHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(VehicleManagementController());
+  State<VehicleManagementHubScreen> createState() => _VehicleManagementHubScreenState();
+}
 
+class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen> {
+  static const int _vehiclesTab = 0;
+  static const int _driversTab = 1;
+  static const int _assignTab = 2;
+
+  late final VehicleManagementController assignmentController;
+  late final VehicleController vehicleController;
+  late final DriverController driverController;
+
+  final PageController _pageController = PageController();
+  final RxInt _tabIndex = _vehiclesTab.obs;
+
+  @override
+  void initState() {
+    super.initState();
+    // Put all three controllers up front so the module card counts are
+    // available immediately; each only fetches its own data once.
+    assignmentController = Get.put(VehicleManagementController());
+    vehicleController = Get.put(VehicleController());
+    driverController = Get.put(DriverController());
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _goToTab(int index) {
+    _tabIndex.value = index;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgLight,
       appBar: AppBar(
@@ -45,58 +94,89 @@ class VehicleManagementHubScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
             tooltip: 'Refresh',
-            onPressed: () => controller.loadDashboardData(),
+            onPressed: _refreshCurrentTab,
           ),
           const SizedBox(width: 4),
         ],
       ),
-      body: RefreshIndicator(
-        color: AppColors.primaryBlue,
-        onRefresh: () => controller.loadDashboardData(),
-        child: Obx(() {
-          if (controller.isLoading.value && controller.allAssignments.isEmpty) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue));
-          }
-
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            children: [
-              // ─── MODULE CARDS (Vehicles, Drivers, Assignments) ───
-              _buildModulesSection(controller),
-              const SizedBox(height: 24),
-
-              // ─── VEHICLE ASSIGNMENTS SECTION ───
-              _buildAssignmentsHeader(context),
-              const SizedBox(height: 12),
-
-              // Search & Filter
-              _buildSearchAndFilters(controller),
-              const SizedBox(height: 14),
-
-              // Assignments List
-              _buildAssignmentsList(controller),
-            ],
-          );
-        }),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Obx(() => _buildModulesSection(_tabIndex.value)),
+          ),
+          Expanded(
+            child: PageView(
+              controller: _pageController,
+              onPageChanged: (i) => _tabIndex.value = i,
+              children: [
+                const VehiclesListBody(),
+                const DriversListBody(),
+                _buildAssignTab(),
+              ],
+            ),
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final result = await Get.toNamed(AppRoutes.assignments);
-          if (result == true) {
-            controller.loadDashboardData();
-          }
-        },
-        backgroundColor: AppColors.primaryBlue,
-        icon: const Icon(Icons.add_link, color: Colors.white),
-        label: const Text(
-          'Assign Driver',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-      ),
+      floatingActionButton: Obx(() => _buildFab(_tabIndex.value)),
     );
   }
 
-  Widget _buildModulesSection(VehicleManagementController controller) {
+  void _refreshCurrentTab() {
+    switch (_tabIndex.value) {
+      case _vehiclesTab:
+        vehicleController.loadVehicles();
+        break;
+      case _driversTab:
+        driverController.loadDrivers();
+        break;
+      case _assignTab:
+        assignmentController.loadAssignments();
+        break;
+    }
+  }
+
+  Widget _buildFab(int index) {
+    switch (index) {
+      case _vehiclesTab:
+        return FloatingActionButton.extended(
+          onPressed: () => Get.to(() => const VehicleFormScreen()),
+          backgroundColor: AppColors.primaryBlue,
+          icon: const Icon(Icons.add, color: Colors.white),
+          label: const Text(
+            'Add Vehicle',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+        );
+      case _driversTab:
+        return FloatingActionButton.extended(
+          onPressed: () => Get.to(() => const DriverFormScreen()),
+          backgroundColor: const Color(0xFFF97316),
+          icon: const Icon(Icons.person_add_outlined, color: Colors.white),
+          label: const Text(
+            'Add Driver',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+        );
+      default:
+        return FloatingActionButton.extended(
+          onPressed: () async {
+            final result = await Get.toNamed(AppRoutes.assignments);
+            if (result == true) {
+              assignmentController.loadAssignments();
+            }
+          },
+          backgroundColor: AppColors.primaryBlue,
+          icon: const Icon(Icons.add_link, color: Colors.white),
+          label: const Text(
+            'Assign Driver',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+        );
+    }
+  }
+
+  Widget _buildModulesSection(int selectedIndex) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -118,54 +198,43 @@ class VehicleManagementHubScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            // Vehicles Module Card
             Expanded(
-              child: _buildModuleCard(
-                title: 'Vehicles',
-                subtitle: 'Manage fleet',
-                count: controller.vehicleCount.value,
-                icon: Icons.local_shipping_outlined,
-                accentColor: const Color(0xFF2563EB),
-                bgColor: const Color(0xFFEFF6FF),
-                onTap: () async {
-                  await Get.toNamed(AppRoutes.vehicles);
-                  controller.loadDashboardData();
-                },
-              ),
+              child: Obx(() => _buildModuleCard(
+                    title: 'Vehicles',
+                    subtitle: 'Manage fleet',
+                    count: vehicleController.vehicles.length,
+                    icon: Icons.local_shipping_outlined,
+                    accentColor: const Color(0xFF2563EB),
+                    bgColor: const Color(0xFFEFF6FF),
+                    selected: selectedIndex == _vehiclesTab,
+                    onTap: () => _goToTab(_vehiclesTab),
+                  )),
             ),
             const SizedBox(width: 10),
-
-            // Drivers Module Card
             Expanded(
-              child: _buildModuleCard(
-                title: 'Drivers',
-                subtitle: 'Manage staff',
-                count: controller.driverCount.value,
-                icon: Icons.person_outline,
-                accentColor: const Color(0xFFF97316),
-                bgColor: const Color(0xFFFFF7ED),
-                onTap: () async {
-                  await Get.toNamed(AppRoutes.drivers);
-                  controller.loadDashboardData();
-                },
-              ),
+              child: Obx(() => _buildModuleCard(
+                    title: 'Drivers',
+                    subtitle: 'Manage staff',
+                    count: driverController.drivers.length,
+                    icon: Icons.person_outline,
+                    accentColor: const Color(0xFFF97316),
+                    bgColor: const Color(0xFFFFF7ED),
+                    selected: selectedIndex == _driversTab,
+                    onTap: () => _goToTab(_driversTab),
+                  )),
             ),
             const SizedBox(width: 10),
-
-            // Assignments Module Card
             Expanded(
-              child: _buildModuleCard(
-                title: 'Assign',
-                subtitle: 'Pair vehicle',
-                count: controller.activeAssignmentCount.value,
-                icon: Icons.link_rounded,
-                accentColor: const Color(0xFF16A34A),
-                bgColor: const Color(0xFFF0FDF4),
-                onTap: () async {
-                  final res = await Get.toNamed(AppRoutes.assignments);
-                  if (res == true) controller.loadDashboardData();
-                },
-              ),
+              child: Obx(() => _buildModuleCard(
+                    title: 'Assign',
+                    subtitle: 'Pair vehicle',
+                    count: assignmentController.activeAssignmentCount.value,
+                    icon: Icons.link_rounded,
+                    accentColor: const Color(0xFF16A34A),
+                    bgColor: const Color(0xFFF0FDF4),
+                    selected: selectedIndex == _assignTab,
+                    onTap: () => _goToTab(_assignTab),
+                  )),
             ),
           ],
         ),
@@ -180,6 +249,7 @@ class VehicleManagementHubScreen extends StatelessWidget {
     required IconData icon,
     required Color accentColor,
     required Color bgColor,
+    required bool selected,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -190,7 +260,10 @@ class VehicleManagementHubScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(
+            color: selected ? accentColor : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -253,7 +326,31 @@ class VehicleManagementHubScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAssignmentsHeader(BuildContext context) {
+  // ─── ASSIGN TAB ─────────────────────────────────────────────
+  Widget _buildAssignTab() {
+    return RefreshIndicator(
+      color: AppColors.primaryBlue,
+      onRefresh: () => assignmentController.loadAssignments(),
+      child: Obx(() {
+        if (assignmentController.isLoading.value && assignmentController.allAssignments.isEmpty) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue));
+        }
+
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          children: [
+            _buildAssignmentsHeader(),
+            const SizedBox(height: 12),
+            _buildSearchAndFilters(),
+            const SizedBox(height: 14),
+            _buildAssignmentsList(),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildAssignmentsHeader() {
     return const Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -275,22 +372,22 @@ class VehicleManagementHubScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchAndFilters(VehicleManagementController controller) {
+  Widget _buildSearchAndFilters() {
     return Column(
       children: [
         // Search Input
         TextField(
-          onChanged: (val) => controller.searchText.value = val,
+          onChanged: (val) => assignmentController.searchText.value = val,
           decoration: InputDecoration(
             hintText: 'Search driver, reg number, or ID...',
             hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
             prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
-            suffixIcon: controller.searchText.value.isNotEmpty
+            suffixIcon: Obx(() => assignmentController.searchText.value.isNotEmpty
                 ? IconButton(
                     icon: const Icon(Icons.clear, size: 18),
-                    onPressed: () => controller.searchText.value = '',
+                    onPressed: () => assignmentController.searchText.value = '',
                   )
-                : null,
+                : const SizedBox.shrink()),
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
@@ -311,75 +408,74 @@ class VehicleManagementHubScreen extends StatelessWidget {
         const SizedBox(height: 10),
 
         // Status Filter Chips
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: ['All', 'Active', 'Inactive'].map((filter) {
-              final isSelected = controller.statusFilter.value == filter;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(filter),
-                  labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.textPrimary,
-                  ),
-                  selected: isSelected,
-                  selectedColor: AppColors.primaryBlue,
-                  backgroundColor: Colors.white,
-                  side: BorderSide(
-                    color: isSelected ? AppColors.primaryBlue : AppColors.border,
-                  ),
-                  onSelected: (_) => controller.statusFilter.value = filter,
-                ),
-              );
-            }).toList(),
-          ),
-        ),
+        Obx(() => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['All', 'Active', 'Inactive'].map((filter) {
+                  final isSelected = assignmentController.statusFilter.value == filter;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(filter),
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected ? Colors.white : AppColors.textPrimary,
+                      ),
+                      selected: isSelected,
+                      selectedColor: AppColors.primaryBlue,
+                      backgroundColor: Colors.white,
+                      side: BorderSide(
+                        color: isSelected ? AppColors.primaryBlue : AppColors.border,
+                      ),
+                      onSelected: (_) => assignmentController.statusFilter.value = filter,
+                    ),
+                  );
+                }).toList(),
+              ),
+            )),
       ],
     );
   }
 
-  Widget _buildAssignmentsList(VehicleManagementController controller) {
-    final list = controller.filteredAssignments;
+  Widget _buildAssignmentsList() {
+    return Obx(() {
+      final list = assignmentController.filteredAssignments;
 
-    if (list.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-        alignment: Alignment.center,
-        child: Column(
-          children: [
-            Icon(Icons.link_off_rounded, size: 48, color: Colors.grey.shade400),
-            const SizedBox(height: 12),
-            const Text(
-              'No vehicle assignments found',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+      if (list.isEmpty) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+          alignment: Alignment.center,
+          child: Column(
+            children: [
+              Icon(Icons.link_off_rounded, size: 48, color: Colors.grey.shade400),
+              const SizedBox(height: 12),
+              const Text(
+                'No vehicle assignments found',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Assign drivers to vehicles to track your logistics operations.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      );
-    }
+              const SizedBox(height: 6),
+              const Text(
+                'Assign drivers to vehicles to track your logistics operations.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        );
+      }
 
-    return Column(
-      children: list.map((item) => _buildAssignmentCard(item, controller)).toList(),
-    );
+      return Column(
+        children: list.map((item) => _buildAssignmentCard(item)).toList(),
+      );
+    });
   }
 
-  Widget _buildAssignmentCard(
-    VehicleAssignmentModel item,
-    VehicleManagementController controller,
-  ) {
+  Widget _buildAssignmentCard(VehicleAssignmentModel item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -547,7 +643,7 @@ class VehicleManagementHubScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
-                  onPressed: () => _confirmUnassign(item, controller),
+                  onPressed: () => _confirmUnassign(item),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFFDC2626),
                     visualDensity: VisualDensity.compact,
@@ -567,10 +663,7 @@ class VehicleManagementHubScreen extends StatelessWidget {
     );
   }
 
-  void _confirmUnassign(
-    VehicleAssignmentModel item,
-    VehicleManagementController controller,
-  ) {
+  void _confirmUnassign(VehicleAssignmentModel item) {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -594,7 +687,7 @@ class VehicleManagementHubScreen extends StatelessWidget {
             onPressed: () {
               Get.back();
               if (item.id != null) {
-                controller.unassign(item.id!);
+                assignmentController.unassign(item.id!);
               }
             },
             style: ElevatedButton.styleFrom(

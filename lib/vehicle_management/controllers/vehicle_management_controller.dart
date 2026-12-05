@@ -1,11 +1,13 @@
 import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:get/get.dart';
-import '../models/vehicle_model.dart';
-import '../models/driver_model.dart';
 import '../models/vehicle_assignment_model.dart';
 import '../services/vehicle_service.dart';
 
+/// Backs the "Assign" tab of the vehicle management hub: the list of
+/// vehicle-driver assignments. Vehicle/driver counts shown on the hub's
+/// module cards come from [VehicleController]/[DriverController] directly,
+/// so this controller only ever fetches assignments.
 class VehicleManagementController extends GetxController {
   final VehicleService _service = VehicleService();
 
@@ -13,9 +15,6 @@ class VehicleManagementController extends GetxController {
   final RxBool isUnassigning = false.obs;
   final RxString error = ''.obs;
 
-  // Counts for hub stat cards
-  final RxInt vehicleCount = 0.obs;
-  final RxInt driverCount = 0.obs;
   final RxInt activeAssignmentCount = 0.obs;
 
   // Assignments
@@ -26,31 +25,19 @@ class VehicleManagementController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadDashboardData();
+    loadAssignments();
   }
 
-  Future<void> loadDashboardData() async {
+  Future<void> loadAssignments() async {
     isLoading.value = true;
     error.value = '';
 
     try {
-      // Fetch vehicles, drivers, and assignments in parallel
-      final results = await Future.wait([
-        _service.getVehicles().catchError((_) => <VehicleModel>[]),
-        _service.getDrivers().catchError((_) => <DriverModel>[]),
-        _service.getAssignments().catchError((_) => <VehicleAssignmentModel>[]),
-      ]);
-
-      final vehicles = results[0] as List;
-      final drivers = results[1] as List;
-      final assignments = results[2] as List<VehicleAssignmentModel>;
-
-      vehicleCount.value = vehicles.length;
-      driverCount.value = drivers.length;
+      final assignments = await _service.getAssignments();
       allAssignments.value = assignments;
       activeAssignmentCount.value = assignments.where((a) => a.active).length;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicle management data');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicle assignments');
       error.value = msg;
       AppSnackbar.error(msg);
     } finally {
@@ -83,7 +70,7 @@ class VehicleManagementController extends GetxController {
       final success = await _service.unassignDriver(assignmentId);
       if (success) {
         AppSnackbar.success('Driver unassigned successfully');
-        await loadDashboardData();
+        await loadAssignments();
       } else {
         AppSnackbar.error('Failed to unassign driver');
       }
