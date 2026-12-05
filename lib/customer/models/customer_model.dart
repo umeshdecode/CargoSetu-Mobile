@@ -328,6 +328,9 @@ class CustomerModel {
   String lastName;
   String mobileNo;
   String alternateMobileNo;
+  /// Dial codes like +91; mobileNo / alternateMobileNo hold the national number.
+  String? mobileCountryCode;
+  String? alternateMobileCountryCode;
   String email;
   String workEmail;
   bool isShiftCompleted;
@@ -369,6 +372,8 @@ class CustomerModel {
     this.lastName = '',
     this.mobileNo = '',
     this.alternateMobileNo = '',
+    this.mobileCountryCode,
+    this.alternateMobileCountryCode,
     this.email = '',
     this.workEmail = '',
     this.isShiftCompleted = false,
@@ -410,6 +415,9 @@ class CustomerModel {
     if (displayName.trim().isNotEmpty) return displayName.trim();
     return '$firstName $lastName'.trim().isNotEmpty ? '$firstName $lastName'.trim() : 'Customer --';
   }
+
+  /// Mobile with its country code, e.g. "+91 9876543210".
+  String get fullMobile => '${mobileCountryCode ?? ''} $mobileNo'.trim();
 
   static List<String> _strings(dynamic v) =>
       v is List ? v.map((e) => e.toString()).toList() : <String>[];
@@ -464,6 +472,8 @@ class CustomerModel {
       lastName: json['lastName']?.toString() ?? '',
       mobileNo: json['mobileNo']?.toString() ?? '',
       alternateMobileNo: json['alternateMobileNo']?.toString() ?? '',
+      mobileCountryCode: json['mobileCountryCode']?.toString(),
+      alternateMobileCountryCode: json['alternateMobileCountryCode']?.toString(),
       email: json['email']?.toString() ?? '',
       workEmail: json['workEmail']?.toString() ?? '',
       isShiftCompleted: json['isShiftCompleted'] == true ||
@@ -515,6 +525,9 @@ class CustomerModel {
         'lastName': lastName,
         'mobileNo': mobileNo,
         'alternateMobileNo': alternateMobileNo,
+        if (mobileCountryCode != null) 'mobileCountryCode': mobileCountryCode,
+        if (alternateMobileCountryCode != null && alternateMobileNo.isNotEmpty)
+          'alternateMobileCountryCode': alternateMobileCountryCode,
         'email': email,
         'workEmail': workEmail,
         if (uuid != null) 'uuid': uuid,

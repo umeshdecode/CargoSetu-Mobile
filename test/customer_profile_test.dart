@@ -1,5 +1,7 @@
 import 'package:cargo_setu/customer/controllers/customer_profile_form.dart';
+import 'package:cargo_setu/customer/controllers/create_customer_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,10 @@ void main() {
     options.lists[OptionLists.customerType] = const [
       OptionItem(code: 'INDIVIDUAL', label: 'Individual / family', isDefault: true, meta: {'business': false}),
       OptionItem(code: 'BUSINESS', label: 'Business / company', meta: {'business': true}),
+    ];
+    options.lists[OptionLists.countryDialCode] = const [
+      OptionItem(code: '+91', label: 'India', isDefault: true, meta: {'digits': 10, 'iso': 'IN'}),
+      OptionItem(code: '+971', label: 'UAE', meta: {'digits': 9, 'iso': 'AE'}),
     ];
     options.lists[OptionLists.indianState] = const [
       OptionItem(code: '24', label: 'Gujarat'),
@@ -71,5 +77,14 @@ void main() {
     form.applyTo(c);
     expect(c.displayName, 'Ramesh Kumar');
     expect(c.legalName, isEmpty);
+  });
+
+  test('phones carry their country code', () {
+    final c = CustomerModel.fromJson({'mobileNo': '9876543210', 'mobileCountryCode': '+91', 'shiftings': []});
+    expect(c.fullMobile, '+91 9876543210');
+    expect(c.toJson()['mobileCountryCode'], '+91');
+    expect(flagOf('IN'), '🇮🇳');
+    expect(CreateCustomerController.phoneError('+971', '501234567'), isNull);
+    expect(CreateCustomerController.phoneError('+91', '98765'), 'Mobile number must be 10 digits for +91');
   });
 }

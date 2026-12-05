@@ -1,7 +1,9 @@
+import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 const _errorColor = Color(0xFFBA1A1A);
 
@@ -226,4 +228,107 @@ class _UpperCaseFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
       newValue.copyWith(text: newValue.text.toUpperCase());
+}
+
+/// Flag emoji from an ISO 3166 code (meta "iso" of COUNTRY_DIAL_CODE), e.g. IN → 🇮🇳.
+String flagOf(String? iso) {
+  if (iso == null || iso.length != 2) return '🌐';
+  final up = iso.toUpperCase();
+  return String.fromCharCodes(up.codeUnits.map((c) => 0x1F1E6 + c - 65));
+}
+
+/// Digits expected after a dial code (meta "digits"), or null when unknown.
+int? dialCodeDigits(String? code) {
+  final d = OptionController.to.find(OptionLists.countryDialCode, code)?.meta['digits'];
+  return d is num ? d.toInt() : null;
+}
+
+/// Phone field with a country code picker. Codes come from the server list COUNTRY_DIAL_CODE.
+class PhoneInput extends StatelessWidget {
+  final String label;
+  final RxString code;
+  final TextEditingController controller;
+  final RxString? error;
+  final String? hintText;
+
+  const PhoneInput({
+    super.key,
+    required this.label,
+    required this.code,
+    required this.controller,
+    this.error,
+    this.hintText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final codes = OptionController.to.list(OptionLists.countryDialCode);
+      final digits = dialCodeDigits(code.value);
+      final err = error?.value ?? '';
+      final hasError = err.isNotEmpty;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: TextStyle(
+                color: hasError ? _errorColor : AppColors.onSurfaceVariant,
+                fontSize: 12,
+                fontWeight: hasError ? FontWeight.bold : FontWeight.w500,
+              )),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 112,
+                child: DropdownButtonFormField<String>(
+                  value: codes.any((o) => o.code == code.value) ? code.value : null,
+                  isExpanded: true,
+                  hint: Text(code.value.isEmpty ? 'Code' : code.value),
+                  items: [
+                    for (final o in codes)
+                      DropdownMenuItem(
+                        value: o.code,
+                        child: Text('${flagOf(o.metaString('iso'))} ${o.code}', overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  selectedItemBuilder: (_) => [
+                    for (final o in codes) Text('${flagOf(o.metaString('iso'))} ${o.code}'),
+                  ],
+                  onChanged: (v) {
+                    if (v == null) return;
+                    code.value = v;
+                    final max = dialCodeDigits(v);
+                    if (max != null && controller.text.length > max) {
+                      controller.text = controller.text.substring(0, max);
+                    }
+                  },
+                  decoration: _decoration(null, null, hasError),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    if (digits != null) LengthLimitingTextInputFormatter(digits),
+                  ],
+                  style: const TextStyle(fontSize: 14),
+                  decoration: _decoration(
+                      hintText ?? (digits != null ? '$digits-digit number' : 'Mobile number'), null, hasError),
+                ),
+              ),
+            ],
+          ),
+          if (hasError) ...[
+            const SizedBox(height: 4),
+            Text(err, style: const TextStyle(color: _errorColor, fontSize: 11, fontWeight: FontWeight.w500)),
+          ],
+        ],
+      );
+    });
+  }
 }

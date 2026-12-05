@@ -50,7 +50,10 @@ class OptionLists {
   static const partyRole = 'PARTY_ROLE';
   static const lrPaymentTerm = 'LR_PAYMENT_TERM';
   static const shiftingType = 'SHIFTING_TYPE';
+  static const countryDialCode = 'COUNTRY_DIAL_CODE';
 
   /// Every list the customer forms use.
-  static const customerForm = [customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState];
+  static const customerForm = [
+    customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode,
+  ];
 }

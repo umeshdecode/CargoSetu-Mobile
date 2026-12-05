@@ -611,7 +611,7 @@ class CustomerManagementScreen extends StatelessWidget {
                     const Icon(Icons.phone_outlined, size: 14, color: AppColors.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
-                      customer.mobileNo,
+                      customer.fullMobile,
                       style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(width: 12),
@@ -730,9 +730,9 @@ class CustomerManagementScreen extends StatelessWidget {
                       ),
                       tooltip: 'Copy Phone',
                       onPressed: () {
-                        Clipboard.setData(ClipboardData(text: customer.mobileNo));
+                        Clipboard.setData(ClipboardData(text: customer.fullMobile.replaceAll(' ', '')));
                         AppSnackbar.show(
-                          'Phone number ${customer.mobileNo} copied to clipboard',
+                          'Phone number ${customer.fullMobile} copied to clipboard',
                           icon: Icons.copy,
                           duration: const Duration(seconds: 2),
                         );

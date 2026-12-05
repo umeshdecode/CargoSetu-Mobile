@@ -135,12 +135,13 @@ class CustomerService {
   }
 
   /// Customers of this company with the same mobile (warning) or GSTIN (blocks saving).
-  Future<DuplicateCheck> checkDuplicate({String? mobile, String? gstin, int? excludeCustomerId}) async {
+  Future<DuplicateCheck> checkDuplicate({String? mobileCode, String? mobile, String? gstin, int? excludeCustomerId}) async {
     try {
       final response = await _api.get(
         url: '${Urls.baseUrl}/api/v2/cargosetu/customer/check-duplicate',
         queryParams: {
           if (mobile != null && mobile.trim().isNotEmpty) 'mobile': mobile.trim(),
+          if (mobile != null && mobileCode != null && mobileCode.isNotEmpty) 'mobileCode': mobileCode,
           if (gstin != null && gstin.trim().isNotEmpty) 'gstin': gstin.trim().toUpperCase(),
           if (excludeCustomerId != null) 'excludeCustomerId': excludeCustomerId,
         },

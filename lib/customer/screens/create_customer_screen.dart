@@ -1,5 +1,6 @@
 import 'package:cargo_setu/customer/controllers/create_customer_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/customer/widgets/customer_profile_section.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -448,26 +449,20 @@ class CreateCustomerScreen extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Primary Mobile with Call button
-          Obx(() => _buildValidatedInput(
-                label: 'Primary Mobile Number *',
-                controller: ctrl.mobileCtrl,
-                errorText: ctrl.mobileError.value,
-                icon: Icons.phone_outlined,
-                isNumeric: true,
-                maxLength: 10,
-                hintText: '10-digit mobile number',
-                prefixText: '+91 ',
-              )),
+          PhoneInput(
+            label: 'Primary Mobile Number *',
+            code: ctrl.mobileCode,
+            controller: ctrl.mobileCtrl,
+            error: ctrl.mobileError,
+          ),
           const SizedBox(height: 12),
 
           // Alternate Mobile
-          _buildValidatedInput(
+          PhoneInput(
             label: 'Alternate Mobile No',
+            code: ctrl.altMobileCode,
             controller: ctrl.altMobileCtrl,
-            isNumeric: true,
-            maxLength: 10,
             hintText: 'Optional contact number',
-            prefixText: '+91 ',
           ),
           const SizedBox(height: 12),
 

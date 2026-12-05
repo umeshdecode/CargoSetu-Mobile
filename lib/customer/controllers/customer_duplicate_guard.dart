@@ -7,11 +7,13 @@ import 'package:get/get.dart';
 /// Returns true when saving may go ahead.
 Future<bool> confirmNoDuplicateCustomer(
   CustomerService service, {
+  String? mobileCode,
   String? mobile,
   String? gstin,
   int? excludeCustomerId,
 }) async {
-  final check = await service.checkDuplicate(mobile: mobile, gstin: gstin, excludeCustomerId: excludeCustomerId);
+  final check = await service.checkDuplicate(
+      mobileCode: mobileCode, mobile: mobile, gstin: gstin, excludeCustomerId: excludeCustomerId);
   if (check.blocked && check.gstinMatches.isNotEmpty) {
     AppSnackbar.warning('GSTIN already used by ${DuplicateCheck.nameOf(check.gstinMatches.first)}');
     return false;

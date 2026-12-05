@@ -5,6 +5,9 @@ import 'package:cargo_setu/customer/controllers/customer_duplicate_guard.dart';
 import 'package:cargo_setu/customer/controllers/customer_profile_form.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 
 class EditCustomerController extends GetxController {
@@ -24,6 +27,9 @@ class EditCustomerController extends GetxController {
   late final TextEditingController lastNameCtrl;
   late final TextEditingController mobileCtrl;
   late final TextEditingController altMobileCtrl;
+  /// Dial codes (COUNTRY_DIAL_CODE) of the two phones.
+  final mobileCode = ''.obs;
+  final altMobileCode = ''.obs;
   late final TextEditingController emailCtrl;
   late final TextEditingController workEmailCtrl;
 
@@ -76,7 +82,7 @@ class EditCustomerController extends GetxController {
     super.onInit();
     _initFromCustomer(initialCustomer);
     profile = CustomerProfileForm(initialCustomer);
-    profile.loadOptions();
+    profile.loadOptions().then((_) => _applyDefaultDialCodes());
     loadFullCustomerDetails();
     loadShiftingTypes();
   }
@@ -100,6 +106,8 @@ class EditCustomerController extends GetxController {
     lastNameCtrl = TextEditingController(text: c.lastName);
     mobileCtrl = TextEditingController(text: c.mobileNo);
     altMobileCtrl = TextEditingController(text: c.alternateMobileNo);
+    mobileCode.value = c.mobileCountryCode ?? '';
+    altMobileCode.value = c.alternateMobileCountryCode ?? '';
     emailCtrl = TextEditingController(text: c.email);
     workEmailCtrl = TextEditingController(text: c.workEmail);
 
@@ -120,6 +128,20 @@ class EditCustomerController extends GetxController {
         deliveryDate: c.shiftReachedDate,
       ));
     }
+  }
+
+  /// Returns an error when [number] doesn't have the digit count of dial code [code].
+  static String? phoneError(String code, String number, {String what = 'Mobile number'}) {
+    final digits = dialCodeDigits(code);
+    final n = number.replaceAll(RegExp(r'\D'), '');
+    if (digits != null && n.length != digits) return '$what must be $digits digits for $code';
+    return null;
+  }
+
+  void _applyDefaultDialCodes() {
+    final def = OptionController.to.defaultCode(OptionLists.countryDialCode) ?? '';
+    if (mobileCode.value.isEmpty) mobileCode.value = def;
+    if (altMobileCode.value.isEmpty) altMobileCode.value = def;
   }
 
   void addShifting() {
@@ -192,6 +214,14 @@ class EditCustomerController extends GetxController {
       _showFastTopError('Please enter customer mobile number');
       return;
     }
+    final phoneProblem = phoneError(mobileCode.value, mobileCtrl.text.trim()) ??
+        (altMobileCtrl.text.trim().isEmpty
+            ? null
+            : phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile'));
+    if (phoneProblem != null) {
+      _showFastTopError(phoneProblem);
+      return;
+    }
 
     String? firstErrorMessage;
     for (int i = 0; profile.showShifting && i < shiftings.length; i++) {
@@ -227,7 +257,11 @@ class EditCustomerController extends GetxController {
     try {
       final ok = await confirmNoDuplicateCustomer(
         _service,
-        mobile: mobileCtrl.text.trim() != initialCustomer.mobileNo ? mobileCtrl.text.trim() : null,
+        mobileCode: mobileCode.value,
+        mobile: (mobileCtrl.text.trim() != initialCustomer.mobileNo ||
+                mobileCode.value != (initialCustomer.mobileCountryCode ?? mobileCode.value))
+            ? mobileCtrl.text.trim()
+            : null,
         gstin: profile.gstinCtrl.text.trim(),
         excludeCustomerId: initialCustomer.customerId,
       );
@@ -244,6 +278,8 @@ class EditCustomerController extends GetxController {
         lastName: lastNameCtrl.text.trim(),
         mobileNo: mobileCtrl.text.trim(),
         alternateMobileNo: altMobileCtrl.text.trim(),
+        mobileCountryCode: mobileCode.value.isEmpty ? null : mobileCode.value,
+        alternateMobileCountryCode: altMobileCode.value.isEmpty ? null : altMobileCode.value,
         email: emailCtrl.text.trim(),
         workEmail: workEmailCtrl.text.trim(),
         isShiftCompleted: shiftings.every((s) => s.isShiftCompleted.value),

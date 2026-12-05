@@ -5,6 +5,9 @@ import 'package:cargo_setu/customer/controllers/customer_duplicate_guard.dart';
 import 'package:cargo_setu/customer/controllers/customer_profile_form.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 
 class CreateCustomerController extends GetxController {
@@ -20,6 +23,9 @@ class CreateCustomerController extends GetxController {
   final lastNameCtrl = TextEditingController();
   final mobileCtrl = TextEditingController();
   final altMobileCtrl = TextEditingController();
+  /// Dial codes (COUNTRY_DIAL_CODE) of the two phones.
+  final mobileCode = ''.obs;
+  final altMobileCode = ''.obs;
   final emailCtrl = TextEditingController();
   final workEmailCtrl = TextEditingController();
 
@@ -77,7 +83,7 @@ class CreateCustomerController extends GetxController {
     super.onInit();
     shiftings.add(CustomerShiftingItem());
     _setupPersonalFieldListeners();
-    profile.loadOptions();
+    profile.loadOptions().then((_) => _applyDefaultDialCodes());
     loadShiftingTypes();
   }
 
@@ -93,6 +99,20 @@ class CreateCustomerController extends GetxController {
     } catch (e) {
       log('⚠️ Error loading shifting types: $e');
     }
+  }
+
+  /// Returns an error when [number] doesn't have the digit count of dial code [code].
+  static String? phoneError(String code, String number, {String what = 'Mobile number'}) {
+    final digits = dialCodeDigits(code);
+    final n = number.replaceAll(RegExp(r'\D'), '');
+    if (digits != null && n.length != digits) return '$what must be $digits digits for $code';
+    return null;
+  }
+
+  void _applyDefaultDialCodes() {
+    final def = OptionController.to.defaultCode(OptionLists.countryDialCode) ?? '';
+    if (mobileCode.value.isEmpty) mobileCode.value = def;
+    if (altMobileCode.value.isEmpty) altMobileCode.value = def;
   }
 
   void _setupPersonalFieldListeners() {
@@ -156,9 +176,13 @@ class CreateCustomerController extends GetxController {
     if (mobile.isEmpty) {
       mobileError.value = 'Mobile number is required';
       firstErrorMessage ??= 'Please enter primary mobile number';
-    } else if (mobile.replaceAll(RegExp(r'\D'), '').length < 10) {
-      mobileError.value = 'Enter valid 10-digit mobile number';
-      firstErrorMessage ??= 'Mobile number must be at least 10 digits';
+    } else if (phoneError(mobileCode.value, mobile) != null) {
+      mobileError.value = phoneError(mobileCode.value, mobile)!;
+      firstErrorMessage ??= mobileError.value;
+    }
+    if (altMobileCtrl.text.trim().isNotEmpty) {
+      firstErrorMessage ??=
+          phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile');
     }
 
     for (int i = 0; profile.showShifting && i < shiftings.length; i++) {
@@ -201,6 +225,7 @@ class CreateCustomerController extends GetxController {
     try {
       final ok = await confirmNoDuplicateCustomer(
         _service,
+        mobileCode: mobileCode.value,
         mobile: mobileCtrl.text.trim(),
         gstin: profile.gstinCtrl.text.trim(),
       );
@@ -215,6 +240,8 @@ class CreateCustomerController extends GetxController {
         lastName: lastNameCtrl.text.trim(),
         mobileNo: mobileCtrl.text.trim(),
         alternateMobileNo: altMobileCtrl.text.trim(),
+        mobileCountryCode: mobileCode.value.isEmpty ? null : mobileCode.value,
+        alternateMobileCountryCode: altMobileCode.value.isEmpty ? null : altMobileCode.value,
         email: emailCtrl.text.trim(),
         workEmail: workEmailCtrl.text.trim(),
         isShiftCompleted: withShifting && shiftings.every((s) => s.isShiftCompleted.value),
