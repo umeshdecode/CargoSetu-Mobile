@@ -1,0 +1,47 @@
+/// One entry of a server-managed dropdown/option list (tblm_option_list).
+/// Lists are edited in the database, so the app never hard-codes their values.
+class OptionItem {
+  final String code;
+  final String label;
+  final String? description;
+  final String? icon;
+  final bool isDefault;
+  final Map<String, dynamic> meta;
+
+  const OptionItem({
+    required this.code,
+    required this.label,
+    this.description,
+    this.icon,
+    this.isDefault = false,
+    this.meta = const {},
+  });
+
+  factory OptionItem.fromJson(Map<String, dynamic> json) {
+    final meta = json['meta'];
+    return OptionItem(
+      code: json['code']?.toString() ?? '',
+      label: json['label']?.toString() ?? '',
+      description: json['description'] as String?,
+      icon: json['icon'] as String?,
+      isDefault: json['isDefault'] == true,
+      meta: meta is Map ? Map<String, dynamic>.from(meta) : const {},
+    );
+  }
+
+  bool metaBool(String key, {bool fallback = false}) {
+    final v = meta[key];
+    return v is bool ? v : fallback;
+  }
+
+  String? metaString(String key) => meta[key]?.toString();
+}
+
+/// Names of the option lists. Values come from the server.
+class OptionLists {
+  static const businessType = 'BUSINESS_TYPE';
+  static const gstRegType = 'GST_REG_TYPE';
+  static const gtaTaxMode = 'GTA_TAX_MODE';
+  static const brandColor = 'BRAND_COLOR';
+  static const documentType = 'DOCUMENT_TYPE';
+}

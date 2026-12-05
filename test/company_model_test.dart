@@ -13,8 +13,6 @@ void main() {
       'missingProfileItems': ['LOGO'],
       'profileComplete': false,
     });
-    expect(c.isTransport, isTrue);
-    expect(c.isPackersMovers, isFalse);
     expect(c.hasModule('CONSIGNMENT'), isTrue);
     expect(c.hasModule('PACKING_LIST'), isFalse);
     expect(c.missingProfileItems, ['LOGO']);
@@ -23,7 +21,7 @@ void main() {
 
   test('older backend without modules shows everything', () {
     final c = CompanyModel.fromJson({'companyName': 'X', 'companyEmail': 'x@y.com'});
-    expect(c.effectiveBusinessType, CompanyModel.packersMovers);
+    expect(c.businessType, isNull);
     expect(c.hasModule('PACKING_LIST'), isTrue);
   });
 

@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:cargo_setu/company/company_controller.dart';
-import 'package:cargo_setu/company/model/company_model.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
@@ -30,6 +31,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     // Fetch fresh company data from server
     WidgetsBinding.instance.addPostFrameCallback((_) {
       companyCtrl.fetchCurrentCompany();
+      OptionController.to.load([OptionLists.businessType, OptionLists.gstRegType]);
     });
   }
 
@@ -332,11 +334,13 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                   title: 'Tax & Legal',
                   items: [
                     _InfoRow('Business type',
-                        CompanyModel.businessTypeLabel(company.businessType)),
+                        OptionController.to.labelOf(
+                            OptionLists.businessType, company.businessType)),
                     if ((company.legalName ?? '').isNotEmpty)
                       _InfoRow('Legal name', company.legalName!),
                     if ((company.gstRegType ?? '').isNotEmpty)
-                      _InfoRow('GST registration', _gstRegLabel(company.gstRegType!)),
+                      _InfoRow('GST registration',
+                          OptionController.to.labelOf(OptionLists.gstRegType, company.gstRegType)),
                     if (company.panNumber != null &&
                         company.panNumber!.isNotEmpty)
                       _InfoRow('PAN Number', company.panNumber!),
@@ -455,17 +459,6 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         return 'signatory name';
       default:
         return key.toLowerCase().replaceAll('_', ' ');
-    }
-  }
-
-  static String _gstRegLabel(String type) {
-    switch (type) {
-      case 'COMPOSITION':
-        return 'Composition';
-      case 'UNREGISTERED':
-        return 'Not registered';
-      default:
-        return 'Regular';
     }
   }
 
