@@ -1,10 +1,10 @@
-import 'dart:convert';
 
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/profile/profile_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/session_service.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -151,8 +151,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       border: Border.all(color: twSurfaceContainer, width: 2),
                     ),
                     child: ClipOval(
-                      child: staff.hasProfileImage
-                          ? _buildProfileImage(staff.profileImageUrl!)
+                      child: staff.photoUrl != null
+                          ? _buildProfileImage(staff.photoUrl!)
                           : _buildDefaultDriverAvatar(staff),
                     ),
                   ),
@@ -780,19 +780,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   //  HELPERS
   // ══════════════════════════════════════════════════════
   Widget _buildProfileImage(String url) {
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return Image.network(
-        url,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _avatarFallback(),
-      );
-    }
-    try {
-      final clean = url.contains(',') ? url.split(',').last : url;
-      return Image.memory(base64Decode(clean), fit: BoxFit.cover);
-    } catch (_) {
-      return _avatarFallback();
-    }
+    return ApiImage(url, fallback: _avatarFallback());
   }
 
   Widget _avatarFallback() {

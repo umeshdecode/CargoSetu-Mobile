@@ -1,5 +1,6 @@
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/company/company_create_screen.dart';
+import 'package:cargo_setu/company/branches/branches_screen.dart';
 import 'package:cargo_setu/company/company_edit_screen.dart';
 import 'package:cargo_setu/company/company_profile_screen.dart';
 import 'package:cargo_setu/main.dart';
@@ -54,6 +55,10 @@ class AppPages {
     GetPage(
       name: '/company-edit',
       page: () => const CompanyEditScreen(),
+    ),
+    GetPage(
+      name: '/company-branches',
+      page: () => const BranchesScreen(),
     ),
     GetPage(
       name: '/edit-profile',

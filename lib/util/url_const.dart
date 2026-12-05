@@ -35,6 +35,14 @@ class Urls {
   static const String myProfileImage = "$staff/myprofile/image";
   static String staffById(int staffId) => "$staff/$staffId";
   static String staffProfileImage(int staffId) => "$staff/$staffId/image";
+  /// Photo bytes streamed by the API (`?v=` changes when the photo changes).
+  static String staffProfileImageContent(int staffId, String version) =>
+      "$staff/$staffId/image/content?v=$version";
+  static String myProfileImageContent(String version) =>
+      "$myProfileImage/content?v=$version";
+  /// Company asset bytes (LOGO, SEAL, SIGNATURE, STAMP) streamed by the API.
+  static String companyAssetContent(String assetType, String version) =>
+      "$company/assets/$assetType/content?v=$version";
 
   // ─── BRANCHES ───────────────────────────────────────────
   static const String branches = "$baseUrl/api/v2/cargosetu/branches";

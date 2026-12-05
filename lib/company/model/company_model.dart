@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/url_const.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
 
@@ -188,17 +189,22 @@ class CompanyModel {
     };
   }
 
-  /// Get the best available logo URL or Base64 data string
-  String? get logoUrlOrBase64 {
-    if (assets != null && assets!.isNotEmpty) {
-      final logo = assets!.firstWhere(
-        (a) => a.assetType == 'LOGO',
-        orElse: () => CompanyAsset(assetType: 'LOGO'),
-      );
-      if (logo.fileUrl != null && logo.fileUrl!.isNotEmpty) {
-        return logo.fileUrl;
+  /// Viewable URL of an asset type (LOGO, SEAL/STAMP, SIGNATURE), or null.
+  String? assetViewUrl(String type) {
+    final wanted = type.toUpperCase();
+    for (final a in assets ?? const <CompanyAsset>[]) {
+      if (a.assetType.toUpperCase() == wanted) {
+        final url = a.viewUrl;
+        if (url != null) return url;
       }
     }
+    return null;
+  }
+
+  /// Get the best available logo URL or Base64 data string
+  String? get logoUrlOrBase64 {
+    final logo = assetViewUrl('LOGO');
+    if (logo != null) return logo;
     if (logoBase64 != null && logoBase64!.isNotEmpty) {
       return logoBase64;
     }
@@ -435,6 +441,18 @@ class CompanyModel {
 
 /// Company asset (logo, seal, signature, stamp).
 class CompanyAsset {
+  /// URL to show the image: the API streams the stored file, so it works even
+  /// when the S3 presigned [fileUrl] has expired or cannot be reached.
+  String? get viewUrl {
+    final key = filePath?.trim() ?? '';
+    if (key.isNotEmpty) {
+      return Urls.companyAssetContent(
+          assetType.toUpperCase(), key.hashCode.toUnsigned(32).toRadixString(16));
+    }
+    final url = fileUrl?.trim() ?? '';
+    return url.isEmpty ? null : url;
+  }
+
   final int? id;
   final int? companyId;
   final String assetType;

@@ -5,6 +5,7 @@ import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/shippment/create_shippment_screen.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/settings_screen.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../theme/app_theme.dart';
@@ -43,12 +44,23 @@ class AppDrawer extends StatelessWidget {
                   CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white,
-                    child: Text(
-                      userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryBlue,
+                    child: ClipOval(
+                      child: SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: ApiImage(
+                          session.currentProfileImage.value,
+                          fallback: Center(
+                            child: Text(
+                              userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryBlue,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
