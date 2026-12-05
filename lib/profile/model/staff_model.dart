@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/url_const.dart';
 /// Staff / user profile models mirroring the backend `StaffDTO`.
 ///
 /// Endpoint reference:
@@ -117,6 +118,20 @@ class StaffModel {
 
   bool get hasProfileImage =>
       profileImageUrl != null && profileImageUrl!.trim().isNotEmpty;
+
+  /// URL to show the photo. Prefers the API stream (works when the S3
+  /// presigned URL has expired); `?v=` changes when the photo changes.
+  String? get photoUrl {
+    final key = profileImageKey?.trim() ?? '';
+    if (staffId != null &&
+        key.isNotEmpty &&
+        !key.startsWith('http://') &&
+        !key.startsWith('https://')) {
+      return Urls.staffProfileImageContent(
+          staffId!, key.hashCode.toUnsigned(32).toRadixString(16));
+    }
+    return hasProfileImage ? profileImageUrl!.trim() : null;
+  }
 
   // ─── JSON ───────────────────────────────────────────────
 

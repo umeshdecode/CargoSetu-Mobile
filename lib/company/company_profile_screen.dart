@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/options/option_controller.dart';
@@ -7,6 +6,8 @@ import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
 import 'package:cargo_setu/widgets/section_header.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
+import 'package:cargo_setu/company/model/company_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -367,13 +368,21 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       _InfoRow('Pincode', company.pincode!),
                     if (company.country != null && company.country!.isNotEmpty)
                       _InfoRow('Country', company.country!),
-                    if (company.branch != null && company.branch!.isNotEmpty)
-                      _InfoRow('Branch', company.branch!),
                     if (company.mainBranch != null &&
                         company.mainBranch!.isNotEmpty)
-                      _InfoRow('Main Branch', company.mainBranch!),
+                      _InfoRow('Main branch', company.mainBranch!),
                   ],
                 ),
+
+                const SizedBox(height: 16),
+
+                // Branches live on their own screen
+                _buildBranchesTile(),
+
+                const SizedBox(height: 16),
+
+                // Logo, seal and signature as saved
+                _buildBrandingAssets(company),
 
                 const SizedBox(height: 16),
 
@@ -462,23 +471,111 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     }
   }
 
-  Widget _buildLogoImage(String source) {
-    if (source.startsWith('http://') || source.startsWith('https://')) {
-      return Image.network(
-        source,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) =>
-            const Icon(Icons.business, size: 36, color: AppColors.primaryBlue),
-      );
-    }
-    try {
-      final cleanBase64 =
-          source.contains(',') ? source.split(',').last : source;
-      final bytes = base64Decode(cleanBase64);
-      return Image.memory(bytes, fit: BoxFit.cover);
-    } catch (_) {
-      return const Icon(Icons.business, size: 36, color: AppColors.primaryBlue);
-    }
+  Widget _buildLogoImage(String source, {BoxFit fit = BoxFit.cover}) {
+    return ApiImage(source,
+        fit: fit,
+        fallback: const Icon(Icons.business, size: 36, color: AppColors.primaryBlue));
+  }
+
+  Widget _buildBranchesTile() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Get.toNamed(AppRoutes.companyBranches),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.store_mall_directory_outlined, color: AppColors.primaryBlue),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Branches',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    SizedBox(height: 2),
+                    Text('Add and manage your branch offices',
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Logo, seal/stamp and signature exactly as saved, so the owner can check them.
+  Widget _buildBrandingAssets(CompanyModel company) {
+    final tiles = <(String, String?)>[
+      ('Logo', company.assetViewUrl('LOGO')),
+      ('Seal / stamp', company.assetViewUrl('SEAL') ?? company.assetViewUrl('STAMP')),
+      ('Signature', company.assetViewUrl('SIGNATURE')),
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.draw_outlined, color: AppColors.primaryBlue, size: 20),
+              SizedBox(width: 8),
+              Text('Logo, seal & signature',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 80,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: tiles[i].$2 == null
+                            ? const Center(
+                                child: Text('Not added',
+                                    style: TextStyle(
+                                        fontSize: 11, color: AppColors.textSecondary)))
+                            : _buildLogoImage(tiles[i].$2!, fit: BoxFit.contain),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(tiles[i].$1,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSection({

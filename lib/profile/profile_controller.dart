@@ -249,7 +249,7 @@ class ProfileController extends GetxController {
     Get.find<SessionService>().updateIdentity(
       userName: model.fullName.isNotEmpty ? model.fullName : model.userName,
       email: model.email,
-      profileImageUrl: clearImage ? '' : model.profileImageUrl,
+      profileImageUrl: clearImage ? '' : (model.photoUrl ?? ''),
     );
   }
 

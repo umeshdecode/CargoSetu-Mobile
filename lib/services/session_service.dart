@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/util/constant.dart';
@@ -174,6 +175,7 @@ class SessionService extends GetxService {
   /// session-expiry logout delegates here too, so a token-expiry logout
   /// unregisters push the same way an explicit logout tap does.
   void clearSession() {
+    ApiImage.clearCache();
     if (isLoggedIn.value) {
       unawaited(PushService().unregisterCurrentDevice());
       unawaited(_notifyBackendLogout());

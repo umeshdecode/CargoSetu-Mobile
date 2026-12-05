@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:cargo_setu/company/model/company_model.dart';
@@ -8,6 +7,7 @@ import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/section_header.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -124,6 +124,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   static final _panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$');
 
   bool _sameAsWhatsappContact1 = false;
+  bool _legalSameAsCompany = false;
   bool _sameAsWhatsappContact2 = false;
 
   bool get _isEditMode => widget.company != null;
@@ -162,6 +163,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _loadOptions();
     _brandColor = c?.brandColor;
     _legalNameCtrl = TextEditingController(text: c?.legalName ?? '');
+    _legalSameAsCompany = c != null &&
+        (c.legalName ?? '').trim().isNotEmpty &&
+        c.legalName!.trim().toLowerCase() == c.companyName.trim().toLowerCase();
+    _nameCtrl.addListener(_syncLegalName);
     _tradeNameCtrl = TextEditingController(text: c?.tradeName ?? '');
     _pincodeCtrl = TextEditingController(text: c?.pincode ?? '');
     _udyamCtrl = TextEditingController(text: c?.udyamNo ?? '');
@@ -208,8 +213,15 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     return fullNumber;
   }
 
+  void _syncLegalName() {
+    if (_legalSameAsCompany && _legalNameCtrl.text != _nameCtrl.text) {
+      _legalNameCtrl.text = _nameCtrl.text;
+    }
+  }
+
   @override
   void dispose() {
+    _nameCtrl.removeListener(_syncLegalName);
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _whatsappCtrl.dispose();
@@ -456,11 +468,29 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       _currentStep++;
       _autoValidateMode = AutovalidateMode.disabled;
     });
+    _scrollToTop();
   }
 
   void _goBack() {
     if (_currentStep == 0) return;
     setState(() => _currentStep--);
+    _scrollToTop();
+  }
+
+  /// A new step starts at its first field (e.g. contact details), not at the
+  /// scroll position the previous step was left at.
+  void _scrollToTop() {
+    FocusScope.of(context).unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final position = Scrollable.maybeOf(context)?.position;
+      if (position == null) return;
+      position.animateTo(
+        position.minScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   String _t(TextEditingController c) => c.text.trim();
@@ -511,9 +541,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       country: _countryCtrl.text.trim().isNotEmpty
           ? _countryCtrl.text.trim()
           : 'India',
+      // The wizard asks only for the main branch; other branches live on the
+      // Branches screen. Keep a previously saved current-branch value.
       branch: _branchCtrl.text.trim().isNotEmpty
           ? _branchCtrl.text.trim()
-          : null,
+          : (_mainBranchCtrl.text.trim().isNotEmpty
+              ? _mainBranchCtrl.text.trim()
+              : null),
       mainBranch: _mainBranchCtrl.text.trim().isNotEmpty
           ? _mainBranchCtrl.text.trim()
           : null,
@@ -927,28 +961,17 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               const SizedBox(height: 16),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildField(
-                      controller: _branchCtrl,
-                      label: 'Branch Name',
-                      hint: 'e.g. Head Office',
-                      icon: Icons.store_outlined,
-                      maxLength: 100,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildField(
-                      controller: _mainBranchCtrl,
-                      label: 'Main Branch',
-                      hint: 'e.g. Main Hub',
-                      icon: Icons.hub_outlined,
-                      maxLength: 100,
-                    ),
-                  ),
-                ],
+              _buildField(
+                controller: _mainBranchCtrl,
+                label: 'Main branch name',
+                hint: 'e.g. Head Office, Ahmedabad',
+                icon: Icons.hub_outlined,
+                maxLength: 100,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Add more branches later from Company profile > Branches.',
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
 
               const SizedBox(height: 16),
@@ -1252,12 +1275,24 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
         icon: Icons.receipt_long,
         title: 'Legal & GST details',
         children: [
+          _buildSameAsCheckbox(
+            label: 'Legal name is the same as company name',
+            value: _legalSameAsCompany,
+            onChanged: (val) {
+              setState(() {
+                _legalSameAsCompany = val ?? false;
+                if (_legalSameAsCompany) _legalNameCtrl.text = _nameCtrl.text;
+              });
+            },
+          ),
+          const SizedBox(height: 10),
           _buildField(
             controller: _legalNameCtrl,
             label: 'Legal name (as on PAN/GST)',
-            hint: 'Leave empty if same as company name',
+            hint: 'Name exactly as on PAN / GST certificate',
             icon: Icons.gavel_outlined,
             maxLength: 200,
+            readOnly: _legalSameAsCompany,
           ),
           const SizedBox(height: 16),
           _buildField(
@@ -1383,14 +1418,12 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   }
 
   String? _existingAsset(String type) {
-    final assets = widget.company?.assets;
-    if (assets == null) return null;
-    for (final a in assets) {
-      if (a.assetType.toUpperCase() == type && (a.fileUrl ?? '').isNotEmpty) {
-        return a.fileUrl;
-      }
+    final company = widget.company;
+    if (company == null) return null;
+    if (type == 'SEAL') {
+      return company.assetViewUrl('SEAL') ?? company.assetViewUrl('STAMP');
     }
-    return null;
+    return company.assetViewUrl(type);
   }
 
   Widget _assetTile(String title, File? file, String? existing, VoidCallback onTap) {
@@ -1413,7 +1446,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 child: file != null
                     ? Image.file(file, fit: BoxFit.contain)
                     : existing != null
-                        ? _buildImageFromUrlOrBase64(existing)
+                        ? _buildImageFromUrlOrBase64(existing, fit: BoxFit.contain)
                         : const Icon(Icons.add_photo_alternate_outlined,
                             size: 30, color: AppColors.primaryBlue),
               ),
@@ -1732,22 +1765,9 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     );
   }
 
-  Widget _buildImageFromUrlOrBase64(String source) {
-    if (source.startsWith('http://') || source.startsWith('https://')) {
-      return Image.network(
-        source,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const Icon(Icons.business, size: 32),
-      );
-    }
-    try {
-      final cleanBase64 =
-          source.contains(',') ? source.split(',').last : source;
-      final bytes = base64Decode(cleanBase64);
-      return Image.memory(bytes, fit: BoxFit.cover);
-    } catch (_) {
-      return const Icon(Icons.business, size: 32);
-    }
+  Widget _buildImageFromUrlOrBase64(String source, {BoxFit fit = BoxFit.cover}) {
+    return ApiImage(source,
+        fit: fit, fallback: const Icon(Icons.business, size: 32));
   }
 
   // ─── Section Card Wrapper ─────────────────────────────────

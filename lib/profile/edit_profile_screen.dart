@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:cargo_setu/profile/model/staff_model.dart';
@@ -7,6 +6,7 @@ import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -302,18 +302,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_selectedImageFile != null) {
       return Image.file(_selectedImageFile!, fit: BoxFit.cover);
     }
-    final url = _staff.profileImageUrl;
+    // After an upload the controller holds the new photo; _staff is the
+    // snapshot taken when the screen opened.
+    final url = _ctrl.profile.value?.photoUrl ?? _staff.photoUrl;
     if (url != null && url.isNotEmpty) {
-      if (url.startsWith('http://') || url.startsWith('https://')) {
-        return Image.network(url, fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _initialsFallback());
-      }
-      try {
-        final clean = url.contains(',') ? url.split(',').last : url;
-        return Image.memory(base64Decode(clean), fit: BoxFit.cover);
-      } catch (_) {
-        return _initialsFallback();
-      }
+      return ApiImage(url, fallback: _initialsFallback());
     }
     return _initialsFallback();
   }

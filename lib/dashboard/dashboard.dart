@@ -1,10 +1,10 @@
-import 'dart:convert';
 
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/trip/screens/trip_list_screen.dart';
+import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -600,22 +600,8 @@ class _BusinessProfileCard extends StatelessWidget {
   }
 
   static Widget _buildLogoImage(String source) {
-    if (source.startsWith('http://') || source.startsWith('https://')) {
-      return Image.network(
-        source,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, _) =>
-            const Icon(Icons.business, size: 24, color: Color(0xFF1E293B)),
-      );
-    }
-    try {
-      final cleanBase64 =
-          source.contains(',') ? source.split(',').last : source;
-      final bytes = base64Decode(cleanBase64);
-      return Image.memory(bytes, fit: BoxFit.cover);
-    } catch (_) {
-      return const Icon(Icons.business, size: 24, color: Color(0xFF1E293B));
-    }
+    return ApiImage(source,
+        fallback: const Icon(Icons.business, size: 24, color: Color(0xFF1E293B)));
   }
 }
 
