@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:cargo_setu/auth/login_controller.dart';
 import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/util/constant.dart';
@@ -201,9 +200,8 @@ class SessionService extends GetxService {
     roles.clear();
     permissions.clear();
 
-    if (Get.isRegistered<LoginController>()) {
-      Get.delete<LoginController>(force: true);
-    }
+    // The login screen creates and removes its own LoginController. Deleting it here
+    // crashed a login screen that was already showing when a session expired.
 
     log('🔒 Session cleared');
   }

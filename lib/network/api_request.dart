@@ -342,7 +342,9 @@ class ApiRequest {
       _storage.remove(Constant.userEmail);
     }
 
-    // Navigate to login and show message
+    // Navigate to login and show message. Ask for a frame too: when the app is idle
+    // no frame may be pending and the redirect would wait until the next touch.
+    WidgetsBinding.instance.scheduleFrame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.currentRoute != AppRoutes.login) {
         Get.offAllNamed(AppRoutes.login);

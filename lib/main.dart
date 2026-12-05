@@ -125,12 +125,14 @@ class _FlutterSplashScreenState extends State<FlutterSplashScreen>
   void _navigateToNext() async {
     await Future.delayed(const Duration(seconds: 3));
 
+    if (!mounted) return;
     final storage = GetStorage();
     final token = storage.read(Constant.token);
 
     if (token != null && token.toString().isNotEmpty) {
       Get.offAllNamed(AppRoutes.dashboard);
-    } else {
+    } else if (Get.currentRoute != AppRoutes.login) {
+      // The start-up token refresh may already have sent an expired session to login.
       Get.offAllNamed(AppRoutes.login);
     }
   }
