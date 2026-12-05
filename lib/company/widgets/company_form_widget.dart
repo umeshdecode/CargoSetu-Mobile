@@ -7,7 +7,7 @@ import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/section_header.dart';
-import 'package:country_picker/country_picker.dart';
+import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -70,9 +70,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   bool _isSearchingLocation = false;
 
   // ─── Country Codes ──────────────────────────────────────
-  String _whatsappCode = "+91";
-  String _contact1Code = "+91";
-  String _contact2Code = "+91";
+  // Values come from the COUNTRY_DIAL_CODE table once it loads.
+  String _whatsappCode = fallbackDialCode;
+  String _contact1Code = fallbackDialCode;
+  String _contact2Code = fallbackDialCode;
 
   // ─── Controllers ────────────────────────────────────────
   late final TextEditingController _nameCtrl;
@@ -141,6 +142,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
         TextEditingController(text: _stripLeadingCode(c?.contactNo1));
     _contact2Ctrl =
         TextEditingController(text: _stripLeadingCode(c?.contactNo2));
+    _loadDialCodes();
 
     _landlineCtrl = TextEditingController(text: c?.landlineNo ?? '');
     _tollFreeCtrl = TextEditingController(text: c?.tollFreeNumber ?? '');
@@ -173,6 +175,26 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _accountNoCtrl = TextEditingController(text: c?.accountNo ?? '');
     _ifscCtrl = TextEditingController(text: c?.ifscCode ?? '');
     _bankBranchCtrl = TextEditingController(text: c?.bankBranch ?? '');
+  }
+
+  /// Loads the dial code table, then picks the default code and splits any saved
+  /// numbers (e.g. "+9715xxxxxxxx") into code and number.
+  Future<void> _loadDialCodes() async {
+    await OptionController.to.loadDialCodes();
+    if (!mounted) return;
+    final c = widget.company;
+    final def = defaultDialCode();
+    String pick(String? full, TextEditingController ctrl) {
+      final split = splitDialCode(full);
+      if (split == null) return def;
+      ctrl.text = split.$2;
+      return split.$1;
+    }
+    setState(() {
+      _whatsappCode = pick(c?.whatsappNumber, _whatsappCtrl);
+      _contact1Code = pick(c?.contactNo1, _contact1Ctrl);
+      _contact2Code = pick(c?.contactNo2, _contact2Ctrl);
+    });
   }
 
   String _stripLeadingCode(String? fullNumber) {
@@ -344,25 +366,9 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
   // ─── Country Code Picker Helper ─────────────────────────
   void _openCountryPicker(Function(String) onSelected) {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (Country country) {
-        setState(() {
-          onSelected("+${country.phoneCode}");
-        });
-      },
-      countryListTheme: CountryListThemeData(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        inputDecoration: InputDecoration(
-          hintText: 'Search country',
-          prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      ),
-    );
+    showDialCodePicker(context, onSelect: (code) {
+      setState(() => onSelected(code));
+    });
   }
 
   // ─── Location Search (City, State, Country) ──────────────

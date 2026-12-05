@@ -372,6 +372,7 @@ class ApiRequest {
       '/auth/google/signup',
       '/auth/check-user',
       '/refreshtoken',
+      '/api/v2/cargosetu/options/COUNTRY_DIAL_CODE',
     ];
     return publicPaths.any((path) => url.contains(path));
   }

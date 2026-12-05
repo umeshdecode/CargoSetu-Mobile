@@ -7,7 +7,8 @@ import 'package:get/get.dart';
 
 /// Loads and caches server-managed option lists for dropdowns and choice cards.
 class OptionController extends GetxController {
-  final ApiRequest _api = ApiRequest();
+  // Created on first use so the controller can be built without storage (e.g. in tests).
+  ApiRequest get _api => ApiRequest();
 
   final RxMap<String, List<OptionItem>> lists = <String, List<OptionItem>>{}.obs;
   final RxBool isLoading = false.obs;
@@ -32,6 +33,23 @@ class OptionController extends GetxController {
     final items = list(listCode);
     if (items.isEmpty) return null;
     return items.firstWhere((o) => o.isDefault, orElse: () => items.first).code;
+  }
+
+  /// Loads COUNTRY_DIAL_CODE through the public single-list endpoint, so login and
+  /// signup can show it before the user has a token.
+  Future<bool> loadDialCodes() async {
+    if (lists.containsKey(OptionLists.countryDialCode)) return true;
+    try {
+      final response = await _api.get(url: '${Urls.options}/${OptionLists.countryDialCode}');
+      final rows = (response.data as Map)['dataList'] as List?;
+      if (rows == null) throw Exception('No dial codes');
+      lists[OptionLists.countryDialCode] =
+          rows.map((e) => OptionItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      return true;
+    } catch (e) {
+      log('Failed to load dial codes: $e');
+      return false;
+    }
   }
 
   /// Fetches any of [listCodes] not loaded yet (all of them with [force]).

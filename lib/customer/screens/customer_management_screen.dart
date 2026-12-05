@@ -1,5 +1,7 @@
 import 'package:cargo_setu/customer/controllers/customer_management_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/edit_customer_screen.dart';
 import 'package:cargo_setu/customer/widgets/quotation_generation_dialog.dart';
@@ -343,6 +345,46 @@ class CustomerManagementScreen extends StatelessWidget {
   }
 
   Widget _buildFilterChips(CustomerManagementController ctrl) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildStatusChips(ctrl),
+        const SizedBox(height: 6),
+        _buildTypeChips(ctrl),
+      ],
+    );
+  }
+
+  /// Customer type filter from the server option list CUSTOMER_TYPE.
+  Widget _buildTypeChips(CustomerManagementController ctrl) {
+    return Obx(() {
+      final types = OptionController.to.list(OptionLists.customerType);
+      if (types.isEmpty) return const SizedBox.shrink();
+      final selected = ctrl.selectedType.value;
+      Widget chip(String label, String? code) => Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilterChip(
+              label: Text(label, style: const TextStyle(fontSize: 12)),
+              selected: selected == code,
+              showCheckmark: false,
+              selectedColor: AppColors.primary.withValues(alpha: 0.15),
+              backgroundColor: AppColors.surfaceContainerLow,
+              side: BorderSide.none,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              onSelected: (_) => ctrl.selectType(code),
+            ),
+          );
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          chip('All types', null),
+          for (final t in types) chip(t.label, t.code),
+        ]),
+      );
+    });
+  }
+
+  Widget _buildStatusChips(CustomerManagementController ctrl) {
     final filters = ['All', 'In Progress', 'Completed'];
     return Obx(() => Row(
           children: filters.map((f) {
@@ -369,6 +411,15 @@ class CustomerManagementScreen extends StatelessWidget {
           }).toList(),
         ));
   }
+
+  Widget _badge(String text, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(text, style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600)),
+      );
 
   Widget _buildCustomerCard(BuildContext context,
       CustomerModel customer,
@@ -411,8 +462,8 @@ class CustomerManagementScreen extends StatelessWidget {
                     radius: 20,
                     backgroundColor: AppColors.primaryContainer,
                     child: Text(
-                      customer.firstName.isNotEmpty
-                          ? customer.firstName[0].toUpperCase()
+                      customer.fullName.isNotEmpty
+                          ? customer.fullName[0].toUpperCase()
                           : 'C',
                       style: const TextStyle(
                         color: AppColors.onPrimary,
@@ -435,9 +486,13 @@ class CustomerManagementScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
                           children: [
-                            if (customer.uuid != null && customer.uuid!.isNotEmpty)
+                            if (customer.customerCode != null && customer.customerCode!.isNotEmpty)
+                              _badge(customer.customerCode!, AppColors.primary)
+                            else if (customer.uuid != null && customer.uuid!.isNotEmpty)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
@@ -455,12 +510,17 @@ class CustomerManagementScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                            if (customer.customerType != null)
+                              _badge(OptionController.to.labelOf(OptionLists.customerType, customer.customerType),
+                                  AppColors.secondary),
+                            if (customer.gstin.isNotEmpty) _badge('GST ${customer.gstin}', AppColors.onSurfaceVariant),
                           ],
                         ),
                       ],
                     ),
                   ),
-                  // Status badge
+                  // Status badge (only for customers with a shifting job)
+                  if (customer.shiftings.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
@@ -551,7 +611,7 @@ class CustomerManagementScreen extends StatelessWidget {
                     const Icon(Icons.phone_outlined, size: 14, color: AppColors.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
-                      customer.mobileNo,
+                      customer.fullMobile,
                       style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(width: 12),
@@ -670,9 +730,9 @@ class CustomerManagementScreen extends StatelessWidget {
                       ),
                       tooltip: 'Copy Phone',
                       onPressed: () {
-                        Clipboard.setData(ClipboardData(text: customer.mobileNo));
+                        Clipboard.setData(ClipboardData(text: customer.fullMobile.replaceAll(' ', '')));
                         AppSnackbar.show(
-                          'Phone number ${customer.mobileNo} copied to clipboard',
+                          'Phone number ${customer.fullMobile} copied to clipboard',
                           icon: Icons.copy,
                           duration: const Duration(seconds: 2),
                         );

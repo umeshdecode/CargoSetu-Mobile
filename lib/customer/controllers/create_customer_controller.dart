@@ -1,8 +1,13 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/customer/controllers/customer_duplicate_guard.dart';
+import 'package:cargo_setu/customer/controllers/customer_profile_form.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
+import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 
 class CreateCustomerController extends GetxController {
@@ -10,7 +15,7 @@ class CreateCustomerController extends GetxController {
 
   final isLoading = false.obs;
 
-  // Shifting types observable (initialized with default 13 types, updated from API)
+  // Shifting type labels from the server option list SHIFTING_TYPE
   final shiftingTypesList = <String>[...ShiftingTypeHelper.defaultTypes].obs;
 
   // Controllers for personal details
@@ -18,6 +23,9 @@ class CreateCustomerController extends GetxController {
   final lastNameCtrl = TextEditingController();
   final mobileCtrl = TextEditingController();
   final altMobileCtrl = TextEditingController();
+  /// Dial codes (COUNTRY_DIAL_CODE) of the two phones.
+  final mobileCode = ''.obs;
+  final altMobileCode = ''.obs;
   final emailCtrl = TextEditingController();
   final workEmailCtrl = TextEditingController();
 
@@ -25,6 +33,9 @@ class CreateCustomerController extends GetxController {
   final firstNameError = ''.obs;
   final lastNameError = ''.obs;
   final mobileError = ''.obs;
+
+  /// Customer type, business details, billing, terms, roles, tags and branch addresses.
+  final profile = CustomerProfileForm();
 
   // Multiple shiftings list & active tab
   final shiftings = <CustomerShiftingItem>[].obs;
@@ -72,6 +83,7 @@ class CreateCustomerController extends GetxController {
     super.onInit();
     shiftings.add(CustomerShiftingItem());
     _setupPersonalFieldListeners();
+    profile.loadOptions().then((_) => _applyDefaultDialCodes());
     loadShiftingTypes();
   }
 
@@ -87,6 +99,20 @@ class CreateCustomerController extends GetxController {
     } catch (e) {
       log('⚠️ Error loading shifting types: $e');
     }
+  }
+
+  /// Returns an error when [number] doesn't have the digit count of dial code [code].
+  static String? phoneError(String code, String number, {String what = 'Mobile number'}) {
+    final digits = dialCodeDigits(code);
+    final n = number.replaceAll(RegExp(r'\D'), '');
+    if (digits != null && n.length != digits) return '$what must be $digits digits for $code';
+    return null;
+  }
+
+  void _applyDefaultDialCodes() {
+    final def = OptionController.to.defaultCode(OptionLists.countryDialCode) ?? '';
+    if (mobileCode.value.isEmpty) mobileCode.value = def;
+    if (altMobileCode.value.isEmpty) altMobileCode.value = def;
   }
 
   void _setupPersonalFieldListeners() {
@@ -139,26 +165,27 @@ class CreateCustomerController extends GetxController {
 
     String? firstErrorMessage;
 
-    if (firstNameCtrl.text.trim().isEmpty) {
+    // Business customers need the business name; the person is only the contact.
+    if (!profile.isBusiness && firstNameCtrl.text.trim().isEmpty) {
       firstNameError.value = 'First name is required';
       firstErrorMessage ??= 'Please enter customer first name';
     }
-
-    if (lastNameCtrl.text.trim().isEmpty) {
-      lastNameError.value = 'Last name is required';
-      firstErrorMessage ??= 'Please enter customer last name';
-    }
+    firstErrorMessage ??= profile.validate(hasPersonName: firstNameCtrl.text.trim().isNotEmpty);
 
     final mobile = mobileCtrl.text.trim();
     if (mobile.isEmpty) {
       mobileError.value = 'Mobile number is required';
       firstErrorMessage ??= 'Please enter primary mobile number';
-    } else if (mobile.replaceAll(RegExp(r'\D'), '').length < 10) {
-      mobileError.value = 'Enter valid 10-digit mobile number';
-      firstErrorMessage ??= 'Mobile number must be at least 10 digits';
+    } else if (phoneError(mobileCode.value, mobile) != null) {
+      mobileError.value = phoneError(mobileCode.value, mobile)!;
+      firstErrorMessage ??= mobileError.value;
+    }
+    if (altMobileCtrl.text.trim().isNotEmpty) {
+      firstErrorMessage ??=
+          phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile');
     }
 
-    for (int i = 0; i < shiftings.length; i++) {
+    for (int i = 0; profile.showShifting && i < shiftings.length; i++) {
       final s = shiftings[i];
       s.fromCityError.value = '';
       s.toCityError.value = '';
@@ -196,7 +223,16 @@ class CreateCustomerController extends GetxController {
     isLoading.value = true;
 
     try {
-      final shiftingModels = shiftings.map((s) => s.toShiftingModel()).toList();
+      final ok = await confirmNoDuplicateCustomer(
+        _service,
+        mobileCode: mobileCode.value,
+        mobile: mobileCtrl.text.trim(),
+        gstin: profile.gstinCtrl.text.trim(),
+      );
+      if (!ok) return;
+
+      final withShifting = profile.showShifting;
+      final shiftingModels = withShifting ? shiftings.map((s) => s.toShiftingModel()).toList() : <Shifting>[];
       final firstShift = shiftings.first;
 
       final newCustomer = CustomerModel(
@@ -204,9 +240,11 @@ class CreateCustomerController extends GetxController {
         lastName: lastNameCtrl.text.trim(),
         mobileNo: mobileCtrl.text.trim(),
         alternateMobileNo: altMobileCtrl.text.trim(),
+        mobileCountryCode: mobileCode.value.isEmpty ? null : mobileCode.value,
+        alternateMobileCountryCode: altMobileCode.value.isEmpty ? null : altMobileCode.value,
         email: emailCtrl.text.trim(),
         workEmail: workEmailCtrl.text.trim(),
-        isShiftCompleted: shiftings.every((s) => s.isShiftCompleted.value),
+        isShiftCompleted: withShifting && shiftings.every((s) => s.isShiftCompleted.value),
         shiftFromCity: firstShift.shiftFromCityCtrl.text.trim(),
         shiftToCity: firstShift.shiftToCityCtrl.text.trim(),
         fromAddress: firstShift.fromAddressCtrl.text.trim(),
@@ -216,13 +254,14 @@ class CreateCustomerController extends GetxController {
         shiftReachedDate: firstShift.expectedDeliveryDate.value,
         shiftings: shiftingModels,
       );
+      profile.applyTo(newCustomer);
 
-      bool success = await _service.createCustomer(newCustomer);
-      if (success) {
+      final result = await _service.createCustomer(newCustomer);
+      if (result.ok) {
         Get.back(result: true);
         AppSnackbar.success('Customer created successfully!');
       } else {
-        _showFastTopError('Failed to create customer. Please check input values.');
+        _showFastTopError(result.message ?? 'Failed to create customer. Please check input values.');
       }
     } catch (e) {
       _showFastTopError(e.toString());
@@ -239,6 +278,7 @@ class CreateCustomerController extends GetxController {
     altMobileCtrl.dispose();
     emailCtrl.dispose();
     workEmailCtrl.dispose();
+    profile.dispose();
     for (var s in shiftings) {
       s.dispose();
     }
