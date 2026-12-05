@@ -122,10 +122,11 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
             child: CompanyFormWidget(
               company: company,
               isSubmitting: companyCtrl.isSubmitting.value,
-              onSubmit: (updatedCompany, logoFile) async {
+              onSubmit: (updatedCompany, logoFile, extraAssets) async {
                 final success = await companyCtrl.updateCompany(
                   updatedCompany,
                   logoFile: logoFile,
+                  additionalAssets: extraAssets,
                 );
                 if (success && context.mounted) {
                   await AppDialog.showSuccess(

@@ -25,6 +25,28 @@ class CompanyModel {
   final String? sealBase64;
   final bool isActive;
   final List<CompanyAsset>? assets;
+  final String? businessType;
+  final String? legalName;
+  final String? tradeName;
+  final String? gstRegType;
+  final String? stateCode;
+  final String? pincode;
+  final String? gtaTaxMode;
+  final String? udyamNo;
+  final String? upiId;
+  final String? brandColor;
+  final String? defaultTerms;
+  final String? signatoryName;
+  final String? signatoryDesignation;
+  final String? bankName;
+  final String? accountHolder;
+  final String? accountNo;
+  final String? ifscCode;
+  final String? bankBranch;
+  /// Modules enabled for the company's business type (read-only, from backend).
+  final List<String> enabledModules;
+  final bool? profileComplete;
+  final List<String> missingProfileItems;
 
   CompanyModel({
     this.companyId,
@@ -49,6 +71,27 @@ class CompanyModel {
     this.sealBase64,
     this.isActive = true,
     this.assets,
+    this.businessType,
+    this.legalName,
+    this.tradeName,
+    this.gstRegType,
+    this.stateCode,
+    this.pincode,
+    this.gtaTaxMode,
+    this.udyamNo,
+    this.upiId,
+    this.brandColor,
+    this.defaultTerms,
+    this.signatoryName,
+    this.signatoryDesignation,
+    this.bankName,
+    this.accountHolder,
+    this.accountNo,
+    this.ifscCode,
+    this.bankBranch,
+    this.enabledModules = const [],
+    this.profileComplete,
+    this.missingProfileItems = const [],
   });
 
   factory CompanyModel.fromJson(Map<String, dynamic> json) {
@@ -79,6 +122,27 @@ class CompanyModel {
               .map((a) => CompanyAsset.fromJson(a as Map<String, dynamic>))
               .toList()
           : null,
+      businessType: json['businessType'] as String?,
+      legalName: json['legalName'] as String?,
+      tradeName: json['tradeName'] as String?,
+      gstRegType: json['gstRegType'] as String?,
+      stateCode: json['stateCode'] as String?,
+      pincode: json['pincode'] as String?,
+      gtaTaxMode: json['gtaTaxMode'] as String?,
+      udyamNo: json['udyamNo'] as String?,
+      upiId: json['upiId'] as String?,
+      brandColor: json['brandColor'] as String?,
+      defaultTerms: json['defaultTerms'] as String?,
+      signatoryName: json['signatoryName'] as String?,
+      signatoryDesignation: json['signatoryDesignation'] as String?,
+      bankName: json['bankName'] as String?,
+      accountHolder: json['accountHolder'] as String?,
+      accountNo: json['accountNo'] as String?,
+      ifscCode: json['ifscCode'] as String?,
+      bankBranch: json['bankBranch'] as String?,
+      enabledModules: _stringList(json['enabledModules']),
+      profileComplete: json['profileComplete'] as bool?,
+      missingProfileItems: _stringList(json['missingProfileItems']),
     );
   }
 
@@ -103,6 +167,24 @@ class CompanyModel {
       if (mainBranch != null) 'mainBranch': mainBranch,
       if (website != null) 'website': website,
       'isActive': isActive,
+      if (businessType != null) 'businessType': businessType,
+      if (legalName != null) 'legalName': legalName,
+      if (tradeName != null) 'tradeName': tradeName,
+      if (gstRegType != null) 'gstRegType': gstRegType,
+      if (stateCode != null) 'stateCode': stateCode,
+      if (pincode != null) 'pincode': pincode,
+      if (gtaTaxMode != null) 'gtaTaxMode': gtaTaxMode,
+      if (udyamNo != null) 'udyamNo': udyamNo,
+      if (upiId != null) 'upiId': upiId,
+      if (brandColor != null) 'brandColor': brandColor,
+      if (defaultTerms != null) 'defaultTerms': defaultTerms,
+      if (signatoryName != null) 'signatoryName': signatoryName,
+      if (signatoryDesignation != null) 'signatoryDesignation': signatoryDesignation,
+      if (bankName != null) 'bankName': bankName,
+      if (accountHolder != null) 'accountHolder': accountHolder,
+      if (accountNo != null) 'accountNo': accountNo,
+      if (ifscCode != null) 'ifscCode': ifscCode,
+      if (bankBranch != null) 'bankBranch': bankBranch,
     };
   }
 
@@ -192,6 +274,30 @@ class CompanyModel {
       formData.fields.add(MapEntry('website', website!.trim()));
     }
 
+    // Business profile fields. null = not sent (unchanged); '' = clear.
+    final profileFields = <String, String?>{
+      'businessType': businessType,
+      'legalName': legalName,
+      'tradeName': tradeName,
+      'gstRegType': gstRegType,
+      'pincode': pincode,
+      'gtaTaxMode': gtaTaxMode,
+      'udyamNo': udyamNo,
+      'upiId': upiId,
+      'brandColor': brandColor,
+      'defaultTerms': defaultTerms,
+      'signatoryName': signatoryName,
+      'signatoryDesignation': signatoryDesignation,
+      'bankName': bankName,
+      'accountHolder': accountHolder,
+      'accountNo': accountNo,
+      'ifscCode': ifscCode,
+      'bankBranch': bankBranch,
+    };
+    profileFields.forEach((key, value) {
+      if (value != null) formData.fields.add(MapEntry(key, value.trim()));
+    });
+
     formData.fields.add(MapEntry('isActive', isActive.toString()));
 
     // Multipart asset files (e.g. LOGO, SEAL, STAMP)
@@ -219,6 +325,38 @@ class CompanyModel {
   static String? _parsePhone(dynamic value) {
     if (value == null) return null;
     return value.toString();
+  }
+
+  static List<String> _stringList(dynamic value) {
+    if (value is List) return value.map((e) => e.toString()).toList();
+    return const [];
+  }
+
+  // ─── Business type helpers ─────────────────────────────
+  static const String packersMovers = 'PACKERS_MOVERS';
+  static const String transport = 'TRANSPORT';
+  static const String both = 'BOTH';
+
+  String get effectiveBusinessType => businessType ?? packersMovers;
+  bool get isPackersMovers =>
+      effectiveBusinessType == packersMovers || effectiveBusinessType == both;
+  bool get isTransport =>
+      effectiveBusinessType == transport || effectiveBusinessType == both;
+
+  /// True when the backend enabled [module] for this company. Older backends
+  /// send no module list, so everything stays visible there.
+  bool hasModule(String module) =>
+      enabledModules.isEmpty || enabledModules.contains(module);
+
+  static String businessTypeLabel(String? type) {
+    switch (type) {
+      case transport:
+        return 'Transport';
+      case both:
+        return 'Packers & Movers + Transport';
+      default:
+        return 'Packers & Movers';
+    }
   }
 
   static String _cleanDigits(String? value) {
@@ -249,6 +387,25 @@ class CompanyModel {
     String? sealBase64,
     bool? isActive,
     List<CompanyAsset>? assets,
+    String? businessType,
+    String? legalName,
+    String? tradeName,
+    String? gstRegType,
+    String? stateCode,
+    String? pincode,
+    String? gtaTaxMode,
+    String? udyamNo,
+    String? upiId,
+    String? brandColor,
+    String? defaultTerms,
+    String? signatoryName,
+    String? signatoryDesignation,
+    String? bankName,
+    String? accountHolder,
+    String? accountNo,
+    String? ifscCode,
+    String? bankBranch,
+    List<String>? enabledModules,
   }) {
     return CompanyModel(
       companyId: companyId ?? this.companyId,
@@ -273,6 +430,27 @@ class CompanyModel {
       sealBase64: sealBase64 ?? this.sealBase64,
       isActive: isActive ?? this.isActive,
       assets: assets ?? this.assets,
+      businessType: businessType ?? this.businessType,
+      legalName: legalName ?? this.legalName,
+      tradeName: tradeName ?? this.tradeName,
+      gstRegType: gstRegType ?? this.gstRegType,
+      stateCode: stateCode ?? this.stateCode,
+      pincode: pincode ?? this.pincode,
+      gtaTaxMode: gtaTaxMode ?? this.gtaTaxMode,
+      udyamNo: udyamNo ?? this.udyamNo,
+      upiId: upiId ?? this.upiId,
+      brandColor: brandColor ?? this.brandColor,
+      defaultTerms: defaultTerms ?? this.defaultTerms,
+      signatoryName: signatoryName ?? this.signatoryName,
+      signatoryDesignation: signatoryDesignation ?? this.signatoryDesignation,
+      bankName: bankName ?? this.bankName,
+      accountHolder: accountHolder ?? this.accountHolder,
+      accountNo: accountNo ?? this.accountNo,
+      ifscCode: ifscCode ?? this.ifscCode,
+      bankBranch: bankBranch ?? this.bankBranch,
+      enabledModules: enabledModules ?? this.enabledModules,
+      profileComplete: profileComplete,
+      missingProfileItems: missingProfileItems,
     );
   }
 }

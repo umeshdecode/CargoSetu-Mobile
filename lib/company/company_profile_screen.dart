@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cargo_setu/company/company_controller.dart';
+import 'package:cargo_setu/company/model/company_model.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
@@ -307,11 +308,35 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
 
                 const SizedBox(height: 16),
 
+                if (company.missingProfileItems.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFFED7AA)),
+                    ),
+                    child: Text(
+                      'Complete your profile so documents print correctly. Missing: '
+                      '${company.missingProfileItems.map(_missingLabel).join(', ')}.',
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF9A3412)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
                 // Tax & Legal Section
                 _buildSection(
                   icon: Icons.receipt_long,
                   title: 'Tax & Legal',
                   items: [
+                    _InfoRow('Business type',
+                        CompanyModel.businessTypeLabel(company.businessType)),
+                    if ((company.legalName ?? '').isNotEmpty)
+                      _InfoRow('Legal name', company.legalName!),
+                    if ((company.gstRegType ?? '').isNotEmpty)
+                      _InfoRow('GST registration', _gstRegLabel(company.gstRegType!)),
                     if (company.panNumber != null &&
                         company.panNumber!.isNotEmpty)
                       _InfoRow('PAN Number', company.panNumber!),
@@ -334,6 +359,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                       _InfoRow('City', company.city!),
                     if (company.state != null && company.state!.isNotEmpty)
                       _InfoRow('State', company.state!),
+                    if ((company.pincode ?? '').isNotEmpty)
+                      _InfoRow('Pincode', company.pincode!),
                     if (company.country != null && company.country!.isNotEmpty)
                       _InfoRow('Country', company.country!),
                     if (company.branch != null && company.branch!.isNotEmpty)
@@ -410,6 +437,36 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   static String _formatPhone(String phone) {
     if (phone.startsWith('+')) return phone;
     return '+$phone';
+  }
+
+  static String _missingLabel(String key) {
+    switch (key) {
+      case 'PINCODE':
+        return 'pincode';
+      case 'BANK_DETAILS':
+        return 'bank details';
+      case 'LOGO':
+        return 'logo';
+      case 'SEAL':
+        return 'seal/stamp';
+      case 'SIGNATURE':
+        return 'signature';
+      case 'SIGNATORY_NAME':
+        return 'signatory name';
+      default:
+        return key.toLowerCase().replaceAll('_', ' ');
+    }
+  }
+
+  static String _gstRegLabel(String type) {
+    switch (type) {
+      case 'COMPOSITION':
+        return 'Composition';
+      case 'UNREGISTERED':
+        return 'Not registered';
+      default:
+        return 'Regular';
+    }
   }
 
   Widget _buildLogoImage(String source) {

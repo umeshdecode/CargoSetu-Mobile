@@ -26,7 +26,7 @@ class CompanyCreateScreen extends StatelessWidget {
           onPressed: () => Get.back(),
         ),
         title: const Text(
-          'Register Transport Company',
+          'Register Your Company',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
@@ -99,7 +99,7 @@ class CompanyCreateScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Establish your legal entity to enable Bilty generation, Quotations, and Fleet management.',
+                                'Tell us what your business does. We set up the right customers, documents and templates for you.',
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontSize: 12.5,
@@ -119,10 +119,11 @@ class CompanyCreateScreen extends StatelessWidget {
                   CompanyFormWidget(
                     company: null,
                     isSubmitting: companyCtrl.isSubmitting.value,
-                    onSubmit: (company, logoFile) async {
+                    onSubmit: (company, logoFile, extraAssets) async {
                       final success = await companyCtrl.createCompany(
                         company,
                         logoFile: logoFile,
+                        additionalAssets: extraAssets,
                       );
                       if (success && context.mounted) {
                         await AppDialog.showSuccess(

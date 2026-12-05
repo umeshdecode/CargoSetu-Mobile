@@ -35,7 +35,13 @@ class UpperCaseTextFormatter extends TextInputFormatter {
 class CompanyFormWidget extends StatefulWidget {
   final CompanyModel? company;
   final bool isSubmitting;
-  final Future<void> Function(CompanyModel company, File? logoFile) onSubmit;
+  /// [extraAssets] carries the seal/stamp and signature images picked in the
+  /// branding step, uploaded alongside the logo.
+  final Future<void> Function(
+    CompanyModel company,
+    File? logoFile,
+    List<AssetUpload> extraAssets,
+  ) onSubmit;
 
   const CompanyFormWidget({
     super.key,
@@ -83,6 +89,37 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   late final TextEditingController _mainBranchCtrl;
   late final TextEditingController _websiteCtrl;
 
+  // ─── Business profile (onboarding wizard) ──────────────
+  int _currentStep = 0;
+  static const _stepTitles = ['Business type', 'Legal & GST', 'Address', 'Branding & bank'];
+  String? _businessType;
+  String _gstRegType = 'REGULAR';
+  String _gtaTaxMode = 'RCM';
+  String? _brandColor;
+  File? _sealFile;
+  File? _signatureFile;
+  late final TextEditingController _legalNameCtrl;
+  late final TextEditingController _tradeNameCtrl;
+  late final TextEditingController _pincodeCtrl;
+  late final TextEditingController _udyamCtrl;
+  late final TextEditingController _upiCtrl;
+  late final TextEditingController _termsCtrl;
+  late final TextEditingController _signatoryNameCtrl;
+  late final TextEditingController _signatoryDesignationCtrl;
+  late final TextEditingController _bankNameCtrl;
+  late final TextEditingController _accountHolderCtrl;
+  late final TextEditingController _accountNoCtrl;
+  late final TextEditingController _ifscCtrl;
+  late final TextEditingController _bankBranchCtrl;
+
+  static const _brandColors = [
+    '#1E3A8A', '#2563EB', '#0F766E', '#15803D', '#B45309', '#B91C1C', '#7C3AED', '#334155',
+  ];
+
+  static final _gstinRegex =
+      RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$');
+  static final _panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$');
+
   bool _sameAsWhatsappContact1 = false;
   bool _sameAsWhatsappContact2 = false;
 
@@ -114,6 +151,26 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _branchCtrl = TextEditingController(text: c?.branch ?? '');
     _mainBranchCtrl = TextEditingController(text: c?.mainBranch ?? '');
     _websiteCtrl = TextEditingController(text: c?.website ?? '');
+
+    _businessType = c?.businessType ?? (c != null ? CompanyModel.packersMovers : null);
+    _gstRegType = c?.gstRegType ??
+        ((c != null && (c.gstNumber ?? '').isEmpty) ? 'UNREGISTERED' : 'REGULAR');
+    _gtaTaxMode = c?.gtaTaxMode ?? 'RCM';
+    _brandColor = c?.brandColor;
+    _legalNameCtrl = TextEditingController(text: c?.legalName ?? '');
+    _tradeNameCtrl = TextEditingController(text: c?.tradeName ?? '');
+    _pincodeCtrl = TextEditingController(text: c?.pincode ?? '');
+    _udyamCtrl = TextEditingController(text: c?.udyamNo ?? '');
+    _upiCtrl = TextEditingController(text: c?.upiId ?? '');
+    _termsCtrl = TextEditingController(text: c?.defaultTerms ?? '');
+    _signatoryNameCtrl = TextEditingController(text: c?.signatoryName ?? '');
+    _signatoryDesignationCtrl =
+        TextEditingController(text: c?.signatoryDesignation ?? '');
+    _bankNameCtrl = TextEditingController(text: c?.bankName ?? '');
+    _accountHolderCtrl = TextEditingController(text: c?.accountHolder ?? '');
+    _accountNoCtrl = TextEditingController(text: c?.accountNo ?? '');
+    _ifscCtrl = TextEditingController(text: c?.ifscCode ?? '');
+    _bankBranchCtrl = TextEditingController(text: c?.bankBranch ?? '');
   }
 
   String _stripLeadingCode(String? fullNumber) {
@@ -145,6 +202,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _branchCtrl.dispose();
     _mainBranchCtrl.dispose();
     _websiteCtrl.dispose();
+    for (final c in [
+      _legalNameCtrl, _tradeNameCtrl, _pincodeCtrl, _udyamCtrl, _upiCtrl,
+      _termsCtrl, _signatoryNameCtrl, _signatoryDesignationCtrl, _bankNameCtrl,
+      _accountHolderCtrl, _accountNoCtrl, _ifscCtrl, _bankBranchCtrl,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -322,11 +386,35 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     }
   }
 
-  void _handleSubmit() {
+  /// Validates the fields of the step on screen (only that step is built).
+  bool _validateCurrentStep() {
+    setState(() => _autoValidateMode = AutovalidateMode.onUserInteraction);
+    if (_businessType == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose what your business does to continue')),
+      );
+      return false;
+    }
+    return _formKey.currentState!.validate();
+  }
+
+  void _goNext() {
+    if (!_validateCurrentStep()) return;
     setState(() {
-      _autoValidateMode = AutovalidateMode.onUserInteraction;
+      _currentStep++;
+      _autoValidateMode = AutovalidateMode.disabled;
     });
-    if (!_formKey.currentState!.validate()) return;
+  }
+
+  void _goBack() {
+    if (_currentStep == 0) return;
+    setState(() => _currentStep--);
+  }
+
+  String _t(TextEditingController c) => c.text.trim();
+
+  void _handleSubmit() {
+    if (!_validateCurrentStep()) return;
 
     final fullWhatsapp = _combineCodeAndNumber(_whatsappCode, _whatsappCtrl.text);
     final fullContact1 = _combineCodeAndNumber(_contact1Code, _contact1Ctrl.text);
@@ -347,7 +435,24 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           ? _tollFreeCtrl.text.trim()
           : null,
       panNumber: _panCtrl.text.trim().toUpperCase(),
-      gstNumber: _gstCtrl.text.trim().toUpperCase(),
+      gstNumber: _gstRegType == 'UNREGISTERED' ? '' : _gstCtrl.text.trim().toUpperCase(),
+      businessType: _businessType,
+      gstRegType: _gstRegType,
+      gtaTaxMode: (_businessType == CompanyModel.packersMovers) ? null : _gtaTaxMode,
+      legalName: _t(_legalNameCtrl),
+      tradeName: _t(_tradeNameCtrl),
+      pincode: _t(_pincodeCtrl),
+      udyamNo: _t(_udyamCtrl),
+      upiId: _t(_upiCtrl),
+      brandColor: _brandColor ?? '',
+      defaultTerms: _t(_termsCtrl),
+      signatoryName: _t(_signatoryNameCtrl),
+      signatoryDesignation: _t(_signatoryDesignationCtrl),
+      bankName: _t(_bankNameCtrl),
+      accountHolder: _t(_accountHolderCtrl),
+      accountNo: _t(_accountNoCtrl),
+      ifscCode: _t(_ifscCtrl).toUpperCase(),
+      bankBranch: _t(_bankBranchCtrl),
       address: _addressCtrl.text.trim(),
       city: _cityCtrl.text.trim(),
       state: _stateCtrl.text.trim(),
@@ -365,7 +470,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           : null,
     );
 
-    widget.onSubmit(company, _logoFile);
+    widget.onSubmit(company, _logoFile, [
+      if (_sealFile != null) AssetUpload(assetType: 'SEAL', file: _sealFile!),
+      if (_signatureFile != null)
+        AssetUpload(assetType: 'SIGNATURE', file: _signatureFile!),
+    ]);
   }
 
   String _combineCodeAndNumber(String code, String number) {
@@ -377,16 +486,49 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final steps = <List<Widget>>[
+      _businessTypeStep(),
+      [..._basicSection(), ..._taxSection()],
+      [..._contactSection(), ..._addressSection()],
+      [
+        ..._logoSection(),
+        ..._brandingSection(),
+        ..._bankSection(),
+        ..._onlineSection(),
+      ],
+    ];
+
     return Form(
       key: _formKey,
       autovalidateMode: _autoValidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!_isEditMode) ...[
+            _buildStepIndicator(),
+            const SizedBox(height: 18),
+          ],
+          if (_isEditMode)
+            for (final step in steps) ...step
+          else
+            ...steps[_currentStep],
+          const SizedBox(height: 12),
+          _buildNavigationButtons(),
+          const SizedBox(height: 30),
+        ],
+      ),
+    );
+  }
+
+  // ─── Existing sections, grouped into wizard steps ────────
+  List<Widget> _logoSection() => [
           // ─── LOGO UPLOAD SECTION ──────────────────────────
           _buildLogoUploadCard(),
           const SizedBox(height: 20),
 
+      ];
+
+  List<Widget> _basicSection() => [
           // ─── SECTION 1: BASIC INFO ────────────────────────
           _buildCardContainer(
             icon: Icons.business,
@@ -434,6 +576,9 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
           const SizedBox(height: 20),
 
+      ];
+
+  List<Widget> _contactSection() => [
           // ─── SECTION 2: CONTACT DETAILS ───────────────────
           _buildCardContainer(
             icon: Icons.phone_in_talk,
@@ -565,82 +710,9 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
           const SizedBox(height: 20),
 
-          // ─── SECTION 3: TAX & LEGAL ───────────────────────
-          _buildCardContainer(
-            icon: Icons.receipt_long,
-            title: 'Tax & Legal Identifiers',
-            children: [
-              _buildField(
-                controller: _panCtrl,
-                label: 'PAN Number',
-                hint: 'e.g. ABCDE1234F',
-                icon: Icons.badge_outlined,
-                isRequired: true,
-                maxLength: 10,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-                  UpperCaseTextFormatter(),
-                ],
-                onChanged: (v) {
-                  setState(() {});
-                },
-                suffixIcon: RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$')
-                        .hasMatch(_panCtrl.text.trim().toUpperCase())
-                    ? const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 20)
-                    : null,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return 'PAN number is required';
-                  }
-                  if (!RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$')
-                      .hasMatch(v.trim().toUpperCase())) {
-                    return 'Invalid PAN format (e.g. ABCDE1234F)';
-                  }
-                  return null;
-                },
-              ),
+      ];
 
-              const SizedBox(height: 16),
-
-              _buildField(
-                controller: _gstCtrl,
-                label: 'GST Number',
-                hint: 'e.g. 24ABCDE1234F1Z5',
-                icon: Icons.account_balance_outlined,
-                isRequired: true,
-                maxLength: 15,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-                  UpperCaseTextFormatter(),
-                ],
-                onChanged: (v) {
-                  setState(() {});
-                },
-                suffixIcon: RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$')
-                        .hasMatch(_gstCtrl.text.trim().toUpperCase())
-                    ? const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 20)
-                    : null,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return 'GST number is required';
-                  }
-                  if (!RegExp(
-                          r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$')
-                      .hasMatch(v.trim().toUpperCase())) {
-                    return 'Invalid GST format (15 characters)';
-                  }
-                  return null;
-                },
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
+  List<Widget> _addressSection() => [
           // ─── SECTION 4: ADDRESS (WITH CITY AUTOCOMPLETE) ──
           _buildCardContainer(
             icon: Icons.location_on,
@@ -826,11 +898,35 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 16),
+
+              _buildField(
+                controller: _pincodeCtrl,
+                label: 'Pincode',
+                hint: 'e.g. 380015',
+                icon: Icons.pin_drop_outlined,
+                isRequired: true,
+                maxLength: 6,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (v) {
+                  final t = v?.trim() ?? '';
+                  if (t.isEmpty) return 'Pincode is required';
+                  if (!RegExp(r'^[1-9][0-9]{5}$').hasMatch(t)) {
+                    return 'Enter a valid 6-digit pincode';
+                  }
+                  return null;
+                },
+              ),
             ],
           ),
 
           const SizedBox(height: 20),
 
+      ];
+
+  List<Widget> _onlineSection() => [
           // ─── SECTION 5: ONLINE PRESENCE ───────────────────
           _buildCardContainer(
             icon: Icons.language,
@@ -849,8 +945,70 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
           const SizedBox(height: 32),
 
-          // ─── FUTURISTIC SUBMIT BUTTON ─────────────────────
-          Container(
+      ];
+
+  // ─── Step indicator & navigation ─────────────────────────
+  Widget _buildStepIndicator() {
+    return Row(
+      children: [
+        for (var i = 0; i < _stepTitles.length; i++) ...[
+          Expanded(
+            child: Column(
+              children: [
+                Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i <= _currentStep
+                        ? AppColors.primaryBlue
+                        : const Color(0xFFE2E8F0),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _stepTitles[i],
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: i == _currentStep ? FontWeight.w700 : FontWeight.w500,
+                    color: i == _currentStep
+                        ? AppColors.primaryBlue
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (i < _stepTitles.length - 1) const SizedBox(width: 6),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildNavigationButtons() {
+    final isLast = _isEditMode || _currentStep == _stepTitles.length - 1;
+    return Row(
+      children: [
+        if (!_isEditMode && _currentStep > 0) ...[
+          Expanded(
+            child: SizedBox(
+              height: 54,
+              child: OutlinedButton(
+                onPressed: widget.isSubmitting ? null : _goBack,
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: const Text('Back'),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          flex: 2,
+          child: Container(
             height: 54,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
@@ -859,16 +1017,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
               ),
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.35),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
             ),
             child: ElevatedButton(
-              onPressed: widget.isSubmitting ? null : _handleSubmit,
+              onPressed: widget.isSubmitting
+                  ? null
+                  : (isLast ? _handleSubmit : _goNext),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 foregroundColor: Colors.white,
@@ -886,33 +1039,515 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          _isEditMode
-                              ? Icons.check_circle_outline
-                              : Icons.add_business_outlined,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          _isEditMode ? 'Update Company' : 'Create Company',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ],
+                  : Text(
+                      isLast
+                          ? (_isEditMode ? 'Update Company' : 'Create Company')
+                          : 'Continue',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
             ),
           ),
+        ),
+      ],
+    );
+  }
 
-          const SizedBox(height: 30),
+  // ─── Step 1: Business type ───────────────────────────────
+  List<Widget> _businessTypeStep() {
+    final options = [
+      (
+        CompanyModel.packersMovers,
+        Icons.inventory_2_outlined,
+        'Packers & Movers',
+        'Household and office shifting: survey, quotation, packing list, LR and invoice.',
+      ),
+      (
+        CompanyModel.transport,
+        Icons.local_shipping_outlined,
+        'Transport / Fleet (GTA)',
+        'Freight for businesses: consignment booking, LR/bilty, challan, POD and freight bill.',
+      ),
+      (
+        CompanyModel.both,
+        Icons.hub_outlined,
+        'Both',
+        'You do shifting and also carry freight. You get every module.',
+      ),
+    ];
+    return [
+      _buildCardContainer(
+        icon: Icons.category_outlined,
+        title: 'What does your business do?',
+        children: [
+          if (_isEditMode)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Changing this only adds or hides modules. Your existing customers and documents stay.',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ),
+          for (final o in options) ...[
+            _businessTypeCard(o.$1, o.$2, o.$3, o.$4),
+            const SizedBox(height: 12),
+          ],
         ],
       ),
+      const SizedBox(height: 20),
+    ];
+  }
+
+  Widget _businessTypeCard(String value, IconData icon, String title, String subtitle) {
+    final selected = _businessType == value;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => setState(() => _businessType = value),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryBlueLight : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.primaryBlue : const Color(0xFFE2E8F0),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 30, color: AppColors.primaryBlue),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary)),
+                  const SizedBox(height: 4),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          height: 1.3)),
+                ],
+              ),
+            ),
+            Icon(
+              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: selected ? AppColors.primaryBlue : AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
     );
+  }
+
+  // ─── Step 2: Legal & GST ─────────────────────────────────
+  Widget _choiceChips({
+    required List<(String, String)> options,
+    required String value,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final o in options)
+          ChoiceChip(
+            label: Text(o.$2),
+            selected: value == o.$1,
+            onSelected: (_) => onChanged(o.$1),
+            selectedColor: AppColors.primaryBlueLight,
+            labelStyle: TextStyle(
+              fontSize: 12.5,
+              fontWeight: value == o.$1 ? FontWeight.w700 : FontWeight.w500,
+              color: value == o.$1 ? AppColors.primaryBlue : AppColors.textPrimary,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text,
+            style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary)),
+      );
+
+  List<Widget> _taxSection() {
+    final registered = _gstRegType != 'UNREGISTERED';
+    final showGta = _businessType == CompanyModel.transport ||
+        _businessType == CompanyModel.both;
+    return [
+      _buildCardContainer(
+        icon: Icons.receipt_long,
+        title: 'Legal & GST details',
+        children: [
+          _buildField(
+            controller: _legalNameCtrl,
+            label: 'Legal name (as on PAN/GST)',
+            hint: 'Leave empty if same as company name',
+            icon: Icons.gavel_outlined,
+            maxLength: 200,
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _tradeNameCtrl,
+            label: 'Trade name',
+            hint: 'Optional',
+            icon: Icons.storefront_outlined,
+            maxLength: 200,
+          ),
+          const SizedBox(height: 16),
+          _label('GST registration'),
+          _choiceChips(
+            options: const [
+              ('REGULAR', 'Regular'),
+              ('COMPOSITION', 'Composition'),
+              ('UNREGISTERED', 'Not registered'),
+            ],
+            value: _gstRegType,
+            onChanged: (v) => setState(() => _gstRegType = v),
+          ),
+          const SizedBox(height: 16),
+          if (registered) ...[
+            _buildField(
+              controller: _gstCtrl,
+              label: 'GSTIN',
+              hint: 'e.g. 24ABCDE1234F1Z5',
+              icon: Icons.account_balance_outlined,
+              isRequired: true,
+              maxLength: 15,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              textCapitalization: TextCapitalization.characters,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                UpperCaseTextFormatter(),
+              ],
+              onChanged: (v) {
+                final g = v.trim().toUpperCase();
+                // PAN is characters 3-12 of the GSTIN.
+                if (_gstinRegex.hasMatch(g) && _panCtrl.text.trim().isEmpty) {
+                  _panCtrl.text = g.substring(2, 12);
+                }
+                setState(() {});
+              },
+              suffixIcon: _gstinRegex.hasMatch(_gstCtrl.text.trim().toUpperCase())
+                  ? const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 20)
+                  : null,
+              validator: (v) {
+                final g = v?.trim().toUpperCase() ?? '';
+                if (g.isEmpty) return 'GSTIN is required when GST registered';
+                if (!_gstinRegex.hasMatch(g)) return 'Invalid GSTIN (15 characters)';
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+          _buildField(
+            controller: _panCtrl,
+            label: 'PAN',
+            hint: registered ? 'Filled from GSTIN' : 'Optional, e.g. ABCDE1234F',
+            icon: Icons.badge_outlined,
+            maxLength: 10,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+              UpperCaseTextFormatter(),
+            ],
+            validator: (v) {
+              final p = v?.trim().toUpperCase() ?? '';
+              if (p.isEmpty) return null;
+              if (!_panRegex.hasMatch(p)) return 'Invalid PAN (e.g. ABCDE1234F)';
+              final g = _gstCtrl.text.trim().toUpperCase();
+              if (registered && _gstinRegex.hasMatch(g) && g.substring(2, 12) != p) {
+                return "PAN doesn't match the GSTIN";
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _udyamCtrl,
+            label: 'Udyam / MSME number',
+            hint: 'Optional, e.g. UDYAM-GJ-01-0012345',
+            icon: Icons.workspace_premium_outlined,
+            maxLength: 30,
+            textCapitalization: TextCapitalization.characters,
+          ),
+          if (showGta) ...[
+            const SizedBox(height: 16),
+            _label('GST on freight (GTA)'),
+            _choiceChips(
+              options: const [
+                ('RCM', 'Reverse charge (customer pays)'),
+                ('FORWARD_5', 'Forward 5%, no ITC'),
+                ('FORWARD_18', 'Forward 18%, with ITC'),
+              ],
+              value: _gtaTaxMode,
+              onChanged: (v) => setState(() => _gtaTaxMode = v),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Most transporters use reverse charge. Forward charge needs a yearly declaration; check with your CA.',
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+      const SizedBox(height: 20),
+    ];
+  }
+
+  // ─── Step 4: Branding & bank ─────────────────────────────
+  Future<void> _pickAsset(ValueSetter<File> onPicked) async {
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (picked != null) setState(() => onPicked(File(picked.path)));
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+    }
+  }
+
+  String? _existingAsset(String type) {
+    final assets = widget.company?.assets;
+    if (assets == null) return null;
+    for (final a in assets) {
+      if (a.assetType.toUpperCase() == type && (a.fileUrl ?? '').isNotEmpty) {
+        return a.fileUrl;
+      }
+    }
+    return null;
+  }
+
+  Widget _assetTile(String title, File? file, String? existing, VoidCallback onTap) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 110,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFCBD5E1)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                height: 60,
+                child: file != null
+                    ? Image.file(file, fit: BoxFit.contain)
+                    : existing != null
+                        ? _buildImageFromUrlOrBase64(existing)
+                        : const Icon(Icons.add_photo_alternate_outlined,
+                            size: 30, color: AppColors.primaryBlue),
+              ),
+              const SizedBox(height: 6),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _brandingSection() {
+    return [
+      _buildCardContainer(
+        icon: Icons.draw_outlined,
+        title: 'Seal, signature & brand colour',
+        children: [
+          const Text(
+            'These appear on your quotations, LRs and invoices. You can skip them now and add them later.',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _assetTile('Seal / stamp', _sealFile, _existingAsset('SEAL'),
+                  () => _pickAsset((f) => _sealFile = f)),
+              const SizedBox(width: 12),
+              _assetTile('Signature', _signatureFile, _existingAsset('SIGNATURE'),
+                  () => _pickAsset((f) => _signatureFile = f)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildField(
+                  controller: _signatoryNameCtrl,
+                  label: 'Authorised signatory',
+                  hint: 'Full name',
+                  icon: Icons.person_outline,
+                  maxLength: 150,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildField(
+                  controller: _signatoryDesignationCtrl,
+                  label: 'Designation',
+                  hint: 'e.g. Proprietor',
+                  icon: Icons.work_outline,
+                  maxLength: 100,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _label('Brand colour'),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final hex in _brandColors)
+                GestureDetector(
+                  onTap: () => setState(() => _brandColor = hex),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Color(int.parse('FF${hex.substring(1)}', radix: 16)),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _brandColor == hex ? Colors.black : Colors.white,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _termsCtrl,
+            label: 'Default terms & conditions',
+            hint: 'Printed at the bottom of quotations and invoices',
+            icon: Icons.notes_outlined,
+            maxLength: 2000,
+            maxLines: 4,
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+    ];
+  }
+
+  List<Widget> _bankSection() {
+    return [
+      _buildCardContainer(
+        icon: Icons.account_balance,
+        title: 'Bank & UPI (for invoices)',
+        children: [
+          _buildField(
+            controller: _bankNameCtrl,
+            label: 'Bank name',
+            hint: 'e.g. State Bank of India',
+            icon: Icons.account_balance_outlined,
+            maxLength: 150,
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _accountHolderCtrl,
+            label: 'Account holder name',
+            hint: 'As per bank records',
+            icon: Icons.person_outline,
+            maxLength: 150,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildField(
+                  controller: _accountNoCtrl,
+                  label: 'Account number',
+                  hint: 'e.g. 123456789012',
+                  icon: Icons.numbers,
+                  maxLength: 34,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                  ],
+                  validator: (v) {
+                    final t = v?.trim() ?? '';
+                    if (t.isEmpty) return null;
+                    if (t.length < 6) return 'Too short';
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildField(
+                  controller: _ifscCtrl,
+                  label: 'IFSC',
+                  hint: 'e.g. SBIN0001234',
+                  icon: Icons.qr_code_2,
+                  maxLength: 11,
+                  textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                    UpperCaseTextFormatter(),
+                  ],
+                  validator: (v) {
+                    final t = v?.trim().toUpperCase() ?? '';
+                    if (t.isEmpty) return null;
+                    if (!RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(t)) {
+                      return 'Invalid IFSC';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _bankBranchCtrl,
+            label: 'Bank branch',
+            hint: 'Optional',
+            icon: Icons.location_city_outlined,
+            maxLength: 150,
+          ),
+          const SizedBox(height: 16),
+          _buildField(
+            controller: _upiCtrl,
+            label: 'UPI ID',
+            hint: 'e.g. setumovers@okaxis (shown as a QR on invoices)',
+            icon: Icons.qr_code,
+            maxLength: 100,
+            validator: (v) {
+              final t = v?.trim() ?? '';
+              if (t.isEmpty) return null;
+              if (!RegExp(r'^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$').hasMatch(t)) {
+                return 'Invalid UPI ID';
+              }
+              return null;
+            },
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+    ];
   }
 
   // ─── Futuristic Logo Upload Card ──────────────────────────
