@@ -12,12 +12,6 @@
         android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- Reused from the web app's env.js key as a starting point — Google Maps
-             Android keys are usually restricted by SHA-1 + package name, so this
-             will likely need its own Android-restricted key before release. -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBJMMItJT9bMQlbJK8RnXhHi5rLrICje0s" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

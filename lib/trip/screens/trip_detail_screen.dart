@@ -2,8 +2,9 @@ import 'dart:io';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../util/url_const.dart';
 import '../controllers/trip_controller.dart';
 import '../models/trip_model.dart';
 
@@ -17,6 +18,31 @@ class TripDetailScreen extends StatefulWidget {
 
 class _TripDetailScreenState extends State<TripDetailScreen> {
   late final TripController controller;
+  MapLibreMapController? _mapController;
+  Circle? _vehicleMarker;
+
+  /// Pushes the latest vehicle position (read fresh from [controller]) onto
+  /// the native map via the controller, instead of rebuilding the map widget.
+  Future<void> _syncVehicleMarker() async {
+    final mapController = _mapController;
+    final lat = controller.currentLat.value;
+    final lng = controller.currentLng.value;
+    if (mapController == null || lat == null || lng == null) return;
+
+    final position = LatLng(lat, lng);
+    if (_vehicleMarker == null) {
+      _vehicleMarker = await mapController.addCircle(CircleOptions(
+        geometry: position,
+        circleRadius: 8.0,
+        circleColor: '#1E88E5',
+        circleStrokeColor: '#FFFFFF',
+        circleStrokeWidth: 2.0,
+      ));
+    } else {
+      await mapController.updateCircle(_vehicleMarker!, CircleOptions(geometry: position));
+    }
+    await mapController.animateCamera(CameraUpdate.newLatLng(position));
+  }
 
   @override
   void initState() {
@@ -141,13 +167,16 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                         );
                       }
                       final position = LatLng(lat, lng);
-                      return GoogleMap(
+                      // Keep the already-mounted map widget's native view/controller
+                      // alive across rebuilds; push the new position through the
+                      // controller instead of recreating the map.
+                      _syncVehicleMarker();
+                      return MapLibreMap(
+                        styleString: Urls.mapTilerStyleUrl(),
                         initialCameraPosition: CameraPosition(target: position, zoom: 15),
-                        markers: {
-                          Marker(markerId: const MarkerId('vehicle'), position: position),
-                        },
-                        myLocationButtonEnabled: false,
-                        zoomControlsEnabled: false,
+                        onMapCreated: (mapController) => _mapController = mapController,
+                        onStyleLoadedCallback: _syncVehicleMarker,
+                        myLocationEnabled: false,
                       );
                     }),
                   ),
