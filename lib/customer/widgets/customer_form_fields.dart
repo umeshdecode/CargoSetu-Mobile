@@ -1,18 +1,26 @@
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
+import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 export 'package:cargo_setu/widgets/dial_code_picker.dart' show flagOf, dialCodeDigits;
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 
-const _errorColor = Color(0xFFBA1A1A);
+/// Splits a trailing " *" off a label: ("Name *") → ("Name", true).
+(String, bool) _splitRequired(String label) {
+  final t = label.trimRight();
+  if (t.endsWith('*')) return (t.substring(0, t.length - 1).trimRight(), true);
+  return (t, false);
+}
 
-/// Card used by the customer form sections.
+/// Card used by the customer form sections. Same look as [AppFormSection].
 class CustomerFormCard extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final Widget? trailing;
   final List<Widget> children;
 
@@ -21,63 +29,27 @@ class CustomerFormCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.children,
+    this.subtitle,
     this.trailing,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2)),
-        ],
-        border: Border.all(color: AppColors.surfaceContainerHigh.withValues(alpha: 0.6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: AppColors.secondary, size: 18),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(color: AppColors.primary, fontSize: 17, fontWeight: FontWeight.w700),
-                ),
-              ),
-              if (trailing != null) trailing!,
-            ],
-          ),
-          const Divider(height: 22, thickness: 1),
-          ...children,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppFormSection(icon: icon, title: title, subtitle: subtitle, trailing: trailing, children: children);
 }
 
-/// Labelled text field with an inline error, matching the customer screens.
+/// Labelled text field with helper or error text. A label ending in "*" is shown as required.
 class CustomerInput extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final String? errorText;
   final String? hintText;
+  final String? helperText;
   final IconData? icon;
   final TextInputType? keyboardType;
   final bool digitsOnly;
   final bool upperCase;
+  final bool optional;
   final int? maxLength;
   final int maxLines;
   final ValueChanged<String>? onChanged;
@@ -88,10 +60,12 @@ class CustomerInput extends StatelessWidget {
     required this.controller,
     this.errorText,
     this.hintText,
+    this.helperText,
     this.icon,
     this.keyboardType,
     this.digitsOnly = false,
     this.upperCase = false,
+    this.optional = false,
     this.maxLength,
     this.maxLines = 1,
     this.onChanged,
@@ -99,40 +73,23 @@ class CustomerInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasError = errorText != null && errorText!.isNotEmpty;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: hasError ? _errorColor : AppColors.onSurfaceVariant,
-            fontSize: 12,
-            fontWeight: hasError ? FontWeight.bold : FontWeight.w500,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        const SizedBox(height: 4),
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          maxLines: maxLines,
-          keyboardType: keyboardType ?? (digitsOnly ? TextInputType.number : TextInputType.text),
-          textCapitalization: upperCase ? TextCapitalization.characters : TextCapitalization.none,
-          inputFormatters: [
-            if (digitsOnly) FilteringTextInputFormatter.digitsOnly,
-            if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
-            if (upperCase) _UpperCaseFormatter(),
-          ],
-          style: const TextStyle(fontSize: 14),
-          decoration: _decoration(hintText, icon, hasError),
-        ),
-        if (hasError) ...[
-          const SizedBox(height: 4),
-          Text(errorText!, style: const TextStyle(color: _errorColor, fontSize: 11, fontWeight: FontWeight.w500)),
-        ],
-      ],
+    final (text, required) = _splitRequired(label);
+    return AppTextField(
+      label: text,
+      required: required,
+      optional: optional,
+      controller: controller,
+      errorText: errorText,
+      hintText: hintText,
+      helperText: helperText,
+      icon: icon,
+      keyboardType: keyboardType,
+      digitsOnly: digitsOnly,
+      upperCase: upperCase,
+      maxLength: maxLength,
+      maxLines: maxLines,
+      onChanged: onChanged,
+      textCapitalization: keyboardType == TextInputType.emailAddress ? TextCapitalization.none : null,
     );
   }
 }
@@ -145,6 +102,9 @@ class OptionDropdown extends StatelessWidget {
   final ValueChanged<String?> onChanged;
   final bool valueIsLabel;
   final String hint;
+  final String? helperText;
+  final IconData? icon;
+  final bool clearable;
 
   const OptionDropdown({
     super.key,
@@ -154,29 +114,25 @@ class OptionDropdown extends StatelessWidget {
     required this.onChanged,
     this.valueIsLabel = false,
     this.hint = 'Select',
+    this.helperText,
+    this.icon,
+    this.clearable = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    String keyOf(OptionItem o) => valueIsLabel ? o.label : o.code;
-    final keys = options.map(keyOf).toSet();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 4),
-        DropdownButtonFormField<String>(
-          value: keys.contains(value) ? value : null,
-          isExpanded: true,
-          hint: Text(hint, style: const TextStyle(fontSize: 13)),
-          items: [
-            for (final o in options)
-              DropdownMenuItem(value: keyOf(o), child: Text(o.label, overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: onChanged,
-          decoration: _decoration(null, null, false),
-        ),
-      ],
+    final (text, required) = _splitRequired(label);
+    return AppDropdown<String>(
+      label: text,
+      required: required,
+      items: optionDropdownItems(options, valueIsLabel: valueIsLabel),
+      value: value,
+      hint: hint,
+      helperText: helperText,
+      icon: icon,
+      clearable: clearable && !required,
+      searchHint: 'Search ${text.toLowerCase()}',
+      onChanged: onChanged,
     );
   }
 }
@@ -193,52 +149,38 @@ class OptionChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 8,
-      runSpacing: 4,
+      runSpacing: 8,
       children: [
         for (final o in options)
           FilterChip(
-            label: Text(o.label, style: const TextStyle(fontSize: 12.5)),
+            label: Text(o.label),
+            labelStyle: TextStyle(
+              fontSize: 12.5,
+              fontWeight: selected.contains(o.code) ? FontWeight.w700 : FontWeight.w500,
+              color: selected.contains(o.code) ? AppColors.primaryBlueDark : AppColors.textPrimary,
+            ),
             selected: selected.contains(o.code),
             onSelected: (_) => onToggle(o.code),
-            selectedColor: AppColors.primary.withValues(alpha: 0.12),
-            checkmarkColor: AppColors.primary,
-            side: BorderSide(color: AppColors.surfaceContainerHigh),
+            backgroundColor: Colors.white,
+            selectedColor: AppColors.primaryBlueLight,
+            checkmarkColor: AppColors.primaryBlue,
+            side: BorderSide(color: selected.contains(o.code) ? const Color(0xFF93C5FD) : AppFormStyle.border),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           ),
       ],
     );
   }
 }
 
-InputDecoration _decoration(String? hint, IconData? icon, bool hasError) => InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: AppColors.onSurfaceVariant.withValues(alpha: 0.5), fontSize: 13),
-      prefixIcon: icon != null ? Icon(icon, color: hasError ? _errorColor : AppColors.secondary, size: 18) : null,
-      filled: true,
-      fillColor: hasError ? const Color(0xFFFFF0F0) : AppColors.surfaceContainerLow,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: hasError ? _errorColor : AppColors.surfaceContainerHigh, width: hasError ? 1.5 : 1),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: hasError ? _errorColor : AppColors.primary, width: 1.5),
-      ),
-    );
-
-class _UpperCaseFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
-      newValue.copyWith(text: newValue.text.toUpperCase());
-}
-
-/// Phone field with a country code picker. Codes come from the server list COUNTRY_DIAL_CODE.
+/// Phone field with a searchable country code picker. Codes come from the server list COUNTRY_DIAL_CODE.
 class PhoneInput extends StatelessWidget {
   final String label;
   final RxString code;
   final TextEditingController controller;
   final RxString? error;
   final String? hintText;
+  final String? helperText;
+  final bool optional;
 
   const PhoneInput({
     super.key,
@@ -247,53 +189,75 @@ class PhoneInput extends StatelessWidget {
     required this.controller,
     this.error,
     this.hintText,
+    this.helperText,
+    this.optional = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final (text, required) = _splitRequired(label);
     return Obx(() {
       final codes = OptionController.to.list(OptionLists.countryDialCode);
       final digits = dialCodeDigits(code.value);
       final err = error?.value ?? '';
       final hasError = err.isNotEmpty;
+      final current = OptionController.to.find(OptionLists.countryDialCode, code.value);
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label,
-              style: TextStyle(
-                color: hasError ? _errorColor : AppColors.onSurfaceVariant,
-                fontSize: 12,
-                fontWeight: hasError ? FontWeight.bold : FontWeight.w500,
-              )),
-          const SizedBox(height: 4),
+          AppFieldLabel(text, required: required, optional: optional, hasError: hasError),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 112,
-                child: DropdownButtonFormField<String>(
-                  value: codes.any((o) => o.code == code.value) ? code.value : null,
-                  isExpanded: true,
-                  hint: Text(code.value.isEmpty ? 'Code' : code.value),
-                  items: [
-                    for (final o in codes)
-                      DropdownMenuItem(
-                        value: o.code,
-                        child: Text('${flagOf(o.metaString('iso'))} ${o.code}', overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  selectedItemBuilder: (_) => [
-                    for (final o in codes) Text('${flagOf(o.metaString('iso'))} ${o.code}'),
-                  ],
-                  onChanged: (v) {
-                    if (v == null) return;
-                    code.value = v;
-                    final max = dialCodeDigits(v);
+              Material(
+                color: hasError ? AppFormStyle.errorFill : AppFormStyle.fill,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppFormStyle.radius),
+                  side: BorderSide(color: hasError ? AppFormStyle.error : AppFormStyle.border),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppFormStyle.radius),
+                  onTap: () async {
+                    FocusScope.of(context).unfocus();
+                    final picked = await showAppSelectSheet<String>(
+                      context,
+                      title: 'Country code',
+                      selected: code.value,
+                      searchable: true,
+                      searchHint: 'Search country or code',
+                      emptyText: 'Could not load country codes. Check your connection.',
+                      items: [
+                        for (final o in codes)
+                          AppDropdownItem(
+                            value: o.code,
+                            label: o.label,
+                            subtitle: o.code,
+                            searchText: o.code,
+                            leading: Text(flagOf(o.metaString('iso')), style: const TextStyle(fontSize: 22)),
+                          ),
+                      ],
+                    );
+                    if (picked == null) return;
+                    code.value = picked.value;
+                    final max = dialCodeDigits(picked.value);
                     if (max != null && controller.text.length > max) {
                       controller.text = controller.text.substring(0, max);
                     }
                   },
-                  decoration: _decoration(null, null, hasError),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(flagOf(current?.metaString('iso')), style: const TextStyle(fontSize: 18)),
+                        const SizedBox(width: 6),
+                        Text(code.value.isEmpty ? 'Code' : code.value,
+                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                        const Icon(Icons.expand_more_rounded, size: 20, color: AppColors.textSecondary),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -305,17 +269,16 @@ class PhoneInput extends StatelessWidget {
                     FilteringTextInputFormatter.digitsOnly,
                     if (digits != null) LengthLimitingTextInputFormatter(digits),
                   ],
-                  style: const TextStyle(fontSize: 14),
-                  decoration: _decoration(
-                      hintText ?? (digits != null ? '$digits-digit number' : 'Mobile number'), null, hasError),
+                  style: const TextStyle(fontSize: 14.5, letterSpacing: 0.4),
+                  decoration: AppFormStyle.decoration(
+                    hint: hintText ?? (digits != null ? '$digits-digit mobile number' : 'Mobile number'),
+                    hasError: hasError,
+                  ),
                 ),
               ),
             ],
           ),
-          if (hasError) ...[
-            const SizedBox(height: 4),
-            Text(err, style: const TextStyle(color: _errorColor, fontSize: 11, fontWeight: FontWeight.w500)),
-          ],
+          AppFieldFooter(helperText: helperText, errorText: err),
         ],
       );
     });

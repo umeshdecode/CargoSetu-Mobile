@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -586,27 +587,14 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 builder: (context, setModalState) {
                   return Column(
                     children: [
-                      DropdownButtonFormField<String>(
+                      AppDropdown<String>(
+                        label: 'Milestone type',
+                        icon: Icons.flag_outlined,
                         value: eventType,
-                        items: options.map((o) {
-                          return DropdownMenuItem(
-                            value: o,
-                            child: Text(o.replaceAll('_', ' ')),
-                          );
-                        }).toList(),
+                        items: [for (final o in options) AppDropdownItem(value: o, label: o.replaceAll('_', ' '))],
                         onChanged: (val) {
                           if (val != null) setModalState(() => eventType = val);
                         },
-                        decoration: InputDecoration(
-                          labelText: 'Milestone Type',
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
                       ),
                       const SizedBox(height: 12),
                       TextField(

@@ -152,6 +152,11 @@ class Shifting {
   String? fromState;
   String? toState;
   DateTime? surveyDate;
+  // Area / locality and country of each side
+  String? fromArea;
+  String? toArea;
+  String? fromCountry;
+  String? toCountry;
 
   Shifting({
     this.shiftingId,
@@ -176,6 +181,10 @@ class Shifting {
     this.fromState,
     this.toState,
     this.surveyDate,
+    this.fromArea,
+    this.toArea,
+    this.fromCountry,
+    this.toCountry,
   }) : charges = charges ?? Charges();
 
   static DateTime? _parseDate(dynamic val) {
@@ -227,6 +236,10 @@ class Shifting {
       fromState: json['fromState']?.toString(),
       toState: json['toState']?.toString(),
       surveyDate: _parseDate(json['surveyDate']),
+      fromArea: json['fromArea']?.toString(),
+      toArea: json['toArea']?.toString(),
+      fromCountry: json['fromCountry']?.toString(),
+      toCountry: json['toCountry']?.toString(),
     );
   }
 
@@ -257,6 +270,10 @@ class Shifting {
         if (_has(fromState)) 'fromState': fromState,
         if (_has(toState)) 'toState': toState,
         if (surveyDate != null) 'surveyDate': surveyDate!.toIso8601String().substring(0, 10),
+        if (_has(fromArea)) 'fromArea': fromArea,
+        if (_has(toArea)) 'toArea': toArea,
+        if (_has(fromCountry)) 'fromCountry': fromCountry,
+        if (_has(toCountry)) 'toCountry': toCountry,
       };
 
   static bool _has(String? v) => v != null && v.trim().isNotEmpty;
@@ -743,6 +760,16 @@ class CustomerShiftingItem {
   final RxnString toState = RxnString();
   final Rx<DateTime?> surveyDate = Rx<DateTime?>(null);
 
+  // Area / locality, country and free-text state (used outside India)
+  final TextEditingController fromAreaCtrl = TextEditingController();
+  final TextEditingController toAreaCtrl = TextEditingController();
+  final TextEditingController fromCountryCtrl = TextEditingController(text: 'India');
+  final TextEditingController toCountryCtrl = TextEditingController(text: 'India');
+  final TextEditingController fromStateCtrl = TextEditingController();
+  final TextEditingController toStateCtrl = TextEditingController();
+  final RxString fromCountry = 'India'.obs;
+  final RxString toCountry = 'India'.obs;
+
   CustomerShiftingItem({
     this.shiftingId,
     this.chargeId,
@@ -875,6 +902,16 @@ class CustomerShiftingItem {
     item.fromState.value = (s.fromState?.isNotEmpty ?? false) ? s.fromState : null;
     item.toState.value = (s.toState?.isNotEmpty ?? false) ? s.toState : null;
     item.surveyDate.value = s.surveyDate;
+    item.fromAreaCtrl.text = s.fromArea ?? '';
+    item.toAreaCtrl.text = s.toArea ?? '';
+    final fc = (s.fromCountry ?? '').trim().isEmpty ? 'India' : s.fromCountry!.trim();
+    final tc = (s.toCountry ?? '').trim().isEmpty ? 'India' : s.toCountry!.trim();
+    item.fromCountryCtrl.text = fc;
+    item.toCountryCtrl.text = tc;
+    item.fromCountry.value = fc;
+    item.toCountry.value = tc;
+    item.fromStateCtrl.text = s.fromState ?? '';
+    item.toStateCtrl.text = s.toState ?? '';
     return item;
   }
 
@@ -1023,13 +1060,26 @@ class CustomerShiftingItem {
       toLift: toLift.value,
       fromPincode: fromPincodeCtrl.text.trim(),
       toPincode: toPincodeCtrl.text.trim(),
-      fromState: fromState.value,
-      toState: toState.value,
+      fromState: isIndia(fromCountry.value) ? fromState.value : fromStateCtrl.text.trim(),
+      toState: isIndia(toCountry.value) ? toState.value : toStateCtrl.text.trim(),
       surveyDate: surveyDate.value,
+      fromArea: fromAreaCtrl.text.trim(),
+      toArea: toAreaCtrl.text.trim(),
+      fromCountry: fromCountryCtrl.text.trim().isEmpty ? 'India' : fromCountryCtrl.text.trim(),
+      toCountry: toCountryCtrl.text.trim().isEmpty ? 'India' : toCountryCtrl.text.trim(),
     );
   }
 
+  /// True for an empty country or India (GST states come from the INDIAN_STATE list).
+  static bool isIndia(String? country) {
+    final c = (country ?? '').trim().toLowerCase();
+    return c.isEmpty || c == 'india' || c == 'bharat' || c == 'in';
+  }
+
   void dispose() {
+    for (final c in [fromAreaCtrl, toAreaCtrl, fromCountryCtrl, toCountryCtrl, fromStateCtrl, toStateCtrl]) {
+      c.dispose();
+    }
     fromFloorCtrl.dispose();
     toFloorCtrl.dispose();
     fromPincodeCtrl.dispose();

@@ -1,5 +1,6 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -646,15 +647,11 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           const SizedBox(height: 12),
           ValueListenableBuilder<int>(
             valueListenable: advancePct,
-            builder: (_, value, __) => DropdownButtonFormField<int>(
+            builder: (_, value, _) => AppDropdown<int>(
+              label: 'Advance payment',
+              icon: Icons.percent_rounded,
               value: value,
-              decoration: const InputDecoration(
-                labelText: 'Advance Payment',
-                border: OutlineInputBorder(),
-              ),
-              items: const [0, 25, 50, 75, 100]
-                  .map((p) => DropdownMenuItem(value: p, child: Text('$p% advance')))
-                  .toList(),
+              items: [for (final p in const [0, 25, 50, 75, 100]) AppDropdownItem(value: p, label: '$p% advance')],
               onChanged: (p) {
                 if (p != null) advancePct.value = p;
               },

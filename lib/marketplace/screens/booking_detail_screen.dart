@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -843,28 +844,31 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<int>(
+                  AppDropdown<int>(
+                    label: 'Vehicle',
+                    required: true,
+                    icon: Icons.local_shipping_outlined,
+                    hint: 'Choose a vehicle',
+                    searchHint: 'Search vehicle number',
                     value: vehicles.any((v) => v.id == vehicleId) ? vehicleId : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Vehicle', border: OutlineInputBorder()),
-                    items: vehicles
-                        .where((v) => v.id != null)
-                        .map((v) => DropdownMenuItem<int>(value: v.id!, child: Text(v.registrationNumber)))
-                        .toList(),
+                    items: [
+                      for (final v in vehicles.where((v) => v.id != null))
+                        AppDropdownItem<int>(value: v.id!, label: v.registrationNumber),
+                    ],
                     onChanged: (v) => setSheet(() => vehicleId = v),
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<int>(
+                  AppDropdown<int>(
+                    label: 'Driver',
+                    required: true,
+                    icon: Icons.badge_outlined,
+                    hint: 'Choose a driver',
+                    searchHint: 'Search name or phone',
                     value: drivers.any((d) => d.id == driverId) ? driverId : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Driver', border: OutlineInputBorder()),
-                    items: drivers
-                        .where((d) => d.id != null)
-                        .map((d) => DropdownMenuItem<int>(
-                              value: d.id!,
-                              child: Text('${d.name} (${d.phoneNumber})', overflow: TextOverflow.ellipsis),
-                            ))
-                        .toList(),
+                    items: [
+                      for (final d in drivers.where((d) => d.id != null))
+                        AppDropdownItem<int>(value: d.id!, label: d.name, subtitle: d.phoneNumber),
+                    ],
                     onChanged: (d) => setSheet(() => driverId = d),
                   ),
                   const SizedBox(height: 16),
@@ -1208,27 +1212,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 builder: (context, setModalState) {
                   return Column(
                     children: [
-                      DropdownButtonFormField<DisputeCategory>(
+                      AppDropdown<DisputeCategory>(
+                        label: 'Dispute category',
+                        required: true,
+                        icon: Icons.report_problem_outlined,
                         value: category,
-                        items: DisputeCategory.values.map((c) {
-                          return DropdownMenuItem(
-                            value: c,
-                            child: Text(c.name.replaceAll('_', ' ')),
-                          );
-                        }).toList(),
+                        items: [
+                          for (final c in DisputeCategory.values)
+                            AppDropdownItem(value: c, label: c.name.replaceAll('_', ' ')),
+                        ],
                         onChanged: (val) {
                           if (val != null) setModalState(() => category = val);
                         },
-                        decoration: InputDecoration(
-                          labelText: 'Dispute Category',
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
                       ),
                       const SizedBox(height: 12),
                       TextField(

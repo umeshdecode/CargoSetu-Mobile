@@ -9,6 +9,12 @@ class LocationSuggestion {
   final String state;
   final String country;
   final String? postcode;
+
+  /// Photon place type: city, state, country, locality, district, street, house…
+  final String? type;
+
+  /// Area / neighbourhood / suburb when Photon returns one.
+  final String? locality;
   final double? latitude;
   final double? longitude;
   final String? _customDisplayName;
@@ -19,6 +25,8 @@ class LocationSuggestion {
     required this.state,
     required this.country,
     this.postcode,
+    this.type,
+    this.locality,
     this.latitude,
     this.longitude,
     String? displayName,
@@ -74,6 +82,10 @@ class LocationSuggestion {
     final state = p['state']?.toString() ?? p['region']?.toString() ?? '';
     final country = p['country']?.toString() ?? 'India';
     final postcode = p['postcode']?.toString();
+    final type = p['type']?.toString();
+    final locality = p['locality']?.toString() ??
+        p['district']?.toString() ??
+        p['suburb']?.toString();
 
     final fallback = (lat == null || lon == null)
         ? LocationService.resolveCityCoordinates(city.isNotEmpty ? city : name)
@@ -85,6 +97,8 @@ class LocationSuggestion {
       state: state,
       country: country,
       postcode: postcode,
+      type: type,
+      locality: locality,
       latitude: lat ?? fallback?.$1,
       longitude: lon ?? fallback?.$2,
     );
@@ -286,6 +300,62 @@ class LocationService {
     }
   }
 
+  /// Searches one kind of place (city, state, country or area) on the same Photon API.
+  /// [near] narrows area searches to a city, e.g. "Malviya Nagar" near "Jaipur".
+  static Future<List<LocationSuggestion>> searchPlaces(
+    String query, {
+    PlaceKind kind = PlaceKind.city,
+    String? near,
+  }) async {
+    final trimmed = query.trim();
+    if (trimmed.length < 2) return [];
+    final q = (near != null && near.trim().isNotEmpty && kind == PlaceKind.area)
+        ? '$trimmed, ${near.trim()}'
+        : trimmed;
+    final cacheKey = '${kind.name}:${q.toLowerCase()}';
+    final cached = _searchCache[cacheKey];
+    if (cached != null) return cached;
+
+    try {
+      final response = await _dio.get(
+        'https://photon.komoot.io/api/',
+        queryParameters: {
+          'q': q,
+          'limit': 12,
+          'lang': 'en',
+          'layer': kind.layers,
+        },
+        options: Options(listFormat: ListFormat.multiCompatible),
+      );
+      final features = (response.data?['features'] as List?) ?? const [];
+      var parsed = features
+          .map((f) => LocationSuggestion.fromJson(f as Map<String, dynamic>))
+          .toList();
+      // Keep only the wanted kind when Photon tells us the type.
+      final typed = parsed.where((p) => p.type == null || kind.layers.contains(p.type)).toList();
+      if (typed.isNotEmpty) parsed = typed;
+      parsed = _dedupe(parsed, kind);
+      if (parsed.isEmpty && kind == PlaceKind.city) parsed = fallbackSuggestions(trimmed);
+      _searchCache[cacheKey] = parsed;
+      return parsed;
+    } catch (e) {
+      log('Location search error ($kind): $e');
+      return kind == PlaceKind.city ? fallbackSuggestions(trimmed) : const [];
+    }
+  }
+
+  static List<LocationSuggestion> _dedupe(List<LocationSuggestion> items, PlaceKind kind) {
+    final seen = <String>{};
+    final out = <LocationSuggestion>[];
+    for (final i in items) {
+      final key = '${kind.titleOf(i).toLowerCase()}|${i.state.toLowerCase()}|${i.country.toLowerCase()}';
+      if (kind.titleOf(i).isEmpty || !seen.add(key)) continue;
+      out.add(i);
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+
   /// Compute straight-line Haversine distance in kilometres between two points.
   static double? calculateDistanceKm(
     double? lat1,
@@ -351,4 +421,49 @@ class LocationService {
   }
 
   static double _toRadians(double deg) => deg * (math.pi / 180.0);
+}
+
+/// What a location search looks for. [layers] are Photon layer names.
+enum PlaceKind {
+  city(['city', 'county', 'district']),
+  state(['state']),
+  country(['country']),
+  area(['locality', 'district', 'street', 'house', 'other']);
+
+  final List<String> layers;
+  const PlaceKind(this.layers);
+
+  /// The text put in the field when a suggestion is picked.
+  String titleOf(LocationSuggestion s) {
+    switch (this) {
+      case PlaceKind.city:
+        return s.canonicalCity;
+      case PlaceKind.state:
+        return s.state.isNotEmpty ? s.state : s.name;
+      case PlaceKind.country:
+        return s.name.isNotEmpty ? s.name : s.country;
+      case PlaceKind.area:
+        return s.name.isNotEmpty ? s.name : (s.locality ?? '');
+    }
+  }
+
+  /// Second line under a suggestion.
+  String subtitleOf(LocationSuggestion s) {
+    final parts = <String>[];
+    switch (this) {
+      case PlaceKind.city:
+        if (s.state.isNotEmpty) parts.add(s.state);
+        if (s.country.isNotEmpty) parts.add(s.country);
+      case PlaceKind.state:
+        if (s.country.isNotEmpty) parts.add(s.country);
+      case PlaceKind.country:
+        break;
+      case PlaceKind.area:
+        if ((s.locality ?? '').isNotEmpty && s.locality != s.name) parts.add(s.locality!);
+        if (s.city.isNotEmpty && s.city != s.name) parts.add(s.city);
+        if (s.state.isNotEmpty) parts.add(s.state);
+        if ((s.postcode ?? '').isNotEmpty) parts.add(s.postcode!);
+    }
+    return parts.join(', ');
+  }
 }
