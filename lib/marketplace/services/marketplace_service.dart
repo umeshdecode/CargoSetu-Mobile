@@ -799,6 +799,23 @@ class MarketplaceService {
     }
   }
 
+  Future<TripLocationModel?> getLatestLocation(int tripId) async {
+    try {
+      final response = await _api.get(url: Urls.marketplaceTripLocation(tripId));
+      if (_isOk(response) && response.data != null) {
+        final body = response.data;
+        final data = body is Map ? (body['data'] ?? body) : body;
+        if (data is Map<String, dynamic>) {
+          return TripLocationModel.fromJson(data);
+        }
+      }
+      return null;
+    } catch (e) {
+      _recordError(e, 'getLatestLocation');
+      return null;
+    }
+  }
+
   // ─── WALLET & PAYMENTS ──────────────────────────────────────
 
   Future<WalletStatementModel?> getWalletStatement() async {

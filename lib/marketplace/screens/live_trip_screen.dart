@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import '../models/marketplace_enums.dart';
 import '../models/marketplace_trip_model.dart';
@@ -26,10 +30,36 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
   MarketplaceTripModel? _trip;
   List<TripEventModel> _timeline = [];
 
+  double? _vehicleLat;
+  double? _vehicleLng;
+  Timer? _locationPollTimer;
+  Timer? _locationPushTimer;
+  static const _pollInterval = Duration(seconds: 20);
+  static const _pushInterval = Duration(seconds: 30);
+
   @override
   void initState() {
     super.initState();
     _loadTripData();
+  }
+
+  @override
+  void dispose() {
+    _locationPollTimer?.cancel();
+    _locationPushTimer?.cancel();
+    super.dispose();
+  }
+
+  bool get _isInTransit => _trip?.status == MarketplaceTripStatus.IN_TRANSIT;
+
+  /// This device belongs to the trip's transporter company, so it is the one
+  /// expected to push GPS pings (mirrors the backend's own isParticipant check,
+  /// which also treats trip.companyId as the transporter's company).
+  bool get _isTransporterDevice {
+    final myCompanyId = Get.isRegistered<CompanyController>()
+        ? Get.find<CompanyController>().currentCompany.value?.companyId
+        : null;
+    return myCompanyId != null && myCompanyId == _trip?.companyId;
   }
 
   Future<void> _loadTripData() async {
@@ -46,11 +76,78 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
 
       if (_trip?.id != null) {
         _timeline = await _service.getTripTimeline(_trip!.id!);
+        await _loadLatestLocation();
       }
+      _syncLocationTimers();
     } catch (e) {
       // ignore
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _loadLatestLocation() async {
+    final tripId = _trip?.id;
+    if (tripId == null) return;
+    final location = await _service.getLatestLocation(tripId);
+    if (location?.lat != null && location?.lng != null && mounted) {
+      setState(() {
+        _vehicleLat = location!.lat;
+        _vehicleLng = location.lng;
+      });
+    }
+  }
+
+  /// Start/stop the viewer poll and, on the transporter's own device, the GPS
+  /// push loop — both only while the trip is actually in transit.
+  void _syncLocationTimers() {
+    if (_isInTransit) {
+      _locationPollTimer ??= Timer.periodic(
+        _pollInterval,
+        (_) => _loadLatestLocation(),
+      );
+      if (_isTransporterDevice) {
+        _locationPushTimer ??= Timer.periodic(_pushInterval, (_) => _pushLocation());
+        _pushLocation();
+      }
+    } else {
+      _locationPollTimer?.cancel();
+      _locationPollTimer = null;
+      _locationPushTimer?.cancel();
+      _locationPushTimer = null;
+    }
+  }
+
+  Future<void> _pushLocation() async {
+    final tripId = _trip?.id;
+    if (tripId == null) return;
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      await _service.updateLocation(
+        tripId,
+        position.latitude,
+        position.longitude,
+        source: 'MOBILE_DRIVER',
+      );
+      if (mounted) {
+        setState(() {
+          _vehicleLat = position.latitude;
+          _vehicleLng = position.longitude;
+        });
+      }
+    } catch (_) {
+      // Best-effort: a missed ping just means a slightly stale map for viewers.
     }
   }
 
@@ -105,6 +202,10 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildRouteHeaderCard(),
+                  if (_isInTransit) ...[
+                    const SizedBox(height: 16),
+                    _buildLiveLocationCard(),
+                  ],
                   const SizedBox(height: 16),
                   _buildMilestoneProgression(),
                   const SizedBox(height: 16),
@@ -277,6 +378,60 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLiveLocationCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Live Location',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 220,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: _vehicleLat == null || _vehicleLng == null
+                  ? Container(
+                      color: const Color(0xFFF1F5F9),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'Waiting for location...',
+                        style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                      ),
+                    )
+                  : GoogleMap(
+                      initialCameraPosition: CameraPosition(
+                        target: LatLng(_vehicleLat!, _vehicleLng!),
+                        zoom: 14,
+                      ),
+                      markers: {
+                        Marker(
+                          markerId: const MarkerId('vehicle'),
+                          position: LatLng(_vehicleLat!, _vehicleLng!),
+                        ),
+                      },
+                      myLocationButtonEnabled: false,
+                      zoomControlsEnabled: false,
+                    ),
+            ),
           ),
         ],
       ),

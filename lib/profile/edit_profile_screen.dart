@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cargo_setu/profile/model/staff_model.dart';
@@ -53,6 +54,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   List<LocationSuggestion> _citySuggestions = [];
   bool _showCitySuggestions = false;
   int _searchVersion = 0;
+  Timer? _cityDebounce;
 
   @override
   void initState() {
@@ -79,6 +81,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   void dispose() {
+    _cityDebounce?.cancel();
     _cityCtrl.removeListener(_onCityChanged);
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
@@ -92,8 +95,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _onCityChanged() async {
+  void _onCityChanged() {
     final query = _cityCtrl.text.trim();
+    _cityDebounce?.cancel();
     if (query.length < 3) {
       setState(() {
         _citySuggestions = [];
@@ -101,6 +105,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
       return;
     }
+    _cityDebounce = Timer(const Duration(milliseconds: 350), () => _searchCity(query));
+  }
+
+  Future<void> _searchCity(String query) async {
     final currentVersion = ++_searchVersion;
     final results = await LocationService.searchLocations(query);
     if (mounted && currentVersion == _searchVersion) {
@@ -112,6 +120,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _selectCity(LocationSuggestion suggestion) {
+    _cityDebounce?.cancel();
     _searchVersion++;
     _cityCtrl.removeListener(_onCityChanged);
     _cityCtrl.text = suggestion.city.isNotEmpty ? suggestion.city : suggestion.name;

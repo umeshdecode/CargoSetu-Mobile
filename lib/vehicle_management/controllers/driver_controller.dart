@@ -11,6 +11,7 @@ class DriverController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isSaving = false.obs;
   final RxBool isDeleting = false.obs;
+  final RxBool isEnablingLogin = false.obs;
   final RxString error = ''.obs;
 
   final RxString searchText = ''.obs;
@@ -132,6 +133,26 @@ class DriverController extends GetxController {
       return false;
     } finally {
       isDeleting.value = false;
+    }
+  }
+
+  Future<void> enableAppLogin(DriverModel driver) async {
+    if (driver.id == null || driver.hasAppLogin) return;
+
+    isEnablingLogin.value = true;
+    try {
+      final success = await _service.provisionDriverLogin(driver.id!);
+      if (success) {
+        AppSnackbar.success('App login enabled for ${driver.name}');
+        await loadDrivers();
+      } else {
+        AppSnackbar.error('Unable to enable app login');
+      }
+    } catch (e) {
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to enable app login');
+      AppSnackbar.error(msg);
+    } finally {
+      isEnablingLogin.value = false;
     }
   }
 }

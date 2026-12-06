@@ -231,6 +231,12 @@ class SessionService extends GetxService {
     );
   }
 
+  /// A driver's own minimal self-service login (DriverProvisioningService on
+  /// the backend) — routed to DriverHomeScreen instead of the staff dashboard.
+  bool get isDriver {
+    return roles.length == 1 && roles.first == 'DRIVER';
+  }
+
   /// Check if user has a specific permission.
   ///
   /// Matches against:

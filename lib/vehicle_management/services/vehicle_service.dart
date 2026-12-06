@@ -329,6 +329,17 @@ class VehicleService {
     }
   }
 
+  /// Grants this driver their own minimal app login (OTP-based, no password).
+  Future<bool> provisionDriverLogin(int id) async {
+    try {
+      final response = await _api.post(url: Urls.driverProvisionLogin(id));
+      return response.statusCode == 200;
+    } catch (e) {
+      log('❌ provisionDriverLogin error: $e');
+      rethrow;
+    }
+  }
+
   // ─── ASSIGNMENTS ──────────────────────────────────────────
 
   /// Fetch all vehicle assignments

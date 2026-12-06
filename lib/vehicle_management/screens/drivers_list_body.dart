@@ -219,6 +219,15 @@ class DriversListBody extends StatelessWidget {
                                   style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                 ),
                               ],
+                              if (driver.hasAppLogin) ...[
+                                const SizedBox(width: 8),
+                                const Icon(Icons.verified_user, size: 13, color: AppColors.primaryBlue),
+                                const SizedBox(width: 2),
+                                const Text(
+                                  'App login',
+                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                                ),
+                              ],
                             ],
                           ),
                         ],
@@ -234,6 +243,8 @@ class DriversListBody extends StatelessWidget {
                           Get.to(() => DriverFormScreen(driver: driver));
                         } else if (val == 'delete') {
                           _confirmDelete(driver, controller);
+                        } else if (val == 'enable_login') {
+                          controller.enableAppLogin(driver);
                         }
                       },
                       itemBuilder: (ctx) => [
@@ -247,6 +258,17 @@ class DriversListBody extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (!driver.hasAppLogin)
+                          const PopupMenuItem(
+                            value: 'enable_login',
+                            child: Row(
+                              children: [
+                                Icon(Icons.phone_android_outlined, size: 18, color: AppColors.primaryBlue),
+                                SizedBox(width: 8),
+                                Text('Enable App Login'),
+                              ],
+                            ),
+                          ),
                         const PopupMenuItem(
                           value: 'delete',
                           child: Row(

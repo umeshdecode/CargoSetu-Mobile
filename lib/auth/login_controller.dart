@@ -228,6 +228,14 @@ class LoginController extends GetxController {
     final session = Get.find<SessionService>();
     session.saveSession(loginRes.toJson());
 
+    // A driver's own minimal login goes straight to their own screen — never
+    // the staff dashboard's company-wide management UI.
+    if (session.isDriver) {
+      log('✅ Login complete. Routing to driver home.');
+      Get.offAllNamed(AppRoutes.driverHome);
+      return;
+    }
+
     // Initialize CompanyController and check company status
     final companyCtrl = Get.put(CompanyController());
     await companyCtrl.fetchCurrentCompany();

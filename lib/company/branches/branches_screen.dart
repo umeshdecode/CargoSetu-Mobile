@@ -1,6 +1,8 @@
 import 'package:cargo_setu/company/branches/branch_controller.dart';
 import 'package:cargo_setu/company/branches/branch_model.dart';
+import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/location_search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -311,13 +313,19 @@ class _BranchFormState extends State<_BranchForm> {
                 _field(_contact, 'Contact person', maxLength: 100),
                 _field(_email, 'Email', keyboard: TextInputType.emailAddress, maxLength: 150),
                 _field(_address, 'Address', maxLength: 300),
-                Row(
-                  children: [
-                    Expanded(child: _field(_city, 'City', maxLength: 100)),
-                    const SizedBox(width: 10),
-                    Expanded(child: _field(_state, 'State', maxLength: 100)),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: LocationSearchField(
+                    label: 'City',
+                    controller: _city,
+                    kind: PlaceKind.city,
+                    hintText: 'Search city, e.g. Jaipur',
+                    onSelected: (s) {
+                      if (s.state.isNotEmpty) _state.text = s.state;
+                    },
+                  ),
                 ),
+                _field(_state, 'State', maxLength: 100),
                 _field(_pincode, 'Pincode',
                     keyboard: TextInputType.number,
                     maxLength: 6,

@@ -1,5 +1,7 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/collapsible_action_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:get/get.dart';
 import '../controllers/vehicle_management_controller.dart';
 import '../controllers/vehicle_controller.dart';
@@ -33,6 +35,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
 
   final PageController _pageController = PageController();
   final RxInt _tabIndex = _vehiclesTab.obs;
+  final RxBool _fabCollapsed = false.obs;
 
   @override
   void initState() {
@@ -52,6 +55,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
 
   void _goToTab(int index) {
     _tabIndex.value = index;
+    _fabCollapsed.value = false;
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 280),
@@ -106,19 +110,34 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
             child: Obx(() => _buildModulesSection(_tabIndex.value)),
           ),
           Expanded(
-            child: PageView(
-              controller: _pageController,
-              onPageChanged: (i) => _tabIndex.value = i,
-              children: [
-                const VehiclesListBody(),
-                const DriversListBody(),
-                _buildAssignTab(),
-              ],
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: (n) {
+                if (n.metrics.axis != Axis.vertical) return false;
+                if (n.direction == ScrollDirection.reverse) {
+                  _fabCollapsed.value = true;
+                } else if (n.direction == ScrollDirection.forward &&
+                    n.metrics.pixels <= n.metrics.minScrollExtent + 8) {
+                  _fabCollapsed.value = false;
+                }
+                return false;
+              },
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (i) {
+                  _tabIndex.value = i;
+                  _fabCollapsed.value = false;
+                },
+                children: [
+                  const VehiclesListBody(),
+                  const DriversListBody(),
+                  _buildAssignTab(),
+                ],
+              ),
             ),
           ),
         ],
       ),
-      floatingActionButton: Obx(() => _buildFab(_tabIndex.value)),
+      floatingActionButton: Obx(() => _buildFab(_tabIndex.value, _fabCollapsed.value)),
     );
   }
 
@@ -136,42 +155,39 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
     }
   }
 
-  Widget _buildFab(int index) {
+  Widget _buildFab(int index, bool collapsed) {
     switch (index) {
       case _vehiclesTab:
-        return FloatingActionButton.extended(
+        return CollapsibleActionButton(
+          collapsed: collapsed,
           onPressed: () => Get.to(() => const VehicleFormScreen()),
+          onExpand: () => _fabCollapsed.value = false,
+          icon: Icons.add,
+          label: 'Add Vehicle',
           backgroundColor: AppColors.primaryBlue,
-          icon: const Icon(Icons.add, color: Colors.white),
-          label: const Text(
-            'Add Vehicle',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
         );
       case _driversTab:
-        return FloatingActionButton.extended(
+        return CollapsibleActionButton(
+          collapsed: collapsed,
           onPressed: () => Get.to(() => const DriverFormScreen()),
+          onExpand: () => _fabCollapsed.value = false,
+          icon: Icons.person_add_outlined,
+          label: 'Add Driver',
           backgroundColor: const Color(0xFFF97316),
-          icon: const Icon(Icons.person_add_outlined, color: Colors.white),
-          label: const Text(
-            'Add Driver',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
         );
       default:
-        return FloatingActionButton.extended(
+        return CollapsibleActionButton(
+          collapsed: collapsed,
           onPressed: () async {
             final result = await Get.toNamed(AppRoutes.assignments);
             if (result == true) {
               assignmentController.loadAssignments();
             }
           },
+          onExpand: () => _fabCollapsed.value = false,
+          icon: Icons.add_link,
+          label: 'Assign Driver',
           backgroundColor: AppColors.primaryBlue,
-          icon: const Icon(Icons.add_link, color: Colors.white),
-          label: const Text(
-            'Assign Driver',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
         );
     }
   }
@@ -230,8 +246,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                     subtitle: 'Pair vehicle',
                     count: assignmentController.activeAssignmentCount.value,
                     icon: Icons.link_rounded,
-                    accentColor: const Color(0xFF16A34A),
-                    bgColor: const Color(0xFFF0FDF4),
+                    accentColor: AppColors.primaryBlue,
+                    bgColor: AppColors.primaryBlueLight,
                     selected: selectedIndex == _assignTab,
                     onTap: () => _goToTab(_assignTab),
                   )),

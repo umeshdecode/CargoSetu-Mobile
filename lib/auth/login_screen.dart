@@ -283,27 +283,93 @@ class _MobileOtpTab extends StatelessWidget {
         const SizedBox(height: 20),
 
         /// SEND OTP BUTTON (NOT LOGIN)
-        SizedBox(
-          height: 48,
-          child: ElevatedButton(
-            onPressed: () {
-              // TODO: controller.sendOtp();
-              debugPrint("SEND OTP => ${controller.fullMobileNumber}");
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+        Obx(
+          () => SizedBox(
+            height: 48,
+            child: ElevatedButton(
+              onPressed: controller.isLoading.value ? null : () => controller.sendOtp(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-            ),
-            child: const Text(
-              "SEND OTP",
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
+              child: controller.isLoading.value && !controller.otpSent.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : Text(
+                      controller.otpSent.value ? "RESEND OTP" : "SEND OTP",
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ),
+        ),
+
+        /// OTP CODE ENTRY — appears once an OTP has been sent.
+        Obx(
+          () => controller.otpSent.value
+              ? Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                        child: CustomText(
+                          title: "Enter OTP *",
+                          colors: AppTheme.colorBlack,
+                          fontSize: AppTheme.small,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    CoustomTextField(
+                      labelText: "6-digit code",
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      textEditingController: controller.otpController,
+                      onChanged: (_) {},
+                      onTextValidator: (v) {
+                        if (v == null || v.length != 6) return "Enter the 6-digit OTP";
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: controller.isLoading.value ? null : () => controller.verifyOtp(),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: controller.isLoading.value
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Text(
+                                "VERIFY & LOGIN",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );

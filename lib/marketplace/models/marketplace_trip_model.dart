@@ -74,6 +74,26 @@ class MarketplaceTripModel {
   }
 }
 
+class TripLocationModel {
+  final int? tripId;
+  final int? vehicleId;
+  final double? lat;
+  final double? lng;
+  final String? capturedAt;
+
+  TripLocationModel({this.tripId, this.vehicleId, this.lat, this.lng, this.capturedAt});
+
+  factory TripLocationModel.fromJson(Map<String, dynamic> json) {
+    return TripLocationModel(
+      tripId: json['tripId'] as int?,
+      vehicleId: json['vehicleId'] as int?,
+      lat: (json['lat'] as num?)?.toDouble(),
+      lng: (json['lng'] as num?)?.toDouble(),
+      capturedAt: json['capturedAt']?.toString(),
+    );
+  }
+}
+
 class TripEventModel {
   final int? id;
   final int? tripId;

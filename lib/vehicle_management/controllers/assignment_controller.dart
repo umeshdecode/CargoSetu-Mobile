@@ -4,12 +4,18 @@ import 'package:get/get.dart';
 import '../models/driver_model.dart';
 import '../models/vehicle_model.dart';
 import '../services/vehicle_service.dart';
+import '../models/vehicle_assignment_model.dart';
 
 class AssignmentController extends GetxController {
   final VehicleService _service = VehicleService();
 
   final RxList<DriverModel> drivers = <DriverModel>[].obs;
   final RxList<VehicleModel> vehicles = <VehicleModel>[].obs;
+
+  /// Ids of drivers/vehicles that currently have an active assignment —
+  /// excluded from the pick lists since re-assigning them is blocked server-side.
+  final RxSet<int> assignedDriverIds = <int>{}.obs;
+  final RxSet<int> assignedVehicleIds = <int>{}.obs;
 
   final Rx<DriverModel?> selectedDriver = Rx<DriverModel?>(null);
   final Rx<VehicleModel?> selectedVehicle = Rx<VehicleModel?>(null);
@@ -32,14 +38,20 @@ class AssignmentController extends GetxController {
       final results = await Future.wait([
         _service.getDrivers(),
         _service.getVehicles(),
+        _service.getAssignments(),
       ]);
 
       drivers.value = results[0] as List<DriverModel>;
       vehicles.value = results[1] as List<VehicleModel>;
 
-      // Default-select the vehicle when it's the only one available.
-      if (selectedVehicle.value == null && vehicles.length == 1) {
-        selectedVehicle.value = vehicles.first;
+      final activeAssignments =
+          (results[2] as List<VehicleAssignmentModel>).where((a) => a.active);
+      assignedDriverIds.value = activeAssignments.map((a) => a.driverId).toSet();
+      assignedVehicleIds.value = activeAssignments.map((a) => a.vehicleId).toSet();
+
+      // Default-select the vehicle when it's the only pickable one available.
+      if (selectedVehicle.value == null && filteredVehicles.length == 1) {
+        selectedVehicle.value = filteredVehicles.first;
       }
     } catch (e) {
       final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers and vehicles');
@@ -52,6 +64,7 @@ class AssignmentController extends GetxController {
   List<DriverModel> get filteredDrivers {
     final query = driverSearch.value.trim().toLowerCase();
     return drivers.where((d) {
+      if (d.id != null && assignedDriverIds.contains(d.id)) return false;
       return query.isEmpty ||
           d.name.toLowerCase().contains(query) ||
           d.phoneNumber.toLowerCase().contains(query) ||
@@ -62,6 +75,7 @@ class AssignmentController extends GetxController {
   List<VehicleModel> get filteredVehicles {
     final query = vehicleSearch.value.trim().toLowerCase();
     return vehicles.where((v) {
+      if (v.id != null && assignedVehicleIds.contains(v.id)) return false;
       return query.isEmpty ||
           v.registrationNumber.toLowerCase().contains(query) ||
           v.manufacturer.toLowerCase().contains(query) ||

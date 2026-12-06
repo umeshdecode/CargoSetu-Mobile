@@ -4,7 +4,7 @@ class Urls {
   /// Defaults to deployed production backend: https://code-setu-app.onrender.com
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:31201',
+    defaultValue: 'http://192.168.1.14:31201',
   );
 
   // ─── AUTH ───────────────────────────────────────────────
@@ -105,6 +105,7 @@ class Urls {
   static String vehicleById(int id) => "$vehicle/$id";
   static const String drivers = "$baseUrl/api/v2/cargosetu/drivers";
   static String driverById(int id) => "$drivers/$id";
+  static String driverProvisionLogin(int id) => "$drivers/$id/provision-login";
   static const String assignments = "$baseUrl/api/v2/cargosetu/assignments";
   static String unassignDriver(int id) => "$assignments/unassign/$id";
 
@@ -125,6 +126,14 @@ class Urls {
       "$baseUrl/api/v2/cargosetu/trip-document";
   static String tripDocumentsByTrip(int tripId) =>
       "$tripDocument/by-trip/$tripId";
+
+  // ─── DRIVER SELF-SERVICE (driver's own minimal login) ───
+  static const String driverMe = "$baseUrl/api/v2/cargosetu/driver/me";
+  static const String driverMeProfile = "$driverMe/profile";
+  static const String driverMeVehicle = "$driverMe/vehicle";
+  static const String driverMeTrip = "$driverMe/trip";
+  static String driverMeTripStatus(int tripId) => "$driverMeTrip/$tripId/status";
+  static String driverMeTripPod(int tripId) => "$driverMeTrip/$tripId/pod";
 
   // ─── VEHICLE LOCATION (LIVE TRACKING) ───────────────────
   static const String vehicleLocation = "$baseUrl/api/v2/cargosetu/vehicle/location";

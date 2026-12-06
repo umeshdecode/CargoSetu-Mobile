@@ -130,7 +130,8 @@ class _FlutterSplashScreenState extends State<FlutterSplashScreen>
     final token = storage.read(Constant.token);
 
     if (token != null && token.toString().isNotEmpty) {
-      Get.offAllNamed(AppRoutes.dashboard);
+      final isDriver = Get.isRegistered<SessionService>() && Get.find<SessionService>().isDriver;
+      Get.offAllNamed(isDriver ? AppRoutes.driverHome : AppRoutes.dashboard);
     } else if (Get.currentRoute != AppRoutes.login) {
       // The start-up token refresh may already have sent an expired session to login.
       Get.offAllNamed(AppRoutes.login);

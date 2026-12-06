@@ -13,6 +13,10 @@ class DriverModel {
   final String? createdAt;
   final String? updatedAt;
 
+  /// Set once "Enable App Login" has been provisioned for this driver — see
+  /// DriverProvisioningService (backend) and Driver.loginStaffId.
+  final int? loginStaffId;
+
   DriverModel({
     this.id,
     required this.name,
@@ -27,7 +31,10 @@ class DriverModel {
     this.joiningDate,
     this.createdAt,
     this.updatedAt,
+    this.loginStaffId,
   });
+
+  bool get hasAppLogin => loginStaffId != null;
 
   String get initials {
     final parts = name.trim().split(' ');
@@ -54,6 +61,9 @@ class DriverModel {
       joiningDate: json['joiningDate']?.toString(),
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
+      loginStaffId: json['loginStaffId'] is int
+          ? json['loginStaffId']
+          : (json['loginStaffId'] != null ? int.tryParse(json['loginStaffId'].toString()) : null),
     );
   }
 
@@ -87,6 +97,7 @@ class DriverModel {
     String? joiningDate,
     String? createdAt,
     String? updatedAt,
+    int? loginStaffId,
   }) {
     return DriverModel(
       id: id ?? this.id,
@@ -102,6 +113,7 @@ class DriverModel {
       joiningDate: joiningDate ?? this.joiningDate,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      loginStaffId: loginStaffId ?? this.loginStaffId,
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/util/textfield.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +18,7 @@ class StepAddress extends StatefulWidget {
 class _StepAddressState extends State<StepAddress> {
   List<LocationSuggestion> suggestions = [];
   bool loading = false;
+  Timer? _debounce;
 
   late final TextEditingController cityController;
   late final TextEditingController stateController;
@@ -33,10 +36,20 @@ class _StepAddressState extends State<StepAddress> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     cityController.dispose();
     stateController.dispose();
     pincodeController.dispose();
     super.dispose();
+  }
+
+  void _onCityInputChanged(String v) {
+    widget.data['city'] = v;
+    widget.data['state'] = "";
+    stateController.clear();
+    widget.onChanged();
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () => searchCity(v));
   }
 
   Future<void> searchCity(String query) async {
@@ -73,13 +86,7 @@ class _StepAddressState extends State<StepAddress> {
             labelText: "City",
             isRequired: true,
             textEditingController: cityController,
-            onChanged: (v) {
-              widget.data['city'] = v;
-              widget.data['state'] = "";
-              stateController.clear();
-              widget.onChanged();
-              searchCity(v);
-            },
+            onChanged: _onCityInputChanged,
             onTextValidator: (v) =>
                 v == null || v.isEmpty ? "City is required" : null,
           ),
@@ -144,6 +151,7 @@ class _StepAddressState extends State<StepAddress> {
                       ),
                     ),
                     onTap: () {
+                      _debounce?.cancel();
                       final selectedCity =
                           item.city.isNotEmpty ? item.city : item.name;
                       cityController.text = selectedCity;

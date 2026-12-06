@@ -255,6 +255,12 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
               ),
               const SizedBox(height: 16),
 
+              // App Login Card — only once the driver already exists.
+              if (isEditMode) ...[
+                _buildAppLoginCard(controller),
+                const SizedBox(height: 16),
+              ],
+
               // License & Experience Card
               _buildSectionCard(
                 title: 'License & Professional Details',
@@ -376,6 +382,69 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildAppLoginCard(DriverController controller) {
+    return Obx(() {
+      DriverModel? latest;
+      for (final d in controller.drivers) {
+        if (d.id == widget.driver?.id) {
+          latest = d;
+          break;
+        }
+      }
+      latest ??= widget.driver;
+      final hasLogin = latest?.hasAppLogin ?? false;
+      final enabling = controller.isEnablingLogin.value;
+
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              hasLogin ? Icons.verified_user : Icons.phone_android_outlined,
+              color: AppColors.primaryBlue,
+              size: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'App Login',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasLogin
+                        ? 'This driver can sign in to the app with their phone number.'
+                        : 'Grant this driver their own app login via OTP.',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            if (!hasLogin)
+              TextButton(
+                onPressed: enabling || latest == null ? null : () => controller.enableAppLogin(latest!),
+                child: enabling
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryBlue),
+                      )
+                    : const Text('Enable'),
+              ),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildSectionCard({

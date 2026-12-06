@@ -4,6 +4,7 @@ class AppRoutes {
   static const login = '/login';
   static const signup = '/signup';
   static const dashboard = '/dashboard';
+  static const driverHome = '/driver-home';
   static const companyCreate = '/company-create';
   static const companyProfile = '/company-profile';
   static const companyEdit = '/company-edit';
