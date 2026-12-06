@@ -1,5 +1,6 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -1024,62 +1025,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     required ValueChanged<T?> onChanged,
     String? Function(T?)? validator,
   }) {
-    final seenValues = <T?>{};
-    final uniqueItems = <DropdownMenuItem<T>>[];
-    for (final item in items) {
-      if (seenValues.add(item.value)) {
-        uniqueItems.add(item);
-      }
-    }
-    final hasMatchingValue = uniqueItems.any((item) => item.value == value);
-    final T? effectiveValue = hasMatchingValue
-        ? value
-        : (uniqueItems.isNotEmpty ? uniqueItems.first.value : null);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF475569),
-          ),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<T>(
-          key: ValueKey('$label:$effectiveValue'),
-          initialValue: effectiveValue,
-          items: uniqueItems,
-          onChanged: onChanged,
-          validator: validator,
-          style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
-            filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
-      ],
+    final list = appItemsFromMenuItems(items);
+    return AppDropdown<T>(
+      label: label,
+      value: list.any((i) => i.value == value) ? value : null,
+      hint: 'Select ${label.toLowerCase()}',
+      items: list,
+      onChanged: onChanged,
+      validator: validator,
     );
   }
 

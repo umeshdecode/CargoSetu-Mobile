@@ -190,21 +190,21 @@ class CreateCustomerController extends GetxController {
       s.fromCityError.value = '';
       s.toCityError.value = '';
       if (s.shiftFromCityCtrl.text.trim().isEmpty) {
-        s.fromCityError.value = 'Origin city is required';
+        s.fromCityError.value = 'Enter the pickup city';
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
-              ? 'Please enter Pickup Origin City (From) for Shifting ${i + 1}'
-              : 'Please enter Pickup Origin City (From)';
+              ? 'Enter the pickup city for shifting ${i + 1}'
+              : 'Enter the pickup city';
         }
       }
       if (s.shiftToCityCtrl.text.trim().isEmpty) {
-        s.toCityError.value = 'Destination city is required';
+        s.toCityError.value = 'Enter the drop city';
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
-              ? 'Please enter Destination City (To) for Shifting ${i + 1}'
-              : 'Please enter Destination City (To)';
+              ? 'Enter the drop city for shifting ${i + 1}'
+              : 'Enter the drop city';
         }
       }
     }

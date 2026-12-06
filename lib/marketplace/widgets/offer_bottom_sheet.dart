@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/marketplace_enums.dart';
@@ -259,48 +260,16 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             const SizedBox(height: 18),
 
             // Payment Terms
-            const Text(
-              'Payment Settlement Term',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF334155),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<PaymentTermType>(
-                  value: _selectedTerms,
-                  isExpanded: true,
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down,
-                    color: Color(0xFF64748B),
-                  ),
-                  items: PaymentTermType.values.map((term) {
-                    return DropdownMenuItem(
-                      value: term,
-                      child: Text(
-                        term.displayName,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedTerms = val);
-                  },
-                ),
-              ),
+            AppDropdown<PaymentTermType>(
+              label: 'Payment settlement term',
+              icon: Icons.payments_outlined,
+              value: _selectedTerms,
+              items: [
+                for (final term in PaymentTermType.values) AppDropdownItem(value: term, label: term.displayName),
+              ],
+              onChanged: (val) {
+                if (val != null) setState(() => _selectedTerms = val);
+              },
             ),
 
             const SizedBox(height: 18),

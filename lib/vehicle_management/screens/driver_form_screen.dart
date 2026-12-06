@@ -2,6 +2,7 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:cargo_setu/widgets/phone_input_field.dart';
+import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/driver_controller.dart';
@@ -475,49 +476,12 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String>(
-          value: value,
-          onChanged: onChanged,
-          items: items.map((i) {
-            return DropdownMenuItem(
-              value: i,
-              child: Text(
-                i,
-                style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-              ),
-            );
-          }).toList(),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: AppColors.bgLight,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-            ),
-          ),
-        ),
-      ],
+    return AppDropdown<String>(
+      label: label,
+      value: items.contains(value) ? value : null,
+      hint: 'Select ${label.toLowerCase()}',
+      items: [for (final i in items) AppDropdownItem(value: i, label: i)],
+      onChanged: onChanged,
     );
   }
 
