@@ -6,7 +6,7 @@ import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-export 'package:cargo_setu/widgets/dial_code_picker.dart' show flagOf, dialCodeDigits;
+export 'package:cargo_setu/widgets/dial_code_picker.dart' show flagOf, dialCodeDigits, phoneError;
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 
 /// Splits a trailing " *" off a label: ("Name *") → ("Name", true).

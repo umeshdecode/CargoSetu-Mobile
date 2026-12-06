@@ -3,8 +3,8 @@ class DriverModel {
   final String name;
   final String phoneNumber;
   final String? phoneCode;
-  final String email;
-  final String licenseNumber;
+  final String? email;
+  final String? licenseNumber;
   final String? licenseExpiryDate;
   final int? experienceYears;
   final String? address;
@@ -18,8 +18,8 @@ class DriverModel {
     required this.name,
     required this.phoneNumber,
     this.phoneCode,
-    required this.email,
-    required this.licenseNumber,
+    this.email,
+    this.licenseNumber,
     this.licenseExpiryDate,
     this.experienceYears,
     this.address,
@@ -43,8 +43,8 @@ class DriverModel {
       name: (json['name'] ?? '').toString(),
       phoneNumber: (json['phoneNumber'] ?? '').toString(),
       phoneCode: json['phoneCountryCode']?.toString(),
-      email: (json['email'] ?? '').toString(),
-      licenseNumber: (json['licenseNumber'] ?? '').toString(),
+      email: json['email']?.toString(),
+      licenseNumber: json['licenseNumber']?.toString(),
       licenseExpiryDate: json['licenseExpiryDate']?.toString(),
       experienceYears: json['experienceYears'] != null
           ? int.tryParse(json['experienceYears'].toString())
@@ -63,8 +63,8 @@ class DriverModel {
       'name': name,
       'phoneNumber': phoneNumber,
       if (phoneCode != null) 'phoneCountryCode': phoneCode,
-      'email': email,
-      'licenseNumber': licenseNumber,
+      if (email != null && email!.isNotEmpty) 'email': email,
+      if (licenseNumber != null && licenseNumber!.isNotEmpty) 'licenseNumber': licenseNumber,
       if (licenseExpiryDate != null) 'licenseExpiryDate': licenseExpiryDate,
       if (experienceYears != null) 'experienceYears': experienceYears,
       if (address != null) 'address': address,

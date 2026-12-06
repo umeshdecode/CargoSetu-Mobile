@@ -17,6 +17,8 @@ class _StepSecurityState extends State<StepSecurity> {
 
   String password = "";
   String confirmPassword = "";
+  bool _passwordVisible = false;
+  bool _confirmPasswordVisible = false;
 
   @override
   void initState() {
@@ -64,7 +66,7 @@ class _StepSecurityState extends State<StepSecurity> {
           CoustomTextField(
             labelText: "Password",
             isRequired: true,
-            obscureText: true,
+            obscureText: !_passwordVisible,
             maxLength: 128,
             textEditingController: passwordController, // ✅ FIX
             onChanged: (v) {
@@ -83,6 +85,10 @@ class _StepSecurityState extends State<StepSecurity> {
               }
               return null;
             },
+            suffixIcon: IconButton(
+              icon: Icon(_passwordVisible ? Icons.visibility : Icons.visibility_off),
+              onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
+            ),
           ),
 
           const SizedBox(height: 10),
@@ -101,7 +107,7 @@ class _StepSecurityState extends State<StepSecurity> {
           CoustomTextField(
             labelText: "Confirm Password",
             isRequired: true,
-            obscureText: true,
+            obscureText: !_confirmPasswordVisible,
             maxLength: 128,
             textEditingController: confirmPasswordController, // ✅ FIX
             onChanged: (v) {
@@ -119,6 +125,10 @@ class _StepSecurityState extends State<StepSecurity> {
               }
               return null;
             },
+            suffixIcon: IconButton(
+              icon: Icon(_confirmPasswordVisible ? Icons.visibility : Icons.visibility_off),
+              onPressed: () => setState(() => _confirmPasswordVisible = !_confirmPasswordVisible),
+            ),
           ),
 
           const SizedBox(height: 10),

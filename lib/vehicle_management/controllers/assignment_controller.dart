@@ -36,6 +36,11 @@ class AssignmentController extends GetxController {
 
       drivers.value = results[0] as List<DriverModel>;
       vehicles.value = results[1] as List<VehicleModel>;
+
+      // Default-select the vehicle when it's the only one available.
+      if (selectedVehicle.value == null && vehicles.length == 1) {
+        selectedVehicle.value = vehicles.first;
+      }
     } catch (e) {
       final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers and vehicles');
       AppSnackbar.error(msg);
@@ -50,7 +55,7 @@ class AssignmentController extends GetxController {
       return query.isEmpty ||
           d.name.toLowerCase().contains(query) ||
           d.phoneNumber.toLowerCase().contains(query) ||
-          d.licenseNumber.toLowerCase().contains(query);
+          (d.licenseNumber ?? '').toLowerCase().contains(query);
     }).toList();
   }
 
@@ -81,6 +86,18 @@ class AssignmentController extends GetxController {
     } else {
       selectedVehicle.value = vehicle;
     }
+  }
+
+  /// Adds a driver created inline from the assignment screen and selects it.
+  void addAndSelectDriver(DriverModel driver) {
+    drivers.add(driver);
+    selectedDriver.value = driver;
+  }
+
+  /// Adds a vehicle created inline from the assignment screen and selects it.
+  void addAndSelectVehicle(VehicleModel vehicle) {
+    vehicles.add(vehicle);
+    selectedVehicle.value = vehicle;
   }
 
   Future<bool> assignDriverToVehicle() async {

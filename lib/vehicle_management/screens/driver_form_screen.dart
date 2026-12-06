@@ -131,7 +131,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
       phoneCode: _phoneCode,
       email: _emailController.text.trim(),
       licenseNumber: _licenseController.text.trim().toUpperCase(),
-      licenseExpiryDate: _formatDate(_licenseExpiryDate),
+      licenseExpiryDate: _licenseExpiryDate != null ? _formatDate(_licenseExpiryDate) : null,
       experienceYears: int.tryParse(_expController.text.trim()),
       address: _addressController.text.trim().isNotEmpty ? _addressController.text.trim() : null,
       status: _status,

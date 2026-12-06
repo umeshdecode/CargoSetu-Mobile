@@ -572,13 +572,6 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          Text(
-                            'Driver ID: ${item.driverId}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -619,13 +612,6 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            'Vehicle ID: ${item.vehicleId}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
                           ),
                         ],
                       ),

@@ -82,7 +82,7 @@ class _TripListScreenState extends State<TripListScreen> {
                             ),
                             child: ListTile(
                               title: Text(
-                                trip.tripNumber ?? 'Trip #${trip.tripId}',
+                                trip.tripNumber ?? 'Trip',
                                 style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                               ),
                               subtitle: Text(trip.status.replaceAll('_', ' ')),

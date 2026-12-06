@@ -16,6 +16,9 @@ class DriverController extends GetxController {
   final RxString searchText = ''.obs;
   final RxString statusFilter = 'ALL'.obs; // ALL, ACTIVE, INACTIVE, SUSPENDED
 
+  /// The driver returned by the most recent successful [saveDriver] call.
+  DriverModel? lastSaved;
+
   @override
   void onInit() {
     super.onInit();
@@ -45,8 +48,8 @@ class DriverController extends GetxController {
       final matchesSearch = query.isEmpty ||
           d.name.toLowerCase().contains(query) ||
           d.phoneNumber.toLowerCase().contains(query) ||
-          d.email.toLowerCase().contains(query) ||
-          d.licenseNumber.toLowerCase().contains(query);
+          (d.email ?? '').toLowerCase().contains(query) ||
+          (d.licenseNumber ?? '').toLowerCase().contains(query);
 
       final matchesStatus = filter == 'ALL' || d.status.toUpperCase() == filter.toUpperCase();
 
@@ -59,9 +62,9 @@ class DriverController extends GetxController {
     required String name,
     required String phoneNumber,
     String? phoneCode,
-    required String email,
-    required String licenseNumber,
-    required String licenseExpiryDate,
+    String? email,
+    String? licenseNumber,
+    String? licenseExpiryDate,
     int? experienceYears,
     String? address,
     String status = 'ACTIVE',
@@ -73,9 +76,11 @@ class DriverController extends GetxController {
         'name': name.trim(),
         'phoneNumber': phoneNumber.trim(),
         if (phoneCode != null) 'phoneCountryCode': phoneCode,
-        'email': email.trim(),
-        'licenseNumber': licenseNumber.trim().toUpperCase(),
-        'licenseExpiryDate': licenseExpiryDate,
+        if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        if (licenseNumber != null && licenseNumber.trim().isNotEmpty)
+          'licenseNumber': licenseNumber.trim().toUpperCase(),
+        if (licenseExpiryDate != null && licenseExpiryDate.isNotEmpty)
+          'licenseExpiryDate': licenseExpiryDate,
         if (experienceYears != null) 'experienceYears': experienceYears,
         if (address != null && address.trim().isNotEmpty) 'address': address.trim(),
         'status': status,
@@ -86,12 +91,14 @@ class DriverController extends GetxController {
         payload['id'] = id;
         final res = await _service.updateDriver(id, payload);
         if (res != null) {
+          lastSaved = res;
           await loadDrivers();
           return true;
         }
       } else {
         final res = await _service.createDriver(payload);
         if (res != null) {
+          lastSaved = res;
           await loadDrivers();
           return true;
         }

@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import '../controllers/assignment_controller.dart';
 import '../models/driver_model.dart';
 import '../models/vehicle_model.dart';
+import 'driver_form_screen.dart';
+import 'vehicle_form_screen.dart';
 
 class AssignDriverScreen extends StatefulWidget {
   const AssignDriverScreen({super.key});
@@ -390,38 +392,62 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
         // Driver Search Bar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: TextField(
-            controller: _driverSearchController,
-            onChanged: (v) => controller.driverSearch.value = v,
-            decoration: InputDecoration(
-              hintText: 'Search driver by name, phone, license...',
-              hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
-              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
-              suffixIcon: controller.driverSearch.value.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        _driverSearchController.clear();
-                        controller.driverSearch.value = '';
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.border),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _driverSearchController,
+                  onChanged: (v) => controller.driverSearch.value = v,
+                  decoration: InputDecoration(
+                    hintText: 'Search driver by name, phone, license...',
+                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
+                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                    suffixIcon: controller.driverSearch.value.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _driverSearchController.clear();
+                              controller.driverSearch.value = '';
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+                    ),
+                  ),
+                ),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.border),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                tooltip: 'Add new driver',
+                onPressed: () async {
+                  final created = await Get.to(() => const DriverFormScreen());
+                  if (created is DriverModel) {
+                    controller.addAndSelectDriver(created);
+                    if (controller.selectedVehicle.value == null) {
+                      _tabController.animateTo(1);
+                    }
+                  }
+                },
+                icon: const Icon(Icons.person_add_alt_1, size: 20),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  foregroundColor: Colors.white,
+                ),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-              ),
-            ),
+            ],
           ),
         ),
 
@@ -561,7 +587,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          d.licenseNumber,
+                          d.licenseNumber ?? 'No license on file',
                           style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -586,38 +612,62 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
         // Vehicle Search Bar
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: TextField(
-            controller: _vehicleSearchController,
-            onChanged: (v) => controller.vehicleSearch.value = v,
-            decoration: InputDecoration(
-              hintText: 'Search vehicle by reg no, model, type...',
-              hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
-              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
-              suffixIcon: controller.vehicleSearch.value.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        _vehicleSearchController.clear();
-                        controller.vehicleSearch.value = '';
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.border),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _vehicleSearchController,
+                  onChanged: (v) => controller.vehicleSearch.value = v,
+                  decoration: InputDecoration(
+                    hintText: 'Search vehicle by reg no, model, type...',
+                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
+                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                    suffixIcon: controller.vehicleSearch.value.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _vehicleSearchController.clear();
+                              controller.vehicleSearch.value = '';
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+                    ),
+                  ),
+                ),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.border),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                tooltip: 'Add new vehicle',
+                onPressed: () async {
+                  final created = await Get.to(() => const VehicleFormScreen());
+                  if (created is VehicleModel) {
+                    controller.addAndSelectVehicle(created);
+                    if (controller.selectedDriver.value == null) {
+                      _tabController.animateTo(0);
+                    }
+                  }
+                },
+                icon: const Icon(Icons.local_shipping_outlined, size: 20),
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFF16A34A),
+                  foregroundColor: Colors.white,
+                ),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-              ),
-            ),
+            ],
           ),
         ),
 

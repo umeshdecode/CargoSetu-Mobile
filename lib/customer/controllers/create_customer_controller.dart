@@ -101,14 +101,6 @@ class CreateCustomerController extends GetxController {
     }
   }
 
-  /// Returns an error when [number] doesn't have the digit count of dial code [code].
-  static String? phoneError(String code, String number, {String what = 'Mobile number'}) {
-    final digits = dialCodeDigits(code);
-    final n = number.replaceAll(RegExp(r'\D'), '');
-    if (digits != null && n.length != digits) return '$what must be $digits digits for $code';
-    return null;
-  }
-
   void _applyDefaultDialCodes() {
     final def = OptionController.to.defaultCode(OptionLists.countryDialCode) ?? '';
     if (mobileCode.value.isEmpty) mobileCode.value = def;

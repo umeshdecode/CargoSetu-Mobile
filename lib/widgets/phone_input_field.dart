@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../options/option_controller.dart';
+import '../options/option_item.dart';
 import '../theme/app_colors.dart';
 import '../util/constant.dart';
 import 'dial_code_picker.dart';
@@ -39,6 +41,20 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
     super.initState();
     _countryCode = widget.initialCode;
     _numberController = TextEditingController(text: widget.initialNumber ?? '');
+    // The digit limit for the pre-selected code (e.g. the +91 default) needs the
+    // dial-code table loaded; otherwise dialCodeDigits() returns null and the
+    // field falls back to an unrestricted 15-digit max until the user opens the picker.
+    if (OptionController.to.find(OptionLists.countryDialCode, _countryCode) == null) {
+      OptionController.to.loadDialCodes().then((_) {
+        if (!mounted) return;
+        setState(() {
+          final max = dialCodeDigits(_countryCode);
+          if (max != null && _numberController.text.length > max) {
+            _numberController.text = _numberController.text.substring(0, max);
+          }
+        });
+      });
+    }
   }
 
   @override
@@ -49,13 +65,30 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
 
   void _showCountryPicker() {
     showDialCodePicker(context, onSelect: (code) {
-      setState(() => _countryCode = code);
+      setState(() {
+        _countryCode = code;
+        final max = dialCodeDigits(code);
+        if (max != null && _numberController.text.length > max) {
+          _numberController.text = _numberController.text.substring(0, max);
+        }
+      });
       widget.onCodeChanged?.call(_countryCode);
+      widget.onNumberChanged?.call(_numberController.text);
     });
+  }
+
+  /// Runs the caller's validator first (e.g. "required"), then the country's digit count.
+  String? _validate(String? v) {
+    final external = widget.validator?.call(v);
+    if (external != null) return external;
+    final text = (v ?? '').trim();
+    if (text.isEmpty) return null;
+    return phoneError(_countryCode, text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final digits = dialCodeDigits(_countryCode);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -119,12 +152,13 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
               child: TextFormField(
                 controller: _numberController,
                 keyboardType: TextInputType.phone,
-                maxLength: 15,
+                maxLength: digits ?? 15,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
+                  if (digits != null) LengthLimitingTextInputFormatter(digits),
                 ],
                 onChanged: widget.onNumberChanged,
-                validator: widget.validator,
+                validator: _validate,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
@@ -132,7 +166,7 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
                 ),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: 'Phone number',
+                  hintText: digits != null ? '$digits-digit number' : 'Phone number',
                   hintStyle: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textHint,

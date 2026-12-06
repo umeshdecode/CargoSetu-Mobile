@@ -23,6 +23,15 @@ int? dialCodeDigits(String? code) {
   return d is num ? d.toInt() : null;
 }
 
+/// Returns an error when [number] doesn't have the digit count of dial code [code].
+/// Call this only when [number] is non-empty — callers own their own "required" check.
+String? phoneError(String code, String number, {String what = 'Mobile number'}) {
+  final digits = dialCodeDigits(code);
+  final n = number.replaceAll(RegExp(r'\D'), '');
+  if (digits != null && n.length != digits) return '$what must be $digits digits for $code';
+  return null;
+}
+
 /// The code the table marks as default, or [fallbackDialCode] before it loads.
 String defaultDialCode() =>
     OptionController.to.defaultCode(OptionLists.countryDialCode) ?? fallbackDialCode;

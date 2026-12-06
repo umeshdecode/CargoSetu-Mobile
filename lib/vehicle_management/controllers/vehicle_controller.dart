@@ -25,6 +25,9 @@ class VehicleController extends GetxController {
   final RxString searchText = ''.obs;
   final RxString statusFilter = 'ALL'.obs; // ALL, AVAILABLE, ON_TRIP, MAINTENANCE, OUT_OF_SERVICE
 
+  /// The vehicle returned by the most recent successful [saveVehicle] call.
+  VehicleModel? lastSaved;
+
   @override
   void onInit() {
     super.onInit();
@@ -177,12 +180,14 @@ class VehicleController extends GetxController {
         payload['id'] = id;
         final res = await _service.updateVehicle(id, payload);
         if (res != null) {
+          lastSaved = res;
           await loadVehicles();
           return true;
         }
       } else {
         final res = await _service.createVehicle(payload);
         if (res != null) {
+          lastSaved = res;
           await loadVehicles();
           return true;
         }

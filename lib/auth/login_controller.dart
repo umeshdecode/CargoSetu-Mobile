@@ -52,6 +52,11 @@ class LoginController extends GetxController {
   final isLoading = false.obs;
   final otpSent = false.obs;
   final isCLicked = false.obs;
+  final isPasswordVisible = false.obs;
+
+  void togglePasswordVisibility() {
+    isPasswordVisible.value = !isPasswordVisible.value;
+  }
 
   ////////////////////////
   /// COUNTRY PICKER

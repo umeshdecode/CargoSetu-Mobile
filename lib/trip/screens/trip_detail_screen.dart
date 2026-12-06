@@ -58,7 +58,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           onPressed: () => Get.back(),
         ),
         title: Obx(() => Text(
-              controller.trip.value?.tripNumber ?? 'Trip #${widget.tripId}',
+              controller.trip.value?.tripNumber ?? 'Trip',
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -118,8 +118,6 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                         ),
                       ],
                     ),
-                    if (trip.vehicleId != null)
-                      Text('Vehicle #${trip.vehicleId}', style: const TextStyle(color: AppColors.textSecondary)),
                   ],
                 ),
               ),

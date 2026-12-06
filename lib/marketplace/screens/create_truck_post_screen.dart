@@ -657,7 +657,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
               ..._myVehicles.map((v) {
                 final display = v.registrationNumber.isNotEmpty
                     ? '${v.registrationNumber} (${v.model.isNotEmpty ? v.model : v.manufacturer})'
-                    : 'Vehicle #${v.id}';
+                    : (v.model.isNotEmpty ? v.model : v.manufacturer);
                 return DropdownMenuItem<int?>(
                   value: v.id,
                   child: Text(display),

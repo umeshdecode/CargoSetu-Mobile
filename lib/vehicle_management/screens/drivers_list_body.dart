@@ -281,20 +281,22 @@ class DriversListBody extends StatelessWidget {
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                           ),
                           const Spacer(),
-                          const Icon(Icons.badge_outlined, size: 14, color: AppColors.textSecondary),
-                          const SizedBox(width: 6),
-                          Text(
-                            driver.licenseNumber,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                              color: AppColors.textPrimary,
+                          if (driver.licenseNumber != null && driver.licenseNumber!.isNotEmpty) ...[
+                            const Icon(Icons.badge_outlined, size: 14, color: AppColors.textSecondary),
+                            const SizedBox(width: 6),
+                            Text(
+                              driver.licenseNumber!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
-                      if (driver.email.isNotEmpty) ...[
+                      if (driver.email != null && driver.email!.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
@@ -302,7 +304,7 @@ class DriversListBody extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                driver.email,
+                                driver.email!,
                                 style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

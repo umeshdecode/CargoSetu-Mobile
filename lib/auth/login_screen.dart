@@ -364,13 +364,23 @@ class _EmailLoginTab extends StatelessWidget {
 
         const SizedBox(height: 8),
 
-        CoustomTextField(
-          labelText: "Enter password",
-          obscureText: true,
-          textEditingController: controller.passwordController,
-          onChanged: (_) {},
-          onTextValidator: (v) =>
-              v == null || v.isEmpty ? "Password required" : null,
+        Obx(
+          () => CoustomTextField(
+            labelText: "Enter password",
+            obscureText: !controller.isPasswordVisible.value,
+            textEditingController: controller.passwordController,
+            onChanged: (_) {},
+            onTextValidator: (v) =>
+                v == null || v.isEmpty ? "Password required" : null,
+            suffixIcon: IconButton(
+              icon: Icon(
+                controller.isPasswordVisible.value
+                    ? Icons.visibility
+                    : Icons.visibility_off,
+              ),
+              onPressed: controller.togglePasswordVisibility,
+            ),
+          ),
         ),
 
         const SizedBox(height: 24),
