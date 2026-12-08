@@ -355,7 +355,7 @@ class ShiftingAddressBlock extends StatelessWidget {
           controller: _area,
           kind: PlaceKind.area,
           near: () => _city.text,
-          hintText: 'e.g. Malviya Nagar, Sector 21',
+          hintText: 'e.g. Malviya Nagar, Sector 21 or PIN code',
           helperText: 'Colony, sector or neighbourhood in the $side city.',
           onSelected: (s) => _applyPlace(s, overwriteState: false),
         ),

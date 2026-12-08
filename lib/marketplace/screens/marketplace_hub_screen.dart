@@ -47,7 +47,12 @@ class _MarketplaceHubScreenState extends State<MarketplaceHubScreen> {
       _controller = widget.hubController!;
     } else if (Get.isRegistered<MarketplaceHubController>()) {
       _controller = Get.find<MarketplaceHubController>();
-      _controller.refreshIfStale();
+      // initState runs while the route is being built. Refreshing changes Rx values that
+      // other Obx widgets (e.g. the dashboard's Marketplace tab) listen to, which Flutter
+      // rejects during a build, so refresh after this frame instead.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.refreshIfStale();
+      });
     } else {
       _controller = Get.put<MarketplaceHubController>(MarketplaceHubController());
       _ownsController = true;

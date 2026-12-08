@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// Location suggestion item for city, state, country autocomplete with coordinates.
 class LocationSuggestion {
@@ -110,12 +111,23 @@ class LocationService {
   static final Dio _dio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 5),
-      headers: {'Accept': 'application/json', 'User-Agent': 'CargoSetuApp/1.0'},
+      receiveTimeout: const Duration(seconds: 6),
+      // Public map services ask apps to identify themselves; anonymous clients get blocked.
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'CargoSetu/1.0 (+https://github.com/umeshdecode/CargoSetu-Mobile)',
+      },
     ),
   );
 
   static final Map<String, List<LocationSuggestion>> _searchCache = {};
+
+  /// The HTTP client, exposed so tests can plug in a fake adapter.
+  @visibleForTesting
+  static Dio get httpClient => _dio;
+
+  @visibleForTesting
+  static void clearCache() => _searchCache.clear();
 
   static const Map<String, (double, double, String)> _knownIndianCities = {
     'mumbai': (19.0760, 72.8777, 'Maharashtra'),
@@ -307,51 +319,139 @@ class LocationService {
     PlaceKind kind = PlaceKind.city,
     String? near,
   }) async {
+    lastSearchFailed = false;
     final trimmed = query.trim();
     if (trimmed.length < 2) return [];
-    final q = (near != null && near.trim().isNotEmpty && kind == PlaceKind.area)
-        ? '$trimmed, ${near.trim()}'
-        : trimmed;
-    final cacheKey = '${kind.name}:${q.toLowerCase()}';
+    final nearCity = (near ?? '').trim();
+    final cacheKey = '${kind.name}:${trimmed.toLowerCase()}|${nearCity.toLowerCase()}';
     final cached = _searchCache[cacheKey];
     if (cached != null) return cached;
 
+    // A 6-digit Indian PIN code: India Post lists every post office (locality) under it.
+    if (kind == PlaceKind.area && RegExp(r'^\d{6}$').hasMatch(trimmed)) {
+      final byPin = await _indiaPostSearch('pincode/$trimmed');
+      if (byPin != null) {
+        final out = _dedupe(byPin, kind);
+        if (out.isNotEmpty) _searchCache[cacheKey] = out;
+        return out;
+      }
+      lastSearchFailed = true;
+      return const [];
+    }
+
+    final photon = await _photonSearch(trimmed, kind, nearCity);
+    var parsed = photon ?? <LocationSuggestion>[];
+
+    if (kind == PlaceKind.area) {
+      // Put places in the chosen city first.
+      if (nearCity.isNotEmpty) parsed = _nearFirst(parsed, nearCity);
+      // OpenStreetMap misses many Indian colonies and sectors; India Post post-office
+      // names fill the gap.
+      if (parsed.length < 3 && trimmed.length >= 3) {
+        final post = await _indiaPostSearch('postoffice/${Uri.encodeComponent(trimmed)}');
+        if (post != null) {
+          final local = nearCity.isEmpty ? post : _nearFirst(post, nearCity);
+          parsed = [...parsed, ...local];
+        } else if (photon == null) {
+          lastSearchFailed = true;
+        }
+      }
+    } else if (photon == null) {
+      lastSearchFailed = kind != PlaceKind.city;
+    }
+
+    parsed = _dedupe(parsed, kind);
+    if (parsed.isEmpty && kind == PlaceKind.city) parsed = fallbackSuggestions(trimmed);
+    if (!lastSearchFailed && parsed.isNotEmpty) _searchCache[cacheKey] = parsed;
+    return parsed;
+  }
+
+  /// True when the last [searchPlaces] call could not reach any place service, so the
+  /// field can say "could not search" instead of "no match".
+  static bool lastSearchFailed = false;
+
+  /// Photon (OpenStreetMap) search; null when the request failed.
+  static Future<List<LocationSuggestion>?> _photonSearch(String q, PlaceKind kind, String nearCity) async {
+    final bias = kind == PlaceKind.area && nearCity.isNotEmpty ? resolveCityCoordinates(nearCity) : null;
+    // Without coordinates for the city, add its name to the text so results stay local.
+    final text = (kind == PlaceKind.area && nearCity.isNotEmpty && bias == null) ? '$q, $nearCity' : q;
     try {
       final response = await _dio.get(
         'https://photon.komoot.io/api/',
         queryParameters: {
-          'q': q,
-          'limit': 12,
+          'q': text,
+          'limit': 15,
           'lang': 'en',
           'layer': kind.layers,
+          if (bias != null) ...{'lat': bias.$1, 'lon': bias.$2, 'zoom': 11},
         },
-        options: Options(listFormat: ListFormat.multiCompatible),
+        // Photon wants repeated "layer=a&layer=b". The "layer[]=" form is rejected
+        // with HTTP 400 ("unknown query parameter"), which made every search empty.
+        options: Options(listFormat: ListFormat.multi),
       );
       final features = (response.data?['features'] as List?) ?? const [];
       var parsed = features
           .map((f) => LocationSuggestion.fromJson(f as Map<String, dynamic>))
           .toList();
-      // Keep only the wanted kind when Photon tells us the type.
       final typed = parsed.where((p) => p.type == null || kind.layers.contains(p.type)).toList();
       if (typed.isNotEmpty) parsed = typed;
-      parsed = _dedupe(parsed, kind);
-      if (parsed.isEmpty && kind == PlaceKind.city) parsed = fallbackSuggestions(trimmed);
-      _searchCache[cacheKey] = parsed;
       return parsed;
     } catch (e) {
-      log('Location search error ($kind): $e');
-      return kind == PlaceKind.city ? fallbackSuggestions(trimmed) : const [];
+      log('Photon search error ($kind): $e');
+      return null;
     }
+  }
+
+  /// India Post directory (api.postalpincode.in), path `pincode/PIN` or
+  /// `postoffice/NAME`. Null when the request failed.
+  static Future<List<LocationSuggestion>?> _indiaPostSearch(String path) async {
+    try {
+      final response = await _dio.get('https://api.postalpincode.in/$path');
+      final data = response.data;
+      final first = data is List && data.isNotEmpty ? data.first : null;
+      final offices = first is Map ? first['PostOffice'] : null;
+      if (offices is! List) return const [];
+      return offices.whereType<Map>().map((o) {
+        final name = (o['Name'] ?? '').toString().trim();
+        final district = (o['District'] ?? '').toString().trim();
+        final block = (o['Block'] ?? '').toString().trim();
+        final city = district.isNotEmpty ? district : block;
+        final coords = resolveCityCoordinates(city);
+        return LocationSuggestion(
+          name: name,
+          city: city,
+          state: (o['State'] ?? '').toString().trim(),
+          country: (o['Country'] ?? 'India').toString().trim(),
+          postcode: (o['Pincode'] ?? '').toString().trim(),
+          type: 'locality',
+          locality: block.isNotEmpty && block != 'NA' && block != city ? block : null,
+          latitude: coords?.$1,
+          longitude: coords?.$2,
+        );
+      }).where((s) => s.name.isNotEmpty).toList();
+    } catch (e) {
+      log('India Post search error: $e');
+      return null;
+    }
+  }
+
+  /// Moves places whose city, district or state mentions [nearCity] to the front.
+  static List<LocationSuggestion> _nearFirst(List<LocationSuggestion> items, String nearCity) {
+    final c = nearCity.toLowerCase().split(',').first.trim();
+    bool isNear(LocationSuggestion s) => [s.city, s.locality ?? '', s.name]
+        .any((v) => v.toLowerCase().contains(c) || (v.isNotEmpty && c.contains(v.toLowerCase())));
+    return [...items.where(isNear), ...items.where((s) => !isNear(s))];
   }
 
   static List<LocationSuggestion> _dedupe(List<LocationSuggestion> items, PlaceKind kind) {
     final seen = <String>{};
     final out = <LocationSuggestion>[];
     for (final i in items) {
-      final key = '${kind.titleOf(i).toLowerCase()}|${i.state.toLowerCase()}|${i.country.toLowerCase()}';
+      final city = kind == PlaceKind.area ? i.city.toLowerCase() : '';
+      final key = '${kind.titleOf(i).toLowerCase()}|$city|${i.state.toLowerCase()}|${i.country.toLowerCase()}';
       if (kind.titleOf(i).isEmpty || !seen.add(key)) continue;
       out.add(i);
-      if (out.length >= 8) break;
+      if (out.length >= (kind == PlaceKind.area ? 10 : 8)) break;
     }
     return out;
   }

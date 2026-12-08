@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,6 +45,10 @@ class MarketplaceHubController extends GetxController {
 
   static const int _pageSize = 20;
   static const Duration _activityFreshFor = Duration(seconds: 30);
+
+  /// A feed request that takes longer than this stops the spinner and shows a retry
+  /// message instead of keeping the user waiting for the network's own timeout.
+  static const Duration feedTimeout = Duration(seconds: 15);
 
   // Main Tab State: 0 = Find Loads, 1 = Find Trucks, 2 = My Activity
   final RxInt currentTabIndex = 0.obs;
@@ -193,10 +199,12 @@ class MarketplaceHubController extends GetxController {
   /// Loads the first page of the load board for the current filters and sort.
   Future<void> fetchLoads() async {
     final requestId = ++_loadsRequestId;
-    isLoadsLoading.value = loads.isEmpty;
-    loadsError.value = '';
     try {
-      final page = await _searchLoads(0);
+      // Inside the try so the finally always clears the spinner, even if setting the
+      // flags throws.
+      isLoadsLoading.value = loads.isEmpty;
+      loadsError.value = '';
+      final page = await _searchLoads(0).timeout(feedTimeout);
       if (requestId != _loadsRequestId) return;
       loads.assignAll(page.items);
       _loadsPage = 0;
@@ -205,6 +213,12 @@ class MarketplaceHubController extends GetxController {
     } on MarketplaceException catch (e) {
       if (requestId != _loadsRequestId) return;
       loadsError.value = e.message;
+    } on TimeoutException {
+      if (requestId != _loadsRequestId) return;
+      loadsError.value = 'The server is taking too long to respond. Pull down or tap retry.';
+    } catch (e) {
+      if (requestId != _loadsRequestId) return;
+      loadsError.value = 'Could not load the marketplace. Please try again.';
     } finally {
       if (requestId == _loadsRequestId) isLoadsLoading.value = false;
     }
@@ -254,10 +268,12 @@ class MarketplaceHubController extends GetxController {
 
   Future<void> fetchTrucks() async {
     final requestId = ++_trucksRequestId;
-    isTrucksLoading.value = trucks.isEmpty;
-    trucksError.value = '';
     try {
-      final page = await _searchTrucks(0);
+      // Inside the try so the finally always clears the spinner, even if setting the
+      // flags throws.
+      isTrucksLoading.value = trucks.isEmpty;
+      trucksError.value = '';
+      final page = await _searchTrucks(0).timeout(feedTimeout);
       if (requestId != _trucksRequestId) return;
       trucks.assignAll(page.items);
       _trucksPage = 0;
@@ -266,6 +282,12 @@ class MarketplaceHubController extends GetxController {
     } on MarketplaceException catch (e) {
       if (requestId != _trucksRequestId) return;
       trucksError.value = e.message;
+    } on TimeoutException {
+      if (requestId != _trucksRequestId) return;
+      trucksError.value = 'The server is taking too long to respond. Pull down or tap retry.';
+    } catch (e) {
+      if (requestId != _trucksRequestId) return;
+      trucksError.value = 'Could not load the marketplace. Please try again.';
     } finally {
       if (requestId == _trucksRequestId) isTrucksLoading.value = false;
     }
@@ -338,7 +360,7 @@ class MarketplaceHubController extends GetxController {
         _service.getMyBookings(role: 'OUTGOING'),
         _service.getMyBookings(role: 'INCOMING'),
         _service.getIncomingOffers(),
-      ]);
+      ]).timeout(feedTimeout);
 
       myLoads.assignAll(results[0] as List<LoadPostModel>);
       myTrucks.assignAll(results[1] as List<TruckPostModel>);
@@ -352,6 +374,8 @@ class MarketplaceHubController extends GetxController {
       if (everythingEmpty && _service.lastError != null) {
         activityError.value = _service.lastError!;
       }
+    } on TimeoutException {
+      activityError.value = 'The server is taking too long to respond. Pull down to retry.';
     } catch (e) {
       activityError.value = 'Could not load your activity. Pull down to retry.';
     } finally {
