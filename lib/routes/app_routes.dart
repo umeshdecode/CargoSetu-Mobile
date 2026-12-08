@@ -13,6 +13,9 @@ class AppRoutes {
   static const createCustomer = '/create-customer';
   static const customerManagement = '/customer-management';
   static const quotations = '/quotations';
+  static const lrs = '/lrs';
+  static const consignments = '/consignments';
+  static const challans = '/challans';
   static const packingList = '/packing-list';
   static const createPackingList = '/create-packing-list';
   static const vehicleManagement = '/vehicle-management';

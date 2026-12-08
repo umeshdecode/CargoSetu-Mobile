@@ -7,6 +7,8 @@ import 'package:cargo_setu/main.dart';
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/customer_management_screen.dart';
+import 'package:cargo_setu/lr/screens/challan_list_screen.dart';
+import 'package:cargo_setu/lr/screens/lr_list_screen.dart';
 import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
 import 'package:get/get.dart';
 import '../auth/login_screen.dart';
@@ -80,6 +82,18 @@ class AppPages {
     GetPage(
       name: '/quotations',
       page: () => const QuotationListScreen(),
+    ),
+    GetPage(
+      name: '/lrs',
+      page: () => const LrListScreen(title: 'LR Copies'),
+    ),
+    GetPage(
+      name: '/consignments',
+      page: () => const LrListScreen(title: 'Consignments'),
+    ),
+    GetPage(
+      name: '/challans',
+      page: () => const ChallanListScreen(),
     ),
     GetPage(
       name: '/packing-list',

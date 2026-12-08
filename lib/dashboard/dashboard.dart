@@ -132,7 +132,7 @@ class DashboardScreen extends StatelessWidget {
                   _buildDocCard(
                     icon: Icons.description_outlined,
                     label: 'LR Copies',
-                    onTap: () {},
+                    onTap: () { Get.toNamed(AppRoutes.lrs); },
                   ),
                 if (has('PACKING_LIST'))
                   _buildDocCard(
@@ -146,13 +146,13 @@ class DashboardScreen extends StatelessWidget {
                   _buildDocCard(
                     icon: Icons.local_shipping_outlined,
                     label: 'Consignments',
-                    onTap: () {},
+                    onTap: () { Get.toNamed(AppRoutes.consignments); },
                   ),
                 if (has('CHALLAN'))
                   _buildDocCard(
                     icon: Icons.assignment_outlined,
                     label: 'Challans & POD',
-                    onTap: () {},
+                    onTap: () { Get.toNamed(AppRoutes.challans); },
                   ),
               ];
               return Column(

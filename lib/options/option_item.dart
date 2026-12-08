@@ -60,6 +60,18 @@ class OptionLists {
   static const quotationRule = 'QUOTATION_RULE';
   static const itemVolume = 'ITEM_VOLUME';
   static const truckSize = 'TRUCK_SIZE';
+  // Phase D: LR, challan and POD
+  static const lrStatus = 'LR_STATUS';
+  static const packingType = 'PACKING_TYPE';
+  static const gstPayer = 'GST_PAYER';
+  static const riskType = 'RISK_TYPE';
+  static const lrCopy = 'LR_COPY';
+  static const podCondition = 'POD_CONDITION';
+  static const lrCancelReason = 'LR_CANCEL_REASON';
+  static const lrBillingParty = 'LR_BILLING_PARTY';
+  static const lrCharge = 'LR_CHARGE';
+  static const challanStatus = 'CHALLAN_STATUS';
+  static const vehicleSource = 'VEHICLE_SOURCE';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -70,5 +82,11 @@ class OptionLists {
   static const quotation = [
     quoteType, chargeHead, rateBasis, quotationStatus, quoteRejectReason, gstRate, truckSize,
     lrPaymentTerm, indianState,
+  ];
+
+  /// Every list the LR, challan and POD screens use.
+  static const lr = [
+    lrStatus, packingType, gstPayer, riskType, lrCopy, podCondition, lrCancelReason, lrBillingParty,
+    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState,
   ];
 }
