@@ -46,3 +46,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FileProvider: hands saved PDFs to a viewer app as content:// URIs.
+    implementation("androidx.core:core:1.13.1")
+}

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/quotation/widgets/quotation_widgets.dart';
@@ -97,12 +98,8 @@ Future<void> openPdfBytes(List<int> bytes, String fileName) async {
     AppSnackbar.error('Could not save the PDF on this phone.');
     return;
   }
-  final uri = Uri.file(path);
-  if (await canLaunchUrl(uri)) {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } else {
-    AppSnackbar.info('Saved to $path', title: 'PDF saved');
-  }
+  final opened = await openSavedFile(path);
+  if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
 }
 
 /// Opens WhatsApp to [phone] with [text]; the saved PDF is attached by the user.

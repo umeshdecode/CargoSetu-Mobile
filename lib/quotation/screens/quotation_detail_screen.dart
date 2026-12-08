@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
@@ -159,12 +160,8 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
     try {
       final path = await _savePdf();
       if (path == null) throw QuotationApiException('Could not save the PDF on this phone.');
-      final uri = Uri.file(path);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        AppSnackbar.info('Saved to $path', title: 'PDF saved');
-      }
+      final opened = await openSavedFile(path);
+      if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
     } catch (e) {
       AppSnackbar.error(QuotationApi.messageOf(e));
     } finally {
