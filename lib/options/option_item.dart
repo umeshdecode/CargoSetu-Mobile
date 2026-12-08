@@ -73,6 +73,7 @@ class OptionLists {
   static const lrCharge = 'LR_CHARGE';
   static const challanStatus = 'CHALLAN_STATUS';
   static const vehicleSource = 'VEHICLE_SOURCE';
+  static const packingCondition = 'PACKING_CONDITION';
 
   /// Every list the customer forms use.
   static const customerForm = [

@@ -1,5 +1,7 @@
 import 'dart:developer';
 import 'package:cargo_setu/network/api_request.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/quotation/models/shifting_list_model.dart';
 import 'package:cargo_setu/quotation/services/shifting_service.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
@@ -45,14 +47,22 @@ class PackingListController extends GetxController {
     'Miscellaneous',
   ];
 
-  final List<String> itemConditions = const [
-    'Good',
-    'Minor Scratch',
-    'Minor Dent',
-    'Damaged',
-    'Fragile',
-    'New',
-  ];
+  /// The PACKING_CONDITION option that a stored condition means. Older app versions stored
+  /// the label ("Minor Scratch"), newer ones the code ("MINOR_SCRATCH"); both match.
+  OptionItem? conditionOf(String? stored) => matchCondition(OptionController.to.list(OptionLists.packingCondition), stored);
+
+  static OptionItem? matchCondition(List<OptionItem> options, String? stored) {
+    if (stored == null || stored.trim().isEmpty) return null;
+    final s = stored.trim().toLowerCase();
+    for (final o in options) {
+      if (o.code.toLowerCase() == s || o.label.toLowerCase() == s || o.code.toLowerCase() == s.replaceAll(' ', '_')) {
+        return o;
+      }
+    }
+    return null;
+  }
+
+  String conditionLabel(String? stored) => conditionOf(stored)?.label ?? (stored ?? '');
 
   final List<String> quickItemSuggestions = const [
     'Sofa Set (3+1+1)',
@@ -73,6 +83,7 @@ class PackingListController extends GetxController {
   void onInit() {
     super.onInit();
     fetchShiftings(refresh: true);
+    OptionController.to.load([OptionLists.packingCondition]);
 
     debounce(searchQuery, (_) => fetchShiftings(refresh: true),
         time: const Duration(milliseconds: 400));
@@ -88,7 +99,7 @@ class PackingListController extends GetxController {
       return item.itemName.toLowerCase().contains(q) ||
           item.category.toLowerCase().contains(q) ||
           item.packageNumber.toLowerCase().contains(q) ||
-          item.conditionStatus.toLowerCase().contains(q) ||
+          conditionLabel(item.conditionStatus).toLowerCase().contains(q) ||
           item.remarks.toLowerCase().contains(q);
     }).toList();
   }
@@ -233,7 +244,9 @@ class PackingListController extends GetxController {
         itemName: itemName.trim(),
         category: category.trim().isEmpty ? 'Miscellaneous' : category.trim(),
         packageNumber: finalPkgNo,
-        conditionStatus: conditionStatus.trim().isEmpty ? 'Good' : conditionStatus.trim(),
+        conditionStatus: conditionStatus.trim().isEmpty
+            ? (OptionController.to.defaultCode(OptionLists.packingCondition) ?? 'GOOD')
+            : conditionStatus.trim(),
         remarks: remarks.trim(),
         itemType: itemType,
         quantity: quantity < 1 ? 1 : quantity,
