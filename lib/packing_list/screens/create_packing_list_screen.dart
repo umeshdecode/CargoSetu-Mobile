@@ -450,12 +450,18 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
     declaredValueCtrl = TextEditingController(
         text: declared == null ? '' : (declared == declared.roundToDouble() ? '${declared.toInt()}' : '$declared'));
     selectedItemType = widget.item?.itemType;
-    OptionController.to.load([OptionLists.itemVolume]).then((_) {
-      if (mounted) setState(() {});
+    OptionController.to.load([OptionLists.itemVolume, OptionLists.packingCondition]).then((_) {
+      if (!mounted) return;
+      // Old items hold a label ("Minor Scratch"); select the matching option's code.
+      setState(() => selectedCondition = widget.controller.conditionOf(selectedCondition)?.code ?? selectedCondition);
     });
 
     selectedCategory = widget.item?.category ?? 'Furniture';
-    selectedCondition = widget.item?.conditionStatus ?? 'Good';
+    final storedCondition = widget.item?.conditionStatus;
+    selectedCondition = widget.controller.conditionOf(storedCondition)?.code ??
+        storedCondition ??
+        OptionController.to.defaultCode(OptionLists.packingCondition) ??
+        'GOOD';
   }
 
   @override
@@ -808,32 +814,44 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: widget.controller.itemConditions.map((cond) {
-                          final isSelected = selectedCondition == cond;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ChoiceChip(
-                              label: Text(cond),
-                              selected: isSelected,
-                              selectedColor: const Color(0xFF1E293B),
-                              backgroundColor: const Color(0xFFF1F5F9),
-                              labelStyle: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFF334155),
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    Obx(() {
+                      final conditions = OptionController.to.list(OptionLists.packingCondition);
+                      if (conditions.isEmpty) {
+                        return OptionController.to.isLoading.value
+                            ? const LinearProgressIndicator(minHeight: 2)
+                            : TextButton.icon(
+                                onPressed: () => OptionController.to.load([OptionLists.packingCondition], force: true),
+                                icon: const Icon(Icons.refresh, size: 16),
+                                label: const Text('Could not load conditions. Tap to retry.'),
+                              );
+                      }
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: conditions.map((cond) {
+                            final isSelected = selectedCondition == cond.code;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: ChoiceChip(
+                                label: Text(cond.label),
+                                selected: isSelected,
+                                selectedColor: const Color(0xFF1E293B),
+                                backgroundColor: const Color(0xFFF1F5F9),
+                                labelStyle: TextStyle(
+                                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                                  fontSize: 12,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                ),
+                                side: BorderSide.none,
+                                onSelected: (val) {
+                                  if (val) setState(() => selectedCondition = cond.code);
+                                },
                               ),
-                              side: BorderSide.none,
-                              onSelected: (val) {
-                                if (val) setState(() => selectedCondition = cond);
-                              },
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
+                            );
+                          }).toList(),
+                        ),
+                      );
+                    }),
                     const SizedBox(height: 14),
 
                     // ─── REMARK ────────────────────────────────
@@ -941,28 +959,17 @@ class _PackingItemCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  /// Badge colour from the PACKING_CONDITION option's meta.color (grey when unknown).
   Color _getConditionColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'good':
-      case 'new':
-        return const Color(0xFF10B981);
-      case 'minor scratch':
-      case 'minor dent':
-        return const Color(0xFFF59E0B);
-      case 'damaged':
-      case 'broken':
-        return const Color(0xFFEF4444);
-      case 'fragile':
-        return const Color(0xFF8B5CF6);
-      default:
-        return const Color(0xFF64748B);
-    }
+    final hex = PackingListController.matchCondition(OptionController.to.list(OptionLists.packingCondition), status)
+        ?.metaString('color');
+    final value = hex == null ? null : int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+    return value == null ? const Color(0xFF64748B) : Color(0xFF000000 | value);
   }
+
 
   @override
   Widget build(BuildContext context) {
-    final condColor = _getConditionColor(item.conditionStatus);
-
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -1082,22 +1089,27 @@ class _PackingItemCard extends StatelessWidget {
                 ),
               ),
 
-              // Condition Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: condColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Condition: ${item.conditionStatus}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: condColor,
+              // Condition Badge (Obx: the condition list may arrive after the card is built)
+              Obx(() {
+                final condition = PackingListController.matchCondition(
+                    OptionController.to.list(OptionLists.packingCondition), item.conditionStatus);
+                final condColor = _getConditionColor(item.conditionStatus);
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: condColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
-                ),
-              ),
+                  child: Text(
+                    'Condition: ${condition?.label ?? item.conditionStatus}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: condColor,
+                    ),
+                  ),
+                );
+              }),
 
               // Room Name Chip
               if (item.roomName.isNotEmpty && item.roomName != 'General')
