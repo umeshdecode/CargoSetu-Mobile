@@ -1,5 +1,8 @@
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/lr/models/lr_model.dart';
+import 'package:cargo_setu/lr/screens/lr_detail_screen.dart';
+import 'package:cargo_setu/lr/screens/lr_form_screen.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -426,6 +429,12 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
     );
   }
 
+  /// Opens a new LR filled from this accepted quotation, then the saved LR.
+  Future<void> _createLr() async {
+    final saved = await Get.to<LrModel>(() => LrFormScreen(quotationUuid: _uuid));
+    if (saved?.uuid != null) Get.to(() => LrDetailScreen(uuid: saved!.uuid!));
+  }
+
   Widget _actions(QuotationModel q) {
     final buttons = <Widget>[];
     void add(String label, IconData icon, VoidCallback onTap, {bool primary = false}) {
@@ -461,8 +470,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       if (q.canRevise) add('Revise', Icons.edit_note, _revise);
       if (q.canAccept) add('Accept', Icons.check_circle_outline, _accept, primary: true);
       if (q.status == QuotationStatus.sent || q.status == QuotationStatus.accepted) {
-        add('Share', Icons.share_outlined, _share, primary: !q.canAccept);
+        add('Share', Icons.share_outlined, _share, primary: !q.canAccept && q.status != QuotationStatus.accepted);
       }
+      if (q.status == QuotationStatus.accepted) add('Create LR', Icons.description_outlined, _createLr, primary: true);
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
     return SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Row(children: buttons)));

@@ -60,6 +60,15 @@ class Urls {
   static String quotation(String uuid) => "$quotations/$uuid";
   static String quotationAction(String uuid, String action) => "$quotations/$uuid/$action";
 
+  // LR / consignment notes, truck hire challans and POD (Phase D)
+  static const String lrs = "$baseUrl/api/v2/cargosetu/lr";
+  static const String lrPrefill = "$lrs/prefill";
+  static String lr(String uuid) => "$lrs/$uuid";
+  static String lrAction(String uuid, String action) => "$lrs/$uuid/$action";
+  static const String challans = "$baseUrl/api/v2/cargosetu/challan";
+  static String challan(String uuid) => "$challans/$uuid";
+  static String challanAction(String uuid, String action) => "$challans/$uuid/$action";
+
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";
   static const String templatesByType = "$templates/by-type";
