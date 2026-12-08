@@ -6,7 +6,8 @@ import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
 
 /// Text field that suggests cities, states, countries or areas as the user types.
-/// Uses [LocationService.searchPlaces] (Photon / OpenStreetMap, no API key).
+/// Uses [LocationService.searchPlaces] (Photon / OpenStreetMap plus India Post for areas
+/// and PIN codes; no API key). Typing is debounced so only the final text is searched.
 /// The typed text is kept even when nothing is picked, so unknown places still work.
 class LocationSearchField extends StatefulWidget {
   final String label;
@@ -50,6 +51,7 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
   List<LocationSuggestion> _results = const [];
   bool _loading = false;
   bool _searched = false;
+  bool _failed = false;
   int _requestId = 0;
 
   @override
@@ -77,6 +79,7 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
   void _clearResults() {
     _results = const [];
     _searched = false;
+    _failed = false;
     _loading = false;
   }
 
@@ -94,6 +97,7 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
       if (!mounted || id != _requestId) return;
       setState(() {
         _results = res;
+        _failed = res.isEmpty && LocationService.lastSearchFailed;
         _loading = false;
         _searched = true;
       });
@@ -164,15 +168,19 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
               boxShadow: const [BoxShadow(color: Color(0x1A0F172A), blurRadius: 12, offset: Offset(0, 6))],
             ),
             child: _results.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSecondary),
-                        SizedBox(width: 8),
+                        Icon(_failed ? Icons.wifi_off_rounded : Icons.info_outline_rounded,
+                            size: 16, color: AppColors.textSecondary),
+                        const SizedBox(width: 8),
                         Expanded(
-                          child: Text('No match found. You can keep what you typed.',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                          child: Text(
+                              _failed
+                                  ? 'Could not search places right now. You can keep what you typed.'
+                                  : 'No match found. You can keep what you typed.',
+                              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                         ),
                       ],
                     ),
