@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/company/model/company_model.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
@@ -176,8 +177,8 @@ class CustomerProfileForm {
   void addAddress() => addresses.add(CustomerAddressForm());
 
   void removeAddress(int i) {
-    addresses[i].dispose();
-    addresses.removeAt(i);
+    final removed = addresses.removeAt(i);
+    disposeLater(removed.dispose);
   }
 
   /// Fills PAN and billing state from a valid GSTIN.

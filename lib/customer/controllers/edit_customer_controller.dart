@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/dispose_later.dart';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -143,8 +144,8 @@ class EditCustomerController extends GetxController {
 
   void removeShifting(int index) {
     if (shiftings.length <= 1) return;
-    shiftings[index].dispose();
-    shiftings.removeAt(index);
+    final removed = shiftings.removeAt(index);
+    disposeLater(removed.dispose);
     if (activeShiftIndex.value >= shiftings.length) {
       activeShiftIndex.value = shiftings.length - 1;
     }
@@ -165,10 +166,13 @@ class EditCustomerController extends GetxController {
       isLoading.value = true;
       final fullCustomer = await _service.getCustomerByUuid(uuid);
       if (fullCustomer != null && fullCustomer.shiftings.isNotEmpty) {
-        for (var s in shiftings) {
-          s.dispose();
-        }
+        final old = shiftings.toList();
         shiftings.clear();
+        disposeLater(() {
+          for (final s in old) {
+            s.dispose();
+          }
+        });
         for (var s in fullCustomer.shiftings) {
           shiftings.add(CustomerShiftingItem.fromShifting(s));
         }
@@ -303,16 +307,18 @@ class EditCustomerController extends GetxController {
 
   @override
   void onClose() {
-    firstNameCtrl.dispose();
-    lastNameCtrl.dispose();
-    mobileCtrl.dispose();
-    altMobileCtrl.dispose();
-    emailCtrl.dispose();
-    workEmailCtrl.dispose();
-    profile.dispose();
-    for (var s in shiftings) {
-      s.dispose();
-    }
+    final ctrls = [firstNameCtrl, lastNameCtrl, mobileCtrl, altMobileCtrl, emailCtrl, workEmailCtrl];
+    final form = profile;
+    final items = shiftings.toList();
+    disposeLater(() {
+      for (final c in ctrls) {
+        c.dispose();
+      }
+      form.dispose();
+      for (final s in items) {
+        s.dispose();
+      }
+    });
     super.onClose();
   }
 }
