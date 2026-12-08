@@ -40,6 +40,8 @@ class QuotationLine {
   double quantity;
   double rate;
   double gstRate;
+  /// False leaves this charge out of GST.
+  bool gstApplicable;
   // Filled by the server
   double amount;
   double discount;
@@ -59,6 +61,7 @@ class QuotationLine {
     this.quantity = 1,
     this.rate = 0,
     this.gstRate = 0,
+    this.gstApplicable = true,
     this.amount = 0,
     this.discount = 0,
     this.taxableValue = 0,
@@ -78,6 +81,7 @@ class QuotationLine {
         quantity: _d(j['quantity']) ?? 1,
         rate: _d(j['rate']) ?? 0,
         gstRate: _d(j['gstRate']) ?? 0,
+        gstApplicable: j['gstApplicable'] != false,
         amount: _d(j['amount']) ?? 0,
         discount: _d(j['discount']) ?? 0,
         taxableValue: _d(j['taxableValue']) ?? 0,
@@ -98,6 +102,7 @@ class QuotationLine {
         'quantity': quantity,
         'rate': rate,
         'gstRate': gstRate,
+        'gstApplicable': gstApplicable,
       };
 
   double get tax => cgst + sgst + igst;
@@ -173,6 +178,9 @@ class QuotationModel {
   String? placeOfSupply;
   String? placeOfSupplyName;
   String? taxMode;
+  /// GST_MODE code: a rate per charge, or [commonGstRate] on every charge.
+  String? gstMode;
+  double? commonGstRate;
   double subtotal;
   double? discountPercent;
   double? discountAmount;
@@ -237,6 +245,8 @@ class QuotationModel {
     this.placeOfSupply,
     this.placeOfSupplyName,
     this.taxMode,
+    this.gstMode,
+    this.commonGstRate,
     this.subtotal = 0,
     this.discountPercent,
     this.discountAmount,
@@ -316,6 +326,8 @@ class QuotationModel {
         placeOfSupply: j['placeOfSupply']?.toString(),
         placeOfSupplyName: j['placeOfSupplyName']?.toString(),
         taxMode: j['taxMode']?.toString(),
+        gstMode: j['gstMode']?.toString(),
+        commonGstRate: _d(j['commonGstRate']),
         subtotal: _d(j['subtotal']) ?? 0,
         discountPercent: _d(j['discountPercent']),
         discountAmount: _d(j['discountAmount']),
@@ -375,6 +387,8 @@ class QuotationModel {
         'lrPaymentTerm': lrPaymentTerm,
         'discountPercent': discountPercent,
         'discountAmount': discountAmount,
+        'gstMode': gstMode,
+        'commonGstRate': commonGstRate,
         'advanceAmount': advanceAmount,
         'terms': terms,
         'notes': notes,

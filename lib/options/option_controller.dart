@@ -56,6 +56,10 @@ class OptionController extends GetxController {
   Future<bool> load(List<String> listCodes, {bool force = false}) async {
     final missing = force ? listCodes : listCodes.where((c) => !lists.containsKey(c)).toList();
     if (missing.isEmpty) return true;
+    // Screens often start this while they are being built (Get.put in a field). Changing
+    // isLoading right away would rebuild other Obx widgets mid-build and throw
+    // "setState() or markNeedsBuild() called during build", so let the build finish first.
+    await Future<void>.delayed(Duration.zero);
     isLoading.value = true;
     error.value = null;
     try {
