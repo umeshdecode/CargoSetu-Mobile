@@ -74,6 +74,10 @@ void main() {
       OptionItem(code: 'LUMP_SUM', label: 'Lump sum', isDefault: true),
       OptionItem(code: 'PERCENT', label: 'Percent of declared value', meta: {'percentOfDeclared': true}),
     ];
+    options.lists[OptionLists.gstMode] = const [
+      OptionItem(code: 'PER_CHARGE', label: 'Different GST for each charge', isDefault: true, meta: {'common': false}),
+      OptionItem(code: 'COMMON', label: 'Same GST on all charges', meta: {'common': true}),
+    ];
     options.lists[OptionLists.gstRate] = const [
       OptionItem(code: '5', label: '5%'),
       OptionItem(code: '18', label: '18%', isDefault: true),
@@ -209,5 +213,27 @@ void main() {
     expect(cleared.itemType, isNull);
     expect(cleared.declaredValue, isNull);
     expect(PackingItemModel.fromJson({'shiftId': 1, 'itemName': 'Box'}).quantity, 1);
+  });
+
+  test('GST choice: one rate for all, back to each charge head rate, and charges left out', () async {
+    final c = QuotationBuilderController(shiftingId: 1, api: FakeQuotationApi(), calcDelay: const Duration(hours: 1));
+    await c.load();
+    expect(c.gstModeCode, 'PER_CHARGE');
+    expect(c.commonGst, isFalse);
+
+    c.setGstMode('COMMON');
+    expect(c.commonGst, isTrue);
+    expect(c.quotation.value!.commonGstRate, 18); // the GST_RATE default
+    c.setCommonGstRate(5);
+
+    c.quotation.value!.lines.first.gstRate = 18; // as the server saves it in common mode
+    c.setGstMode('PER_CHARGE');
+    expect(c.quotation.value!.lines.first.gstRate, 5); // TRANSPORT head's own rate
+
+    c.setGstApplicable(0, false);
+    final json = c.quotation.value!.toJson();
+    expect(json['gstMode'], 'PER_CHARGE');
+    expect((json['lines'] as List).first, containsPair('gstApplicable', false));
+    expect(QuotationLine.fromJson({'description': 'x'}).gstApplicable, isTrue);
   });
 }

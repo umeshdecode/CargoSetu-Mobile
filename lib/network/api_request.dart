@@ -37,19 +37,9 @@ class ApiRequest {
         case DioExceptionType.connectionError:
           return 'Unable to reach server. Please check your internet connection and try again.';
         case DioExceptionType.badResponse:
-          final data = error.response?.data;
-          if (data is Map) {
-            final msg = data['responseMessage'] ?? data['responseMessege'] ?? data['message'] ?? data['error'];
-            if (msg != null && msg.toString().trim().isNotEmpty) {
-              return msg.toString().trim();
-            }
-          } else if (data is String && data.trim().isNotEmpty) {
-            return data.trim();
-          }
-          final status = error.response?.statusCode;
-          return status != null
-              ? '$docTitle could not be generated. Please try again after some time.'
-              : '$docTitle could not be generated. Please try again after some time.';
+          final extracted = _extractBackendMessage(error.response?.data);
+          if (extracted != null) return extracted;
+          return '$docTitle could not be generated. Please try again after some time.';
         case DioExceptionType.cancel:
           return '$docTitle request was cancelled.';
         default:
@@ -59,7 +49,30 @@ class ApiRequest {
     return '$docTitle not generated. Please try again after some time.';
   }
 
-  static String? _extractBackendMessage(dynamic data) {
+  /// A backend message that is fit to show a user: not a stack trace, exception or bare HTTP reason.
+  static String? _userFacing(String? msg) {
+    if (msg == null) return null;
+    final m = msg.trim();
+    if (m.isEmpty || m.length > 200) return null;
+    final lower = m.toLowerCase();
+    const technical = ['exception', 'internal server error', 'bad request', 'not found', 'forbidden',
+      'unauthorized', 'stacktrace', 'null', 'sql', 'jdbc', 'hibernate', 'spel', 'error:', ' at com.', 'failed to'];
+    if (technical.any(lower.contains) && !lower.contains('please')) return null;
+    if (m.startsWith('<') || m.startsWith('{') || m.startsWith('%PDF')) return null;
+    return m;
+  }
+
+  static String? _extractBackendMessage(dynamic data) => _userFacing(_rawBackendMessage(data));
+
+  static String? _rawBackendMessage(dynamic data) {
+    // PDF downloads ask for bytes, so an error body arrives as bytes too.
+    if (data is List<int>) {
+      try {
+        data = utf8.decode(data, allowMalformed: true);
+      } catch (_) {
+        return null;
+      }
+    }
     if (data is Map) {
       final msg = data['responseMessage'] ??
           data['responseMessege'] ??
@@ -91,6 +104,19 @@ class ApiRequest {
     return null;
   }
 
+  /// Plain words for an HTTP status, never the bare code.
+  static String friendlyStatusMessage(int? status) {
+    if (status == null) return 'We could not understand the server reply. Please try again.';
+    if (status == 401) return 'Your session has ended. Please log in again.';
+    if (status == 403) return 'You do not have permission to do this. Ask your company admin.';
+    if (status == 404) return 'We could not find this. It may have been deleted.';
+    if (status == 409 || status == 422 || status == 400) return 'Some details need a fix. Please check and try again.';
+    if (status == 413) return 'This file is too large. Please choose a smaller one.';
+    if (status == 429) return 'Too many requests right now. Please wait a moment and try again.';
+    if (status >= 500) return 'Something went wrong on our side. Please try again in a minute.';
+    return 'Something went wrong. Please try again.';
+  }
+
   /// User-friendly error message formatter that prevents raw stacktraces from being shown to users.
   static String formatErrorMessage(dynamic error, {String defaultMessage = 'Something went wrong, please try again later.'}) {
     if (error is DioException) {
@@ -107,8 +133,7 @@ class ApiRequest {
         case DioExceptionType.receiveTimeout:
           return 'Server took longer than expected to respond. Please try again after some time.';
         case DioExceptionType.badResponse:
-          final status = error.response?.statusCode;
-          return status != null ? 'Server error ($status). Please try again.' : 'Invalid response from server.';
+          return friendlyStatusMessage(error.response?.statusCode);
         case DioExceptionType.connectionError:
           return 'Unable to reach the server. Please check your network connection.';
         case DioExceptionType.cancel:

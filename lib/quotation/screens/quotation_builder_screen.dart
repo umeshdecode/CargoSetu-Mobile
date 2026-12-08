@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../controllers/quotation_builder_controller.dart';
 import '../models/quotation_model.dart';
+import '../services/quotation_api.dart';
 import '../widgets/quotation_widgets.dart';
 
 /// Builds a new quotation or edits a draft. Pops with the saved [QuotationModel].
@@ -16,8 +17,10 @@ class QuotationBuilderScreen extends StatefulWidget {
   final int? shiftingId;
   final int? customerId;
   final String? quoteType;
+  /// Tests pass a fake server.
+  final QuotationApi? api;
 
-  const QuotationBuilderScreen({super.key, this.uuid, this.shiftingId, this.customerId, this.quoteType});
+  const QuotationBuilderScreen({super.key, this.uuid, this.shiftingId, this.customerId, this.quoteType, this.api});
 
   @override
   State<QuotationBuilderScreen> createState() => _QuotationBuilderScreenState();
@@ -31,6 +34,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       shiftingId: widget.shiftingId,
       customerId: widget.customerId,
       quoteType: widget.quoteType,
+      api: widget.api,
     ),
     tag: _tag,
   );
@@ -325,6 +329,10 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
         ],
       ),
       children: [
+        if (q.taxMode != 'NONE' && _ctrl.gstModes.isNotEmpty) ...[
+          _gstChoice(q),
+          const SizedBox(height: 12),
+        ],
         if (q.lines.isEmpty)
           const Text('No charges yet. Tap + to add one.', style: TextStyle(color: AppColors.onSurfaceVariant)),
         for (var i = 0; i < q.lines.length; i++)
@@ -333,10 +341,64 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
             line: q.lines[i],
             rateBases: _ctrl.rateBases,
             gstRates: _ctrl.gstRates,
+            noGst: q.taxMode == 'NONE',
+            commonGst: _ctrl.commonGst,
             onChanged: (change) => _ctrl.updateLine(i, change),
+            onGstApplicable: (v) => _ctrl.setGstApplicable(i, v),
             onRemove: () => _ctrl.removeLine(i),
           ),
       ],
+    );
+  }
+
+  /// How GST is added: a rate per charge, or one rate for all charges.
+  Widget _gstChoice(QuotationModel q) {
+    final mode = _ctrl.gstModeCode;
+    final selected = _ctrl.gstModes.firstWhereOrNull((m) => m.code == mode);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('How should GST be added?',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final m in _ctrl.gstModes)
+                ChoiceChip(
+                  label: Text(m.label),
+                  selected: m.code == mode,
+                  onSelected: (_) => _ctrl.setGstMode(m.code),
+                ),
+            ],
+          ),
+          if ((selected?.description ?? '').isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(selected!.description!,
+                  style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+            ),
+          if (_ctrl.commonGst) ...[
+            const SizedBox(height: 10),
+            OptionDropdown(
+              label: 'GST rate for all charges',
+              options: _ctrl.gstRates,
+              value: numText(q.commonGstRate ?? 0),
+              onChanged: (v) => _ctrl.setCommonGstRate(double.tryParse(v ?? '') ?? 0),
+            ),
+          ],
+          const SizedBox(height: 6),
+          const Text('Turn off "Add GST" on a charge to leave it out of GST.',
+              style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+        ],
+      ),
     );
   }
 
@@ -481,21 +543,47 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     );
   }
 
-  Future<String?> _askText(String title, String label) async {
-    final c = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: TextField(controller: c, autofocus: true, decoration: InputDecoration(labelText: label)),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(c.text.trim()), child: const Text('Add')),
-        ],
+  Future<String?> _askText(String title, String label) =>
+      showDialog<String>(context: context, builder: (_) => _TextPromptDialog(title: title, label: label));
+}
+
+/// Asks for one line of text. The dialog owns its controller, so it is disposed only
+/// after the closing animation (disposing it right after showDialog returned crashed
+/// with "TextEditingController was used after being disposed").
+class _TextPromptDialog extends StatefulWidget {
+  final String title;
+  final String label;
+  const _TextPromptDialog({required this.title, required this.label});
+
+  @override
+  State<_TextPromptDialog> createState() => _TextPromptDialogState();
+}
+
+class _TextPromptDialogState extends State<_TextPromptDialog> {
+  final TextEditingController _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _c,
+        autofocus: true,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(labelText: widget.label),
+        onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
       ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(_c.text.trim()), child: const Text('Add')),
+      ],
     );
-    c.dispose();
-    return result;
   }
 }
 
@@ -528,10 +616,34 @@ class _BoundField extends StatefulWidget {
 }
 
 class _BoundFieldState extends State<_BoundField> {
-  late final TextEditingController _c = TextEditingController(text: widget.initial);
+  /// A number field shows an empty box with a grey "0" instead of a real 0, so typing
+  /// 500 gives 500 and not 0500.
+  bool get _zero => widget.number && (double.tryParse(widget.initial.trim()) ?? -1) == 0;
+  late final TextEditingController _c = TextEditingController(text: _zero ? '' : widget.initial);
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+  }
+
+  /// Tapping into a number field that holds 0 clears it; any other number gets selected
+  /// so typing replaces it.
+  void _onFocus() {
+    if (!widget.number || !_focus.hasFocus) return;
+    final t = _c.text.trim();
+    if (t.isNotEmpty && (double.tryParse(t) ?? -1) == 0) {
+      _c.clear();
+    } else if (t.isNotEmpty) {
+      _c.selection = TextSelection(baseOffset: 0, extentOffset: _c.text.length);
+    }
+  }
 
   @override
   void dispose() {
+    _focus.removeListener(_onFocus);
+    _focus.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -548,6 +660,7 @@ class _BoundFieldState extends State<_BoundField> {
         const SizedBox(height: 4),
         TextField(
           controller: _c,
+          focusNode: _focus,
           maxLines: widget.maxLines,
           onChanged: widget.onChanged,
           keyboardType: widget.number
@@ -561,6 +674,8 @@ class _BoundFieldState extends State<_BoundField> {
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
             isDense: true,
+            hintText: widget.number ? '0' : null,
+            hintStyle: const TextStyle(color: AppColors.onSurfaceVariant),
             filled: true,
             fillColor: AppColors.surfaceContainerLow,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -584,7 +699,12 @@ class _LineEditor extends StatelessWidget {
   final QuotationLine line;
   final List<OptionItem> rateBases;
   final List<OptionItem> gstRates;
+  /// The company does not charge GST: no GST controls at all.
+  final bool noGst;
+  /// One GST rate is set for the whole quotation, so the line has no rate of its own.
+  final bool commonGst;
   final void Function(void Function(QuotationLine l)) onChanged;
+  final ValueChanged<bool> onGstApplicable;
   final VoidCallback onRemove;
 
   const _LineEditor({
@@ -592,7 +712,10 @@ class _LineEditor extends StatelessWidget {
     required this.line,
     required this.rateBases,
     required this.gstRates,
+    required this.noGst,
+    required this.commonGst,
     required this.onChanged,
+    required this.onGstApplicable,
     required this.onRemove,
   });
 
@@ -639,17 +762,37 @@ class _LineEditor extends StatelessWidget {
                 }),
               ),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 96,
-              child: OptionDropdown(
-                label: 'GST',
-                options: gstRates,
-                value: numText(line.gstRate),
-                onChanged: (v) => onChanged((l) => l.gstRate = double.tryParse(v ?? '') ?? 0),
+            if (!noGst && !commonGst && line.gstApplicable) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 96,
+                child: OptionDropdown(
+                  label: 'GST',
+                  options: gstRates,
+                  value: numText(line.gstRate),
+                  onChanged: (v) => onChanged((l) => l.gstRate = double.tryParse(v ?? '') ?? 0),
+                ),
               ),
-            ),
+            ],
           ]),
+          if (!noGst)
+            Row(children: [
+              SizedBox(
+                height: 32,
+                child: Switch(
+                  value: line.gstApplicable,
+                  onChanged: onGstApplicable,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  line.gstApplicable ? 'Add GST to this charge' : 'No GST on this charge',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant),
+                ),
+              ),
+            ]),
           const SizedBox(height: 8),
           Row(children: [
             if (!percent) ...[

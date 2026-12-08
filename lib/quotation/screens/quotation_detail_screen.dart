@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/lr/models/lr_model.dart';
@@ -141,7 +142,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       ),
     );
     final text = note.text.trim();
-    note.dispose();
+    disposeLater(note.dispose);
     if (ok == true && reason != null) {
       await _run(() => _api.reject(_uuid, reason: reason!, note: text.isEmpty ? null : text), done: 'Marked rejected');
     }
@@ -357,7 +358,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                           Text(
                             [
                               if ((l.sacCode ?? '').isNotEmpty) 'SAC ${l.sacCode}',
-                              'GST ${numText(l.gstRate)}%',
+                              l.gstApplicable ? 'GST ${numText(l.gstRate)}%' : 'No GST',
                               if (l.reverseCharge) 'RCM',
                             ].join(' · '),
                             style: const TextStyle(fontSize: 11.5, color: AppColors.onSurfaceVariant),

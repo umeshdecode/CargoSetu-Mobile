@@ -57,6 +57,7 @@ class OptionLists {
   static const quotationStatus = 'QUOTATION_STATUS';
   static const quoteRejectReason = 'QUOTE_REJECT_REASON';
   static const gstRate = 'GST_RATE';
+  static const gstMode = 'GST_MODE';
   static const quotationRule = 'QUOTATION_RULE';
   static const itemVolume = 'ITEM_VOLUME';
   static const truckSize = 'TRUCK_SIZE';
@@ -80,7 +81,7 @@ class OptionLists {
 
   /// Every list the quotation screens use.
   static const quotation = [
-    quoteType, chargeHead, rateBasis, quotationStatus, quoteRejectReason, gstRate, truckSize,
+    quoteType, chargeHead, rateBasis, quotationStatus, quoteRejectReason, gstRate, gstMode, truckSize,
     lrPaymentTerm, indianState,
   ];
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../models/quotation_model.dart';
@@ -43,7 +44,10 @@ class QuotationBuilderController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    load();
+    // After the first frame: the screen puts this controller while it is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isClosed) load();
+    });
   }
 
   @override
@@ -210,6 +214,33 @@ class QuotationBuilderController extends GetxController {
   /// Option lists the builder shows.
   List<OptionItem> get truckSizes => options.list(OptionLists.truckSize);
   List<OptionItem> get gstRates => options.list(OptionLists.gstRate);
+  List<OptionItem> get gstModes => options.list(OptionLists.gstMode);
+
+  /// The quotation's GST mode, or the list's default.
+  String? get gstModeCode => quotation.value?.gstMode ?? options.defaultCode(OptionLists.gstMode);
+
+  /// True when one GST rate goes on every charge (GST_MODE meta common).
+  bool get commonGst => options.find(OptionLists.gstMode, gstModeCode)?.metaBool('common') ?? false;
+
+  /// Switches between a GST rate per charge and one rate for all. Going back to per charge
+  /// puts each charge head's own rate back.
+  void setGstMode(String? code) => edit((q) {
+        q.gstMode = code;
+        final common = options.find(OptionLists.gstMode, code)?.metaBool('common') ?? false;
+        if (common) {
+          q.commonGstRate ??= double.tryParse(options.defaultCode(OptionLists.gstRate) ?? '') ?? 0;
+        } else {
+          for (final l in q.lines) {
+            final head = headOf(l.chargeCode);
+            if (head != null) l.gstRate = head.gstRate;
+          }
+        }
+      });
+
+  void setCommonGstRate(double rate) => edit((q) => q.commonGstRate = rate);
+
+  /// Includes or leaves one charge out of GST.
+  void setGstApplicable(int index, bool applies) => updateLine(index, (l) => l.gstApplicable = applies);
   List<OptionItem> get rateBases => options.list(OptionLists.rateBasis);
   List<OptionItem> get states => options.list(OptionLists.indianState);
   List<OptionItem> get paymentTerms => options.list(OptionLists.lrPaymentTerm);
