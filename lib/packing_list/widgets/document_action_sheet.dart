@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/open_file.dart';
 import 'dart:io';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/network/api_request.dart';
@@ -218,14 +219,9 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
 
         if (savedPath != null && mounted) {
           Get.back();
-          final Uri fileUri = Uri.file(savedPath);
-          if (await canLaunchUrl(fileUri)) {
-            await launchUrl(fileUri, mode: LaunchMode.externalApplication);
-          } else {
-            AppSnackbar.info(
-              'Document saved to: $savedPath',
-              title: 'Saved to device',
-            );
+          final opened = await openSavedFile(savedPath);
+          if (opened != OpenFileResult.opened) {
+            AppSnackbar.info(openFileProblem(opened, savedPath), title: 'Saved to device');
           }
         }
       } else {
