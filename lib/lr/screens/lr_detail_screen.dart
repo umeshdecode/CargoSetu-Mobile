@@ -1,4 +1,4 @@
-import 'package:cargo_setu/widgets/dispose_later.dart';
+import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -145,7 +145,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
       ),
     );
     final text = note.text.trim();
-    disposeLater(note);
+    disposeLater(note.dispose);
     if (ok == true && reason != null) {
       await _run(() => _api.cancel(widget.uuid, reason: reason!, note: text.isEmpty ? null : text), done: 'LR cancelled');
     }

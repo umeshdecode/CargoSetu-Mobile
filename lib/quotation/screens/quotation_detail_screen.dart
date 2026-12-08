@@ -1,4 +1,4 @@
-import 'package:cargo_setu/widgets/dispose_later.dart';
+import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/lr/models/lr_model.dart';
@@ -142,7 +142,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       ),
     );
     final text = note.text.trim();
-    disposeLater(note);
+    disposeLater(note.dispose);
     if (ok == true && reason != null) {
       await _run(() => _api.reject(_uuid, reason: reason!, note: text.isEmpty ? null : text), done: 'Marked rejected');
     }
