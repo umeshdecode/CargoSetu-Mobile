@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cargo_setu/company/image_editing/company_image_editor_screen.dart';
 import 'package:cargo_setu/company/model/company_model.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
@@ -16,7 +17,9 @@ import 'package:image_picker/image_picker.dart';
 /// Reusable, futuristic company form widget used by both create and edit screens.
 ///
 /// Features:
-/// - Direct logo upload & update via Gallery / Camera
+/// - Logo, seal/stamp and signature upload via Gallery / Camera, with an
+///   editor to crop, move, zoom and rotate, and paper-background removal for
+///   seal and signature photos
 /// - Integrated City, State, Country autocomplete API
 /// - Strict field length validations matching database columns
 /// - Number-only input constraints on phone fields
@@ -105,6 +108,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   String? _brandColor;
   File? _sealFile;
   File? _signatureFile;
+
+  // Photos as picked, before editing, so "Adjust" starts from the original.
+  File? _logoSource;
+  File? _sealSource;
+  File? _signatureSource;
   late final TextEditingController _legalNameCtrl;
   late final TextEditingController _tradeNameCtrl;
   late final TextEditingController _pincodeCtrl;
@@ -248,26 +256,69 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     super.dispose();
   }
 
-  // ─── Pick Logo from Gallery / Camera ────────────────────
-  Future<void> _pickLogo(ImageSource source) async {
+  // ─── Pick & edit logo / seal / signature ────────────────
+  File? _sourceFor(CompanyImageKind kind) => switch (kind) {
+        CompanyImageKind.logo => _logoSource,
+        CompanyImageKind.seal => _sealSource,
+        CompanyImageKind.signature => _signatureSource,
+      };
+
+  Future<void> _pickImage(CompanyImageKind kind, ImageSource source) async {
     try {
       final picked = await _picker.pickImage(
         source: source,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
+        // Larger than the saved size so cropping and zooming stay sharp;
+        // the editor saves a smaller file.
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 95,
       );
-      if (picked != null) {
-        setState(() {
-          _logoFile = File(picked.path);
-        });
-      }
+      if (picked == null) return;
+      await _editImage(kind, File(picked.path));
     } catch (e) {
       debugPrint('Error picking image: $e');
     }
   }
 
-  void _showLogoPickerSheet() {
+  /// Opens the editor; keeps the result only when the user taps Done.
+  Future<void> _editImage(CompanyImageKind kind, File source) async {
+    if (!mounted) return;
+    final edited = await CompanyImageEditorScreen.open(
+      context,
+      source: source,
+      kind: kind,
+    );
+    if (edited == null || !mounted) return;
+    setState(() {
+      switch (kind) {
+        case CompanyImageKind.logo:
+          _logoSource = source;
+          _logoFile = edited;
+        case CompanyImageKind.seal:
+          _sealSource = source;
+          _sealFile = edited;
+        case CompanyImageKind.signature:
+          _signatureSource = source;
+          _signatureFile = edited;
+      }
+    });
+  }
+
+  void _showLogoPickerSheet() => _showImageSourceSheet(CompanyImageKind.logo);
+
+  void _showImageSourceSheet(CompanyImageKind kind) {
+    final title = switch (kind) {
+      CompanyImageKind.logo => 'Select Company Logo',
+      CompanyImageKind.seal => 'Seal / Stamp',
+      CompanyImageKind.signature => 'Signature',
+    };
+    final tip = switch (kind) {
+      CompanyImageKind.logo => null,
+      _ => 'Tip: photograph it on plain white paper in good light. '
+          'The paper is removed automatically.',
+    };
+    final original = _sourceFor(kind);
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -282,14 +333,22 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Select Company Logo',
-                  style: TextStyle(
+                Text(
+                  title,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
                 ),
+                if (tip != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    tip,
+                    style: const TextStyle(
+                        fontSize: 12.5, color: AppColors.textSecondary),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -299,7 +358,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                         label: 'Take Photo',
                         onTap: () {
                           Navigator.pop(ctx);
-                          _pickLogo(ImageSource.camera);
+                          _pickImage(kind, ImageSource.camera);
                         },
                       ),
                     ),
@@ -310,19 +369,36 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                         label: 'Choose Gallery',
                         onTap: () {
                           Navigator.pop(ctx);
-                          _pickLogo(ImageSource.gallery);
+                          _pickImage(kind, ImageSource.gallery);
                         },
                       ),
                     ),
                   ],
                 ),
-                if (_logoFile != null || widget.company?.logoUrlOrBase64 != null) ...[
-                  const SizedBox(height: 16),
+                if (original != null) ...[
+                  const SizedBox(height: 12),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _editImage(kind, original);
+                      },
+                      icon: const Icon(Icons.crop_rotate,
+                          color: AppColors.primaryBlue, size: 18),
+                      label: const Text('Adjust current image'),
+                    ),
+                  ),
+                ],
+                if (kind == CompanyImageKind.logo &&
+                    (_logoFile != null ||
+                        widget.company?.logoUrlOrBase64 != null)) ...[
+                  const SizedBox(height: 4),
                   Center(
                     child: TextButton.icon(
                       onPressed: () {
                         setState(() {
                           _logoFile = null;
+                          _logoSource = null;
                         });
                         Navigator.pop(ctx);
                       },
@@ -1403,20 +1479,6 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   }
 
   // ─── Step 4: Branding & bank ─────────────────────────────
-  Future<void> _pickAsset(ValueSetter<File> onPicked) async {
-    try {
-      final picked = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
-      );
-      if (picked != null) setState(() => onPicked(File(picked.path)));
-    } catch (e) {
-      debugPrint('Error picking image: $e');
-    }
-  }
-
   String? _existingAsset(String type) {
     final company = widget.company;
     if (company == null) return null;
@@ -1468,17 +1530,17 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
         title: 'Seal, signature & brand colour',
         children: [
           const Text(
-            'These appear on your quotations, LRs and invoices. You can skip them now and add them later.',
+            'These appear on your quotations, LRs and invoices. A photo of your stamp or signature on white paper is cleaned up so only the ink shows. You can skip them now and add them later.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               _assetTile('Seal / stamp', _sealFile, _existingAsset('SEAL'),
-                  () => _pickAsset((f) => _sealFile = f)),
+                  () => _showImageSourceSheet(CompanyImageKind.seal)),
               const SizedBox(width: 12),
               _assetTile('Signature', _signatureFile, _existingAsset('SIGNATURE'),
-                  () => _pickAsset((f) => _signatureFile = f)),
+                  () => _showImageSourceSheet(CompanyImageKind.signature)),
             ],
           ),
           const SizedBox(height: 16),
@@ -1684,7 +1746,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(17),
                     child: _logoFile != null
-                        ? Image.file(_logoFile!, fit: BoxFit.cover)
+                        ? Image.file(_logoFile!, fit: BoxFit.contain)
                         : (existingLogo != null && existingLogo.isNotEmpty)
                             ? _buildImageFromUrlOrBase64(existingLogo)
                             : Column(
@@ -1736,7 +1798,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Upload logo in JPG, PNG or SVG (Max 1MB). It will appear on your LR, Invoices & Quotations.',
+                  'Upload a JPG or PNG, then crop, move, zoom or rotate it to fit. It will appear on your LR, Invoices & Quotations.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
