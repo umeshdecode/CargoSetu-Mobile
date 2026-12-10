@@ -10,6 +10,7 @@ class AppRoutes {
   static const companyEdit = '/company-edit';
   static const companyBranches = '/company-branches';
   static const editProfile = '/edit-profile';
+  static const addMobile = '/add-mobile';
   static const createCustomer = '/create-customer';
   static const customerManagement = '/customer-management';
   static const quotations = '/quotations';

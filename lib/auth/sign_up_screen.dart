@@ -1,3 +1,4 @@
+import 'package:cargo_setu/auth/google_auth.dart';
 import 'package:cargo_setu/auth/signup/sign_up_controller.dart';
 import 'package:cargo_setu/auth/signup/step_account.dart';
 import 'package:cargo_setu/auth/signup/step_address.dart';
@@ -253,6 +254,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ],
                         )),
 
+                        if (step == 0) ...[
+                          const SizedBox(height: 16),
+                          Row(children: const [
+                            Expanded(child: Divider()),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              child: Text("or", style: TextStyle(color: Colors.black54)),
+                            ),
+                            Expanded(child: Divider()),
+                          ]),
+                          const SizedBox(height: 12),
+                          Obx(() => SizedBox(
+                                height: 48,
+                                child: OutlinedButton.icon(
+                                  key: const Key('signup-google'),
+                                  onPressed: signUpController.isGoogleLoading.value
+                                      ? null
+                                      : () => GoogleAuth.continueWithGoogle(
+                                          signUpController.isGoogleLoading),
+                                  icon: signUpController.isGoogleLoading.value
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(strokeWidth: 2))
+                                      : const Icon(Icons.g_mobiledata, size: 28),
+                                  label: const Text("Continue with Google"),
+                                ),
+                              )),
+                        ],
                         const SizedBox(height: 16),
                         GestureDetector(
                           onTap: () {

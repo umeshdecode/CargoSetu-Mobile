@@ -14,6 +14,9 @@ class Urls {
   static const String verifyOtp = "$baseUrl/auth/otp/verify";
   static const String checkUser = "$baseUrl/auth/check-user";
   static const String mobileAvailable = "$baseUrl/auth/mobile/available";
+  static const String myMobileSendOtp = "$baseUrl/api/v2/cargosetu/staff/myprofile/mobile/send-otp";
+  static const String myMobileVerify = "$baseUrl/api/v2/cargosetu/staff/myprofile/mobile/verify";
+  static const String googleAuth = "$baseUrl/auth/google";
   static const String googleLogin = "$baseUrl/auth/google/login";
   static const String googleSignup = "$baseUrl/auth/google/signup";
   static const String logout = "$baseUrl/auth/logout";

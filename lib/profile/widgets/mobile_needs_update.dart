@@ -1,4 +1,4 @@
-import 'package:cargo_setu/profile/edit_profile_screen.dart';
+import 'package:cargo_setu/auth/add_mobile_screen.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/profile/profile_controller.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
@@ -11,9 +11,12 @@ const String mobileNeedsUpdateMessage =
     'Your mobile number is also registered with another account. '
     'Please enter a new mobile number for your login.';
 
-/// Opens Edit Profile and refreshes the profile when it was saved.
+/// Opens the add-mobile screen (new number proved by OTP) and refreshes the profile.
 Future<void> openEditProfileForMobile(StaffModel staff) async {
-  final result = await Get.to(() => EditProfileScreen(staff: staff));
+  final result = await Get.to(() => const AddMobileScreen(
+        afterSignIn: false,
+        message: mobileNeedsUpdateMessage,
+      ));
   if (result == true && Get.isRegistered<ProfileController>()) {
     await Get.find<ProfileController>().fetchMyProfile(showLoader: false);
   }

@@ -61,6 +61,7 @@ class LoginController extends GetxController {
   Timer? _resendTimer;
   final isCLicked = false.obs;
   final isPasswordVisible = false.obs;
+  final isGoogleLoading = false.obs;
 
   void togglePasswordVisibility() {
     isPasswordVisible.value = !isPasswordVisible.value;

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/auth/google_auth.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/theme/app_theme.dart';
 import 'package:cargo_setu/util/coustom_text.dart';
@@ -487,9 +488,15 @@ class _EmailLoginTab extends StatelessWidget {
             const Expanded(child: _LoginButton(title: "LOGIN")),
             const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.g_mobiledata, size: 28),
+              child: Obx(() => OutlinedButton.icon(
+                key: const Key('login-google'),
+                onPressed: controller.isGoogleLoading.value
+                    ? null
+                    : () => GoogleAuth.continueWithGoogle(controller.isGoogleLoading),
+                icon: controller.isGoogleLoading.value
+                    ? const SizedBox(
+                        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.g_mobiledata, size: 28),
                 label: const Text("Google"),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
@@ -497,7 +504,7 @@ class _EmailLoginTab extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   side: BorderSide(color: Colors.grey.shade400),
-                ),
+                ))
               ),
             ),
           ],

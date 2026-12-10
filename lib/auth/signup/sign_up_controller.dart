@@ -23,6 +23,7 @@ class SignUpController extends GetxController {
   var isLoading = false.obs;
 
   var isCheckingMobile = false.obs;
+  final isGoogleLoading = false.obs;
 
   /// Asks the backend whether the mobile number is free. Shows the reason and
   /// returns false when it is taken; a network problem lets the user go on
