@@ -22,6 +22,33 @@ class SignUpController extends GetxController {
 
   var isLoading = false.obs;
 
+  var isCheckingMobile = false.obs;
+  final isGoogleLoading = false.obs;
+
+  /// Asks the backend whether the mobile number is free. Shows the reason and
+  /// returns false when it is taken; a network problem lets the user go on
+  /// (registration checks again).
+  Future<bool> checkMobileAvailable(String code, String number) async {
+    isCheckingMobile.value = true;
+    try {
+      final res = await _signUpProvider.checkMobile(code, number);
+      final data = res.data;
+      if (data is Map && data['available'] == false) {
+        AppSnackbar.error(
+            (data['message'] ?? 'This mobile number is already registered.').toString());
+        return false;
+      }
+      return true;
+    } on DioException catch (e) {
+      log("Mobile availability check failed: ${e.response?.statusCode}");
+      return true;
+    } catch (_) {
+      return true;
+    } finally {
+      isCheckingMobile.value = false;
+    }
+  }
+
   /// Register the user, then auto-login with same credentials.
   ///
   /// Returns `true` if both registration AND auto-login succeed.

@@ -1,8 +1,10 @@
+import 'package:cargo_setu/auth/google_auth.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/theme/app_theme.dart';
 import 'package:cargo_setu/util/coustom_text.dart';
 import 'package:cargo_setu/util/textfield.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import 'login_controller.dart';
@@ -245,15 +247,19 @@ class _MobileOtpTab extends StatelessWidget {
 
         const SizedBox(height: 8),
 
-        /// MOBILE FIELD WITH COUNTRY PICKER
-        CoustomTextField(
+        /// MOBILE FIELD WITH COUNTRY PICKER (locked once an OTP is sent)
+        Obx(() => CoustomTextField(
           labelText: "  98765 43210",
           keyboardType: TextInputType.phone,
           maxLength: 10,
+          readOnly: controller.otpSent.value,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           textEditingController: controller.mobileNumberController,
           onChanged: (_) {},
           prefixIcon: InkWell(
-            onTap: () => controller.showCountryCodeDialog(context),
+            onTap: controller.otpSent.value
+                ? null
+                : () => controller.showCountryCodeDialog(context),
             child: Container(
               width: 60,
               alignment: Alignment.center,
@@ -278,7 +284,28 @@ class _MobileOtpTab extends StatelessWidget {
             if (v.length < 8) return "Invalid mobile number";
             return null;
           },
-        ),
+        )),
+
+        /// "OTP sent to ******3210." + change number
+        Obx(() => controller.otpSent.value
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 7, top: 4),
+                      child: Text(
+                        controller.otpSentTo.value,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: controller.isLoading.value ? null : controller.changeNumber,
+                    child: const Text("Change number"),
+                  ),
+                ],
+              )
+            : const SizedBox.shrink()),
 
         const SizedBox(height: 20),
 
@@ -287,7 +314,9 @@ class _MobileOtpTab extends StatelessWidget {
           () => SizedBox(
             height: 48,
             child: ElevatedButton(
-              onPressed: controller.isLoading.value ? null : () => controller.sendOtp(),
+              onPressed: controller.isLoading.value || controller.resendIn.value > 0
+                  ? null
+                  : () => controller.sendOtp(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
                 shape: RoundedRectangleBorder(
@@ -301,7 +330,9 @@ class _MobileOtpTab extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
                   : Text(
-                      controller.otpSent.value ? "RESEND OTP" : "SEND OTP",
+                      controller.resendIn.value > 0
+                          ? "RESEND OTP IN ${controller.resendIn.value}s"
+                          : (controller.otpSent.value ? "RESEND OTP" : "SEND OTP"),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -334,6 +365,7 @@ class _MobileOtpTab extends StatelessWidget {
                       labelText: "6-digit code",
                       keyboardType: TextInputType.number,
                       maxLength: 6,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       textEditingController: controller.otpController,
                       onChanged: (_) {},
                       onTextValidator: (v) {
@@ -456,9 +488,15 @@ class _EmailLoginTab extends StatelessWidget {
             const Expanded(child: _LoginButton(title: "LOGIN")),
             const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.g_mobiledata, size: 28),
+              child: Obx(() => OutlinedButton.icon(
+                key: const Key('login-google'),
+                onPressed: controller.isGoogleLoading.value
+                    ? null
+                    : () => GoogleAuth.continueWithGoogle(controller.isGoogleLoading),
+                icon: controller.isGoogleLoading.value
+                    ? const SizedBox(
+                        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.g_mobiledata, size: 28),
                 label: const Text("Google"),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
@@ -466,7 +504,7 @@ class _EmailLoginTab extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   side: BorderSide(color: Colors.grey.shade400),
-                ),
+                ))
               ),
             ),
           ],

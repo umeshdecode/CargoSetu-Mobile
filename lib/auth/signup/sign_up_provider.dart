@@ -9,4 +9,12 @@ class SignUpProvider {
   Future<Response> register(SignUpRequest request) {
     return _api.post(url: Urls.register, data: request.toJson());
   }
+
+  /// `GET /auth/mobile/available` → `{available: bool, message?: String}`.
+  Future<Response> checkMobile(String code, String number) {
+    return _api.get(
+      url: Urls.mobileAvailable,
+      queryParams: {'code': code, 'number': number},
+    );
+  }
 }

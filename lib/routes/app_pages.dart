@@ -1,3 +1,4 @@
+import 'package:cargo_setu/auth/add_mobile_screen.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/company/company_create_screen.dart';
 import 'package:cargo_setu/company/branches/branches_screen.dart';
@@ -66,6 +67,10 @@ class AppPages {
     GetPage(
       name: '/company-branches',
       page: () => const BranchesScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.addMobile,
+      page: () => const AddMobileScreen(),
     ),
     GetPage(
       name: '/edit-profile',

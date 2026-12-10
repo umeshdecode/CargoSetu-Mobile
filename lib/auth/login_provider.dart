@@ -14,14 +14,21 @@ class LoginProvider {
     );
   }
 
-  Future<Response> sendOtp(String mobileNumber) {
-    return _api.post(url: Urls.sendOtp, data: {"mobileNumber": mobileNumber});
+  Future<Response> sendOtp(String countryCode, String mobileNumber) {
+    return _api.post(
+      url: Urls.sendOtp,
+      data: {"mobileCountryCode": countryCode, "mobileNumber": mobileNumber},
+    );
   }
 
-  Future<Response> verifyOtp(String mobileNumber, String otpCode) {
+  Future<Response> verifyOtp(String countryCode, String mobileNumber, String otpCode) {
     return _api.post(
       url: Urls.verifyOtp,
-      data: {"mobileNumber": mobileNumber, "otpCode": otpCode},
+      data: {
+        "mobileCountryCode": countryCode,
+        "mobileNumber": mobileNumber,
+        "otpCode": otpCode,
+      },
       responseType: ResponseType.plain,
     );
   }

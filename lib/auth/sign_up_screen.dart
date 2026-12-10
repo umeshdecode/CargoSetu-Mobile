@@ -1,3 +1,4 @@
+import 'package:cargo_setu/auth/google_auth.dart';
 import 'package:cargo_setu/auth/signup/sign_up_controller.dart';
 import 'package:cargo_setu/auth/signup/step_account.dart';
 import 'package:cargo_setu/auth/signup/step_address.dart';
@@ -43,6 +44,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void next() async {
     if (!isStepValid(step, signupData)) return;
+
+    if (step == 1) {
+      final code = signupData['mobileCode'] ?? '';
+      final full = signupData['mobile'] ?? '';
+      final number = full.startsWith(code) ? full.substring(code.length) : full;
+      final free = await signUpController.checkMobileAvailable(code, number);
+      if (!free || !mounted) return;
+    }
 
     if (step < 3) {
       setState(() => step++);
@@ -208,7 +217,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             Expanded(
                               child: ElevatedButton(
                                 onPressed: (canProceed &&
-                                        !signUpController.isLoading.value)
+                                        !signUpController.isLoading.value &&
+                                        !signUpController.isCheckingMobile.value)
                                     ? next
                                     : null,
                                 style: ElevatedButton.styleFrom(
@@ -221,7 +231,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
-                                child: signUpController.isLoading.value
+                                child: (signUpController.isLoading.value ||
+                                        signUpController.isCheckingMobile.value)
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,
@@ -243,6 +254,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ],
                         )),
 
+                        if (step == 0) ...[
+                          const SizedBox(height: 16),
+                          Row(children: const [
+                            Expanded(child: Divider()),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              child: Text("or", style: TextStyle(color: Colors.black54)),
+                            ),
+                            Expanded(child: Divider()),
+                          ]),
+                          const SizedBox(height: 12),
+                          Obx(() => SizedBox(
+                                height: 48,
+                                child: OutlinedButton.icon(
+                                  key: const Key('signup-google'),
+                                  onPressed: signUpController.isGoogleLoading.value
+                                      ? null
+                                      : () => GoogleAuth.continueWithGoogle(
+                                          signUpController.isGoogleLoading),
+                                  icon: signUpController.isGoogleLoading.value
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(strokeWidth: 2))
+                                      : const Icon(Icons.g_mobiledata, size: 28),
+                                  label: const Text("Continue with Google"),
+                                ),
+                              )),
+                        ],
                         const SizedBox(height: 16),
                         GestureDetector(
                           onTap: () {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -51,8 +52,16 @@ class LoginController extends GetxController {
   /// UI STATES
   final isLoading = false.obs;
   final otpSent = false.obs;
+
+  /// Seconds until RESEND OTP is allowed (backend: resendAfterSeconds).
+  final resendIn = 0.obs;
+
+  /// "OTP sent to ******3210." from the backend.
+  final otpSentTo = ''.obs;
+  Timer? _resendTimer;
   final isCLicked = false.obs;
   final isPasswordVisible = false.obs;
+  final isGoogleLoading = false.obs;
 
   void togglePasswordVisibility() {
     isPasswordVisible.value = !isPasswordVisible.value;
@@ -156,32 +165,63 @@ class LoginController extends GetxController {
   /// OTP (MOBILE)
   ////////////////////////
   Future<void> sendOtp() async {
-    if (mobileNumberController.text.isEmpty) {
+    final number = mobileNumberController.text.trim();
+    if (number.isEmpty) {
       AppSnackbar.warning("Mobile number required");
       return;
     }
+    final digits = dialCodeDigits(countryCode.value);
+    if (digits != null && number.length != digits) {
+      AppSnackbar.warning("Mobile number must be $digits digits for ${countryCode.value}");
+      return;
+    }
+    if (resendIn.value > 0) return;
 
     isLoading.value = true;
     try {
-      final response = await _provider.sendOtp(fullMobileNumber);
-      if (response.statusCode == 200) {
-        otpSent.value = true;
-        // The backend might return mockOtp in response for testing
-        final mockOtp = response.data is Map ? response.data['mockOtp'] : null;
-        if (mockOtp != null) {
-          AppSnackbar.info("Your mock OTP is: $mockOtp", title: "OTP Sent");
-        } else {
-          AppSnackbar.success("OTP sent successfully");
-        }
+      final response = await _provider.sendOtp(countryCode.value, number);
+      final data = response.data is Map ? response.data as Map : const {};
+      otpSent.value = true;
+      otpController.clear();
+      otpSentTo.value = (data['message'] ?? 'OTP sent.').toString();
+      _startResendTimer((data['resendAfterSeconds'] as num?)?.toInt() ?? 60);
+      // Local backends return the code (app.auth.otp.mock); never in production.
+      final mockOtp = data['mockOtp'];
+      if (mockOtp != null) {
+        AppSnackbar.info("Your test OTP is: $mockOtp", title: "OTP Sent");
+      } else {
+        AppSnackbar.success(otpSentTo.value);
       }
     } on DioException catch (e) {
       final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Failed to send OTP");
       AppSnackbar.error(msg);
+      final wait = RegExp(r'wait (\d+) seconds').firstMatch(msg);
+      if (wait != null) _startResendTimer(int.parse(wait.group(1)!));
     } catch (e) {
       AppSnackbar.error(e.toString());
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void _startResendTimer(int seconds) {
+    _resendTimer?.cancel();
+    resendIn.value = seconds;
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (resendIn.value <= 1) {
+        resendIn.value = 0;
+        t.cancel();
+      } else {
+        resendIn.value--;
+      }
+    });
+  }
+
+  /// Back to the number field, e.g. to fix a typo.
+  void changeNumber() {
+    otpSent.value = false;
+    otpSentTo.value = '';
+    otpController.clear();
   }
 
   Future<void> verifyOtp() async {
@@ -193,7 +233,8 @@ class LoginController extends GetxController {
     isLoading.value = true;
     try {
       final response = await _provider.verifyOtp(
-        fullMobileNumber,
+        countryCode.value,
+        mobileNumberController.text.trim(),
         otpController.text,
       );
       final dataMap = _extractLoginPayload(
@@ -261,6 +302,7 @@ class LoginController extends GetxController {
     passwordController.dispose();
     mobileNumberController.dispose();
     otpController.dispose();
+    _resendTimer?.cancel();
     super.onClose();
   }
 }

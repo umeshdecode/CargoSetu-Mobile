@@ -395,9 +395,9 @@ class ApiRequest {
       '/auth/user/register',
       '/auth/otp/send',
       '/auth/otp/verify',
-      '/auth/google/login',
-      '/auth/google/signup',
+      '/auth/google',
       '/auth/check-user',
+      '/auth/mobile/available',
       '/refreshtoken',
       '/api/v2/cargosetu/options/COUNTRY_DIAL_CODE',
     ];

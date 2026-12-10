@@ -22,7 +22,8 @@ android {
         // Pinned to 23 (not flutter.minSdkVersion) because firebase_messaging's current
         // Android library requires minSdkVersion 23 - leaving this at Flutter's own
         // default (which can be lower) fails the manifest merge at build time.
-        minSdk = maxOf(flutter.minSdkVersion, 23)
+        // google_sign_in 7 (Android Credential Manager) needs 24 (Android 7.0).
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

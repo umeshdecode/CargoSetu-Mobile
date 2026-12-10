@@ -1,3 +1,4 @@
+import 'package:cargo_setu/auth/google_auth.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
@@ -179,6 +180,7 @@ class SessionService extends GetxService {
     if (isLoggedIn.value) {
       unawaited(PushService().unregisterCurrentDevice());
       unawaited(_notifyBackendLogout());
+      unawaited(GoogleAuth.signOut());
     }
 
     _storage.remove(Constant.token);
