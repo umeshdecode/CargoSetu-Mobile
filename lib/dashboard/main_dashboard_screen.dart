@@ -2,6 +2,7 @@ import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/company/no_company_screen.dart';
 import 'package:cargo_setu/dashboard/dashboard.dart';
 import 'package:cargo_setu/profile/profile_screen.dart';
+import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 import 'package:cargo_setu/marketplace/screens/marketplace_hub_screen.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,10 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
   void initState() {
     super.initState();
     _initCompanyCheck();
+    // Deferred: the profile controller's Rx values are shared with other screens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) MobileNeedsUpdatePrompt.checkAfterLogin(context);
+    });
   }
 
   void _initCompanyCheck() {

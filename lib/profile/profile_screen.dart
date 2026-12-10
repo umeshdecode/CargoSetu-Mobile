@@ -7,6 +7,7 @@ import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 
 // Tailwind Colors mapped from user HTML
 const Color twPrimary = Color(0xFF051125);
@@ -105,6 +106,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
               children: [
+                if (staff.mobileNeedsUpdate)
+                  MobileNeedsUpdateBanner(staff: staff),
                 _buildProfileHeader(staff),
                 const SizedBox(height: 24),
                 _buildPersonalDetails(staff),

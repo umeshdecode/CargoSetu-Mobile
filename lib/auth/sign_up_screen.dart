@@ -44,6 +44,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void next() async {
     if (!isStepValid(step, signupData)) return;
 
+    if (step == 1) {
+      final code = signupData['mobileCode'] ?? '';
+      final full = signupData['mobile'] ?? '';
+      final number = full.startsWith(code) ? full.substring(code.length) : full;
+      final free = await signUpController.checkMobileAvailable(code, number);
+      if (!free || !mounted) return;
+    }
+
     if (step < 3) {
       setState(() => step++);
     } else {
@@ -208,7 +216,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             Expanded(
                               child: ElevatedButton(
                                 onPressed: (canProceed &&
-                                        !signUpController.isLoading.value)
+                                        !signUpController.isLoading.value &&
+                                        !signUpController.isCheckingMobile.value)
                                     ? next
                                     : null,
                                 style: ElevatedButton.styleFrom(
@@ -221,7 +230,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
-                                child: signUpController.isLoading.value
+                                child: (signUpController.isLoading.value ||
+                                        signUpController.isCheckingMobile.value)
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,

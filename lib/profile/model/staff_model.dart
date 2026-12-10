@@ -39,6 +39,10 @@ class StaffModel {
   final StaffDepartment? department;
   final List<StaffRole> roles;
 
+  /// Set by the backend when this number was also used by another account:
+  /// the user must save a new mobile number before it can be used to log in.
+  final bool mobileNeedsUpdate;
+
   const StaffModel({
     this.staffId,
     this.uuid,
@@ -64,6 +68,7 @@ class StaffModel {
     this.salary,
     this.department,
     this.roles = const [],
+    this.mobileNeedsUpdate = false,
   });
 
   // ─── DERIVED DISPLAY HELPERS ────────────────────────────
@@ -167,6 +172,7 @@ class StaffModel {
               .map(StaffRole.fromJson)
               .toList() ??
           const [],
+      mobileNeedsUpdate: json['mobileNeedsUpdate'] == true,
     );
   }
 
@@ -251,6 +257,7 @@ class StaffModel {
     int? salary,
     StaffDepartment? department,
     List<StaffRole>? roles,
+    bool? mobileNeedsUpdate,
   }) {
     return StaffModel(
       staffId: staffId ?? this.staffId,
@@ -279,6 +286,7 @@ class StaffModel {
       salary: salary ?? this.salary,
       department: department ?? this.department,
       roles: roles ?? this.roles,
+      mobileNeedsUpdate: mobileNeedsUpdate ?? this.mobileNeedsUpdate,
     );
   }
 
