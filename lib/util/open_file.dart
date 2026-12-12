@@ -38,3 +38,23 @@ String openFileProblem(OpenFileResult result, String savedPath) {
       return '';
   }
 }
+
+/// Saves [bytes] as [fileName] in the phone's public Downloads folder, where the file
+/// manager and other apps can find it.
+///
+/// On Android 10+ this goes through MediaStore (no storage permission needed); older
+/// Android saves into the app's own Download folder. Answers where the file went, e.g.
+/// "Downloads/Quotation_ACV-001.pdf", or null when the phone refused (the caller can then
+/// fall back to [TemplateService.savePdfToFile]).
+Future<String?> saveToDownloads(List<int> bytes, String fileName, {String mime = 'application/pdf'}) async {
+  if (!Platform.isAndroid) return null;
+  try {
+    return await _channel.invokeMethod<String>('saveToDownloads', {
+      'bytes': bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
+      'name': fileName,
+      'mime': mime,
+    });
+  } catch (_) {
+    return null;
+  }
+}
