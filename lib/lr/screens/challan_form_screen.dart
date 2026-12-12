@@ -1,11 +1,11 @@
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
@@ -171,8 +171,8 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
     setState(() => _saving = true);
     try {
       final saved = await _api.saveChallan(c);
+      closeScreen(saved);
       AppSnackbar.success('Challan saved');
-      Get.back(result: saved);
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
     } finally {

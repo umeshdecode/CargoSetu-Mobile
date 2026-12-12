@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
@@ -328,7 +329,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     );
 
     if (success) {
-      Get.back(result: true);
+      closeScreen(true);
       AppSnackbar.success(isEditMode ? 'Vehicle updated successfully' : 'Vehicle added successfully');
     }
   }

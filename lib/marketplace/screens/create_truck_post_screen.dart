@@ -1,5 +1,6 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -1232,7 +1233,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           : await _service.createTruckPost(truck);
 
       if (success) {
-        Get.back(result: true);
+        closeScreen(true);
         Get.snackbar(
           'Success',
           _isEdit ? 'Your truck post has been updated.' : 'Your truck has been posted to the marketplace!',
