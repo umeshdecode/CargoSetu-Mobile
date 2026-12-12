@@ -13,9 +13,10 @@ import 'package:get_storage/get_storage.dart';
 /// Central API client with auto-auth and token refresh.
 ///
 /// All authenticated requests automatically attach the Bearer token
-/// from GetStorage. On 401/403, it attempts a token refresh before
-/// retrying the original request once. If refresh also fails (e.g.
-/// token expired after days of inactivity), forces logout to login screen.
+/// from GetStorage. An expired token is refreshed once (single flight,
+/// shared by every request that needs it) and the request replayed once.
+/// If the refresh is refused (refresh window over, account disabled), the
+/// session is cleared and the user is sent to the login screen.
 class ApiRequest {
   static final ApiRequest _instance = ApiRequest._internal();
   factory ApiRequest() => _instance;
@@ -23,7 +24,6 @@ class ApiRequest {
   late final Dio _dio;
   late final Dio _refreshDio;
   final GetStorage _storage = GetStorage();
-  bool _isRefreshing = false;
 
   /// User-friendly error message formatter specifically for document and PDF generation/download operations.
   /// Prevents any internal technical details or stacktraces from being shown to users.
@@ -119,6 +119,7 @@ class ApiRequest {
 
   /// User-friendly error message formatter that prevents raw stacktraces from being shown to users.
   static String formatErrorMessage(dynamic error, {String defaultMessage = 'Something went wrong, please try again later.'}) {
+    if (isSessionEnded(error)) return 'Your session has ended. Please log in again.';
     if (error is DioException) {
       final extracted = _extractBackendMessage(error.response?.data);
       if (extracted != null) {
@@ -211,135 +212,232 @@ class ApiRequest {
     );
   }
 
+  /// The one refresh in flight. Every request that finds the token expired while a
+  /// refresh is running waits on this instead of starting its own (single flight).
+  Future<String?>? _refreshInFlight;
+
+  /// Set while the redirect to login is pending, so a burst of failing requests navigates once.
+  bool _loggingOut = false;
+
+  static const _retriedKey = '_cs_retried_after_refresh';
+
   /// Attach Bearer token to all non-public requests.
-  void _onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  ///
+  /// If the stored token is already expired (or about to be), refresh it first so the
+  /// request does not go out only to fail. With no session at all, an authenticated call
+  /// is dropped here instead of hitting the server and failing in the background.
+  Future<void> _onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     if (!options.path.startsWith('http://') && !options.path.startsWith('https://')) {
       options.path = 'http://${options.path}';
     }
-    final token = _storage.read(Constant.token);
-    final isPublicEndpoint = _isPublicUrl(options.uri.toString());
-
-    if (token != null && token.toString().isNotEmpty && !isPublicEndpoint) {
-      options.headers['Authorization'] = 'Bearer $token';
+    final url = options.uri.toString();
+    final isPublicEndpoint = _isPublicUrl(url);
+    if (isPublicEndpoint || options.headers.containsKey('Authorization')) {
+      handler.next(options);
+      return;
     }
 
+    String? token = _storage.read(Constant.token)?.toString();
+    if (token == null || token.isEmpty) {
+      if (_isLogoutUrl(url)) {
+        handler.next(options);
+        return;
+      }
+      handler.reject(_sessionEndedError(options));
+      return;
+    }
+
+    if (expiresWithin(token, const Duration(seconds: 30)) && !_isLogoutUrl(url)) {
+      token = await _refreshSingleFlight();
+      if (token == null) {
+        handler.reject(_sessionEndedError(options));
+        return;
+      }
+    }
+
+    options.headers['Authorization'] = 'Bearer $token';
     handler.next(options);
   }
 
+  bool _isLogoutUrl(String url) => url.contains('/auth/logout');
+
+  /// Tests only: answer every request (API and refresh) from [adapter].
+  @visibleForTesting
+  set testAdapter(HttpClientAdapter adapter) {
+    _dio.httpClientAdapter = adapter;
+    _refreshDio.httpClientAdapter = adapter;
+  }
+
+  /// True when the JWT's `exp` claim is within [margin] of now (or unreadable as a JWT).
+  @visibleForTesting
+  static bool expiresWithin(String token, Duration margin) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return false;
+      final payload = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = payload is Map ? payload['exp'] : null;
+      if (exp is! num) return false;
+      final expiry = DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+      return DateTime.now().add(margin).isAfter(expiry);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// A quiet error for a request that cannot run because the session has ended. The app is
+  /// already on its way to the login screen, so screens should not show it as a failure.
+  DioException _sessionEndedError(RequestOptions options) => DioException(
+        requestOptions: options,
+        type: DioExceptionType.cancel,
+        error: const SessionExpiredException(),
+        message: 'Your session has ended. Please log in again.',
+      );
+
+  /// True when [error] only means "the session ended and the app is going to login".
+  static bool isSessionEnded(Object? error) =>
+      error is DioException && error.error is SessionExpiredException;
+
   /// A 403 whose body is one of our own GenericDataDTO responses is a business-rule refusal
   /// ("you cannot bid on your own listing"), not an expired session. Refreshing the token and
-  /// retrying would fail the same way and then log the user out.
+  /// retrying would fail the same way.
   static bool _isBusinessRefusal(DioException err) {
     if (err.response?.statusCode != 403) return false;
     final data = err.response?.data;
-    return data is Map && data.containsKey('responseMessege');
+    if (data is! Map) return false;
+    return data.containsKey('responseMessege') || data['errorCode'] == 'ACCESS_DENIED';
   }
 
-  /// Handle 401/403 by refreshing token and retrying.
-  /// If refresh also fails with 401/403/connection error → force logout.
+  /// Does this error mean the access token is no longer accepted?
+  ///
+  /// The backend answers an expired token with 401. Older backends answered 403 with no
+  /// body of ours, so a 403 that is not a permission/business refusal counts too.
+  static bool _isAuthFailure(DioException err) {
+    final status = err.response?.statusCode;
+    if (status == 401) return true;
+    if (status == 403) return !_isBusinessRefusal(err);
+    return false;
+  }
+
+  /// On an expired token: refresh once (shared by every failing request), replay the
+  /// request once with the new token, and if the refresh is refused, end the session and
+  /// go to login. Never loops: a replayed request that fails again is passed to the caller.
   Future<void> _onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    // /auth/logout is excluded from refresh-and-retry: it is itself called
-    // from clearSession() during a force-logout, so retrying it on 401/403
-    // would recurse (failed logout -> force-logout -> logout call -> ...).
-    final isLogoutCall = err.requestOptions.uri.toString().contains('/auth/logout');
-    if ((err.response?.statusCode == 401 || err.response?.statusCode == 403) &&
-        !_isBusinessRefusal(err) &&
-        !_isRefreshing &&
-        !isLogoutCall &&
-        !_isPublicUrl(err.requestOptions.uri.toString())) {
-      _isRefreshing = true;
-
-      try {
-        final oldToken = _storage.read(Constant.token);
-        if (oldToken == null || oldToken.toString().isEmpty) {
-          _forceLogout();
-          handler.next(err);
-          return;
-        }
-
-        // Attempt token refresh using isolated refresh client
-        final refreshResponse = await _refreshDio.get(
-          Urls.refreshToken,
-          options: Options(
-            headers: {'Authorization': 'Bearer $oldToken'},
-          ),
-        );
-
-        if (refreshResponse.statusCode == 200 && refreshResponse.data != null) {
-          final data = refreshResponse.data;
-          final newToken = data is Map ? data['accessToken'] : null;
-          if (newToken != null && newToken.toString().isNotEmpty) {
-            _storage.write(Constant.token, newToken.toString());
-            log('🔄 Token refreshed successfully in ApiRequest');
-
-            // Retry original request with new token
-            final retryOptions = err.requestOptions;
-            retryOptions.headers['Authorization'] = 'Bearer $newToken';
-
-            final retryResponse = await _dio.fetch(retryOptions);
-            handler.resolve(retryResponse);
-            return;
-          }
-        }
-
-        // Refresh returned non-200 or no valid token → force logout
-        log('❌ Token refresh returned invalid data, forcing logout');
-        _forceLogout();
-      } on DioException catch (e) {
-        final statusCode = e.response?.statusCode;
-        log('❌ Token refresh failed with status $statusCode: $e');
-
-        // If refresh itself returns 401/403, the session is truly expired
-        if (statusCode == 401 || statusCode == 403) {
-          _forceLogout();
-        }
-      } catch (e) {
-        log('❌ Token refresh in interceptor failed: $e');
-      } finally {
-        _isRefreshing = false;
-      }
+    final opts = err.requestOptions;
+    final url = opts.uri.toString();
+    if (!_isAuthFailure(err) ||
+        _isPublicUrl(url) ||
+        _isLogoutUrl(url) ||
+        opts.extra[_retriedKey] == true) {
+      handler.next(err);
+      return;
     }
 
-    handler.next(err);
+    final failedToken = _bearerOf(opts);
+    final currentToken = _storage.read(Constant.token)?.toString();
+    String? newToken;
+    if (currentToken != null && currentToken.isNotEmpty && currentToken != failedToken) {
+      // Another request already refreshed while this one was in flight.
+      newToken = currentToken;
+    } else {
+      newToken = await _refreshSingleFlight();
+    }
+
+    if (newToken == null) {
+      handler.next(_storage.read(Constant.token) == null ? _sessionEndedError(opts) : err);
+      return;
+    }
+
+    try {
+      opts.headers['Authorization'] = 'Bearer $newToken';
+      opts.extra[_retriedKey] = true;
+      final retryResponse = await _dio.fetch(opts);
+      handler.resolve(retryResponse);
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+
+  static String? _bearerOf(RequestOptions opts) {
+    final h = opts.headers['Authorization']?.toString();
+    if (h == null || !h.startsWith('Bearer ')) return null;
+    return h.substring(7);
+  }
+
+  /// Runs at most one refresh at a time; concurrent callers share its result.
+  /// Returns the new access token, or null if there is none (session then ended, or the
+  /// server could not be reached).
+  Future<String?> _refreshSingleFlight() {
+    final running = _refreshInFlight;
+    if (running != null) return running;
+    final future = _doRefresh().then((data) => data?['accessToken']?.toString());
+    _refreshInFlight = future;
+    future.whenComplete(() => _refreshInFlight = null);
+    return future;
+  }
+
+  /// Calls the refresh endpoint. On success stores and returns the token response map.
+  /// If the server refuses (any 4xx, or a reply that is not a token), the refresh token
+  /// is no longer valid: the session is cleared and the user sent to login. A network
+  /// error or 5xx leaves the session alone, so being offline does not log anyone out.
+  Future<Map<String, dynamic>?> _doRefresh() async {
+    final oldToken = _storage.read(Constant.token)?.toString();
+    if (oldToken == null || oldToken.isEmpty) {
+      _forceLogout();
+      return null;
+    }
+
+    Response<String> response;
+    try {
+      response = await _refreshDio.get<String>(
+        Urls.refreshToken,
+        options: Options(
+          headers: {'Authorization': 'Bearer $oldToken'},
+          // Read the body as text and judge it ourselves: a plain-text error body used to
+          // throw FormatException here, which hid the 401 and left the user stuck.
+          responseType: ResponseType.plain,
+          validateStatus: (_) => true,
+        ),
+      );
+    } on DioException catch (e) {
+      log('⚠️ Token refresh could not reach the server: ${e.type}');
+      return null;
+    }
+
+    final status = response.statusCode ?? 0;
+    Map<String, dynamic>? data;
+    try {
+      final decoded = jsonDecode(response.data ?? '');
+      if (decoded is Map<String, dynamic>) data = decoded;
+    } catch (_) {}
+
+    final newToken = data?['accessToken']?.toString();
+    if (status == 200 && newToken != null && newToken.isNotEmpty) {
+      _storage.write(Constant.token, newToken);
+      log('🔄 Token refreshed');
+      return data;
+    }
+
+    if (status >= 500) {
+      log('⚠️ Token refresh failed with server error $status; keeping session');
+      return null;
+    }
+
+    log('❌ Token refresh refused (status $status); ending session');
+    _forceLogout();
+    return null;
   }
 
   /// Direct token refresh method callable from services / controllers.
   /// Returns the new token response map, or null if refresh failed.
   Future<Map<String, dynamic>?> refreshToken() async {
-    try {
-      final oldToken = _storage.read(Constant.token);
-      if (oldToken == null || oldToken.toString().isEmpty) return null;
-
-      final response = await _refreshDio.get(
-        Urls.refreshToken,
-        options: Options(
-          headers: {'Authorization': 'Bearer $oldToken'},
-        ),
-      );
-
-      if (response.statusCode == 200 && response.data is Map<String, dynamic>) {
-        final data = response.data as Map<String, dynamic>;
-        final newToken = data['accessToken'];
-        if (newToken != null) {
-          _storage.write(Constant.token, newToken.toString());
-        }
-        return data;
-      }
-      return null;
-    } on DioException catch (e) {
-      final statusCode = e.response?.statusCode;
-      log('❌ Direct refreshToken error (status=$statusCode): $e');
-      if (statusCode == 401 || statusCode == 403) {
-        _forceLogout();
-      }
-      return null;
-    } catch (e) {
-      log('❌ Direct refreshToken error: $e');
-      return null;
+    final running = _refreshInFlight;
+    if (running != null) {
+      await running;
     }
+    return _doRefresh();
   }
 
   /// Force logout: delegate to SessionService.clearSession() — the single
@@ -367,10 +465,14 @@ class ApiRequest {
       _storage.remove(Constant.userEmail);
     }
 
-    // Navigate to login and show message. Ask for a frame too: when the app is idle
-    // no frame may be pending and the redirect would wait until the next touch.
+    // Navigate to login and show message once, however many requests failed together.
+    // Ask for a frame too: when the app is idle no frame may be pending and the redirect
+    // would wait until the next touch.
+    if (_loggingOut) return;
+    _loggingOut = true;
     WidgetsBinding.instance.scheduleFrame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loggingOut = false;
       if (Get.currentRoute != AppRoutes.login) {
         Get.offAllNamed(AppRoutes.login);
         Get.snackbar(
@@ -574,4 +676,11 @@ class ApiRequest {
       sendTimeout: sendTimeout,
     );
   }
+}
+
+/// The error carried by requests dropped because the session ended.
+class SessionExpiredException implements Exception {
+  const SessionExpiredException();
+  @override
+  String toString() => 'Your session has ended. Please log in again.';
 }

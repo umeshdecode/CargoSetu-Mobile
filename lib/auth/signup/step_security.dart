@@ -27,7 +27,7 @@ class _StepSecurityState extends State<StepSecurity> {
       text: widget.data['password'] ?? "",
     );
     confirmPasswordController = TextEditingController(
-      text: widget.data['password'] ?? "",
+      text: widget.data['confirmPassword'] ?? "",
     );
 
     password = passwordController.text;
@@ -114,6 +114,7 @@ class _StepSecurityState extends State<StepSecurity> {
               setState(() {
                 confirmPassword = v;
               });
+              widget.data['confirmPassword'] = v;
               widget.onChanged();
             },
             onTextValidator: (v) {

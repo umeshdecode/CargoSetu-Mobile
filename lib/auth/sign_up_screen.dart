@@ -10,6 +10,7 @@ import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/app_theme.dart';
 import 'package:cargo_setu/util/coustom_text.dart';
 import 'package:cargo_setu/widgets/app_dialog.dart';
+import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -36,6 +37,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     "state": "",
     "pincode": "",
     "password": "",
+    "confirmPassword": "",
   };
 
   void _onFormChanged() {
@@ -43,6 +45,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   void next() async {
+    if (step == 3 && !passwordsMatch(signupData)) {
+      AppSnackbar.error('Password and confirm password do not match.');
+      return;
+    }
     if (!isStepValid(step, signupData)) return;
 
     if (step == 1) {
@@ -324,6 +330,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   /// ✅ STEP VALIDATION
+  /// Password is long enough and the confirmation is identical.
+  static bool passwordsMatch(Map<String, String> data) {
+    final password = data['password'] ?? '';
+    final confirm = data['confirmPassword'] ?? '';
+    return password.length >= 6 && confirm == password;
+  }
+
   bool isStepValid(int step, Map<String, String> data) {
     switch (step) {
       case 0: // Account
@@ -340,7 +353,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             data['pincode']!.length == 6;
 
       case 3: // Security
-        return data['password']!.length >= 6;
+        return passwordsMatch(data);
 
       default:
         return false;
