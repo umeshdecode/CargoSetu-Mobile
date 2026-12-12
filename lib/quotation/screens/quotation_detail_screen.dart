@@ -1,3 +1,5 @@
+import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
+import 'package:cargo_setu/invoice/screens/new_invoice.dart';
 import 'dart:io';
 
 import 'package:cargo_setu/util/open_file.dart';
@@ -467,6 +469,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
     if (saved?.uuid != null) Get.to(() => LrDetailScreen(uuid: saved!.uuid!));
   }
 
+  /// Opens a new invoice filled from this accepted quotation, then the saved invoice.
+  Future<void> _createInvoice() => openNewInvoiceEditor(InvoiceEditorScreen(quotationUuid: _uuid));
+
   Widget _actions(QuotationModel q) {
     final buttons = <Widget>[];
     void add(String label, IconData icon, VoidCallback onTap, {bool primary = false}) {
@@ -505,6 +510,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         add('Share', Icons.share_outlined, _share, primary: !q.canAccept && q.status != QuotationStatus.accepted);
       }
       if (q.status == QuotationStatus.accepted) add('Create LR', Icons.description_outlined, _createLr, primary: true);
+      if (q.status == QuotationStatus.accepted) add('Invoice', Icons.receipt_long_outlined, _createInvoice);
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
     return SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Row(children: buttons)));

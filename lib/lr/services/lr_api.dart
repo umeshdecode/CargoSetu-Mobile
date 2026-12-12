@@ -46,13 +46,15 @@ class LrApi {
 
   // ── LR ──────────────────────────────────────────────────────────
 
-  Future<LrPage> list({String? status, String? query, bool forChallan = false, int? customerId, int page = 0, int size = 20}) async {
+  /// [forInvoice] lists booked, in-transit and delivered LRs that are on no invoice yet.
+  Future<LrPage> list({String? status, String? query, bool forChallan = false, bool forInvoice = false, int? customerId, int page = 0, int size = 20}) async {
     final body = _body(await _api.get(url: Urls.lrs, queryParams: {
       'page': page,
       'size': size,
       if (status != null && status.isNotEmpty) 'status': status,
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
       if (forChallan) 'forChallan': true,
+      if (forInvoice) 'forInvoice': true,
       if (customerId != null) 'customerId': customerId,
     }));
     final rows = (body['dataList'] as List? ?? const [])

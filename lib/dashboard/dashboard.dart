@@ -1,5 +1,8 @@
 
 import 'package:cargo_setu/company/company_controller.dart';
+import 'package:cargo_setu/invoice/models/invoice_model.dart';
+import 'package:cargo_setu/invoice/services/invoice_api.dart';
+import 'package:cargo_setu/quotation/widgets/quotation_widgets.dart' show formatInr;
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/push_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -126,7 +129,7 @@ class DashboardScreen extends StatelessWidget {
                   _buildDocCard(
                     icon: Icons.receipt_long_outlined,
                     label: 'Invoices',
-                    onTap: () {},
+                    onTap: () { Get.toNamed(AppRoutes.invoices); },
                   ),
                 if (has('LR'))
                   _buildDocCard(
@@ -608,11 +611,34 @@ class _BusinessProfileCard extends StatelessWidget {
 // ══════════════════════════════════════════════════════════
 //  STATS ROW — Active Trips + Pending Invoices
 // ══════════════════════════════════════════════════════════
-class _StatsRow extends StatelessWidget {
+class _StatsRow extends StatefulWidget {
   const _StatsRow();
 
   @override
+  State<_StatsRow> createState() => _StatsRowState();
+}
+
+class _StatsRowState extends State<_StatsRow> {
+  InvoiceSummary? _invoices;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInvoices();
+  }
+
+  /// Open invoices from /invoice/summary. Users without invoice access just see "-".
+  Future<void> _loadInvoices() async {
+    try {
+      final s = await InvoiceApi().summary();
+      if (mounted) setState(() => _invoices = s);
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final inv = _invoices;
+    final overdue = (inv?.overdueCount ?? 0) > 0;
     return Row(
       children: [
         Expanded(
@@ -626,12 +652,22 @@ class _StatsRow extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _StatTile(
-            label: 'Pending Invoices',
-            count: '8',
-            badgeText: 'Action Needed',
-            badgeColor: const Color(0xFFDC3545),
-            badgeBgColor: const Color(0xFFFEF2F2),
+          child: GestureDetector(
+            onTap: () async {
+              await Get.toNamed(AppRoutes.invoices);
+              _loadInvoices();
+            },
+            child: _StatTile(
+              label: 'Pending Invoices',
+              count: inv == null ? '-' : '${inv.openCount}',
+              badgeText: inv == null
+                  ? 'Invoices'
+                  : overdue
+                      ? '${inv.overdueCount} overdue'
+                      : formatInr(inv.outstanding, whole: true),
+              badgeColor: overdue ? const Color(0xFFDC3545) : const Color(0xFF2563EB),
+              badgeBgColor: overdue ? const Color(0xFFFEF2F2) : const Color(0xFFEFF6FF),
+            ),
           ),
         ),
       ],
