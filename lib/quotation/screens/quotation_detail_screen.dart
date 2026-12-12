@@ -155,6 +155,23 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
     return TemplateService().savePdfToFile(bytes: bytes, fileName: 'Quotation_$name');
   }
 
+  /// Saves the PDF to the phone's Downloads folder (the "Download PDF" choice).
+  Future<void> _downloadPdf() async {
+    setState(() => _busy = true);
+    try {
+      final bytes = await _api.pdf(_uuid);
+      final name = 'Quotation_${_q!.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
+      final location = await saveToDownloads(bytes, name) ??
+          await TemplateService().savePdfToFile(bytes: bytes, fileName: name);
+      if (location == null) throw QuotationApiException('Could not save the PDF on this phone.');
+      AppSnackbar.success('Saved to $location', title: 'PDF downloaded');
+    } catch (e) {
+      AppSnackbar.error(QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _openPdf() async {
     setState(() => _busy = true);
     try {
@@ -217,7 +234,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
             if (draft)
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text('Sending gives the quotation its number and locks it. Changes after that need a revision.',
+                child: Text('Sending locks the quotation. Changes after that need a revision.',
                     style: TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
               ),
             ListTile(
@@ -237,9 +254,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                 onTap: () => Navigator.of(ctx).pop('mark'),
               ),
             ListTile(
-              leading: const Icon(Icons.picture_as_pdf_outlined, color: Color(0xFFDC2626)),
-              title: Text(draft ? 'Preview PDF' : 'Open PDF'),
-              onTap: () => Navigator.of(ctx).pop('pdf'),
+              leading: const Icon(Icons.download_outlined, color: Color(0xFFDC2626)),
+              title: const Text('Download PDF'),
+              onTap: () => Navigator.of(ctx).pop('download'),
             ),
             const SizedBox(height: 8),
           ],
@@ -253,8 +270,8 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         await _sendEmail();
       case 'mark':
         await _markSent();
-      case 'pdf':
-        await _openPdf();
+      case 'download':
+        await _downloadPdf();
     }
   }
 
