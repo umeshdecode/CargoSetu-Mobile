@@ -13,6 +13,7 @@ class AppRoutes {
   static const addMobile = '/add-mobile';
   static const createCustomer = '/create-customer';
   static const customerManagement = '/customer-management';
+  static const staffManagement = '/staff-management';
   static const quotations = '/quotations';
   static const lrs = '/lrs';
   static const consignments = '/consignments';
