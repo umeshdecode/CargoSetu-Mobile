@@ -8,6 +8,7 @@ import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -110,9 +111,11 @@ class LoginController extends GetxController {
       /// SAVE FULL SESSION (token + roles + permissions)
       await _saveSessionAndCheckCompany(loginRes);
     } on DioException catch (e) {
+      log('❌ Login failed: ${e.type} ${e.message} baseUrl=${Urls.baseUrl} response=${e.response?.data}');
       final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time");
       AppSnackbar.error(msg);
     } catch (e) {
+      log('❌ Login failed (non-Dio): $e');
       final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time");
       AppSnackbar.error(msg);
     } finally {

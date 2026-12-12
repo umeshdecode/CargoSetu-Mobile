@@ -8,6 +8,7 @@ import 'package:cargo_setu/main.dart';
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/customer_management_screen.dart';
+import 'package:cargo_setu/staff_management/screens/staff_list_screen.dart';
 import 'package:cargo_setu/lr/screens/challan_list_screen.dart';
 import 'package:cargo_setu/lr/screens/lr_list_screen.dart';
 import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
@@ -83,6 +84,10 @@ class AppPages {
     GetPage(
       name: '/customer-management',
       page: () => const CustomerManagementScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.staffManagement,
+      page: () => const StaffListScreen(),
     ),
     GetPage(
       name: '/quotations',

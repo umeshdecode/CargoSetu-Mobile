@@ -1,11 +1,18 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:cargo_setu/company/company_controller.dart';
+import 'package:cargo_setu/lr/widgets/lr_widgets.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/push_service.dart';
+import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/trip/screens/trip_list_screen.dart';
+import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
+import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 
 /// Redesigned CargoSetu dashboard matching the Figma design.
@@ -72,7 +79,14 @@ class DashboardScreen extends StatelessWidget {
               icon: Icons.admin_panel_settings_outlined,
               title: 'Staff Management',
               subtitle: 'Roles & Permissions',
-              onTap: () {},
+              onTap: () {
+                final session = Get.find<SessionService>();
+                if (!session.hasPermission('STAFF', 'READ')) {
+                  AppSnackbar.error('You do not have permission to view staff');
+                  return;
+                }
+                Get.toNamed(AppRoutes.staffManagement);
+              },
             ),
             const SizedBox(height: 22),
 
@@ -413,8 +427,48 @@ class DashboardScreen extends StatelessWidget {
 // ══════════════════════════════════════════════════════════
 //  BUSINESS PROFILE CARD — Dark navy card with company info
 // ══════════════════════════════════════════════════════════
-class _BusinessProfileCard extends StatelessWidget {
+class _BusinessProfileCard extends StatefulWidget {
   const _BusinessProfileCard();
+
+  @override
+  State<_BusinessProfileCard> createState() => _BusinessProfileCardState();
+}
+
+class _BusinessProfileCardState extends State<_BusinessProfileCard> {
+  final _cardKey = GlobalKey();
+  bool _downloading = false;
+
+  /// Renders the visiting-card part of this widget (everything but the
+  /// buttons) to a PNG and saves it to the phone's Downloads folder.
+  Future<void> _downloadCard(String companyName) async {
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    try {
+      final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) throw StateError('Card is not ready yet');
+      final image = await boundary.toImage(pixelRatio: 3.0);
+      final Uint8List bytes;
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) throw StateError('Could not read the card image');
+        bytes = data.buffer.asUint8List();
+      } finally {
+        image.dispose();
+      }
+
+      final fileName = 'BusinessCard_${safeFileName(companyName.isEmpty ? 'CargoSetu' : companyName)}.png';
+      final saved = await saveToDownloads(bytes, fileName, mime: 'image/png');
+      if (saved == null) {
+        AppSnackbar.error('Could not save the business card on this phone.');
+        return;
+      }
+      AppSnackbar.success('Saved to $saved');
+    } catch (e) {
+      AppSnackbar.error('Could not create the business card.');
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -429,141 +483,142 @@ class _BusinessProfileCard extends StatelessWidget {
       final website = company?.website ?? '';
       final logo = company?.logoUrlOrBase64;
 
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF1E293B).withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Logo + Company Name + Details
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Logo
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RepaintBoundary(
+            key: _cardKey,
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1E293B).withValues(alpha: 0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: (logo != null && logo.isNotEmpty)
-                        ? _buildLogoImage(logo)
-                        : Center(
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : 'C',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF1E293B),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Logo
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(13),
+                      child: (logo != null && logo.isNotEmpty)
+                          ? _buildLogoImage(logo)
+                          : Center(
+                              child: Text(
+                                name.isNotEmpty ? name[0].toUpperCase() : 'C',
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF1E293B),
+                                ),
                               ),
                             ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      if (website.isNotEmpty)
-                        _infoRow(Icons.language, website),
-                      if (email.isNotEmpty)
-                        _infoRow(Icons.email_outlined, email),
-                      if (city.isNotEmpty)
-                        _infoRow(Icons.location_on_outlined,
-                            '$city${company?.state != null ? ", ${company!.state}" : ""}'),
-                      if (phone.isNotEmpty)
-                        _infoRow(Icons.phone_outlined, _formatPhone(phone)),
-                    ],
+                        const SizedBox(height: 6),
+                        if (website.isNotEmpty)
+                          _infoRow(Icons.language, website),
+                        if (email.isNotEmpty)
+                          _infoRow(Icons.email_outlined, email),
+                        if (city.isNotEmpty)
+                          _infoRow(Icons.location_on_outlined,
+                              '$city${company?.state != null ? ", ${company!.state}" : ""}'),
+                        if (phone.isNotEmpty)
+                          _infoRow(Icons.phone_outlined, _formatPhone(phone)),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
 
-            const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-            // Manage Company button
-            SizedBox(
-              width: double.infinity,
-              height: 42,
-              child: ElevatedButton(
-                onPressed: () => Get.toNamed(AppRoutes.companyProfile),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF334155),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+          // Manage Company button
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: ElevatedButton(
+              onPressed: () => Get.toNamed(AppRoutes.companyProfile),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF334155),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'Manage Company',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+              ),
+              child: const Text(
+                'Manage Company',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
+          ),
 
-            const SizedBox(height: 10),
+          const SizedBox(height: 10),
 
-            // Download Card button
-            SizedBox(
-              width: double.infinity,
-              height: 42,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  // Placeholder for card download
-                  Get.snackbar(
-                    'Coming Soon',
-                    'Digital business card download will be available soon.',
-                    snackPosition: SnackPosition.TOP,
-                  );
-                },
-                icon: const Icon(Icons.download_outlined, size: 16),
-                label: const Text(
-                  'Download Card',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+          // Download Card button
+          SizedBox(
+            width: double.infinity,
+            height: 42,
+            child: OutlinedButton.icon(
+              onPressed: _downloading ? null : () => _downloadCard(name),
+              icon: _downloading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.download_outlined, size: 16),
+              label: Text(
+                _downloading ? 'Preparing…' : 'Download Card',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
                 ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFF475569)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Color(0xFF475569)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     });
   }
