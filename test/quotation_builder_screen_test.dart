@@ -35,9 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('How should GST be added?'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Add charge'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom charge…'));
+    await tester.tap(find.text('Other charge'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Toll tax');
     await tester.tap(find.text('Add'));
@@ -52,9 +50,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(GetMaterialApp(home: QuotationBuilderScreen(customerId: 5, quoteType: 'MOVE', api: FakeQuotationApi())));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add charge'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Packing'));
+    await tester.tap(find.widgetWithText(ActionChip, 'Packing'));
     await tester.pumpAndSettle();
     // Packing has a default rate of 2500; Qty 1. Find a rate field holding nothing but showing the 0 hint.
     final rateFields = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == '0' && w.controller!.text.isEmpty);

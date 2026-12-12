@@ -2,6 +2,7 @@ import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -308,46 +309,119 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     );
   }
 
+  /// Keys of the charge rows, so a new row can be scrolled into view.
+  final Expando<GlobalKey> _lineKeys = Expando<GlobalKey>();
+
+  GlobalKey _keyOf(QuotationLine line) => _lineKeys[line] ??= GlobalKey();
+
+  /// Adds a charge and brings its row into view, so nobody scrolls looking for it.
+  void _addAndReveal(void Function() add) {
+    add();
+    final lines = _ctrl.quotation.value?.lines;
+    if (lines == null || lines.isEmpty) return;
+    final key = _keyOf(lines.last);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = key.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx,
+            alignment: 0.2, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      }
+    });
+  }
+
+  Future<void> _addCustomCharge() async {
+    final name = await _askText('Other charge', 'What is this charge for?');
+    if (name != null && name.isNotEmpty) _addAndReveal(() => _ctrl.addCustomLine(name));
+  }
+
   Widget _chargesCard(QuotationModel q) {
+    final total = q.lines.fold<double>(0, (sum, l) => sum + _LineEditor.amountOf(l));
+    final count = q.lines.length;
     return CustomerFormCard(
       icon: Icons.receipt_long_outlined,
       title: 'Charges',
-      trailing: PopupMenuButton<Object>(
-        tooltip: 'Add charge',
-        icon: const Icon(Icons.add_circle_outline, color: AppColors.primary),
-        onSelected: (v) async {
-          if (v is ChargeHead) {
-            _ctrl.addLine(v);
-          } else {
-            final name = await _askText('Custom charge', 'Description');
-            if (name != null && name.isNotEmpty) _ctrl.addCustomLine(name);
-          }
-        },
-        itemBuilder: (_) => [
-          for (final h in _ctrl.addableHeads) PopupMenuItem(value: h, child: Text(h.label)),
-          const PopupMenuItem(value: 'custom', child: Text('Custom charge…')),
-        ],
-      ),
+      subtitle: count == 0 ? 'Add what you will charge the customer' : '$count ${count == 1 ? 'charge' : 'charges'} · ${formatInr(total)}',
       children: [
         if (q.taxMode != 'NONE' && _ctrl.gstModes.isNotEmpty) ...[
           _gstChoice(q),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
         ],
         if (q.lines.isEmpty)
-          const Text('No charges yet. Tap + to add one.', style: TextStyle(color: AppColors.onSurfaceVariant)),
-        for (var i = 0; i < q.lines.length; i++)
-          _LineEditor(
-            key: ObjectKey(q.lines[i]),
-            line: q.lines[i],
-            rateBases: _ctrl.rateBases,
-            gstRates: _ctrl.gstRates,
-            noGst: q.taxMode == 'NONE',
-            commonGst: _ctrl.commonGst,
-            onChanged: (change) => _ctrl.updateLine(i, change),
-            onGstApplicable: (v) => _ctrl.setGstApplicable(i, v),
-            onRemove: () => _ctrl.removeLine(i),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primaryBlueLight,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text('No charges yet. Pick one below to start.',
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           ),
+        for (var i = 0; i < q.lines.length; i++)
+          KeyedSubtree(
+            key: _keyOf(q.lines[i]),
+            child: _LineEditor(
+              key: ObjectKey(q.lines[i]),
+              index: i + 1,
+              line: q.lines[i],
+              rateBases: _ctrl.rateBases,
+              gstRates: _ctrl.gstRates,
+              noGst: q.taxMode == 'NONE',
+              commonGst: _ctrl.commonGst,
+              onChanged: (change) => _ctrl.updateLine(i, change),
+              onGstApplicable: (v) => _ctrl.setGstApplicable(i, v),
+              onRemove: () => _ctrl.removeLine(i),
+            ),
+          ),
+        _addChargeBar(),
       ],
+    );
+  }
+
+  /// Under the list: one tap adds a charge head the quotation doesn't have yet, or an
+  /// "Other charge" with its own name. Sits right where the next charge will appear.
+  Widget _addChargeBar() {
+    final heads = _ctrl.addableHeads;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppFormStyle.fill,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppFormStyle.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Add another charge',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final h in heads)
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 16, color: AppColors.primaryBlue),
+                  label: Text(h.label),
+                  labelStyle: const TextStyle(fontSize: 13, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: AppFormStyle.border),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  onPressed: () => _addAndReveal(() => _ctrl.addLine(h)),
+                ),
+              ActionChip(
+                avatar: const Icon(Icons.edit_note, size: 18, color: Colors.white),
+                label: const Text('Other charge'),
+                labelStyle: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600),
+                backgroundColor: AppColors.primaryBlue,
+                side: BorderSide.none,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                onPressed: _addCustomCharge,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -356,16 +430,16 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     final mode = _ctrl.gstModeCode;
     final selected = _ctrl.gstModes.firstWhereOrNull((m) => m.code == mode);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.primaryBlueLight,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('How should GST be added?',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -375,6 +449,16 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                 ChoiceChip(
                   label: Text(m.label),
                   selected: m.code == mode,
+                  showCheckmark: false,
+                  labelStyle: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: m.code == mode ? Colors.white : AppColors.textPrimary,
+                  ),
+                  selectedColor: AppColors.primaryBlue,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(color: m.code == mode ? AppColors.primaryBlue : AppFormStyle.border),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   onSelected: (_) => _ctrl.setGstMode(m.code),
                 ),
             ],
@@ -383,7 +467,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(selected!.description!,
-                  style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ),
           if (_ctrl.commonGst) ...[
             const SizedBox(height: 10),
@@ -394,9 +478,6 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
               onChanged: (v) => _ctrl.setCommonGstRate(double.tryParse(v ?? '') ?? 0),
             ),
           ],
-          const SizedBox(height: 6),
-          const Text('Turn off "Add GST" on a charge to leave it out of GST.',
-              style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
         ],
       ),
     );
@@ -694,8 +775,10 @@ class _BoundFieldState extends State<_BoundField> {
   }
 }
 
-/// One charge line: description, basis, quantity, rate and GST rate.
+/// One charge line as a compact card: number and name, then Qty × Rate = Amount, then
+/// basis and GST.
 class _LineEditor extends StatelessWidget {
+  final int index;
   final QuotationLine line;
   final List<OptionItem> rateBases;
   final List<OptionItem> gstRates;
@@ -709,6 +792,7 @@ class _LineEditor extends StatelessWidget {
 
   const _LineEditor({
     super.key,
+    required this.index,
     required this.line,
     required this.rateBases,
     required this.gstRates,
@@ -719,128 +803,173 @@ class _LineEditor extends StatelessWidget {
     required this.onRemove,
   });
 
+  static bool isPercent(QuotationLine l) =>
+      l.percentOfDeclared ||
+      (OptionController.to.find(OptionLists.rateBasis, l.rateBasis)?.metaBool('percentOfDeclared') ?? false);
+
+  /// The server's amount, or Qty × Rate while the recalculation is on its way.
+  static double amountOf(QuotationLine l) {
+    if (l.amount != 0 || isPercent(l)) return l.amount;
+    return l.quantity * l.rate;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final percent = line.percentOfDeclared ||
-        (OptionController.to.find(OptionLists.rateBasis, line.rateBasis)?.metaBool('percentOfDeclared') ?? false);
+    final percent = isPercent(line);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.surfaceContainerHigh),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppFormStyle.border),
+        boxShadow: const [BoxShadow(color: Color(0x080F172A), blurRadius: 6, offset: Offset(0, 2))],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Expanded(
-              child: _BoundField(
-                key: const ValueKey('desc'),
-                label: 'Description',
-                initial: line.description,
-                onChanged: (v) => onChanged((l) => l.description = v),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                margin: const EdgeInsets.only(right: 10, bottom: 9),
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: AppColors.primaryBlueLight, shape: BoxShape.circle),
+                child: Text('$index',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primaryBlue)),
               ),
-            ),
-            IconButton(
-              tooltip: 'Remove',
-              icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
-              onPressed: onRemove,
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: OptionDropdown(
-                label: 'Basis',
-                options: rateBases,
-                value: line.rateBasis,
-                onChanged: (v) => onChanged((l) {
-                  l.rateBasis = v;
-                  l.percentOfDeclared =
-                      OptionController.to.find(OptionLists.rateBasis, v)?.metaBool('percentOfDeclared') ?? false;
-                }),
-              ),
-            ),
-            if (!noGst && !commonGst && line.gstApplicable) ...[
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 96,
-                child: OptionDropdown(
-                  label: 'GST',
-                  options: gstRates,
-                  value: numText(line.gstRate),
-                  onChanged: (v) => onChanged((l) => l.gstRate = double.tryParse(v ?? '') ?? 0),
-                ),
-              ),
-            ],
-          ]),
-          if (!noGst)
-            Row(children: [
-              SizedBox(
-                height: 32,
-                child: Switch(
-                  value: line.gstApplicable,
-                  onChanged: onGstApplicable,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  line.gstApplicable ? 'Add GST to this charge' : 'No GST on this charge',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant),
-                ),
-              ),
-            ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            if (!percent) ...[
               Expanded(
                 child: _BoundField(
-                  key: const ValueKey('qty'),
-                  label: 'Qty',
-                  initial: numText(line.quantity),
-                  number: true,
-                  onChanged: (v) => onChanged((l) => l.quantity = double.tryParse(v) ?? 0),
+                  key: const ValueKey('desc'),
+                  label: 'Charge',
+                  initial: line.description,
+                  onChanged: (v) => onChanged((l) => l.description = v),
                 ),
               ),
-              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Remove',
+                icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 22),
+                onPressed: onRemove,
+              ),
             ],
-            Expanded(
-              child: _BoundField(
-                key: const ValueKey('rate'),
-                label: percent ? 'Rate (% of declared value)' : 'Rate (₹)',
-                initial: numText(line.rate),
-                number: true,
-                onChanged: (v) => onChanged((l) => l.rate = double.tryParse(v) ?? 0),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text('Amount', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
-                  const SizedBox(height: 10),
-                  Text(formatInr(line.amount), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (!percent) ...[
+                  SizedBox(
+                    width: 64,
+                    child: _BoundField(
+                      key: const ValueKey('qty'),
+                      label: 'Qty',
+                      initial: numText(line.quantity),
+                      number: true,
+                      onChanged: (v) => onChanged((l) => l.quantity = double.tryParse(v) ?? 0),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(6, 0, 6, 12),
+                    child: Text('×', style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
+                  ),
                 ],
-              ),
+                Expanded(
+                  child: _BoundField(
+                    key: const ValueKey('rate'),
+                    label: percent ? 'Rate (% of declared)' : 'Rate (₹)',
+                    initial: numText(line.rate),
+                    number: true,
+                    onChanged: (v) => onChanged((l) => l.rate = double.tryParse(v) ?? 0),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 96),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBlueLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text('Amount', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                      Text(formatInr(amountOf(line)),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppColors.textPrimary)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-          if ((line.sacCode ?? '').isNotEmpty || line.reverseCharge)
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: OptionDropdown(
+                    label: 'Basis',
+                    options: rateBases,
+                    value: line.rateBasis,
+                    onChanged: (v) => onChanged((l) {
+                      l.rateBasis = v;
+                      l.percentOfDeclared =
+                          OptionController.to.find(OptionLists.rateBasis, v)?.metaBool('percentOfDeclared') ?? false;
+                    }),
+                  ),
+                ),
+                if (!noGst && !commonGst && line.gstApplicable) ...[
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 96,
+                    child: OptionDropdown(
+                      label: 'GST',
+                      options: gstRates,
+                      value: numText(line.gstRate),
+                      onChanged: (v) => onChanged((l) => l.gstRate = double.tryParse(v ?? '') ?? 0),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (!noGst)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(children: [
+                SizedBox(
+                  height: 32,
+                  child: Transform.scale(
+                    scale: 0.8,
+                    child: Switch(
+                      value: line.gstApplicable,
+                      onChanged: onGstApplicable,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    [
+                      line.gstApplicable ? 'Add GST' : 'No GST on this charge',
+                      if ((line.sacCode ?? '').isNotEmpty) 'SAC ${line.sacCode}',
+                      if (line.reverseCharge) 'reverse charge',
+                    ].join(' · '),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
+              ]),
+            )
+          else if ((line.sacCode ?? '').isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  [
-                    if ((line.sacCode ?? '').isNotEmpty) 'SAC ${line.sacCode}',
-                    if (line.reverseCharge) 'GST under reverse charge',
-                  ].join(' · '),
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.onSurfaceVariant),
-                ),
-              ),
+              child: Text('SAC ${line.sacCode}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ),
         ],
       ),
