@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
@@ -152,19 +154,26 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
   Future<String?> _savePdf() async {
     final bytes = await _api.pdf(_uuid);
     final name = '${_q!.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
-    return TemplateService().savePdfToFile(bytes: bytes, fileName: 'Quotation_$name');
+    // App cache, not Downloads: this copy is only for opening or sharing.
+    return TemplateService().savePdfToFile(
+        bytes: bytes, fileName: 'Quotation_$name', targetDirectoryPath: '${Directory.systemTemp.path}/quotations');
   }
 
-  /// Saves the PDF to the phone's Downloads folder (the "Download PDF" choice).
+  /// "Download PDF": keeps a copy in the phone's Downloads folder and opens the PDF right
+  /// away in a PDF app (Drive, Chrome, any viewer the phone has).
   Future<void> _downloadPdf() async {
     setState(() => _busy = true);
     try {
       final bytes = await _api.pdf(_uuid);
       final name = 'Quotation_${_q!.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
-      final location = await saveToDownloads(bytes, name) ??
-          await TemplateService().savePdfToFile(bytes: bytes, fileName: name);
-      if (location == null) throw QuotationApiException('Could not save the PDF on this phone.');
-      AppSnackbar.success('Saved to $location', title: 'PDF downloaded');
+      final saved = await saveToDownloads(bytes, name);
+      final path = await TemplateService().savePdfToFile(
+          bytes: bytes, fileName: name, targetDirectoryPath: '${Directory.systemTemp.path}/quotations');
+      if (path == null) throw QuotationApiException('Could not save the PDF on this phone.');
+      final opened = await openSavedFile(path);
+      if (opened != OpenFileResult.opened) {
+        AppSnackbar.info(openFileProblem(opened, saved ?? path), title: 'PDF downloaded');
+      }
     } catch (e) {
       AppSnackbar.error(QuotationApi.messageOf(e));
     } finally {
@@ -193,15 +202,23 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       _uuid = sent.uuid ?? _uuid;
       _q = sent;
       final path = await _savePdf();
-      final phone = (sent.customerMobile ?? '').replaceAll(RegExp(r'[^\d]'), '');
-      final text = Uri.encodeComponent(
-          'Quotation ${sent.displayNo} for ${formatInr(sent.grandTotal, whole: true)}, valid till ${formatDay(sent.validTill)}.');
-      final url = Uri.parse('https://wa.me/$phone?text=$text');
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-        if (path != null) AppSnackbar.info('PDF saved to $path. Attach it in the chat.', title: 'WhatsApp opened');
-      } else {
-        AppSnackbar.error('Could not open WhatsApp');
+      final phone = whatsAppNumber(sent.customerMobile);
+      final message =
+          'Quotation ${sent.displayNo} for ${formatInr(sent.grandTotal, whole: true)}, valid till ${formatDay(sent.validTill)}.';
+      // The PDF goes into the customer's chat with the message as its caption.
+      final shared = path == null
+          ? ShareFileResult.failed
+          : await shareFileToWhatsApp(path, text: message, phone: phone.isEmpty ? null : phone);
+      if (shared == ShareFileResult.failed) {
+        // No way to attach here (not Android, or the share failed): fall back to text only.
+        final url = Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(message)}');
+        if (await canLaunchUrl(url)) {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+          AppSnackbar.info('Could not attach the PDF. Use Download PDF and attach it in the chat.',
+              title: 'WhatsApp opened');
+        } else {
+          AppSnackbar.error('Could not open WhatsApp');
+        }
       }
       return sent;
     });

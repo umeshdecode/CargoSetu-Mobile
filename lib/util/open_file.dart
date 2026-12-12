@@ -58,3 +58,34 @@ Future<String?> saveToDownloads(List<int> bytes, String fileName, {String mime =
     return null;
   }
 }
+
+/// How [shareFileToWhatsApp] went.
+enum ShareFileResult { whatsApp, chooser, failed }
+
+/// Sends the saved file at [path] with [text] as its caption to WhatsApp (or WhatsApp
+/// Business), straight into the chat with [phone] when given (digits with country code,
+/// e.g. 919876543210). A wa.me link can only carry text, so on Android this goes through
+/// MainActivity, which shares the file as a content:// URI. Without WhatsApp, the phone's
+/// share sheet opens instead.
+Future<ShareFileResult> shareFileToWhatsApp(String path,
+    {required String text, String? phone, String mime = 'application/pdf'}) async {
+  if (!Platform.isAndroid) return ShareFileResult.failed;
+  try {
+    final answer = await _channel.invokeMethod<String>('shareFile', {
+      'path': path,
+      'mime': mime,
+      'text': text,
+      'phone': phone,
+      'packages': const ['com.whatsapp', 'com.whatsapp.w4b'],
+    });
+    return answer == 'chooser' ? ShareFileResult.chooser : ShareFileResult.whatsApp;
+  } catch (_) {
+    return ShareFileResult.failed;
+  }
+}
+
+/// WhatsApp number for [mobile]: digits only, with India's 91 added to a bare 10-digit number.
+String whatsAppNumber(String? mobile) {
+  final digits = (mobile ?? '').replaceAll(RegExp(r'[^\d]'), '');
+  return digits.length == 10 ? '91$digits' : digits;
+}
