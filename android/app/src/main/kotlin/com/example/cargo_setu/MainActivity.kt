@@ -3,6 +3,7 @@ package com.example.cargo_setu
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.os.Build
@@ -36,6 +37,11 @@ class MainActivity : FlutterActivity() {
      * saveToDownloads(bytes, name, mime): saves a file in the public Downloads folder
      * through MediaStore (Android 10+, no permission), or the app's own Download folder on
      * older phones. Answers where it went, e.g. "Downloads/Quotation_ACV-001.pdf".
+     *
+     * shareFile(path, mime, text, phone, packages): sends a saved file with a caption to the
+     * first installed app of [packages] (WhatsApp, WhatsApp Business), straight into the
+     * chat with [phone] when given. Answers "app", or "chooser" when none is installed and
+     * the share sheet opened instead.
      */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -52,6 +58,25 @@ class MainActivity : FlutterActivity() {
                 }
                 return@setMethodCallHandler
             }
+            if (call.method == "shareFile") {
+                val path = call.argument<String>("path")
+                if (path == null || !File(path).exists()) {
+                    result.error("not_found", "File not found", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    result.success(shareFile(
+                        File(path),
+                        call.argument<String>("mime") ?: "application/pdf",
+                        call.argument<String>("text"),
+                        call.argument<String>("phone"),
+                        call.argument<List<String>>("packages") ?: emptyList(),
+                    ))
+                } catch (e: Exception) {
+                    result.error("share_failed", e.message, null)
+                }
+                return@setMethodCallHandler
+            }
             if (call.method != "openFile") {
                 result.notImplemented()
                 return@setMethodCallHandler
@@ -63,13 +88,7 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
             try {
-                // A copy in cacheDir/documents, which file_paths.xml shares (the Dart temp
-                // folder is code_cache, and Download is not ours to share).
-                val dir = File(cacheDir, "documents").apply { mkdirs() }
-                val source = File(path)
-                val shared = if (source.parentFile?.canonicalPath == dir.canonicalPath) source
-                    else source.copyTo(File(dir, source.name), overwrite = true)
-                val uri = FileProvider.getUriForFile(this, "$packageName.files", shared)
+                val uri = sharedUri(File(path))
                 val view = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, mime)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -123,5 +142,45 @@ class MainActivity : FlutterActivity() {
         val file = File(dir, name)
         file.writeBytes(bytes)
         return file.absolutePath
+    }
+
+    /**
+     * content:// URI for a saved file, through a copy in cacheDir/documents, which
+     * file_paths.xml shares (the Dart temp folder is code_cache, and Download is not ours
+     * to share).
+     */
+    private fun sharedUri(source: File): android.net.Uri {
+        val dir = File(cacheDir, "documents").apply { mkdirs() }
+        val shared = if (source.parentFile?.canonicalPath == dir.canonicalPath) source
+            else source.copyTo(File(dir, source.name), overwrite = true)
+        return FileProvider.getUriForFile(this, "$packageName.files", shared)
+    }
+
+    private fun shareFile(file: File, mime: String, text: String?, phone: String?, packages: List<String>): String {
+        val uri = sharedUri(file)
+        fun send(pkg: String?) = Intent(Intent.ACTION_SEND).apply {
+            type = mime
+            putExtra(Intent.EXTRA_STREAM, uri)
+            if (!text.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, text)
+            clipData = ClipData.newRawUri(file.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (pkg != null) {
+                setPackage(pkg)
+                // WhatsApp opens this contact's chat instead of asking whom to send to.
+                if (!phone.isNullOrBlank()) putExtra("jid", "$phone@s.whatsapp.net")
+            }
+        }
+        for (pkg in packages) {
+            try {
+                startActivity(send(pkg))
+                return "app"
+            } catch (e: ActivityNotFoundException) {
+                // not installed, try the next one
+            }
+        }
+        startActivity(Intent.createChooser(send(null), "Share").apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        })
+        return "chooser"
     }
 }
