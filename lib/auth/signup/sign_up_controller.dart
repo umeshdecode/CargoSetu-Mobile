@@ -53,6 +53,12 @@ class SignUpController extends GetxController {
   ///
   /// Returns `true` if both registration AND auto-login succeed.
   Future<bool> register(Map<String, String> data) async {
+    // Last guard before the API: never register with a mismatched confirmation.
+    final confirm = data['confirmPassword'];
+    if ((data['password'] ?? '').isEmpty || confirm == null || confirm != data['password']) {
+      AppSnackbar.error('Password and confirm password do not match.');
+      return false;
+    }
     isLoading.value = true;
 
     try {

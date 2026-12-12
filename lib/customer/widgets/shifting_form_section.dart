@@ -188,9 +188,9 @@ class ShiftingDetailsSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        ShiftingAddressBlock(key: ObjectKey((shifting, 'from')), shifting: shifting, pickup: true),
+        ShiftingAddressBlock(key: ValueKey((shifting, 'from')), shifting: shifting, pickup: true),
         const SizedBox(height: 14),
-        ShiftingAddressBlock(key: ObjectKey((shifting, 'to')), shifting: shifting, pickup: false),
+        ShiftingAddressBlock(key: ValueKey((shifting, 'to')), shifting: shifting, pickup: false),
         const SizedBox(height: 14),
         AppFormSection(
           icon: Icons.event_note_rounded,
