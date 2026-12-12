@@ -302,6 +302,8 @@ class AppFormSection extends StatelessWidget {
   final List<Widget> children;
   final Color? accent;
   final int? step;
+  /// False shows only the header (a folded section).
+  final bool showBody;
 
   const AppFormSection({
     super.key,
@@ -312,6 +314,7 @@ class AppFormSection extends StatelessWidget {
     this.trailing,
     this.accent,
     this.step,
+    this.showBody = true,
   });
 
   @override
@@ -365,11 +368,13 @@ class AppFormSection extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-          ),
+          if (showBody) ...[
+            const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+            ),
+          ],
         ],
       ),
     );

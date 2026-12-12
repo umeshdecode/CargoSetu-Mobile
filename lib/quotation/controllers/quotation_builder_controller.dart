@@ -112,6 +112,9 @@ class QuotationBuilderController extends GetxController {
         if (index >= 0 && index < q.lines.length) q.lines.removeAt(index);
       });
 
+  /// Puts a removed line back (undo).
+  void insertLine(int index, QuotationLine line) => edit((q) => q.lines.insert(index.clamp(0, q.lines.length), line));
+
   void updateLine(int index, void Function(QuotationLine l) change) => edit((q) {
         if (index >= 0 && index < q.lines.length) change(q.lines[index]);
       });
