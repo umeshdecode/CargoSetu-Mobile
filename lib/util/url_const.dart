@@ -54,6 +54,7 @@ class Urls {
   // ─── ROLES & PERMISSIONS ────────────────────────────────
   static const String roles = "$baseUrl/api/v2/cargosetu/role";
   static const String permissions = "$baseUrl/api/v2/cargosetu/permission";
+  static const String departments = "$baseUrl/api/v2/cargosetu/department";
 
   // ─── QUOTATIONS (saved, numbered) ──────────────────────
   static const String quotations = "$baseUrl/api/v2/cargosetu/quotation";

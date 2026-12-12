@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -437,27 +438,36 @@ class _BusinessProfileCard extends StatefulWidget {
 class _BusinessProfileCardState extends State<_BusinessProfileCard> {
   final _cardKey = GlobalKey();
   bool _downloading = false;
+  bool _sharing = false;
+
+  /// Where the card image is kept for sharing (app cache, not Downloads).
+  String get _cardCacheDir => '${Directory.systemTemp.path}/business_cards';
+
+  String _cardFileName(String companyName) =>
+      'BusinessCard_${safeFileName(companyName.isEmpty ? 'CargoSetu' : companyName)}.png';
 
   /// Renders the visiting-card part of this widget (everything but the
-  /// buttons) to a PNG and saves it to the phone's Downloads folder.
+  /// buttons) to PNG bytes. Throws when the card isn't on screen yet.
+  Future<Uint8List> _captureCardPng() async {
+    final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) throw StateError('Card is not ready yet');
+    final image = await boundary.toImage(pixelRatio: 3.0);
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) throw StateError('Could not read the card image');
+      return data.buffer.asUint8List();
+    } finally {
+      image.dispose();
+    }
+  }
+
+  /// Captures the card and saves it to the phone's Downloads folder.
   Future<void> _downloadCard(String companyName) async {
     if (_downloading) return;
     setState(() => _downloading = true);
     try {
-      final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-      if (boundary == null) throw StateError('Card is not ready yet');
-      final image = await boundary.toImage(pixelRatio: 3.0);
-      final Uint8List bytes;
-      try {
-        final data = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (data == null) throw StateError('Could not read the card image');
-        bytes = data.buffer.asUint8List();
-      } finally {
-        image.dispose();
-      }
-
-      final fileName = 'BusinessCard_${safeFileName(companyName.isEmpty ? 'CargoSetu' : companyName)}.png';
-      final saved = await saveToDownloads(bytes, fileName, mime: 'image/png');
+      final bytes = await _captureCardPng();
+      final saved = await saveToDownloads(bytes, _cardFileName(companyName), mime: 'image/png');
       if (saved == null) {
         AppSnackbar.error('Could not save the business card on this phone.');
         return;
@@ -467,6 +477,33 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
       AppSnackbar.error('Could not create the business card.');
     } finally {
       if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  /// Captures the card and sends it into a WhatsApp chat (or the share sheet
+  /// when WhatsApp isn't installed), mirroring the LR/quotation PDF share flow.
+  Future<void> _shareCard(String companyName) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      final bytes = await _captureCardPng();
+      final dir = Directory(_cardCacheDir);
+      if (!await dir.exists()) await dir.create(recursive: true);
+      final path = '${dir.path}/${_cardFileName(companyName)}';
+      await File(path).writeAsBytes(bytes, flush: true);
+
+      final shared = await shareFileToWhatsApp(
+        path,
+        text: 'Here is our business card${companyName.isEmpty ? '' : ' - $companyName'}.',
+        mime: 'image/png',
+      );
+      if (shared == ShareFileResult.failed) {
+        AppSnackbar.error('Could not share the business card.');
+      }
+    } catch (e) {
+      AppSnackbar.error('Could not create the business card.');
+    } finally {
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -589,34 +626,69 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
 
           const SizedBox(height: 10),
 
-          // Download Card button
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: OutlinedButton.icon(
-              onPressed: _downloading ? null : () => _downloadCard(name),
-              icon: _downloading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                    )
-                  : const Icon(Icons.download_outlined, size: 16),
-              label: Text(
-                _downloading ? 'Preparing…' : 'Download Card',
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+          // Download / Share Card buttons
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: OutlinedButton.icon(
+                    onPressed: _downloading ? null : () => _downloadCard(name),
+                    icon: _downloading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.download_outlined, size: 16),
+                    label: Text(
+                      _downloading ? 'Saving…' : 'Download',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFF475569)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF475569)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 42,
+                  child: OutlinedButton.icon(
+                    onPressed: _sharing ? null : () => _shareCard(name),
+                    icon: _sharing
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.share_outlined, size: 16),
+                    label: Text(
+                      _sharing ? 'Sharing…' : 'Share',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFF475569)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       );
