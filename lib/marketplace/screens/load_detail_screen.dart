@@ -1,5 +1,6 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -477,7 +478,7 @@ class LoadDetailScreen extends StatelessWidget {
                       onPressed: () async {
                         final updated = await Get.to(() => CreateLoadPostScreen(existing: load));
                         // Close the (now stale) detail view so the list refreshes.
-                        if (updated == true) Get.back(result: true);
+                        if (updated == true) closeScreen(true);
                       },
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: const Text('Edit Post', style: TextStyle(fontWeight: FontWeight.w700)),

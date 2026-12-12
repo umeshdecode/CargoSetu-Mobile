@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:cargo_setu/widgets/phone_input_field.dart';
@@ -139,7 +140,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     );
 
     if (success) {
-      Get.back(result: true);
+      closeScreen(true);
       AppSnackbar.success(widget.driver != null ? 'Driver updated successfully' : 'Driver added successfully');
     }
   }

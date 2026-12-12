@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cargo_setu/customer/services/template_service.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
@@ -67,7 +68,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
 
   Future<void> _save() async {
     final saved = await _ctrl.save();
-    if (saved != null) Get.back(result: saved);
+    if (saved != null) closeScreen(saved);
   }
 
   /// Saves the draft (a PDF needs a saved quotation) and opens its PDF; stays on the screen.

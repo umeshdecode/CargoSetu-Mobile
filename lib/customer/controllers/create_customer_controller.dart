@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/util/dispose_later.dart';
 import 'dart:developer';
 import 'package:flutter/material.dart';
@@ -251,7 +252,7 @@ class CreateCustomerController extends GetxController {
 
       final result = await _service.createCustomer(newCustomer);
       if (result.ok) {
-        Get.back(result: true);
+        closeScreen(true);
         AppSnackbar.success('Customer created successfully!');
       } else {
         _showFastTopError(result.message ?? 'Failed to create customer. Please check input values.');

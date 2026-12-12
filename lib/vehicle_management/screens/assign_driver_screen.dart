@@ -1,4 +1,5 @@
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -347,7 +348,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                 ? () async {
                     final success = await controller.assignDriverToVehicle();
                     if (success) {
-                      Get.back(result: true);
+                      closeScreen(true);
                       AppSnackbar.success('Driver assigned to vehicle successfully');
                     }
                   }

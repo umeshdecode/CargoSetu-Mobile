@@ -3,11 +3,11 @@ import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/quotation/widgets/customer_picker_sheet.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
@@ -318,13 +318,22 @@ class _LrFormScreenState extends State<LrFormScreen> {
     setState(() => _saving = true);
     try {
       final saved = await _api.save(_build());
+      // Keep the saved record, so a second tap updates it instead of creating another LR.
+      _lr = saved;
+      closeScreen(saved);
       AppSnackbar.success(saved.isDraft ? 'LR draft saved' : 'LR saved');
-      Get.back(result: saved);
-    } catch (e) {
-      AppSnackbar.error(LrApi.messageOf(e));
+    } catch (e, st) {
+      debugPrint('LR save failed: $e\n$st');
+      AppSnackbar.error(_saveError(e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Every failed save says so plainly, with the server's reason when it gave one.
+  static String _saveError(Object e) {
+    final reason = LrApi.messageOf(e).trim();
+    return reason.isEmpty ? 'LR not saved. Please try again.' : 'LR not saved. $reason';
   }
 
   double get _freightPreview => _charges.fold(0.0, (s, c) => s + c.toCharge().localAmount);

@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/lr_model.dart';
@@ -94,8 +94,8 @@ class _PodScreenState extends State<PodScreen> {
         photoPath: _photo?.path,
         signaturePng: png,
       );
+      closeScreen(lr);
       AppSnackbar.success('Delivery recorded');
-      Get.back(result: lr);
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
     } finally {

@@ -6,6 +6,7 @@ import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/profile/profile_controller.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/session_service.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/util/url_const.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
@@ -116,7 +117,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
       if (widget.afterSignIn) {
         await GoogleAuth.openNextScreen(null);
       } else {
-        Get.back(result: true);
+        closeScreen(true);
       }
     } on DioException catch (e) {
       AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Could not verify the OTP'));

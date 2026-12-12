@@ -1,3 +1,4 @@
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/util/dispose_later.dart';
 import 'dart:developer';
 import 'package:flutter/material.dart';
@@ -293,7 +294,7 @@ class EditCustomerController extends GetxController {
 
       final result = await _service.updateCustomer(updatedCustomer);
       if (result.ok) {
-        Get.back(result: true);
+        closeScreen(true);
         AppSnackbar.success('Customer updated successfully!');
       } else {
         _showFastTopError(result.message ?? 'Failed to update customer');

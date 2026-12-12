@@ -1,5 +1,6 @@
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -729,7 +730,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
     if (success) {
       // Tell the hub a load was created so it refreshes its feed.
-      Get.back(result: true);
+      closeScreen(true);
       Get.snackbar(
         _isEdit ? 'Load Updated' : 'Load Published!',
         _isEdit
