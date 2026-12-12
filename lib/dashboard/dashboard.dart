@@ -638,7 +638,7 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1E293B)),
                           )
                         : const Icon(Icons.download_outlined, size: 16),
                     label: Text(
@@ -649,8 +649,8 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF475569)),
+                      foregroundColor: const Color(0xFF1E293B),
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -668,7 +668,7 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1E293B)),
                           )
                         : const Icon(Icons.share_outlined, size: 16),
                     label: Text(
@@ -679,8 +679,8 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF475569)),
+                      foregroundColor: const Color(0xFF1E293B),
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

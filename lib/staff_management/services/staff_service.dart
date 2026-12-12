@@ -31,7 +31,7 @@ class StaffService {
 
       if (response.statusCode == 200 && response.data != null) {
         final body = response.data;
-        dynamic rawData = body is Map ? (body['data'] ?? body['content'] ?? body) : body;
+        dynamic rawData = body is Map ? (body['data'] ?? body['dataList'] ?? body['content'] ?? body) : body;
 
         List items = [];
         if (rawData is List) {
@@ -122,7 +122,7 @@ class StaffService {
       final response = await _api.get(url: Urls.roles);
       if (response.statusCode == 200 && response.data != null) {
         final body = response.data;
-        dynamic rawData = body is Map ? (body['data'] ?? body['content'] ?? body) : body;
+        dynamic rawData = body is Map ? (body['data'] ?? body['dataList'] ?? body['content'] ?? body) : body;
 
         List items = [];
         if (rawData is List) {
@@ -146,7 +146,7 @@ class StaffService {
       final response = await _api.get(url: Urls.departments);
       if (response.statusCode == 200 && response.data != null) {
         final body = response.data;
-        dynamic rawData = body is Map ? (body['data'] ?? body['content'] ?? body) : body;
+        dynamic rawData = body is Map ? (body['data'] ?? body['dataList'] ?? body['content'] ?? body) : body;
 
         List items = [];
         if (rawData is List) {
