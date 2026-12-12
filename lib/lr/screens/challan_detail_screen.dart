@@ -116,11 +116,14 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
     await _run(() async {
       final c = _c!;
       final bytes = await _api.challanPdf(widget.uuid);
-      await openPdfBytes(bytes, 'Challan_${safeFileName(c.displayNo)}.pdf');
+      final name = 'Challan_${safeFileName(c.displayNo)}.pdf';
       if (whatsapp) {
         final to = c.vehicleSource == 'HIRED' && c.ownerPhone != null ? c.ownerPhone : c.driverPhone;
-        await openWhatsApp(to,
-            'Challan ${c.displayNo}: ${c.vehicleNo ?? ''}, ${c.route}, ${c.lrUuids.length} LRs, ${c.totalPackages ?? 0} packages.');
+        await sharePdfOnWhatsApp(bytes, name,
+            phone: to,
+            text: 'Challan ${c.displayNo}: ${c.vehicleNo ?? ''}, ${c.route}, ${c.lrUuids.length} LRs, ${c.totalPackages ?? 0} packages.');
+      } else {
+        await openPdfBytes(bytes, name);
       }
       return null;
     });

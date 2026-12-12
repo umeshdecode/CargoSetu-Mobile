@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/options/option_controller.dart';
@@ -6,6 +8,8 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../services/lr_api.dart';
 
 export 'package:cargo_setu/quotation/widgets/quotation_widgets.dart' show formatInr, formatDay, numText, statusColor;
 
@@ -91,24 +95,48 @@ class InfoLine extends StatelessWidget {
   }
 }
 
-/// Saves PDF bytes on the phone and opens them in the PDF viewer.
+/// Where LR and challan PDFs are kept for previewing and sharing (app cache, not Downloads).
+String get _pdfCacheDir => '${Directory.systemTemp.path}/lr_pdfs';
+
+/// Saves PDF bytes in the app's cache, for opening or sharing. Throws when the phone refuses.
+Future<String> savePdfForSharing(List<int> bytes, String fileName) async {
+  final path = await TemplateService()
+      .savePdfToFile(bytes: bytes, fileName: fileName, targetDirectoryPath: _pdfCacheDir);
+  if (path == null) throw LrApiException('Could not save the PDF on this phone.');
+  return path;
+}
+
+/// "Preview": opens the PDF in the phone's PDF viewer without keeping a copy in Downloads.
 Future<void> openPdfBytes(List<int> bytes, String fileName) async {
-  final path = await TemplateService().savePdfToFile(bytes: bytes, fileName: fileName);
-  if (path == null) {
-    AppSnackbar.error('Could not save the PDF on this phone.');
-    return;
-  }
+  final path = await savePdfForSharing(bytes, fileName);
   final opened = await openSavedFile(path);
   if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
 }
 
-/// Opens WhatsApp to [phone] with [text]; the saved PDF is attached by the user.
-Future<void> openWhatsApp(String? phone, String text) async {
-  final digits = (phone ?? '').replaceAll(RegExp(r'[^\d]'), '');
-  final to = digits.length == 10 ? '91$digits' : digits;
+/// "Download": keeps a copy in the phone's Downloads folder and opens it right away.
+Future<void> downloadPdfBytes(List<int> bytes, String fileName) async {
+  final saved = await saveToDownloads(bytes, fileName);
+  final path = await savePdfForSharing(bytes, fileName);
+  final opened = await openSavedFile(path);
+  if (opened == OpenFileResult.opened) {
+    if (saved != null) AppSnackbar.success('Also saved to $saved');
+  } else {
+    AppSnackbar.info(openFileProblem(opened, saved ?? path), title: 'PDF downloaded');
+  }
+}
+
+/// Sends the PDF itself into the WhatsApp chat with [phone], with [text] as its caption.
+/// When the file can't be attached (not Android, or the share failed), opens the chat with
+/// the text only and says so.
+Future<void> sharePdfOnWhatsApp(List<int> bytes, String fileName, {String? phone, required String text}) async {
+  final path = await savePdfForSharing(bytes, fileName);
+  final to = whatsAppNumber(phone);
+  final shared = await shareFileToWhatsApp(path, text: text, phone: to.isEmpty ? null : to);
+  if (shared != ShareFileResult.failed) return;
   final url = Uri.parse('https://wa.me/$to?text=${Uri.encodeComponent(text)}');
   if (await canLaunchUrl(url)) {
     await launchUrl(url, mode: LaunchMode.externalApplication);
+    AppSnackbar.info('Could not attach the PDF. Use Download and attach it in the chat.', title: 'WhatsApp opened');
   } else {
     AppSnackbar.error('Could not open WhatsApp');
   }
