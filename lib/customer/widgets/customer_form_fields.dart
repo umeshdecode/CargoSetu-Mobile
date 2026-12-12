@@ -23,6 +23,7 @@ class CustomerFormCard extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final List<Widget> children;
+  final bool showBody;
 
   const CustomerFormCard({
     super.key,
@@ -31,11 +32,12 @@ class CustomerFormCard extends StatelessWidget {
     required this.children,
     this.subtitle,
     this.trailing,
+    this.showBody = true,
   });
 
   @override
-  Widget build(BuildContext context) =>
-      AppFormSection(icon: icon, title: title, subtitle: subtitle, trailing: trailing, children: children);
+  Widget build(BuildContext context) => AppFormSection(
+      icon: icon, title: title, subtitle: subtitle, trailing: trailing, showBody: showBody, children: children);
 }
 
 /// Labelled text field with helper or error text. A label ending in "*" is shown as required.

@@ -59,4 +59,43 @@ void main() {
     await tester.pump();
     expect(find.text('500'), findsWidgets);
   });
+
+  testWidgets('swiping a charge left removes it and Undo brings it back', (tester) async {
+    tester.view.physicalSize = const Size(1600, 5000);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(GetMaterialApp(home: QuotationBuilderScreen(customerId: 5, quoteType: 'MOVE', api: FakeQuotationApi())));
+    await tester.pumpAndSettle();
+    // The snackbar is a Dismissible too, so look only for charge rows.
+    final chargeRows = find.byWidgetPredicate((w) => w is Dismissible && w.key is ObjectKey);
+    expect(chargeRows, findsOneWidget);
+
+    await tester.fling(find.text('Amount'), const Offset(-500, 0), 1500); // not on a text field
+    await tester.pumpAndSettle();
+    expect(chargeRows, findsNothing);
+    expect(find.text('Transport removed'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(chargeRows, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('discount and terms start folded and open on tap', (tester) async {
+    tester.view.physicalSize = const Size(1600, 5000);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(GetMaterialApp(home: QuotationBuilderScreen(customerId: 5, quoteType: 'MOVE', api: FakeQuotationApi())));
+    await tester.pumpAndSettle();
+    expect(find.text('Advance (₹)'), findsNothing);
+    expect(find.text('No discount · No advance'), findsOneWidget);
+
+    await tester.tap(find.text('Discount and advance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Advance (₹)'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Fold Discount and advance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Advance (₹)'), findsNothing);
+  });
 }

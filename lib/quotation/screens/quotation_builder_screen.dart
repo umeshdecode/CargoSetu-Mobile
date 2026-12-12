@@ -1,3 +1,8 @@
+import 'dart:io';
+
+import 'package:cargo_setu/customer/services/template_service.dart';
+import 'package:cargo_setu/util/open_file.dart';
+import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
@@ -44,6 +49,16 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   /// so those fields pick up the new values.
   int _surveyVersion = 0;
 
+  /// Sections the user has folded away or opened. Address, discount and terms start
+  /// folded once they have something in them, so the charges sit near the top.
+  final Map<String, bool> _open = {};
+
+  /// The last version saved from this screen (Preview saves first), handed back on Back.
+  QuotationModel? _saved;
+
+  late final QuotationApi _api = widget.api ?? QuotationApi();
+  bool _previewing = false;
+
   @override
   void dispose() {
     Get.delete<QuotationBuilderController>(tag: _tag);
@@ -55,8 +70,86 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     if (saved != null) Get.back(result: saved);
   }
 
+  /// Saves the draft (a PDF needs a saved quotation) and opens its PDF; stays on the screen.
+  Future<void> _preview() async {
+    final saved = await _ctrl.save();
+    if (saved == null || saved.uuid == null) return;
+    _saved = saved;
+    setState(() => _previewing = true);
+    try {
+      final bytes = await _api.pdf(saved.uuid!);
+      final name = 'Quotation_${saved.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
+      final path = await TemplateService().savePdfToFile(
+          bytes: bytes, fileName: name, targetDirectoryPath: '${Directory.systemTemp.path}/quotations');
+      if (path == null) throw QuotationApiException('Could not save the PDF on this phone.');
+      final opened = await openSavedFile(path);
+      if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
+    } catch (e) {
+      AppSnackbar.error(QuotationApi.messageOf(e));
+    } finally {
+      if (mounted) setState(() => _previewing = false);
+    }
+  }
+
+  /// Decided once per section (when first shown), so typing never folds it away.
+  bool _isOpen(String id, {required bool hasData}) => _open.putIfAbsent(id, () => !hasData);
+
+  void _toggle(String id, bool open) => setState(() => _open[id] = !open);
+
+  /// A section that folds to its header and a one-line summary; tap to open, chevron to fold.
+  Widget _fold({
+    required String id,
+    required IconData icon,
+    required String title,
+    required String summary,
+    required bool hasData,
+    required List<Widget> children,
+  }) {
+    final open = _isOpen(id, hasData: hasData);
+    final card = CustomerFormCard(
+      icon: icon,
+      title: title,
+      subtitle: open ? null : summary,
+      showBody: open,
+      trailing: IconButton(
+        tooltip: open ? 'Fold $title' : 'Open $title',
+        icon: Icon(open ? Icons.expand_less : Icons.expand_more, color: AppColors.textSecondary),
+        onPressed: () => _toggle(id, open),
+      ),
+      children: children,
+    );
+    if (open) return card;
+    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _toggle(id, open), child: card);
+  }
+
+  /// Removes a charge (delete button or swipe) with an Undo in the snackbar.
+  void _removeLine(int index) {
+    final lines = _ctrl.quotation.value?.lines;
+    if (lines == null || index < 0 || index >= lines.length) return;
+    final line = lines[index];
+    _ctrl.removeLine(index);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      content: Text('${line.description.isEmpty ? 'Charge' : line.description} removed'),
+      duration: const Duration(seconds: 4),
+      behavior: SnackBarBehavior.floating,
+      action: SnackBarAction(label: 'Undo', onPressed: () => _ctrl.insertLine(index, line)),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(_saved);
+      },
+      child: _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -126,6 +219,20 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                     ],
                   ),
                 ),
+                OutlinedButton.icon(
+                  onPressed: _ctrl.isSaving.value || _previewing ? null : _preview,
+                  icon: _previewing
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: const Text('Preview'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: _ctrl.isSaving.value ? null : _save,
                   icon: _ctrl.isSaving.value
@@ -135,7 +242,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
@@ -174,9 +281,17 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   }
 
   Widget _routeCard(QuotationModel q) {
-    return CustomerFormCard(
+    final route = [q.fromCity, q.toCity].where((c) => (c ?? '').isNotEmpty).join(' to ');
+    return _fold(
+      id: 'route',
       icon: Icons.route_outlined,
       title: q.isMove ? 'Move details' : 'Route and load',
+      hasData: (q.fromCity ?? '').isNotEmpty && (q.toCity ?? '').isNotEmpty,
+      summary: [
+        if (route.isNotEmpty) route,
+        if (q.moveDate != null) formatDay(q.moveDate),
+        if ((q.declaredValue ?? 0) > 0) 'Declared ${formatInr(q.declaredValue, whole: true)}',
+      ].join(' · '),
       children: [
         Row(children: [
           Expanded(child: _text('From city', q.fromCity, (v) => _ctrl.edit((q) => q.fromCity = v))),
@@ -360,7 +475,22 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
         for (var i = 0; i < q.lines.length; i++)
           KeyedSubtree(
             key: _keyOf(q.lines[i]),
-            child: _LineEditor(
+            child: Dismissible(
+              key: ObjectKey(q.lines[i]),
+              direction: DismissDirection.endToStart,
+              onDismissed: (_) => _removeLine(i),
+              background: Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(right: 20),
+                alignment: Alignment.centerRight,
+                decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(12)),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.delete_outline, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text('Remove', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+              child: _LineEditor(
               key: ObjectKey(q.lines[i]),
               index: i + 1,
               line: q.lines[i],
@@ -370,7 +500,8 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
               commonGst: _ctrl.commonGst,
               onChanged: (change) => _ctrl.updateLine(i, change),
               onGstApplicable: (v) => _ctrl.setGstApplicable(i, v),
-              onRemove: () => _ctrl.removeLine(i),
+              onRemove: () => _removeLine(i),
+            ),
             ),
           ),
         _addChargeBar(),
@@ -484,9 +615,18 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   }
 
   Widget _discountCard(QuotationModel q) {
-    return CustomerFormCard(
+    final discount = (q.discountPercent ?? 0) > 0
+        ? '${numText(q.discountPercent)}% discount'
+        : ((q.discountAmount ?? 0) > 0 ? '${formatInr(q.discountAmount, whole: true)} discount' : 'No discount');
+    return _fold(
+      id: 'discount',
       icon: Icons.percent,
       title: 'Discount and advance',
+      hasData: true, // starts folded
+      summary: [
+        discount,
+        (q.advanceAmount ?? 0) > 0 ? 'Advance ${formatInr(q.advanceAmount, whole: true)}' : 'No advance',
+      ].join(' · '),
       children: [
         Row(children: [
           Expanded(
@@ -512,9 +652,17 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   }
 
   Widget _termsCard(QuotationModel q) {
-    return CustomerFormCard(
+    final hasTerms = (q.terms ?? '').trim().isNotEmpty;
+    final hasNote = (q.notes ?? '').trim().isNotEmpty;
+    return _fold(
+      id: 'terms',
       icon: Icons.notes_outlined,
       title: 'Terms and notes',
+      hasData: true, // starts folded
+      summary: [
+        hasTerms ? 'Terms added' : 'No terms',
+        if (hasNote) 'note added',
+      ].join(' · '),
       children: [
         _text('Terms and conditions', q.terms, (v) => _ctrl.edit((q) => q.terms = v, recalc: false), maxLines: 5),
         const SizedBox(height: 10),
