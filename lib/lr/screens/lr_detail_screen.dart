@@ -156,21 +156,42 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     if (done != null) _load();
   }
 
-  /// Picks the copies to print, then opens the PDF or shares it on WhatsApp.
-  Future<void> _share({bool whatsapp = false}) async {
+  /// The LR PDF sheet: pick the copies, then Preview, Download or send on WhatsApp.
+  Future<void> _share() async {
     final copies = _opt.list(OptionLists.lrCopy);
     final selected = {for (final c in copies) if (c.isDefault) c.code};
-    final picked = await showModalBottomSheet<Set<String>>(
+    Widget action(BuildContext ctx, _PdfAction a, String label, IconData icon, {bool primary = false}) {
+      final onPressed = selected.isEmpty ? null : () => Navigator.of(ctx).pop((a, selected));
+      final style = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size.fromHeight(46)));
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: primary
+              ? FilledButton.icon(
+                  style: style.copyWith(backgroundColor: WidgetStateProperty.resolveWith(
+                      (s) => s.contains(WidgetState.disabled) ? null : const Color(0xFF16A34A))),
+                  onPressed: onPressed,
+                  icon: Icon(icon, size: 18),
+                  label: Text(label),
+                )
+              : OutlinedButton.icon(style: style, onPressed: onPressed, icon: Icon(icon, size: 18), label: Text(label)),
+        ),
+      );
+    }
+
+    final picked = await showModalBottomSheet<(_PdfAction, Set<String>)>(
       context: context,
       backgroundColor: Colors.white,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => SafeArea(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Copies to print', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text('LR PDF', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             ),
+            const Text('Copies to include', style: TextStyle(color: AppColors.onSurfaceVariant)),
             for (final c in copies)
               CheckboxListTile(
                 value: selected.contains(c.code),
@@ -178,26 +199,34 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
                 onChanged: (v) => setLocal(() => v == true ? selected.add(c.code) : selected.remove(c.code)),
               ),
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
-                onPressed: selected.isEmpty ? null : () => Navigator.of(ctx).pop(selected),
-                child: Text(whatsapp ? 'Share on WhatsApp' : 'Open PDF'),
-              ),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+              child: Row(children: [
+                action(ctx, _PdfAction.preview, 'Preview', Icons.visibility_outlined),
+                action(ctx, _PdfAction.download, 'Download', Icons.download_outlined),
+                action(ctx, _PdfAction.whatsapp, 'WhatsApp', Icons.send_outlined, primary: true),
+              ]),
             ),
           ]),
         ),
       ),
     );
     if (picked == null) return;
+    final (what, chosen) = picked;
     await _run(() async {
       final lr = _lr!;
-      final bytes = await _api.pdf(widget.uuid, copies: picked.toList());
-      await openPdfBytes(bytes, 'LR_${safeFileName(lr.displayNo)}.pdf');
-      if (whatsapp) {
-        final payer = lr.billingParty == 'CONSIGNEE' ? lr.consignee : (lr.billingParty == 'OTHER' ? lr.billing : lr.consignor);
-        await openWhatsApp(payer.phone,
-            'LR ${lr.displayNo} dated ${formatDay(lr.lrDate)}: ${lr.totalPackages ?? 0} packages, ${lr.route}${lr.vehicleNo != null ? ', vehicle ${lr.vehicleNo}' : ''}.');
+      final bytes = await _api.pdf(widget.uuid, copies: chosen.toList());
+      final name = 'LR_${safeFileName(lr.displayNo)}.pdf';
+      switch (what) {
+        case _PdfAction.preview:
+          await openPdfBytes(bytes, name);
+        case _PdfAction.download:
+          await downloadPdfBytes(bytes, name);
+        case _PdfAction.whatsapp:
+          final payer = lr.billingParty == 'CONSIGNEE' ? lr.consignee : (lr.billingParty == 'OTHER' ? lr.billing : lr.consignor);
+          await sharePdfOnWhatsApp(bytes, name,
+              phone: payer.phone,
+              text: 'LR ${lr.displayNo} dated ${formatDay(lr.lrDate)}: ${lr.totalPackages ?? 0} packages, '
+                  '${lr.route}${lr.vehicleNo != null ? ', vehicle ${lr.vehicleNo}' : ''}.');
       }
       return null;
     });
@@ -218,7 +247,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
           if (lr != null && lr.isDraft)
             IconButton(tooltip: 'Delete draft', icon: const Icon(Icons.delete_outline), onPressed: _busy ? null : _delete),
           if (lr != null)
-            IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : () => _share()),
+            IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _share),
         ],
       ),
       bottomNavigationBar: lr == null ? null : _actions(lr),
@@ -398,13 +427,13 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
       add('Book LR', Icons.check_circle_outline, _book, primary: true);
     } else if (lr.status == LrStatus.booked) {
       if (editable) add('Edit', Icons.edit_outlined, _edit);
-      add('Share', Icons.share_outlined, () => _share(whatsapp: true));
+      add('Share', Icons.share_outlined, _share);
       add('Delivered', Icons.verified_outlined, _pod, primary: true);
     } else if (lr.status == LrStatus.inTransit) {
-      add('Share', Icons.share_outlined, () => _share(whatsapp: true));
+      add('Share', Icons.share_outlined, _share);
       add('Record delivery', Icons.verified_outlined, _pod, primary: true);
     } else {
-      add('Share', Icons.share_outlined, () => _share(whatsapp: true), primary: true);
+      add('Share', Icons.share_outlined, _share, primary: true);
     }
     final more = <PopupMenuEntry<String>>[
       if (lr.canDispatch) const PopupMenuItem(value: 'dispatch', child: Text('Mark in transit (no challan)')),
@@ -426,3 +455,5 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     );
   }
 }
+
+enum _PdfAction { preview, download, whatsapp }
