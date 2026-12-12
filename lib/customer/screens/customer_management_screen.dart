@@ -1,3 +1,5 @@
+import 'package:cargo_setu/invoice/screens/invoice_list_screen.dart';
+import 'package:cargo_setu/invoice/screens/new_invoice.dart';
 import 'package:cargo_setu/customer/controllers/customer_management_controller.dart';
 import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/options/option_controller.dart';
@@ -752,7 +754,12 @@ class CustomerManagementScreen extends StatelessWidget {
                               title: 'Quotations · ${customer.displayName.isNotEmpty ? customer.displayName : customer.fullName}',
                             ));
                       } else if (action == 'invoice') {
-                        AppSnackbar.info('Generating invoice for ${customer.fullName}...', title: 'Invoice');
+                        startNewInvoice(context, customerId: customer.customerId);
+                      } else if (action == 'invoices') {
+                        Get.to(() => InvoiceListScreen(
+                              customerId: customer.customerId,
+                              title: 'Invoices · ${customer.fullName}',
+                            ));
                       }
                     },
                     itemBuilder: (ctx) => [
@@ -773,6 +780,16 @@ class CustomerManagementScreen extends StatelessWidget {
                             Icon(Icons.request_quote, size: 18, color: AppColors.secondary),
                             SizedBox(width: 8),
                             Text('Generate Invoice'),
+                          ],
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'invoices',
+                        child: Row(
+                          children: [
+                            Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.secondary),
+                            SizedBox(width: 8),
+                            Text('Invoices & payments'),
                           ],
                         ),
                       ),

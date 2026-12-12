@@ -8,6 +8,8 @@ import 'package:cargo_setu/main.dart';
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/customer_management_screen.dart';
+import 'package:cargo_setu/invoice/screens/invoice_list_screen.dart';
+import 'package:cargo_setu/invoice/screens/receipt_list_screen.dart';
 import 'package:cargo_setu/lr/screens/challan_list_screen.dart';
 import 'package:cargo_setu/lr/screens/lr_list_screen.dart';
 import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
@@ -99,6 +101,14 @@ class AppPages {
     GetPage(
       name: '/challans',
       page: () => const ChallanListScreen(),
+    ),
+    GetPage(
+      name: '/invoices',
+      page: () => const InvoiceListScreen(),
+    ),
+    GetPage(
+      name: '/receipts',
+      page: () => const ReceiptListScreen(),
     ),
     GetPage(
       name: '/packing-list',

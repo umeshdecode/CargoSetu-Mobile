@@ -74,6 +74,15 @@ class OptionLists {
   static const challanStatus = 'CHALLAN_STATUS';
   static const vehicleSource = 'VEHICLE_SOURCE';
   static const packingCondition = 'PACKING_CONDITION';
+  // Phase E1: invoices, payments and receipts
+  static const invoiceKind = 'INVOICE_KIND';
+  static const invoiceStatus = 'INVOICE_STATUS';
+  static const invoiceSource = 'INVOICE_SOURCE';
+  static const invoiceCopy = 'INVOICE_COPY';
+  static const invoiceCancelReason = 'INVOICE_CANCEL_REASON';
+  static const paymentMode = 'PAYMENT_MODE';
+  static const paymentStatus = 'PAYMENT_STATUS';
+  static const receiptStatus = 'RECEIPT_STATUS';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -90,5 +99,11 @@ class OptionLists {
   static const lr = [
     lrStatus, packingType, gstPayer, riskType, lrCopy, podCondition, lrCancelReason, lrBillingParty,
     lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState,
+  ];
+
+  /// Every list the invoice, payment and receipt screens use.
+  static const invoice = [
+    invoiceKind, invoiceStatus, invoiceSource, invoiceCopy, invoiceCancelReason, paymentMode, paymentStatus,
+    receiptStatus, chargeHead, rateBasis, gstRate, indianState, gstPayer,
   ];
 }

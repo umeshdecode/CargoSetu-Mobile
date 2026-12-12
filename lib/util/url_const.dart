@@ -73,6 +73,17 @@ class Urls {
   static String challan(String uuid) => "$challans/$uuid";
   static String challanAction(String uuid, String action) => "$challans/$uuid/$action";
 
+  // GST invoices, payments and money receipts (Phase E1)
+  static const String invoices = "$baseUrl/api/v2/cargosetu/invoice";
+  static const String invoicePrefill = "$invoices/prefill";
+  static const String invoiceCalculate = "$invoices/calculate";
+  static const String invoiceSummary = "$invoices/summary";
+  static String invoice(String uuid) => "$invoices/$uuid";
+  static String invoiceAction(String uuid, String action) => "$invoices/$uuid/$action";
+  static const String payments = "$baseUrl/api/v2/cargosetu/payment";
+  static String payment(String uuid) => "$payments/$uuid";
+  static String paymentAction(String uuid, String action) => "$payments/$uuid/$action";
+
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";
   static const String templatesByType = "$templates/by-type";

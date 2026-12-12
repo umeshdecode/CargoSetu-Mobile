@@ -17,6 +17,8 @@ class AppRoutes {
   static const lrs = '/lrs';
   static const consignments = '/consignments';
   static const challans = '/challans';
+  static const invoices = '/invoices';
+  static const receipts = '/receipts';
   static const packingList = '/packing-list';
   static const createPackingList = '/create-packing-list';
   static const vehicleManagement = '/vehicle-management';

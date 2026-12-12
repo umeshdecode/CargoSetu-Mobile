@@ -1,3 +1,7 @@
+import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
+import 'package:cargo_setu/invoice/screens/lr_bill_picker_screen.dart';
+import 'package:cargo_setu/invoice/screens/new_invoice.dart';
+import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/util/dispose_later.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
@@ -106,7 +110,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     try {
       await _api.delete(widget.uuid);
       AppSnackbar.success('Draft deleted');
-      Get.back();
+      closeScreen();
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
     } finally {
@@ -149,6 +153,13 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     if (ok == true && reason != null) {
       await _run(() => _api.cancel(widget.uuid, reason: reason!, note: text.isEmpty ? null : text), done: 'LR cancelled');
     }
+  }
+
+  /// Bills this LR. The picker opens with it ticked, so more LRs of the same party can be added.
+  Future<void> _createInvoice() async {
+    final uuids = await Get.to<List<String>>(() => LrBillPickerScreen(customerId: _lr?.customerId, preselected: [widget.uuid]));
+    if (uuids == null || uuids.isEmpty) return;
+    await openNewInvoiceEditor(InvoiceEditorScreen(lrUuids: uuids));
   }
 
   Future<void> _pod() async {
@@ -437,6 +448,8 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     }
     final more = <PopupMenuEntry<String>>[
       if (lr.canDispatch) const PopupMenuItem(value: 'dispatch', child: Text('Mark in transit (no challan)')),
+      if (lr.status == LrStatus.booked || lr.status == LrStatus.inTransit || lr.status == LrStatus.delivered)
+        const PopupMenuItem(value: 'invoice', child: Text('Create invoice')),
       if (lr.canCancel) const PopupMenuItem(value: 'cancel', child: Text('Cancel LR')),
     ];
     return SafeArea(
@@ -448,7 +461,11 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
               itemBuilder: (_) => more,
-              onSelected: (v) => v == 'dispatch' ? _dispatch() : _cancel(),
+              onSelected: (v) => switch (v) {
+                'dispatch' => _dispatch(),
+                'invoice' => _createInvoice(),
+                _ => _cancel(),
+              },
             ),
         ]),
       ),
