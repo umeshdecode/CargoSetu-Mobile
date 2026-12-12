@@ -1,29 +1,18 @@
-
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/profile/profile_controller.dart';
+import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/session_service.dart';
+import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
+import 'package:cargo_setu/widgets/app_dialog.dart';
+import 'package:cargo_setu/widgets/profile_view_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 
-// Tailwind Colors mapped from user HTML
-const Color twPrimary = Color(0xFF051125);
-const Color twSurface = Color(0xFFF9FAF5);
-const Color twSurfaceContainerLowest = Color(0xFFFFFFFF);
-const Color twOutlineVariant = Color(0xFFC5C6CD);
-const Color twOnSurface = Color(0xFF1A1C1A);
-const Color twOnSurfaceVariant = Color(0xFF45474D);
-const Color twPrimaryFixed = Color(0xFFD7E2FF);
-const Color twSurfaceContainerLow = Color(0xFFF3F4F0);
-const Color twSurfaceContainer = Color(0xFFEDEEEA);
-const Color twSecondaryContainer = Color(0xFFC2DCFF);
-const Color twOnSecondaryContainer = Color(0xFF48617E);
-const Color twOutline = Color(0xFF75777D);
-const Color twError = Color(0xFFBA1A1A);
-
+/// The logged-in user's own profile: a header card with photo, name and role, a short
+/// "still missing" card, then folding sections for contact, work, licence and address.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -37,838 +26,381 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _ctrl = Get.isRegistered<ProfileController>()
-        ? Get.find<ProfileController>()
-        : Get.put(ProfileController());
+    _ctrl = Get.isRegistered<ProfileController>() ? Get.find<ProfileController>() : Get.put(ProfileController());
+  }
+
+  Future<void> _openEdit(StaffModel staff) async {
+    final result = await Get.to(() => EditProfileScreen(staff: staff));
+    if (result == true) _ctrl.fetchMyProfile(showLoader: false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: twSurface,
+      backgroundColor: AppColors.bgLight,
       appBar: AppBar(
-        backgroundColor: twSurface,
+        backgroundColor: Colors.white,
         elevation: 0,
-        surfaceTintColor: twSurface,
+        surfaceTintColor: Colors.white,
         centerTitle: true,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16.0),
-          child: Center(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                Get.offAllNamed(AppRoutes.dashboard);
-              },
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.transparent,
-                ),
-                child: const Icon(Icons.arrow_back, color: twOnSurfaceVariant),
-              ),
-            ),
-          ),
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          onPressed: () => Get.offAllNamed(AppRoutes.dashboard),
         ),
-        title: const Text(
-          'Profile',
-          style: TextStyle(
-            color: twPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: const Text('My profile',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
+        actions: [
+          Obx(() {
+            final staff = _ctrl.profile.value;
+            if (staff == null) return const SizedBox.shrink();
+            return IconButton(
+              tooltip: 'Edit profile',
+              icon: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
+              onPressed: () => _openEdit(staff),
+            );
+          }),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: twOutlineVariant, height: 1),
+          child: Container(color: AppColors.border, height: 1),
         ),
       ),
       body: Obx(() {
         final staff = _ctrl.profile.value;
-        final isLoading = _ctrl.isLoading.value;
-
-        if (isLoading && staff == null) {
-          return const Center(
-            child: CircularProgressIndicator(color: twPrimary),
-          );
+        if (_ctrl.isLoading.value && staff == null) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue));
         }
+        if (staff == null) return _errorState();
 
-        if (staff == null) {
-          return _buildErrorState();
-        }
-
+        final missing = _missingItems(staff);
         return RefreshIndicator(
-          color: twPrimary,
+          color: AppColors.primaryBlue,
           onRefresh: () => _ctrl.fetchMyProfile(showLoader: false),
-          child: SingleChildScrollView(
+          child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              children: [
-                if (staff.mobileNeedsUpdate)
-                  MobileNeedsUpdateBanner(staff: staff),
-                _buildProfileHeader(staff),
-                const SizedBox(height: 24),
-                _buildPersonalDetails(staff),
-                const SizedBox(height: 24),
-                _buildProfessionalDetails(staff),
-                const SizedBox(height: 24),
-                _buildLicenseInformation(staff),
-                const SizedBox(height: 24),
-                _buildAddress(staff),
-                const SizedBox(height: 32),
-                _buildLogoutButton(),
-                const SizedBox(height: 32),
+            padding: ProfileStyle.pagePadding,
+            children: [
+              if (staff.mobileNeedsUpdate) MobileNeedsUpdateBanner(staff: staff),
+              _header(staff),
+              if (missing.isNotEmpty) ...[
+                const SizedBox(height: ProfileStyle.gap),
+                ProfileMissingCard(
+                  title: 'Finish your profile',
+                  items: missing,
+                  onAction: () => _openEdit(staff),
+                ),
               ],
-            ),
+              const SizedBox(height: ProfileStyle.gap),
+              _contactSection(staff),
+              const SizedBox(height: ProfileStyle.gap),
+              _workSection(staff),
+              if (_showLicence(staff)) ...[
+                const SizedBox(height: ProfileStyle.gap),
+                _licenceSection(staff),
+              ],
+              const SizedBox(height: ProfileStyle.gap),
+              _addressSection(staff),
+              const SizedBox(height: 24),
+              _logoutButton(),
+            ],
           ),
         );
       }),
     );
   }
 
-  Widget _buildProfileHeader(StaffModel staff) {
+  // ── Header ─────────────────────────────────────────────
+
+  Widget _header(StaffModel staff) {
+    final email = staff.email?.trim() ?? '';
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
       decoration: BoxDecoration(
-        color: twSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: twOutlineVariant),
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(color: AppColors.primaryBlue.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Avatar with verified badge
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: twSurfaceContainer, width: 2),
-                    ),
-                    child: ClipOval(
-                      child: staff.photoUrl != null
-                          ? _buildProfileImage(staff.photoUrl!)
-                          : _buildDefaultDriverAvatar(staff),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
+              GestureDetector(
+                onTap: () => _openEdit(staff),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
                       decoration: BoxDecoration(
-                        color: twSecondaryContainer,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                            color: twSurfaceContainerLowest, width: 2),
+                        color: Colors.white,
+                        border: Border.all(color: Colors.white, width: 3),
                       ),
-                      child: const Icon(
-                        Icons.verified,
-                        size: 14,
-                        color: twOnSecondaryContainer,
+                      child: ClipOval(
+                        child: staff.photoUrl != null
+                            ? ApiImage(staff.photoUrl!, fallback: _initials(staff))
+                            : _initials(staff),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: AppColors.accentOrange,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.photo_camera_rounded, size: 13, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 24),
-              // Info
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      staff.displayName.isNotEmpty
-                          ? staff.displayName
-                          : 'Rakesh Kumar',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: twPrimary,
-                      ),
-                    ),
+                    Text(staff.displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8F0FE),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFD2E3FC)),
-                      ),
-                      child: Text(
-                        staff.primaryRoleName ?? 'Driver',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: twPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: Color(0x4DC5C6CD)), // outline-variant/30
-          const SizedBox(height: 16),
-          // Contact info
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: const BoxDecoration(
-                        color: twSurfaceContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.phone,
-                          size: 18, color: twOnSurfaceVariant),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        staff.fullMobile.isNotEmpty
-                            ? staff.fullMobile
-                            : '+91 9328334187',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: twOnSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: const BoxDecoration(
-                        color: twSurfaceContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.mail,
-                          size: 18, color: twOnSurfaceVariant),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        staff.email?.isNotEmpty == true
-                            ? staff.email!
-                            : 'ferili5608@prodbits.com',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: twOnSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () async {
-                final result =
-                    await Get.to(() => EditProfileScreen(staff: staff));
-                if (result == true) {
-                  _ctrl.fetchMyProfile(showLoader: false);
-                }
-              },
-              icon: const Icon(Icons.edit, size: 18, color: Colors.white),
-              label: const Text(
-                'Edit Profile',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: twPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPersonalDetails(StaffModel staff) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: twSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: twOutlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.contact_page, size: 20, color: twPrimary),
-              const SizedBox(width: 8),
-              const Text(
-                'PERSONAL DETAILS',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: twOnSurface,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Divider(color: Color(0x7FC5C6CD)), // outline-variant/50
-          const SizedBox(height: 16),
-          _buildDetailItem(
-              'Full Name',
-              staff.displayName.isNotEmpty
-                  ? staff.displayName
-                  : 'Rakesh Kumar'),
-          const SizedBox(height: 16),
-          _buildDetailItem(
-              'Mobile',
-              staff.fullMobile.isNotEmpty
-                  ? staff.fullMobile
-                  : '+91 9328334187'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfessionalDetails(StaffModel staff) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: twSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: twOutlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.work, size: 20, color: twPrimary),
-              const SizedBox(width: 8),
-              const Text(
-                'PROFESSIONAL DETAILS',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: twOnSurface,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Divider(color: Color(0x7FC5C6CD)),
-          const SizedBox(height: 16),
-          _buildDetailItem(
-              'Department',
-              staff.department?.label ?? 'Vehicle Operations Department'),
-          const SizedBox(height: 16),
-          const Text(
-            'Staff Type',
-            style: TextStyle(
-              fontSize: 11,
-              color: twOutline,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE6F4EA),
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0xFFCEEAD6)),
-            ),
-            child: Text(
-              (staff.staffType == null || staff.staffType == 'PERMANENT')
-                  ? 'PERMANENT Staff'
-                  : '${staff.staffType!.replaceAll('_', ' ')} Staff',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF137333),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLicenseInformation(StaffModel staff) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: twSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: twOutlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.badge, size: 20, color: twPrimary),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'LICENSE INFORMATION',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: twOnSurface,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE6F4EA),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: const Color(0xFFCEEAD6)),
-                ),
-                child: const Text(
-                  'Active',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF137333),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Divider(color: Color(0x7FC5C6CD)),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: twOutlineVariant.withValues(alpha: 0.3)),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  twPrimary,
-                  Color(0xFF0D1F3C),
-                  Color(0xFF1B263B), // primary-container
-                ],
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
-                        // SIM Chip illustration
-                        Container(
-                          width: 36,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: Colors.amber[200],
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: Colors.amber[300]!),
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 16,
-                              height: 14,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.amber[600]!.withValues(alpha: 0.5)),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'DRIVING LICENCE',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.5,
-                                color: twPrimaryFixed.withValues(alpha: 0.8),
-                              ),
-                            ),
-                            const Text(
-                              'Commercial Vehicle (LMV/HMV)',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFFD9DAD6), // surface-dim
-                              ),
-                            ),
-                          ],
-                        ),
+                        if (staff.primaryRoleName != null)
+                          ProfileChip(staff.primaryRoleName!, icon: Icons.verified_user_rounded, onDark: true),
+                        ProfileChip(staff.isActive ? 'Active' : 'Inactive',
+                            icon: staff.isActive ? Icons.check_circle_rounded : Icons.pause_circle_rounded,
+                            onDark: true),
                       ],
                     ),
-                    Icon(
-                      Icons.verified,
-                      color: twPrimaryFixed.withValues(alpha: 0.7),
-                      size: 24,
-                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'LICENCE NUMBER',
-                  style: TextStyle(
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    color: twPrimaryFixed.withValues(alpha: 0.8),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  (staff.licenseNumber != null &&
-                          staff.licenseNumber!.isNotEmpty)
-                      ? staff.licenseNumber!
-                      : '--',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    color: Colors.white,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.only(top: 8),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: Colors.white10),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'ISSUED TO',
-                            style: TextStyle(
-                              fontSize: 9,
-                              letterSpacing: 1.0,
-                              color: twPrimaryFixed.withValues(alpha: 0.7),
-                            ),
-                          ),
-                          Text(
-                            staff.displayName.isNotEmpty
-                                ? staff.displayName
-                                : '--',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFFF9FAF5), // surface-bright
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            'VALID TILL / EXPIRY',
-                            style: TextStyle(
-                              fontSize: 9,
-                              letterSpacing: 1.0,
-                              color: twPrimaryFixed.withValues(alpha: 0.7),
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.event,
-                                size: 14,
-                                color: twPrimaryFixed,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                staff.licenseExpiryDate != null
-                                    ? _formatDate(staff.licenseExpiryDate!)
-                                    : '2026-01-01',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFFF9FAF5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAddress(StaffModel staff) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: twSurfaceContainerLowest,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: twOutlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.location_on, size: 20, color: twPrimary),
-              const SizedBox(width: 8),
-              const Text(
-                'ADDRESS',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: twOnSurface,
-                  letterSpacing: 1.0,
-                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          const Divider(color: Color(0x7FC5C6CD)),
           const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: twSurfaceContainerLow,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: twOutlineVariant.withValues(alpha: 0.3)),
-                ),
-                child: const Icon(Icons.map,
-                    size: 20, color: twOnSurfaceVariant),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  _buildFullAddress(staff),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: twOnSurface,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
+          const SizedBox(height: 12),
+          _headerLine(Icons.phone_rounded, staff.fullMobile.isNotEmpty ? staff.fullMobile : 'No mobile number'),
+          const SizedBox(height: 8),
+          _headerLine(Icons.mail_rounded, email.isNotEmpty ? email : 'No email added'),
         ],
       ),
     );
   }
 
-  Widget _buildDetailItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _headerLine(IconData icon, String text) {
+    return Row(
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            color: twOutline,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: twOnSurface,
-          ),
+        Icon(icon, size: 16, color: Colors.white70),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(text,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13.5, color: Colors.white, fontWeight: FontWeight.w500)),
         ),
       ],
     );
   }
 
-  Widget _buildLogoutButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: () {
-          final session = Get.find<SessionService>();
-          session.clearSession();
-          Get.offAllNamed(AppRoutes.login);
-        },
-        icon: const Icon(Icons.logout, size: 18, color: twError),
-        label: const Text(
-          'Log Out',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: twError,
-          ),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: twError),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ══════════════════════════════════════════════════════
-  //  HELPERS
-  // ══════════════════════════════════════════════════════
-  Widget _buildProfileImage(String url) {
-    return ApiImage(url, fallback: _avatarFallback());
-  }
-
-  Widget _avatarFallback() {
+  Widget _initials(StaffModel staff) {
     return Container(
-      color: const Color(0xFFD5DFE8),
-      child: const Center(
-        child: Icon(
-          Icons.support_agent_rounded,
-          size: 56,
-          color: Color(0xFF374151),
+      color: AppColors.primaryBlueLight,
+      alignment: Alignment.center,
+      child: Text(staff.initials,
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.primaryBlue)),
+    );
+  }
+
+  // ── Sections ───────────────────────────────────────────
+
+  Widget _contactSection(StaffModel staff) {
+    final alt = staff.alternateMobile?.trim() ?? '';
+    return ProfileFoldSection(
+      icon: Icons.contact_phone_outlined,
+      title: 'Contact',
+      summary: _join([staff.fullMobile, staff.email]),
+      initiallyOpen: true,
+      children: [
+        ProfileInfoRow(icon: Icons.phone_iphone_rounded, label: 'Mobile', value: staff.fullMobile, copyable: true),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.phone_forwarded_outlined, label: 'Alternate mobile', value: alt),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email', value: staff.email, copyable: true),
+      ],
+    );
+  }
+
+  Widget _workSection(StaffModel staff) {
+    final roles = staff.roles.map((r) => r.label).where((l) => l.isNotEmpty).toList();
+    return ProfileFoldSection(
+      icon: Icons.work_outline_rounded,
+      title: 'Work',
+      summary: _join([staff.primaryRoleName, staff.department?.label]),
+      initiallyOpen: true,
+      children: [
+        ProfileInfoRow(icon: Icons.admin_panel_settings_outlined, label: roles.length > 1 ? 'Roles' : 'Role', value: roles.join(', ')),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.apartment_rounded, label: 'Department', value: staff.department?.label),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.badge_outlined, label: 'Staff type', value: _readable(staff.staffType)),
+        if (staff.lastLoginAt != null) ...[
+          const ProfileRowDivider(),
+          ProfileInfoRow(icon: Icons.history_rounded, label: 'Last login', value: _dateTime(staff.lastLoginAt!)),
+        ],
+      ],
+    );
+  }
+
+  Widget _licenceSection(StaffModel staff) {
+    final expiry = staff.licenseExpiryDate;
+    final status = _licenceStatus(expiry);
+    return ProfileFoldSection(
+      icon: Icons.credit_card_rounded,
+      title: 'Driving licence',
+      summary: _join([staff.licenseNumber, if (status != null) status.$1]),
+      initiallyOpen: status != null && status.$2 != AppColors.success,
+      children: [
+        ProfileInfoRow(icon: Icons.numbers_rounded, label: 'Licence number', value: staff.licenseNumber, copyable: true),
+        const ProfileRowDivider(),
+        ProfileInfoRow(
+          icon: Icons.event_rounded,
+          label: 'Valid till',
+          value: expiry == null ? null : _date(expiry),
+          trailing: status == null ? null : ProfileChip(status.$1, color: status.$2),
         ),
+      ],
+    );
+  }
+
+  Widget _addressSection(StaffModel staff) {
+    final address = staff.address?.trim() ?? '';
+    final location = staff.locationLine;
+    return ProfileFoldSection(
+      icon: Icons.location_on_outlined,
+      title: 'Address',
+      summary: location.isNotEmpty ? location : (address.isNotEmpty ? address : 'Not added'),
+      children: [
+        ProfileInfoRow(icon: Icons.home_outlined, label: 'Street', value: address),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City', value: staff.city),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.map_outlined, label: 'State', value: staff.state),
+        const ProfileRowDivider(),
+        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode', value: staff.pincode),
+      ],
+    );
+  }
+
+  Widget _logoutButton() {
+    return OutlinedButton.icon(
+      onPressed: () async {
+        final ok = await AppDialog.showConfirm(
+          context,
+          title: 'Log out?',
+          message: 'You will need to sign in again to use CargoSetu on this phone.',
+          positiveBtnText: 'Log out',
+        );
+        if (ok != true) return;
+        Get.find<SessionService>().clearSession();
+        Get.offAllNamed(AppRoutes.login);
+      },
+      icon: const Icon(Icons.logout_rounded, size: 18),
+      label: const Text('Log out', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.error,
+        backgroundColor: Colors.white,
+        side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }
 
-  Widget _buildDefaultDriverAvatar(StaffModel staff) {
-    return _avatarFallback();
-  }
-
-  String _formatDate(DateTime dt) {
-    final y = dt.year.toString().padLeft(4, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final d = dt.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
-
-  String _buildFullAddress(StaffModel staff) {
-    final addressPart = staff.address?.trim();
-    final locationPart = staff.locationLine;
-
-    if (addressPart != null && addressPart.isNotEmpty) {
-      if (locationPart.isNotEmpty) {
-        return '$addressPart,\n$locationPart';
-      }
-      return addressPart;
-    }
-    if (locationPart.isNotEmpty) return locationPart;
-    return 'Abc building floor 2,\nAhmedabad, Gujarat - 382405';
-  }
-
-  Widget _buildErrorState() {
+  Widget _errorState() {
+    final message = _ctrl.errorMessage.value;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: twError.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.error_outline,
-                  size: 40, color: twError),
+              decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.error),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Failed to load profile',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: twOnSurface,
-              ),
-            ),
+            const Text("Couldn't load your profile",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
-            const Text(
-              'Please check your network and try again.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: twOnSurfaceVariant),
-            ),
+            Text(message.isNotEmpty ? message : 'Check your internet connection and try again.',
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             const SizedBox(height: 20),
-            ElevatedButton(
+            FilledButton.icon(
               onPressed: () => _ctrl.fetchMyProfile(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: twPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: const Text('Retry', style: TextStyle(color: Colors.white)),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Try again'),
             ),
           ],
         ),
       ),
     );
+  }
+
+  // ── Helpers ────────────────────────────────────────────
+
+  bool _showLicence(StaffModel staff) =>
+      (staff.licenseNumber?.trim().isNotEmpty ?? false) ||
+      staff.licenseExpiryDate != null ||
+      staff.roles.any((r) => (r.code ?? '').toUpperCase().contains('DRIVER'));
+
+  List<String> _missingItems(StaffModel staff) => [
+        if (!staff.hasProfileImage) 'Photo',
+        if ((staff.email?.trim() ?? '').isEmpty) 'Email',
+        if ((staff.address?.trim() ?? '').isEmpty && staff.locationLine.isEmpty) 'Address',
+      ];
+
+  /// (label, colour) for the licence expiry, or null when no date is saved.
+  (String, Color)? _licenceStatus(DateTime? expiry) {
+    if (expiry == null) return null;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final days = DateUtils.dateOnly(expiry).difference(today).inDays;
+    if (days < 0) return ('Expired', AppColors.error);
+    if (days <= 30) return ('Expires in $days day${days == 1 ? '' : 's'}', AppColors.warning);
+    return ('Valid', AppColors.success);
+  }
+
+  static String _join(List<String?> parts) =>
+      parts.map((p) => p?.trim() ?? '').where((p) => p.isNotEmpty).join(' · ');
+
+  /// "PART_TIME" -> "Part time".
+  static String? _readable(String? code) {
+    final c = code?.trim() ?? '';
+    if (c.isEmpty) return null;
+    final words = c.replaceAll('_', ' ').toLowerCase();
+    return words[0].toUpperCase() + words.substring(1);
+  }
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  static String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]} ${d.year}';
+
+  static String _dateTime(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    final m = d.minute.toString().padLeft(2, '0');
+    return '${_date(d)}, $h:$m ${d.hour < 12 ? 'AM' : 'PM'}';
   }
 }

@@ -1,17 +1,20 @@
-
 import 'package:cargo_setu/company/company_controller.dart';
+import 'package:cargo_setu/company/model/company_model.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
-import 'package:cargo_setu/widgets/app_dialog.dart';
-import 'package:cargo_setu/widgets/section_header.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
-import 'package:cargo_setu/company/model/company_model.dart';
+import 'package:cargo_setu/widgets/app_dialog.dart';
+import 'package:cargo_setu/widgets/profile_view_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Company profile view screen — displays all company details and brand logo.
+/// Company profile (Manage Company): a brand-coloured header with logo and quick actions,
+/// what is still missing for documents, shortcuts, then folding sections for contact,
+/// business & tax, address, bank, and documents & signing. Labels for coded values
+/// (business type, GST registration, GTA tax mode) come from the server option lists.
 class CompanyProfileScreen extends StatefulWidget {
   const CompanyProfileScreen({super.key});
 
@@ -21,20 +24,20 @@ class CompanyProfileScreen extends StatefulWidget {
 
 class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   late final CompanyController companyCtrl;
+  bool _showAccountNo = false;
 
   @override
   void initState() {
     super.initState();
-    companyCtrl = Get.isRegistered<CompanyController>()
-        ? Get.find<CompanyController>()
-        : Get.put(CompanyController());
+    companyCtrl = Get.isRegistered<CompanyController>() ? Get.find<CompanyController>() : Get.put(CompanyController());
 
-    // Fetch fresh company data from server
     WidgetsBinding.instance.addPostFrameCallback((_) {
       companyCtrl.fetchCurrentCompany();
-      OptionController.to.load([OptionLists.businessType, OptionLists.gstRegType]);
+      OptionController.to.load([OptionLists.businessType, OptionLists.gstRegType, OptionLists.gtaTaxMode]);
     });
   }
+
+  void _edit() => Get.toNamed(AppRoutes.companyEdit);
 
   @override
   Widget build(BuildContext context) {
@@ -45,23 +48,19 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         elevation: 0,
         surfaceTintColor: Colors.white,
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Get.back(),
+          // Navigator, not Get.back(): Get.back() only closes a visible snackbar.
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text(
-          'Company Profile',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('Company profile',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
         centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
-            onPressed: () => Get.toNamed(AppRoutes.companyEdit),
-            tooltip: 'Edit Company',
+            onPressed: _edit,
+            tooltip: 'Edit company',
           ),
         ],
         bottom: PreferredSize(
@@ -72,441 +71,282 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       body: Obx(() {
         final company = companyCtrl.currentCompany.value;
         final isLoading = companyCtrl.isLoading.value;
+        // Re-read option labels when the lists arrive.
+        OptionController.to.lists.length;
 
-        // If no company in memory AND actively loading initial fetch
         if (company == null && isLoading) {
           return const Center(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(color: AppColors.primaryBlue),
                 SizedBox(height: 16),
-                Text(
-                  'Loading company profile...',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                Text('Loading company profile...', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
           );
         }
-
-        // If no company found on server and not loading
-        if (company == null) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.business_outlined,
-                    size: 64,
-                    color: AppColors.textHint,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'No company found',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Create your transport company profile to view and manage details here.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: AppColors.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () => companyCtrl.fetchCurrentCompany(),
-                        icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('Retry'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryBlue,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      ElevatedButton.icon(
-                        onPressed: () => Get.toNamed(AppRoutes.companyCreate),
-                        icon: const Icon(Icons.add_business, size: 18),
-                        label: const Text('Create Company'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final logo = company.logoUrlOrBase64;
+        if (company == null) return _noCompany();
 
         return RefreshIndicator(
           onRefresh: () => companyCtrl.fetchCurrentCompany(),
           color: AppColors.primaryBlue,
-          child: SingleChildScrollView(
+          child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                // Top refresh progress bar if background fetching
-                if (isLoading)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.all(Radius.circular(4)),
-                      child: LinearProgressIndicator(
-                        minHeight: 3,
-                        color: AppColors.primaryBlue,
-                        backgroundColor: AppColors.primaryBlueLight,
-                      ),
+            padding: ProfileStyle.pagePadding,
+            children: [
+              if (isLoading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(4)),
+                    child: LinearProgressIndicator(
+                      minHeight: 3,
+                      color: AppColors.primaryBlue,
+                      backgroundColor: AppColors.primaryBlueLight,
                     ),
                   ),
-
-                // Company Header Card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.25),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      // Brand Logo with glowing border
-                      Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            width: 2.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: (logo != null && logo.isNotEmpty)
-                              ? _buildLogoImage(logo)
-                              : Center(
-                                  child: Text(
-                                    company.companyName.isNotEmpty
-                                        ? company.companyName[0].toUpperCase()
-                                        : 'C',
-                                    style: const TextStyle(
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.primaryBlue,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        company.companyName,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        company.companyEmail,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Colors.white70,
-                        ),
-                      ),
-                      if (company.companyUUID != null) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 4.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: Text(
-                            'ID: ${company.companyUUID!}',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ),
-
-                const SizedBox(height: 20),
-
-                // Contact Details Section
-                _buildSection(
-                  icon: Icons.phone_in_talk,
-                  title: 'Contact Details',
-                  items: [
-                    if (company.whatsappNumber != null &&
-                        company.whatsappNumber!.isNotEmpty)
-                      _InfoRow('WhatsApp', _formatPhone(company.whatsappNumber!)),
-                    if (company.contactNo1 != null &&
-                        company.contactNo1!.isNotEmpty)
-                      _InfoRow('Contact No. 1', _formatPhone(company.contactNo1!)),
-                    if (company.contactNo2 != null &&
-                        company.contactNo2!.isNotEmpty)
-                      _InfoRow('Contact No. 2', _formatPhone(company.contactNo2!)),
-                    if (company.landlineNo != null &&
-                        company.landlineNo!.isNotEmpty)
-                      _InfoRow('Landline', company.landlineNo!),
-                    if (company.tollFreeNumber != null &&
-                        company.tollFreeNumber!.isNotEmpty)
-                      _InfoRow('Toll-Free', company.tollFreeNumber!),
-                  ],
+              _header(company),
+              if (company.missingProfileItems.isNotEmpty) ...[
+                const SizedBox(height: ProfileStyle.gap),
+                ProfileMissingCard(
+                  title: 'Add these so your documents print correctly',
+                  items: company.missingProfileItems.map(_missingLabel).toList(),
+                  onAction: _edit,
                 ),
-
-                const SizedBox(height: 16),
-
-                if (company.missingProfileItems.isNotEmpty) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF7ED),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFFED7AA)),
-                    ),
-                    child: Text(
-                      'Complete your profile so documents print correctly. Missing: '
-                      '${company.missingProfileItems.map(_missingLabel).join(', ')}.',
-                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF9A3412)),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-
-                // Tax & Legal Section
-                _buildSection(
-                  icon: Icons.receipt_long,
-                  title: 'Tax & Legal',
-                  items: [
-                    _InfoRow('Business type',
-                        OptionController.to.labelOf(
-                            OptionLists.businessType, company.businessType)),
-                    if ((company.legalName ?? '').isNotEmpty)
-                      _InfoRow('Legal name', company.legalName!),
-                    if ((company.gstRegType ?? '').isNotEmpty)
-                      _InfoRow('GST registration',
-                          OptionController.to.labelOf(OptionLists.gstRegType, company.gstRegType)),
-                    if (company.panNumber != null &&
-                        company.panNumber!.isNotEmpty)
-                      _InfoRow('PAN Number', company.panNumber!),
-                    if (company.gstNumber != null &&
-                        company.gstNumber!.isNotEmpty)
-                      _InfoRow('GST Number', company.gstNumber!),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Address Section
-                _buildSection(
-                  icon: Icons.location_on,
-                  title: 'Address',
-                  items: [
-                    if (company.address != null && company.address!.isNotEmpty)
-                      _InfoRow('Street', company.address!),
-                    if (company.city != null && company.city!.isNotEmpty)
-                      _InfoRow('City', company.city!),
-                    if (company.state != null && company.state!.isNotEmpty)
-                      _InfoRow('State', company.state!),
-                    if ((company.pincode ?? '').isNotEmpty)
-                      _InfoRow('Pincode', company.pincode!),
-                    if (company.country != null && company.country!.isNotEmpty)
-                      _InfoRow('Country', company.country!),
-                    if (company.mainBranch != null &&
-                        company.mainBranch!.isNotEmpty)
-                      _InfoRow('Main branch', company.mainBranch!),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Branches live on their own screen
-                _buildBranchesTile(),
-
-                const SizedBox(height: 16),
-
-                // Logo, seal and signature as saved
-                _buildBrandingAssets(company),
-
-                const SizedBox(height: 16),
-
-                // Additional Section
-                if (company.website != null && company.website!.isNotEmpty)
-                  _buildSection(
-                    icon: Icons.language,
-                    title: 'Online Presence',
-                    items: [
-                      _InfoRow('Website', company.website!),
-                    ],
-                  ),
-
-                const SizedBox(height: 24),
-
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => Get.toNamed(AppRoutes.companyEdit),
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit Profile'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryBlue,
-                          side: const BorderSide(
-                              color: AppColors.primaryBlue, width: 1.5),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            _handleDeleteCompany(context, companyCtrl),
-                        icon: const Icon(Icons.delete_outline, size: 18),
-                        label: const Text('Request Delete'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(
-                              color: AppColors.error, width: 1.5),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
               ],
-            ),
+              const SizedBox(height: ProfileStyle.gap),
+              _shortcuts(),
+              const SizedBox(height: ProfileStyle.gap),
+              _contactSection(company),
+              const SizedBox(height: ProfileStyle.gap),
+              _taxSection(company),
+              const SizedBox(height: ProfileStyle.gap),
+              _addressSection(company),
+              const SizedBox(height: ProfileStyle.gap),
+              _bankSection(company),
+              const SizedBox(height: ProfileStyle.gap),
+              _documentsSection(company),
+              const SizedBox(height: 24),
+              _dangerZone(company),
+            ],
           ),
         );
       }),
     );
   }
 
-  static String _formatPhone(String phone) {
-    if (phone.startsWith('+')) return phone;
-    return '+$phone';
-  }
+  // ── Header ─────────────────────────────────────────────
 
-  static String _missingLabel(String key) {
-    switch (key) {
-      case 'PINCODE':
-        return 'pincode';
-      case 'BANK_DETAILS':
-        return 'bank details';
-      case 'LOGO':
-        return 'logo';
-      case 'SEAL':
-        return 'seal/stamp';
-      case 'SIGNATURE':
-        return 'signature';
-      case 'SIGNATORY_NAME':
-        return 'signatory name';
-      default:
-        return key.toLowerCase().replaceAll('_', ' ');
-    }
-  }
+  Widget _header(CompanyModel company) {
+    final brand = ProfileStyle.hexColor(company.brandColor) ?? AppColors.primaryBlue;
+    final logo = company.logoUrlOrBase64;
+    final gstin = company.gstNumber?.trim() ?? '';
+    final location = _join([company.city, company.state], ', ');
+    final call = _firstNonEmpty([company.contactNo1, company.whatsappNumber, company.contactNo2, company.landlineNo]);
+    final whatsapp = company.whatsappNumber?.trim() ?? '';
+    final email = company.companyEmail.trim();
+    final website = company.website?.trim() ?? '';
 
-  Widget _buildLogoImage(String source, {BoxFit fit = BoxFit.cover}) {
-    return ApiImage(source,
-        fit: fit,
-        fallback: const Icon(Icons.business, size: 36, color: AppColors.primaryBlue));
-  }
-
-  Widget _buildBranchesTile() {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => Get.toNamed(AppRoutes.companyBranches),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: const Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [brand, ProfileStyle.darker(brand)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: brand.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.store_mall_directory_outlined, color: AppColors.primaryBlue),
-              SizedBox(width: 12),
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 10, offset: const Offset(0, 4)),
+                  ],
+                ),
+                padding: const EdgeInsets.all(6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: (logo != null && logo.isNotEmpty)
+                      ? ApiImage(logo, fit: BoxFit.contain, fallback: _logoLetter(company, brand))
+                      : _logoLetter(company, brand),
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Branches',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                    SizedBox(height: 2),
-                    Text('Add and manage your branch offices',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(company.companyName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+                    if (location.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(Icons.place_rounded, size: 14, color: Colors.white70),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(location,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5, color: Colors.white70)),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if ((company.businessType ?? '').isNotEmpty)
+                          ProfileChip(_label(OptionLists.businessType, company.businessType)!,
+                              icon: Icons.local_shipping_rounded, onDark: true),
+                        ProfileChip(gstin.isNotEmpty ? 'GST registered' : 'No GSTIN',
+                            icon: gstin.isNotEmpty ? Icons.verified_rounded : Icons.info_outline_rounded,
+                            onDark: true),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: ProfileQuickAction(
+                  icon: Icons.call_rounded,
+                  label: 'Call',
+                  onTap: call == null ? null : () => _launch('tel:${_formatPhone(call)}'),
+                ),
+              ),
+              Expanded(
+                child: ProfileQuickAction(
+                  icon: Icons.chat_rounded,
+                  label: 'WhatsApp',
+                  onTap: whatsapp.isEmpty ? null : () => _launch('https://wa.me/${_digits(whatsapp)}'),
+                ),
+              ),
+              Expanded(
+                child: ProfileQuickAction(
+                  icon: Icons.mail_rounded,
+                  label: 'Email',
+                  onTap: email.isEmpty ? null : () => _launch('mailto:$email'),
+                ),
+              ),
+              Expanded(
+                child: ProfileQuickAction(
+                  icon: Icons.language_rounded,
+                  label: 'Website',
+                  onTap: website.isEmpty
+                      ? null
+                      : () => _launch(website.startsWith('http') ? website : 'https://$website'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _logoLetter(CompanyModel company, Color brand) {
+    return Center(
+      child: Text(
+        company.companyName.isNotEmpty ? company.companyName[0].toUpperCase() : 'C',
+        style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: brand),
+      ),
+    );
+  }
+
+  // ── Shortcuts ──────────────────────────────────────────
+
+  Widget _shortcuts() {
+    return Row(
+      children: [
+        Expanded(
+          child: _shortcutTile(
+            icon: Icons.store_mall_directory_outlined,
+            title: 'Branches',
+            subtitle: 'Your offices',
+            onTap: () => Get.toNamed(AppRoutes.companyBranches),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _shortcutTile(
+            icon: Icons.edit_note_rounded,
+            title: 'Edit details',
+            subtitle: 'Logo, bank',
+            onTap: _edit,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _shortcutTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ProfileStyle.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppColors.primaryBlue, size: 21),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    Text(subtitle,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
             ],
           ),
         ),
@@ -514,63 +354,220 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     );
   }
 
-  /// Logo, seal/stamp and signature exactly as saved, so the owner can check them.
-  Widget _buildBrandingAssets(CompanyModel company) {
+  // ── Sections ───────────────────────────────────────────
+
+  Widget _contactSection(CompanyModel c) {
+    final numbers = [c.whatsappNumber, c.contactNo1, c.contactNo2, c.landlineNo, c.tollFreeNumber]
+        .where((n) => (n?.trim() ?? '').isNotEmpty)
+        .length;
+    return ProfileFoldSection(
+      icon: Icons.phone_in_talk_outlined,
+      title: 'Contact',
+      summary: _join([
+        c.companyEmail,
+        if (numbers > 0) '$numbers number${numbers == 1 ? '' : 's'}',
+      ]),
+      initiallyOpen: true,
+      children: _rows([
+        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email', value: c.companyEmail, copyable: true),
+        ProfileInfoRow(
+            icon: Icons.chat_outlined, label: 'WhatsApp', value: _phoneOrNull(c.whatsappNumber), copyable: true),
+        ProfileInfoRow(
+            icon: Icons.phone_iphone_rounded, label: 'Contact no. 1', value: _phoneOrNull(c.contactNo1), copyable: true),
+        if ((c.contactNo2 ?? '').trim().isNotEmpty)
+          ProfileInfoRow(
+              icon: Icons.phone_iphone_rounded, label: 'Contact no. 2', value: _formatPhone(c.contactNo2!), copyable: true),
+        if ((c.landlineNo ?? '').trim().isNotEmpty)
+          ProfileInfoRow(icon: Icons.phone_rounded, label: 'Landline', value: c.landlineNo, copyable: true),
+        if ((c.tollFreeNumber ?? '').trim().isNotEmpty)
+          ProfileInfoRow(icon: Icons.support_agent_rounded, label: 'Toll-free', value: c.tollFreeNumber, copyable: true),
+        ProfileInfoRow(icon: Icons.language_rounded, label: 'Website', value: c.website),
+      ]),
+    );
+  }
+
+  Widget _taxSection(CompanyModel c) {
+    final gstin = c.gstNumber?.trim() ?? '';
+    return ProfileFoldSection(
+      icon: Icons.receipt_long_outlined,
+      title: 'Business & tax',
+      summary: _join([
+        gstin.isNotEmpty ? 'GSTIN $gstin' : 'No GSTIN',
+        if ((c.panNumber ?? '').isNotEmpty) 'PAN ${c.panNumber}',
+      ]),
+      initiallyOpen: true,
+      children: _rows([
+        ProfileInfoRow(
+            icon: Icons.local_shipping_outlined,
+            label: 'Business type',
+            value: _label(OptionLists.businessType, c.businessType)),
+        ProfileInfoRow(icon: Icons.gavel_rounded, label: 'Legal name', value: c.legalName),
+        if ((c.tradeName ?? '').trim().isNotEmpty && c.tradeName!.trim() != c.companyName.trim())
+          ProfileInfoRow(icon: Icons.storefront_outlined, label: 'Trade name', value: c.tradeName),
+        ProfileInfoRow(
+            icon: Icons.how_to_reg_outlined,
+            label: 'GST registration',
+            value: _label(OptionLists.gstRegType, c.gstRegType)),
+        ProfileInfoRow(icon: Icons.qr_code_2_rounded, label: 'GSTIN', value: gstin, copyable: true),
+        if ((c.stateCode ?? '').trim().isNotEmpty)
+          ProfileInfoRow(icon: Icons.tag_rounded, label: 'GST state code', value: c.stateCode),
+        ProfileInfoRow(icon: Icons.credit_card_outlined, label: 'PAN', value: c.panNumber, copyable: true),
+        if ((c.gtaTaxMode ?? '').trim().isNotEmpty)
+          ProfileInfoRow(
+              icon: Icons.percent_rounded,
+              label: 'GTA tax mode',
+              value: _label(OptionLists.gtaTaxMode, c.gtaTaxMode)),
+        if ((c.udyamNo ?? '').trim().isNotEmpty)
+          ProfileInfoRow(icon: Icons.factory_outlined, label: 'Udyam no.', value: c.udyamNo, copyable: true),
+      ]),
+    );
+  }
+
+  Widget _addressSection(CompanyModel c) {
+    final cityLine = _join([c.city, c.state], ', ');
+    return ProfileFoldSection(
+      icon: Icons.location_on_outlined,
+      title: 'Address',
+      summary: cityLine.isEmpty ? 'Not added' : _join([cityLine, c.pincode], ' '),
+      children: _rows([
+        ProfileInfoRow(icon: Icons.home_work_outlined, label: 'Street', value: c.address),
+        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City / State', value: cityLine),
+        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode', value: c.pincode),
+        ProfileInfoRow(icon: Icons.public_rounded, label: 'Country', value: c.country),
+        ProfileInfoRow(icon: Icons.account_tree_outlined, label: 'Main branch', value: c.mainBranch),
+      ]),
+    );
+  }
+
+  Widget _bankSection(CompanyModel c) {
+    final acc = c.accountNo?.trim() ?? '';
+    final masked = acc.length > 4 ? '•••• ${acc.substring(acc.length - 4)}' : acc;
+    return ProfileFoldSection(
+      icon: Icons.account_balance_outlined,
+      title: 'Bank & payments',
+      summary: (c.bankName ?? '').trim().isEmpty && acc.isEmpty
+          ? 'Not added'
+          : _join([c.bankName, if (acc.isNotEmpty) masked, if ((c.upiId ?? '').isNotEmpty) 'UPI']),
+      children: _rows([
+        ProfileInfoRow(icon: Icons.account_balance_rounded, label: 'Bank', value: c.bankName),
+        ProfileInfoRow(icon: Icons.person_outline_rounded, label: 'Account holder', value: c.accountHolder),
+        ProfileInfoRow(
+          icon: Icons.numbers_rounded,
+          label: 'Account number',
+          value: _showAccountNo ? acc : masked,
+          copyable: _showAccountNo,
+          trailing: acc.length > 4
+              ? IconButton(
+                  tooltip: _showAccountNo ? 'Hide account number' : 'Show account number',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(_showAccountNo ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      size: 19, color: AppColors.textHint),
+                  onPressed: () => setState(() => _showAccountNo = !_showAccountNo),
+                )
+              : null,
+        ),
+        ProfileInfoRow(icon: Icons.code_rounded, label: 'IFSC', value: c.ifscCode, copyable: true),
+        ProfileInfoRow(icon: Icons.place_outlined, label: 'Bank branch', value: c.bankBranch),
+        ProfileInfoRow(icon: Icons.qr_code_rounded, label: 'UPI ID', value: c.upiId, copyable: true),
+      ]),
+    );
+  }
+
+  Widget _documentsSection(CompanyModel c) {
     final tiles = <(String, String?)>[
-      ('Logo', company.assetViewUrl('LOGO')),
-      ('Seal / stamp', company.assetViewUrl('SEAL') ?? company.assetViewUrl('STAMP')),
-      ('Signature', company.assetViewUrl('SIGNATURE')),
+      ('Logo', c.assetViewUrl('LOGO') ?? ((c.logoBase64 ?? '').isNotEmpty ? c.logoBase64 : null)),
+      ('Seal / stamp', c.assetViewUrl('SEAL') ?? c.assetViewUrl('STAMP')),
+      ('Signature', c.assetViewUrl('SIGNATURE')),
     ];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.draw_outlined, color: AppColors.primaryBlue, size: 20),
-              SizedBox(width: 8),
-              Text('Logo, seal & signature',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+    final added = tiles.where((t) => t.$2 != null).length;
+    final brand = ProfileStyle.hexColor(c.brandColor);
+    return ProfileFoldSection(
+      icon: Icons.draw_outlined,
+      title: 'Documents & signing',
+      summary: _join(['$added of 3 images added', c.signatoryName]),
+      initiallyOpen: added < 3,
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(child: _assetTile(tiles[i].$1, tiles[i].$2)),
             ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        ..._rows([
+          ProfileInfoRow(
+            icon: Icons.person_pin_outlined,
+            label: 'Authorised signatory',
+            value: _join([c.signatoryName, c.signatoryDesignation], ', '),
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              for (var i = 0; i < tiles.length; i++) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
+          ProfileInfoRow(
+            icon: Icons.palette_outlined,
+            label: 'Brand colour',
+            value: brand == null ? null : c.brandColor!.toUpperCase(),
+            trailing: brand == null
+                ? null
+                : Container(
+                    width: 24,
+                    height: 24,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: brand,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 3)],
+                    ),
+                  ),
+          ),
+          ProfileInfoRow(icon: Icons.notes_rounded, label: 'Default terms', value: c.defaultTerms),
+        ]),
+      ],
+    );
+  }
+
+  Widget _assetTile(String label, String? url) {
+    final has = url != null;
+    return GestureDetector(
+      onTap: has ? null : _edit,
+      child: Column(
+        children: [
+          Container(
+            height: 78,
+            width: double.infinity,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: has ? Colors.white : AppColors.bgLight,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: has ? ProfileStyle.border : const Color(0xFFCBD5E1)),
+            ),
+            child: has
+                ? ApiImage(url,
+                    fit: BoxFit.contain,
+                    fallback: const Icon(Icons.broken_image_outlined, color: AppColors.textHint))
+                : const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        height: 80,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        padding: const EdgeInsets.all(6),
-                        child: tiles[i].$2 == null
-                            ? const Center(
-                                child: Text('Not added',
-                                    style: TextStyle(
-                                        fontSize: 11, color: AppColors.textSecondary)))
-                            : _buildLogoImage(tiles[i].$2!, fit: BoxFit.contain),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(tiles[i].$1,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      Icon(Icons.add_photo_alternate_outlined, color: AppColors.primaryBlue, size: 22),
+                      SizedBox(height: 4),
+                      Text('Add',
+                          style: TextStyle(
+                              fontSize: 11.5, color: AppColors.primaryBlue, fontWeight: FontWeight.w600)),
                     ],
                   ),
-                ),
-              ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(has ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  size: 13, color: has ? AppColors.success : AppColors.textHint),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              ),
             ],
           ),
         ],
@@ -578,80 +575,158 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     );
   }
 
-  Widget _buildSection({
-    required IconData icon,
-    required String title,
-    required List<_InfoRow> items,
-  }) {
-    if (items.isEmpty) return const SizedBox.shrink();
-
+  Widget _dangerZone(CompanyModel company) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          SectionHeader(
-            icon: icon,
-            title: title,
-            padding: const EdgeInsets.only(bottom: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Delete company',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                SizedBox(height: 2),
+                Text('Deactivates this company and archives its documents.',
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ],
+            ),
           ),
-          ...items.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 125,
-                      child: Text(
-                        item.label,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        item.value,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )),
+          TextButton(
+            onPressed: () => _handleDeleteCompany(context, companyCtrl),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Request delete', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
         ],
       ),
     );
   }
 
-  void _handleDeleteCompany(
-    BuildContext context,
-    CompanyController companyCtrl,
-  ) async {
+  Widget _noCompany() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(color: AppColors.primaryBlueLight, shape: BoxShape.circle),
+              child: const Icon(Icons.business_outlined, size: 44, color: AppColors.primaryBlue),
+            ),
+            const SizedBox(height: 16),
+            const Text('No company yet',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            const SizedBox(height: 8),
+            const Text(
+              'Create your company profile to see and manage its details here.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.4),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => companyCtrl.fetchCurrentCompany(),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Retry'),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryBlue),
+                ),
+                const SizedBox(width: 12),
+                FilledButton.icon(
+                  onPressed: () => Get.toNamed(AppRoutes.companyCreate),
+                  icon: const Icon(Icons.add_business, size: 18),
+                  label: const Text('Create company'),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Helpers ────────────────────────────────────────────
+
+  /// Puts a thin divider between rows.
+  static List<Widget> _rows(List<Widget> rows) => [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const ProfileRowDivider(),
+          rows[i],
+        ],
+      ];
+
+  static String? _label(String list, String? code) {
+    if ((code ?? '').trim().isEmpty) return null;
+    return OptionController.to.labelOf(list, code);
+  }
+
+  static String _join(List<String?> parts, [String sep = ' · ']) =>
+      parts.map((p) => p?.trim() ?? '').where((p) => p.isNotEmpty).join(sep);
+
+  static String? _firstNonEmpty(List<String?> values) {
+    for (final v in values) {
+      if ((v?.trim() ?? '').isNotEmpty) return v!.trim();
+    }
+    return null;
+  }
+
+  static String _digits(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
+
+  static String? _phoneOrNull(String? phone) => (phone?.trim() ?? '').isEmpty ? null : _formatPhone(phone!.trim());
+
+  static String _formatPhone(String phone) {
+    if (phone.startsWith('+') || phone.contains('-')) return phone;
+    final d = _digits(phone);
+    // 91XXXXXXXXXX -> +91 XXXXXXXXXX
+    if (d.length == 12 && d.startsWith('91')) return '+91 ${d.substring(2)}';
+    if (d.length > 10) return '+$d';
+    return d;
+  }
+
+  Future<void> _launch(String url) async {
+    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((_) => false);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No app found to open this'), behavior: SnackBarBehavior.floating),
+      );
+    }
+  }
+
+  static String _missingLabel(String key) {
+    switch (key) {
+      case 'PINCODE':
+        return 'Pincode';
+      case 'BANK_DETAILS':
+        return 'Bank details';
+      case 'LOGO':
+        return 'Logo';
+      case 'SEAL':
+        return 'Seal / stamp';
+      case 'SIGNATURE':
+        return 'Signature';
+      case 'SIGNATORY_NAME':
+        return 'Signatory name';
+      default:
+        final s = key.toLowerCase().replaceAll('_', ' ');
+        return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+    }
+  }
+
+  void _handleDeleteCompany(BuildContext context, CompanyController companyCtrl) async {
     final confirmed = await AppDialog.showConfirm(
       context,
-      title: 'Delete Company Profile?',
+      title: 'Delete company profile?',
       message:
           'This will deactivate your company profile. All transport documents associated with this workspace will be archived.',
-      positiveBtnText: 'Delete Workspace',
+      positiveBtnText: 'Delete workspace',
       negativeBtnText: 'Cancel',
     );
 
@@ -659,16 +734,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       final id = companyCtrl.currentCompany.value?.companyId;
       if (id != null) {
         final success = await companyCtrl.deleteCompany(id);
-        if (success) {
-          Get.offAllNamed(AppRoutes.dashboard);
-        }
+        if (success) Get.offAllNamed(AppRoutes.dashboard);
       }
     }
   }
-}
-
-class _InfoRow {
-  final String label;
-  final String value;
-  const _InfoRow(this.label, this.value);
 }
