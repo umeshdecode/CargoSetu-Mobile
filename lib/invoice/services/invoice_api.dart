@@ -115,6 +115,9 @@ class InvoiceApi {
   Future<List<int>> pdf(String uuid, {List<String>? copies}) => _pdf(Urls.invoiceAction(uuid, 'pdf'),
       copies == null || copies.isEmpty ? null : {'copies': copies.join(',')}, 'Invoice');
 
+  /// The LR invoice printed LR by LR (G4b). Only for invoices with LRs.
+  Future<List<int>> freightBillPdf(String uuid) => _pdf('${Urls.invoiceAction(uuid, 'freight-bill')}/pdf', null, 'Freight bill');
+
   // ── Payments / receipts ─────────────────────────────────────────
 
   Future<PaymentPage> payments({int? customerId, String? invoiceUuid, String? status, String? query, int page = 0, int size = 20}) async {

@@ -185,6 +185,29 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     }, reload: false);
   }
 
+  /// Freight bill: the same invoice laid out LR by LR, for transport customers who check each LR.
+  Future<void> _freightBill() async {
+    final inv = _inv!;
+    final picked = await showPdfSheet(context, title: 'Freight bill PDF'.tr);
+    if (picked == null) return;
+    await _run(() async {
+      final bytes = await _api.freightBillPdf(widget.uuid);
+      final name = 'Freight_bill_${safeFileName(inv.displayNo)}.pdf';
+      switch (picked.$1) {
+        case PdfAction.preview:
+          await openPdfBytes(bytes, name);
+        case PdfAction.download:
+          await downloadPdfBytes(bytes, name);
+        case PdfAction.whatsapp:
+          await sharePdfOnWhatsApp(bytes, name,
+              phone: inv.billTo.phone,
+              text: 'Freight bill @no for @n LRs, @amount'.trParams(
+                  {'no': inv.displayNo, 'n': '${inv.lrs.length}', 'amount': formatInr(inv.grandTotal)}));
+      }
+      return true;
+    }, reload: false);
+  }
+
   String _shareText(InvoiceModel inv) {
     final b = StringBuffer('Invoice ${inv.displayNo} dated ${formatDay(inv.invoiceDate)} for ${formatInr(inv.grandTotal)}.');
     if (inv.isOpen) {
@@ -277,7 +300,17 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         InfoLine('Quotation', inv.quotationNo),
       ]),
       if (inv.lrs.isNotEmpty)
-        LrCard(title: 'LRs billed', icon: Icons.description_outlined, children: [
+        LrCard(
+          title: 'LRs billed',
+          icon: Icons.description_outlined,
+          trailing: inv.proforma
+              ? null
+              : TextButton.icon(
+                  onPressed: _busy ? null : _freightBill,
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: Text('Freight bill'.tr),
+                ),
+          children: [
           for (final lr in inv.lrs)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),

@@ -6,6 +6,7 @@ import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
@@ -40,6 +41,8 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
   final _ownerName = TextEditingController();
   final _ownerPhone = TextEditingController();
   final _ownerPan = TextEditingController();
+  final _brokerName = TextEditingController();
+  final _brokerPhone = TextEditingController();
   final _driverName = TextEditingController();
   final _driverPhone = TextEditingController();
   final _driverLicense = TextEditingController();
@@ -99,6 +102,8 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
     _ownerName.text = c.ownerName ?? '';
     _ownerPhone.text = c.ownerPhone ?? '';
     _ownerPan.text = c.ownerPan ?? '';
+    _brokerName.text = c.brokerName ?? '';
+    _brokerPhone.text = c.brokerPhone ?? '';
     _driverId = c.driverId;
     _driverName.text = c.driverName ?? '';
     _driverPhone.text = c.driverPhone ?? '';
@@ -122,7 +127,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
   @override
   void dispose() {
     for (final c in [
-      _vehicleNo, _ownerName, _ownerPhone, _ownerPan, _driverName, _driverPhone, _driverLicense,
+      _vehicleNo, _ownerName, _ownerPhone, _ownerPan, _brokerName, _brokerPhone, _driverName, _driverPhone, _driverLicense,
       _fromCity, _toCity, _hire, _advance, _remarks,
     ]) {
       c.dispose();
@@ -157,6 +162,8 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
       ownerName: _hired ? _t(_ownerName) : null,
       ownerPhone: _hired ? _t(_ownerPhone) : null,
       ownerPan: _hired && pan.isNotEmpty ? pan : null,
+      brokerName: _hired ? _t(_brokerName) : null,
+      brokerPhone: _hired ? _t(_brokerPhone) : null,
       driverId: _driverId,
       driverName: _driverId == null ? _t(_driverName) : null,
       driverPhone: _driverId == null ? _t(_driverPhone) : null,
@@ -409,7 +416,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
         subtitle: 'Printed on the challan; balance is paid on arrival',
         step: 4,
         children: [
-          AppTextField(label: 'Owner / broker name', controller: _ownerName, optional: true, icon: Icons.badge_outlined),
+          AppTextField(label: 'Owner name'.tr, controller: _ownerName, optional: true, icon: Icons.badge_outlined),
           _gap(),
           Row(children: [
             Expanded(
@@ -417,6 +424,14 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
             ),
             const SizedBox(width: 10),
             Expanded(child: AppTextField(label: 'Owner PAN', controller: _ownerPan, optional: true, upperCase: true, maxLength: 10)),
+          ]),
+          _gap(),
+          Row(children: [
+            Expanded(child: AppTextField(label: 'Broker name'.tr, controller: _brokerName, optional: true)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: AppTextField(label: 'Broker phone'.tr, controller: _brokerPhone, optional: true, keyboardType: TextInputType.phone),
+            ),
           ]),
           _gap(),
           Row(children: [

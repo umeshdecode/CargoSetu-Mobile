@@ -11,8 +11,10 @@ import '../models/lr_model.dart';
 import '../services/lr_api.dart';
 import '../widgets/lr_widgets.dart';
 import 'challan_form_screen.dart';
+import 'hire_slip_screen.dart';
 import 'lr_detail_screen.dart';
 import 'pod_screen.dart';
+import 'trip_sheet_screen.dart';
 
 /// One truck hire challan: the truck, driver, hire, its LRs with their POD state, and the
 /// actions its status allows (edit, dispatch, arrive, PDF).
@@ -240,9 +242,27 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
             InfoLine('Owner', c.ownerName),
             InfoLine('Phone', c.ownerPhone),
             InfoLine('PAN', c.ownerPan),
+            InfoLine('Broker'.tr, [c.brokerName, c.brokerPhone].whereType<String>().join(' · ')),
             InfoLine('Hire', c.hireAmount == null ? null : formatInr(c.hireAmount)),
             InfoLine('Advance', c.advanceAmount == null ? null : formatInr(c.advanceAmount)),
             InfoLine('Balance', c.balanceAmount == null ? null : formatInr(c.balanceAmount), bold: true),
+            if (c.settled) InfoLine('Hire'.tr, 'Settled'.tr, bold: true),
+          ]),
+        if (!c.isDraft && c.uuid != null)
+          LrCard(title: 'Trip documents'.tr, icon: Icons.folder_open_outlined, children: [
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(
+                onPressed: () => _open(TripSheetScreen(challanUuid: c.uuid!)),
+                icon: const Icon(Icons.route_outlined, size: 18),
+                label: Text('Trip sheet'.tr),
+              ),
+              if (hired)
+                OutlinedButton.icon(
+                  onPressed: () => _open(HireSlipScreen(challanUuid: c.uuid!)),
+                  icon: const Icon(Icons.handshake_outlined, size: 18),
+                  label: Text('Hire slip'.tr),
+                ),
+            ]),
           ]),
         LrCard(
           title: 'LRs (${c.lrs.length})',
@@ -259,6 +279,11 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
         if (c.uuid != null) LinkedDocumentsCard(type: DocType.challan, uuid: c.uuid!, refreshKey: c),
       ],
     );
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Get.to(() => screen);
+    _load();
   }
 
   /// Driver advance, diesel, toll and broker payments for this trip.

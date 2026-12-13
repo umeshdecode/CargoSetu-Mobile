@@ -93,6 +93,7 @@ class OptionLists {
   // Phase G4: delivery receipts and payment vouchers
   static const damageType = 'DAMAGE_TYPE';
   static const voucherType = 'VOUCHER_TYPE';
+  static const hireDeduction = 'HIRE_DEDUCTION';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -108,7 +109,7 @@ class OptionLists {
   /// Every list the LR, challan and POD screens use.
   static const lr = [
     lrStatus, packingType, gstPayer, riskType, lrCopy, podCondition, lrCancelReason, lrBillingParty,
-    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState, damageType,
+    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState, damageType, hireDeduction, paymentMode,
   ];
 
   /// Every list the payment voucher screens use.

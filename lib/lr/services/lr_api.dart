@@ -5,6 +5,7 @@ import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
+import '../models/challan_sheets_model.dart';
 import '../models/delivery_receipt_model.dart';
 import '../models/lr_model.dart';
 
@@ -213,6 +214,44 @@ class LrApi {
   Future<ChallanModel> dispatchChallan(String uuid) async => _challan(await _api.post(url: Urls.challanAction(uuid, 'dispatch')));
 
   Future<ChallanModel> arriveChallan(String uuid) async => _challan(await _api.post(url: Urls.challanAction(uuid, 'arrive')));
+
+  // ── Hire slip and trip sheet (G4b) ──────────────────────────────
+
+  Map<String, dynamic> _data(Response r) {
+    final data = _body(r)['data'];
+    if (data is! Map) throw LrApiException('Unexpected response from server.');
+    return Map<String, dynamic>.from(data);
+  }
+
+  Future<HireSlip> hireSlip(String challanUuid) async =>
+      HireSlip.fromJson(_data(await _api.get(url: Urls.challanAction(challanUuid, 'hire-slip'))));
+
+  Future<HireSlip> saveDeductions(String challanUuid, List<HireDeduction> list) async => HireSlip.fromJson(_data(
+      await _api.put(url: '${Urls.challanAction(challanUuid, 'hire-slip')}/deductions', data: list.map((d) => d.toJson()).toList())));
+
+  /// Pays the owner / broker; [amount] null pays the whole balance and settles the hire.
+  Future<HireSlip> settleHire(String challanUuid,
+          {double? amount, required String paymentMode, String? referenceNo, String? note}) async =>
+      HireSlip.fromJson(_data(await _api.post(url: '${Urls.challanAction(challanUuid, 'hire-slip')}/settle', data: {
+        'amount': amount,
+        'paymentMode': paymentMode,
+        'referenceNo': referenceNo,
+        'note': note,
+      })));
+
+  Future<List<int>> hireSlipPdf(String challanUuid) =>
+      _pdf('${Urls.challanAction(challanUuid, 'hire-slip')}/pdf', null, 'Hire slip');
+
+  Future<TripSheet> tripSheet(String challanUuid) async =>
+      TripSheet.fromJson(_data(await _api.get(url: Urls.challanAction(challanUuid, 'trip-sheet'))));
+
+  Future<TripSheet> saveTripReadings(String challanUuid, {int? startKm, int? endKm, double? dieselLitres}) async =>
+      TripSheet.fromJson(_data(await _api.put(
+          url: Urls.challanAction(challanUuid, 'trip-sheet'),
+          data: {'startKm': startKm, 'endKm': endKm, 'dieselLitres': dieselLitres})));
+
+  Future<List<int>> tripSheetPdf(String challanUuid) =>
+      _pdf('${Urls.challanAction(challanUuid, 'trip-sheet')}/pdf', null, 'Trip sheet');
 
   Future<List<int>> challanPdf(String uuid) => _pdf(Urls.challanAction(uuid, 'pdf'), null, 'Challan');
 
