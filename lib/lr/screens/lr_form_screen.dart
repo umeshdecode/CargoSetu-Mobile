@@ -8,6 +8,7 @@ import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
@@ -166,6 +167,9 @@ class _LrFormScreenState extends State<LrFormScreen> {
   int? _driverId;
   final _driverName = TextEditingController();
   final _driverPhone = TextEditingController();
+  final _driverLicense = TextEditingController();
+  final _demurrageFreeDays = TextEditingController();
+  final _demurragePerDay = TextEditingController();
   final _invoiceNo = TextEditingController();
   DateTime? _invoiceDate;
   final _goodsValue = TextEditingController();
@@ -221,6 +225,9 @@ class _LrFormScreenState extends State<LrFormScreen> {
     _driverId = lr.driverId;
     _driverName.text = lr.driverName ?? '';
     _driverPhone.text = lr.driverPhone ?? '';
+    _driverLicense.text = lr.driverLicenseNo ?? '';
+    _demurrageFreeDays.text = lr.demurrageFreeDays?.toString() ?? '';
+    _demurragePerDay.text = _numField(lr.demurragePerDay);
     _invoiceNo.text = lr.goodsInvoiceNo ?? '';
     _invoiceDate = lr.goodsInvoiceDate;
     _goodsValue.text = _numField(lr.goodsValue);
@@ -253,6 +260,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
     for (final c in [
       _fromCity, _toCity, _vehicleNo, _driverName, _driverPhone, _invoiceNo, _goodsValue, _ewayNo,
       _declaredValue, _insuranceCompany, _insurancePolicy, _insuranceAmount, _advance, _remarks, _terms,
+      _driverLicense, _demurrageFreeDays, _demurragePerDay,
     ]) {
       c.dispose();
     }
@@ -288,6 +296,9 @@ class _LrFormScreenState extends State<LrFormScreen> {
       driverId: _driverId,
       driverName: _driverId == null ? _t(_driverName) : null,
       driverPhone: _driverId == null ? _t(_driverPhone) : null,
+      driverLicenseNo: _driverId == null ? _t(_driverLicense)?.toUpperCase() : null,
+      demurrageFreeDays: int.tryParse(_demurrageFreeDays.text.trim()),
+      demurragePerDay: _num(_demurragePerDay),
       goodsInvoiceNo: _t(_invoiceNo),
       goodsInvoiceDate: _invoiceDate,
       goodsValue: _num(_goodsValue),
@@ -369,6 +380,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
         _driverId = d.id;
         _driverName.text = d.name;
         _driverPhone.text = d.phoneNumber;
+        _driverLicense.clear();
       });
     }
   }
@@ -566,6 +578,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
                             _driverId = null;
                             _driverName.clear();
                             _driverPhone.clear();
+                            _driverLicense.clear();
                           })
                       : _pickDriver,
                 ),
@@ -582,6 +595,16 @@ class _LrFormScreenState extends State<LrFormScreen> {
               ),
             ),
           ]),
+          _gap(),
+          AppTextField(
+            label: 'Driving licence no.'.tr,
+            controller: _driverLicense,
+            optional: true,
+            upperCase: true,
+            maxLength: 30,
+            enabled: _driverId == null,
+            helperText: _driverId != null ? 'Taken from the driver\'s profile'.tr : null,
+          ),
         ],
       );
 
@@ -838,6 +861,27 @@ class _LrFormScreenState extends State<LrFormScreen> {
             Expanded(child: AppTextField(label: 'Policy no.', controller: _insurancePolicy, optional: true)),
             const SizedBox(width: 10),
             Expanded(child: AppTextField(label: 'Insured amount (₹)', controller: _insuranceAmount, decimal: true, optional: true)),
+          ]),
+          _gap(),
+          Row(children: [
+            Expanded(
+              child: AppTextField(
+                label: 'Demurrage free days'.tr,
+                controller: _demurrageFreeDays,
+                digitsOnly: true,
+                optional: true,
+                maxLength: 2,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: AppTextField(
+                label: 'Demurrage per day (₹)'.tr,
+                controller: _demurragePerDay,
+                decimal: true,
+                optional: true,
+              ),
+            ),
           ]),
           _gap(),
           AppTextField(label: 'Remarks', controller: _remarks, optional: true, maxLines: 2),

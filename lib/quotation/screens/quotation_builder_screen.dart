@@ -451,7 +451,9 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   }
 
   Widget _chargesCard(QuotationModel q) {
-    final total = q.lines.fold<double>(0, (sum, l) => sum + _LineEditor.amountOf(l));
+    final total = q.lines
+        .where(_LineEditor.isCounted)
+        .fold<double>(0, (sum, l) => sum + _LineEditor.amountOf(l));
     final count = q.lines.length;
     return CustomerFormCard(
       icon: Icons.receipt_long_outlined,
@@ -497,6 +499,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
               line: q.lines[i],
               rateBases: _ctrl.rateBases,
               gstRates: _ctrl.gstRates,
+              treatments: OptionController.to.list(OptionLists.chargeTreatment),
               noGst: q.taxMode == 'NONE',
               commonGst: _ctrl.commonGst,
               onChanged: (change) => _ctrl.updateLine(i, change),
@@ -931,6 +934,8 @@ class _LineEditor extends StatelessWidget {
   final QuotationLine line;
   final List<OptionItem> rateBases;
   final List<OptionItem> gstRates;
+  /// CHARGE_TREATMENT options: included, extra at actuals, optional, not included.
+  final List<OptionItem> treatments;
   /// The company does not charge GST: no GST controls at all.
   final bool noGst;
   /// One GST rate is set for the whole quotation, so the line has no rate of its own.
@@ -945,6 +950,7 @@ class _LineEditor extends StatelessWidget {
     required this.line,
     required this.rateBases,
     required this.gstRates,
+    this.treatments = const [],
     required this.noGst,
     required this.commonGst,
     required this.onChanged,
@@ -955,6 +961,13 @@ class _LineEditor extends StatelessWidget {
   static bool isPercent(QuotationLine l) =>
       l.percentOfDeclared ||
       (OptionController.to.find(OptionLists.rateBasis, l.rateBasis)?.metaBool('percentOfDeclared') ?? false);
+
+  /// False for charges the customer pays outside the total (optional, at actuals, not included).
+  static bool isCounted(QuotationLine l) {
+    final code = l.chargeTreatment;
+    if (code == null || code.isEmpty) return true;
+    return OptionController.to.find(OptionLists.chargeTreatment, code)?.metaBool('counted') ?? l.counted;
+  }
 
   /// The server's amount, or Qty × Rate while the recalculation is on its way.
   static double amountOf(QuotationLine l) {
@@ -1088,6 +1101,24 @@ class _LineEditor extends StatelessWidget {
               ],
             ),
           ),
+          if (treatments.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, right: 8),
+              child: OptionDropdown(
+                label: 'In the total?'.tr,
+                options: treatments,
+                value: line.chargeTreatment ??
+                    treatments.firstWhereOrNull((o) => o.isDefault)?.code ??
+                    treatments.first.code,
+                onChanged: (v) => onChanged((l) => l.chargeTreatment = v),
+              ),
+            ),
+          if (!isCounted(line))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('Shown on the quotation but not added to the total.'.tr,
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+            ),
           if (!noGst)
             Padding(
               padding: const EdgeInsets.only(top: 4),

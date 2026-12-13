@@ -100,6 +100,9 @@ class Urls {
       "$templates/packing-list/$shiftingId/pdf${templateId != null ? '?templateId=$templateId' : ''}";
   static String sendPackingList(int shiftingId, {int? templateId}) =>
       "$templates/packing-list/$shiftingId/send${templateId != null ? '?templateId=$templateId' : ''}";
+  /// One printable sticker per box (LR no., box no., room, fragile).
+  static String packingListLabelsPdf(int shiftingId) => "$templates/packing-list/$shiftingId/labels/pdf";
+
   static String documentPdf(String docType, int shiftingId, {int? templateId}) {
     final typePath = docType.toLowerCase().replaceAll('_', '-');
     return "$templates/$typePath/$shiftingId/pdf${templateId != null ? '?templateId=$templateId' : ''}";

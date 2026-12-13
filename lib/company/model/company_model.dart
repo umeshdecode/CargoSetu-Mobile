@@ -37,6 +37,12 @@ class CompanyModel {
   final String? upiId;
   final String? brandColor;
   final String? documentLanguage;
+  /// Short line under the company name on documents.
+  final String? tagline;
+  /// WATERMARK_MODE code (NONE, LOGO, COPY).
+  final String? watermarkMode;
+  /// Header badges (COMPANY_BADGE). null = not loaded / unchanged.
+  final List<CompanyBadge>? badges;
   final String? defaultTerms;
   final String? signatoryName;
   final String? signatoryDesignation;
@@ -84,6 +90,9 @@ class CompanyModel {
     this.upiId,
     this.brandColor,
     this.documentLanguage,
+    this.tagline,
+    this.watermarkMode,
+    this.badges,
     this.defaultTerms,
     this.signatoryName,
     this.signatoryDesignation,
@@ -136,6 +145,14 @@ class CompanyModel {
       upiId: json['upiId'] as String?,
       brandColor: json['brandColor'] as String?,
       documentLanguage: json['documentLanguage'] as String?,
+      tagline: json['tagline'] as String?,
+      watermarkMode: json['watermarkMode'] as String?,
+      badges: json['badges'] is List
+          ? (json['badges'] as List)
+              .whereType<Map>()
+              .map((b) => CompanyBadge.fromJson(Map<String, dynamic>.from(b)))
+              .toList()
+          : null,
       defaultTerms: json['defaultTerms'] as String?,
       signatoryName: json['signatoryName'] as String?,
       signatoryDesignation: json['signatoryDesignation'] as String?,
@@ -182,6 +199,9 @@ class CompanyModel {
       if (upiId != null) 'upiId': upiId,
       if (brandColor != null) 'brandColor': brandColor,
       if (documentLanguage != null) 'documentLanguage': documentLanguage,
+      if (tagline != null) 'tagline': tagline,
+      if (watermarkMode != null) 'watermarkMode': watermarkMode,
+      if (badges != null) 'badges': badges!.map((b) => b.toJson()).toList(),
       if (defaultTerms != null) 'defaultTerms': defaultTerms,
       if (signatoryName != null) 'signatoryName': signatoryName,
       if (signatoryDesignation != null) 'signatoryDesignation': signatoryDesignation,
@@ -296,6 +316,8 @@ class CompanyModel {
       'upiId': upiId,
       'brandColor': brandColor,
       'documentLanguage': documentLanguage,
+      'tagline': tagline,
+      'watermarkMode': watermarkMode,
       'defaultTerms': defaultTerms,
       'signatoryName': signatoryName,
       'signatoryDesignation': signatoryDesignation,
@@ -310,6 +332,18 @@ class CompanyModel {
     });
 
     formData.fields.add(MapEntry('isActive', isActive.toString()));
+
+    // Header badges: badges[i].x; an empty list is sent as clearBadges=true.
+    if (badges != null) {
+      if (badges!.isEmpty) {
+        formData.fields.add(const MapEntry('clearBadges', 'true'));
+      }
+      for (var i = 0; i < badges!.length; i++) {
+        badges![i].toFields().forEach((key, value) {
+          formData.fields.add(MapEntry('badges[$i].$key', value));
+        });
+      }
+    }
 
     // Multipart asset files (e.g. LOGO, SEAL, STAMP)
     if (assetUploads != null && assetUploads.isNotEmpty) {
@@ -387,6 +421,9 @@ class CompanyModel {
     String? upiId,
     String? brandColor,
     String? documentLanguage,
+    String? tagline,
+    String? watermarkMode,
+    List<CompanyBadge>? badges,
     String? defaultTerms,
     String? signatoryName,
     String? signatoryDesignation,
@@ -431,6 +468,9 @@ class CompanyModel {
       upiId: upiId ?? this.upiId,
       brandColor: brandColor ?? this.brandColor,
       documentLanguage: documentLanguage ?? this.documentLanguage,
+      tagline: tagline ?? this.tagline,
+      watermarkMode: watermarkMode ?? this.watermarkMode,
+      badges: badges ?? this.badges,
       defaultTerms: defaultTerms ?? this.defaultTerms,
       signatoryName: signatoryName ?? this.signatoryName,
       signatoryDesignation: signatoryDesignation ?? this.signatoryDesignation,
@@ -444,6 +484,50 @@ class CompanyModel {
       missingProfileItems: missingProfileItems,
     );
   }
+}
+
+/// A certification badge printed in document headers (COMPANY_BADGE option).
+class CompanyBadge {
+  final String badgeCode;
+  final String? certificateNo;
+  /// yyyy-MM-dd; expired badges are not printed.
+  final String? validTill;
+  /// Display label from the server (read-only).
+  final String? label;
+
+  const CompanyBadge({
+    required this.badgeCode,
+    this.certificateNo,
+    this.validTill,
+    this.label,
+  });
+
+  factory CompanyBadge.fromJson(Map<String, dynamic> json) => CompanyBadge(
+        badgeCode: (json['badgeCode'] ?? '').toString(),
+        certificateNo: json['certificateNo'] as String?,
+        validTill: json['validTill']?.toString(),
+        label: json['label'] as String?,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'badgeCode': badgeCode,
+        if (certificateNo != null) 'certificateNo': certificateNo,
+        if (validTill != null) 'validTill': validTill,
+      };
+
+  /// Multipart form fields (blank values left out).
+  Map<String, String> toFields() => {
+        'badgeCode': badgeCode,
+        if ((certificateNo ?? '').trim().isNotEmpty) 'certificateNo': certificateNo!.trim(),
+        if ((validTill ?? '').trim().isNotEmpty) 'validTill': validTill!.trim(),
+      };
+
+  CompanyBadge copyWith({String? certificateNo, String? validTill}) => CompanyBadge(
+        badgeCode: badgeCode,
+        certificateNo: certificateNo ?? this.certificateNo,
+        validTill: validTill ?? this.validTill,
+        label: label,
+      );
 }
 
 /// Company asset (logo, seal, signature, stamp).

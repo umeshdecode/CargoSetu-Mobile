@@ -86,6 +86,10 @@ class OptionLists {
   // Phase G: languages
   static const appLanguage = 'APP_LANGUAGE';
   static const documentLanguage = 'DOCUMENT_LANGUAGE';
+  // Phase G3: template details
+  static const chargeTreatment = 'CHARGE_TREATMENT';
+  static const companyBadge = 'COMPANY_BADGE';
+  static const watermarkMode = 'WATERMARK_MODE';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -95,7 +99,7 @@ class OptionLists {
   /// Every list the quotation screens use.
   static const quotation = [
     quoteType, chargeHead, rateBasis, quotationStatus, quoteRejectReason, gstRate, gstMode, truckSize,
-    lrPaymentTerm, indianState,
+    lrPaymentTerm, indianState, chargeTreatment,
   ];
 
   /// Every list the LR, challan and POD screens use.

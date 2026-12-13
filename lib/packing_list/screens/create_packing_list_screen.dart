@@ -1,4 +1,7 @@
+import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/network/api_request.dart';
+import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/packing_list/controllers/packing_list_controller.dart';
@@ -8,6 +11,27 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+/// Downloads the box label sheet (one sticker per package) and opens it.
+Future<void> openBoxLabels(int shiftingId) async {
+  final service = TemplateService();
+  AppSnackbar.info('Preparing box labels...'.tr);
+  try {
+    final bytes = await service.downloadBoxLabelsPdf(shiftingId);
+    if (bytes == null) {
+      AppSnackbar.error('Box labels could not be made. Please try again.'.tr);
+      return;
+    }
+    final path = await service.savePdfToFile(bytes: bytes, fileName: 'Box_labels_$shiftingId.pdf');
+    if (path == null) return;
+    final opened = await openSavedFile(path);
+    if (opened != OpenFileResult.opened) {
+      AppSnackbar.info(openFileProblem(opened, path), title: 'Saved to device');
+    }
+  } catch (e) {
+    AppSnackbar.error(ApiRequest.formatDocumentErrorMessage(e, docTitle: 'Box labels'.tr));
+  }
+}
 
 class CreatePackingListScreen extends StatelessWidget {
   const CreatePackingListScreen({super.key});
@@ -46,6 +70,12 @@ class CreatePackingListScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          if (shifting != null)
+            IconButton(
+              icon: const Icon(Icons.sell_outlined, color: AppColors.primaryBlue),
+              tooltip: 'Box labels'.tr,
+              onPressed: () => openBoxLabels(shifting.shiftingId),
+            ),
           if (shifting != null)
             IconButton(
               icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primaryBlue),

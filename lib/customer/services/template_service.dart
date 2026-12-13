@@ -185,6 +185,18 @@ class TemplateService {
     }
   }
 
+  /// Box label stickers for a shifting's packing list, as PDF bytes.
+  Future<List<int>?> downloadBoxLabelsPdf(int shiftingId) async {
+    final response = await _api.get<List<int>>(
+      url: Urls.packingListLabelsPdf(shiftingId),
+      responseType: ResponseType.bytes,
+      headers: {'Accept': 'application/pdf, */*'},
+      receiveTimeout: const Duration(minutes: 3),
+    );
+    if (response.statusCode == 200 && response.data != null) return response.data;
+    return null;
+  }
+
   /// Generate and send document to customer's email (docType: 'QUOTATION', 'PACKING_LIST', etc.)
   Future<Map<String, dynamic>> sendDocument({
     required String docType,

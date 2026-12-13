@@ -42,7 +42,11 @@ class QuotationLine {
   double gstRate;
   /// False leaves this charge out of GST.
   bool gstApplicable;
+  /// CHARGE_TREATMENT code (INCLUDED, EXTRA_ACTUALS, OPTIONAL, NOT_INCLUDED); null = included.
+  String? chargeTreatment;
   // Filled by the server
+  /// False when the treatment leaves this charge out of the total.
+  bool counted;
   double amount;
   double discount;
   double taxableValue;
@@ -62,6 +66,8 @@ class QuotationLine {
     this.rate = 0,
     this.gstRate = 0,
     this.gstApplicable = true,
+    this.chargeTreatment,
+    this.counted = true,
     this.amount = 0,
     this.discount = 0,
     this.taxableValue = 0,
@@ -82,6 +88,8 @@ class QuotationLine {
         rate: _d(j['rate']) ?? 0,
         gstRate: _d(j['gstRate']) ?? 0,
         gstApplicable: j['gstApplicable'] != false,
+        chargeTreatment: j['chargeTreatment']?.toString(),
+        counted: j['counted'] != false,
         amount: _d(j['amount']) ?? 0,
         discount: _d(j['discount']) ?? 0,
         taxableValue: _d(j['taxableValue']) ?? 0,
@@ -103,6 +111,7 @@ class QuotationLine {
         'rate': rate,
         'gstRate': gstRate,
         'gstApplicable': gstApplicable,
+        'chargeTreatment': chargeTreatment,
       };
 
   double get tax => cgst + sgst + igst;
