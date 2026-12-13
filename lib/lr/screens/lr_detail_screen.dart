@@ -10,6 +10,10 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
 import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
+import 'package:cargo_setu/movedocs/move_docs_api.dart';
+import 'package:cargo_setu/movedocs/move_docs_model.dart';
+import 'package:cargo_setu/movedocs/screens/vehicle_report_form_screen.dart';
+import 'package:cargo_setu/movedocs/screens/vehicle_report_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -35,6 +39,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
   final _api = LrApi();
   LrModel? _lr;
   List<DeliveryReceiptModel> _receipts = [];
+  List<VehicleReport> _vehicleReports = [];
 
   /// Bumped after actions so the linked documents card reloads.
   int _linksVersion = 0;
@@ -71,6 +76,9 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
           if (mounted) setState(() => _receipts = r);
         }).catchError((_) {});
       }
+      MoveDocsApi().vehicleReports(lrUuid: widget.uuid).then((r) {
+        if (mounted) setState(() => _vehicleReports = r);
+      }).catchError((_) {});
     } catch (e) {
       if (mounted) setState(() => _error = LrApi.messageOf(e));
     } finally {
@@ -314,6 +322,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
         ]),
       if (lr.status == LrStatus.delivered) _podCard(lr),
       if (lr.status == LrStatus.delivered) _receiptCard(lr),
+      if (lr.status != LrStatus.cancelled) _vehicleCard(lr),
       party('Consignor', Icons.upload_outlined, lr.consignor),
       party('Consignee', Icons.download_outlined, lr.consignee),
       LrCard(title: 'Transport', icon: Icons.local_shipping_outlined, children: [
@@ -397,6 +406,47 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
         LrCard(title: 'Remarks', icon: Icons.notes_outlined, children: [Text(lr.remarks!)]),
       if (lr.uuid != null) LinkedDocumentsCard(type: DocType.lr, uuid: lr.uuid!, refreshKey: _linksVersion),
     ];
+  }
+
+  /// Condition reports for a car or bike carried on this LR (pickup and delivery).
+  Widget _vehicleCard(LrModel lr) {
+    final active = _vehicleReports.where((r) => !r.isCancelled).toList();
+    return LrCard(
+      title: 'Vehicle condition'.tr,
+      icon: Icons.directions_car_outlined,
+      children: [
+        for (final r in active)
+          InkWell(
+            onTap: () async {
+              await Get.to(() => VehicleReportScreen(uuid: r.uuid!));
+              _load();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(
+                  child: Text(
+                    [r.displayNo, r.stageLabel, r.registrationNo ?? r.vehicleTypeLabel].whereType<String>().join(' · '),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 18),
+              ]),
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              await Get.to(() => VehicleReportFormScreen(lrUuid: lr.uuid));
+              _load();
+            },
+            icon: const Icon(Icons.add),
+            label: Text('Vehicle condition report'.tr),
+          ),
+        ),
+      ],
+    );
   }
 
   /// The numbered delivery receipt of a delivered LR; older deliveries can get one afterwards.

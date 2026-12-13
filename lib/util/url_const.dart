@@ -95,6 +95,11 @@ class Urls {
   static String voucher(String uuid) => "$vouchers/$uuid";
   static String voucherAction(String uuid, String action) => "$vouchers/$uuid/$action";
   static const String documentLinks = "$baseUrl/api/v2/cargosetu/document-links";
+  // G4c: goods declaration, vehicle condition report, survey links
+  static String shiftingDoc(int shiftId, String doc) => "$baseUrl/api/v2/cargosetu/shifting/$shiftId/$doc";
+  static const String goodsDeclarations = "$baseUrl/api/v2/cargosetu/goods-declaration";
+  static const String vehicleReports = "$baseUrl/api/v2/cargosetu/vehicle-condition";
+  static String surveyLinkRevoke(String token) => "$baseUrl/api/v2/cargosetu/survey-link/$token/revoke";
 
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";

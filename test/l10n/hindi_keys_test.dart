@@ -32,6 +32,11 @@ void main() {
     'lib/lr/screens/challan_detail_screen.dart',
     'lib/lr/screens/challan_form_screen.dart',
     'lib/lr/screens/hire_slip_screen.dart',
+    'lib/movedocs/screens/move_documents_screen.dart',
+    'lib/movedocs/screens/goods_declaration_form_screen.dart',
+    'lib/movedocs/screens/goods_declaration_screen.dart',
+    'lib/movedocs/screens/vehicle_report_form_screen.dart',
+    'lib/movedocs/screens/vehicle_report_screen.dart',
     'lib/lr/screens/trip_sheet_screen.dart',
   ];
   final literal = RegExp(r"""(['"])((?:(?!\1)[^\\]|\\.)+)\1\.tr(?:Params)?\b""");

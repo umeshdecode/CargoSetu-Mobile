@@ -8,6 +8,8 @@ import 'package:cargo_setu/quotation/screens/quotation_detail_screen.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/util/url_const.dart';
 import 'package:cargo_setu/voucher/screens/voucher_detail_screen.dart';
+import 'package:cargo_setu/movedocs/screens/goods_declaration_screen.dart';
+import 'package:cargo_setu/movedocs/screens/vehicle_report_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -21,6 +23,8 @@ class DocType {
   static const challan = 'CHALLAN';
   static const deliveryReceipt = 'DELIVERY_RECEIPT';
   static const voucher = 'VOUCHER';
+  static const goodsDeclaration = 'GOODS_DECLARATION';
+  static const vehicleCondition = 'VEHICLE_CONDITION';
 }
 
 /// A short view of a linked document: enough to show it and open it.
@@ -81,6 +85,10 @@ Future<bool> openLinkedDocument(DocRef d) async {
       await Get.to(() => DeliveryReceiptScreen(uuid: uuid), preventDuplicates: false);
     case DocType.voucher:
       await Get.to(() => VoucherDetailScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.goodsDeclaration:
+      await Get.to(() => GoodsDeclarationScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.vehicleCondition:
+      await Get.to(() => VehicleReportScreen(uuid: uuid), preventDuplicates: false);
     default:
       return false;
   }
