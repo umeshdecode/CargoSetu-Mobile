@@ -83,6 +83,9 @@ class OptionLists {
   static const paymentMode = 'PAYMENT_MODE';
   static const paymentStatus = 'PAYMENT_STATUS';
   static const receiptStatus = 'RECEIPT_STATUS';
+  // Phase G: languages
+  static const appLanguage = 'APP_LANGUAGE';
+  static const documentLanguage = 'DOCUMENT_LANGUAGE';
 
   /// Every list the customer forms use.
   static const customerForm = [

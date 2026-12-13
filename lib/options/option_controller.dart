@@ -35,6 +35,25 @@ class OptionController extends GetxController {
     return items.firstWhere((o) => o.isDefault, orElse: () => items.first).code;
   }
 
+  /// Drops every loaded list, so screens fetch labels again (after a language change).
+  void clearAll() => lists.clear();
+
+  /// Loads APP_LANGUAGE through the public endpoint, for the language picker on login.
+  Future<bool> loadAppLanguages() async {
+    if (lists.containsKey(OptionLists.appLanguage)) return true;
+    try {
+      final response = await _api.get(url: '${Urls.options}/${OptionLists.appLanguage}');
+      final rows = (response.data as Map)['dataList'] as List?;
+      if (rows == null) throw Exception('No languages');
+      lists[OptionLists.appLanguage] =
+          rows.map((e) => OptionItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      return true;
+    } catch (e) {
+      log('Failed to load languages: $e');
+      return false;
+    }
+  }
+
   /// Loads COUNTRY_DIAL_CODE through the public single-list endpoint, so login and
   /// signup can show it before the user has a token.
   Future<bool> loadDialCodes() async {

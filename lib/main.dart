@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:cargo_setu/l10n/app_translations.dart';
+import 'package:cargo_setu/l10n/language_service.dart';
 import 'package:cargo_setu/routes/app_pages.dart';
 import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/connectivity_service.dart';
@@ -23,6 +25,7 @@ void main() {
       await GetStorage.init();
 
       // Initialize core services
+      Get.put(LanguageService(), permanent: true);
       final session = Get.put(SessionService());
       Get.put(ConnectivityService());
 
@@ -79,6 +82,10 @@ class CargoSetuApp extends StatelessWidget {
       () => GetMaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Cargo Setu',
+        // Whole-app language (English or Hindi), chosen in Profile > Language.
+        translations: AppTranslations(),
+        locale: LanguageService.to.locale,
+        fallbackLocale: LanguageService.english,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: themeController.isDarkMode.value

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/language_picker.dart';
 import 'package:cargo_setu/auth/google_auth.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/theme/app_theme.dart';
@@ -86,7 +87,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.only(bottom: 20),
                     child: Column(
                       children: [
-                        const SizedBox(height: 80),
+                        const SizedBox(height: 16),
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: LanguageSwitchButton(),
+                        ),
+                        const SizedBox(height: 16),
 
                         /// LOGO
                         Image.asset(
@@ -96,8 +102,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           fit: BoxFit.contain,
                         ),
 
-                        const Text(
-                          "Smart Logistics, Seamless Delivery",
+                        Text(
+                          "Smart Logistics, Seamless Delivery".tr,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -176,9 +182,9 @@ class _LoginTabsCardState extends State<LoginTabsCard>
             ),
             labelColor: Colors.white,
             unselectedLabelColor: Colors.blue,
-            tabs: const [
-              Tab(text: "Mobile"),
-              Tab(text: "Email"),
+            tabs: [
+              Tab(text: "Mobile".tr),
+              Tab(text: "Email".tr),
             ],
           ),
         ),
@@ -201,12 +207,12 @@ class _LoginTabsCardState extends State<LoginTabsCard>
           },
           child: RichText(
             textAlign: TextAlign.center,
-            text: const TextSpan(
-              text: "Don’t have an account? ",
+            text: TextSpan(
+              text: "Don’t have an account? ".tr,
               style: TextStyle(color: Colors.black54),
               children: [
                 TextSpan(
-                  text: "Create one",
+                  text: "Create one".tr,
                   style: TextStyle(
                     color: Colors.blue,
                     fontWeight: FontWeight.w600,
@@ -237,7 +243,7 @@ class _MobileOtpTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
             child: CustomText(
-              title: "Mobile Number *",
+              title: "Mobile Number *".tr,
               colors: AppTheme.colorBlack,
               fontSize: AppTheme.small,
               fontWeight: FontWeight.w500,
@@ -280,8 +286,8 @@ class _MobileOtpTab extends StatelessWidget {
             ),
           ),
           onTextValidator: (v) {
-            if (v == null || v.isEmpty) return "Mobile number required";
-            if (v.length < 8) return "Invalid mobile number";
+            if (v == null || v.isEmpty) return "Mobile number required".tr;
+            if (v.length < 8) return "Invalid mobile number".tr;
             return null;
           },
         )),
@@ -301,7 +307,7 @@ class _MobileOtpTab extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: controller.isLoading.value ? null : controller.changeNumber,
-                    child: const Text("Change number"),
+                    child: Text("Change number".tr),
                   ),
                 ],
               )
@@ -331,8 +337,8 @@ class _MobileOtpTab extends StatelessWidget {
                     )
                   : Text(
                       controller.resendIn.value > 0
-                          ? "RESEND OTP IN ${controller.resendIn.value}s"
-                          : (controller.otpSent.value ? "RESEND OTP" : "SEND OTP"),
+                          ? 'RESEND OTP IN @secss'.trParams({'secs': '${controller.resendIn.value}'})
+                          : (controller.otpSent.value ? "RESEND OTP".tr : "SEND OTP".tr),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
@@ -353,7 +359,7 @@ class _MobileOtpTab extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                         child: CustomText(
-                          title: "Enter OTP *",
+                          title: "Enter OTP *".tr,
                           colors: AppTheme.colorBlack,
                           fontSize: AppTheme.small,
                           fontWeight: FontWeight.w500,
@@ -369,7 +375,7 @@ class _MobileOtpTab extends StatelessWidget {
                       textEditingController: controller.otpController,
                       onChanged: (_) {},
                       onTextValidator: (v) {
-                        if (v == null || v.length != 6) return "Enter the 6-digit OTP";
+                        if (v == null || v.length != 6) return "Enter the 6-digit OTP".tr;
                         return null;
                       },
                     ),
@@ -390,8 +396,8 @@ class _MobileOtpTab extends StatelessWidget {
                                 width: 20,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text(
-                                "VERIFY & LOGIN",
+                            : Text(
+                                "VERIFY & LOGIN".tr,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white,
@@ -425,7 +431,7 @@ class _EmailLoginTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
             child: CustomText(
-              title: "Email Address *",
+              title: "Email Address *".tr,
               colors: AppTheme.colorBlack,
               fontSize: AppTheme.small,
               fontWeight: FontWeight.w500,
@@ -441,7 +447,7 @@ class _EmailLoginTab extends StatelessWidget {
           textEditingController: controller.userNameController,
           onChanged: (_) {},
           onTextValidator: (v) =>
-              v == null || !v.contains('@') ? "Invalid email" : null,
+              v == null || !v.contains('@') ? "Invalid email".tr : null,
         ),
 
         const SizedBox(height: 16),
@@ -452,7 +458,7 @@ class _EmailLoginTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
             child: CustomText(
-              title: "Password *",
+              title: "Password *".tr,
               colors: AppTheme.colorBlack,
               fontSize: AppTheme.small,
               fontWeight: FontWeight.w500,
@@ -464,12 +470,12 @@ class _EmailLoginTab extends StatelessWidget {
 
         Obx(
           () => CoustomTextField(
-            labelText: "Enter password",
+            labelText: "Enter password".tr,
             obscureText: !controller.isPasswordVisible.value,
             textEditingController: controller.passwordController,
             onChanged: (_) {},
             onTextValidator: (v) =>
-                v == null || v.isEmpty ? "Password required" : null,
+                v == null || v.isEmpty ? "Password required".tr : null,
             suffixIcon: IconButton(
               icon: Icon(
                 controller.isPasswordVisible.value
@@ -485,7 +491,7 @@ class _EmailLoginTab extends StatelessWidget {
 
         Row(
           children: [
-            const Expanded(child: _LoginButton(title: "LOGIN")),
+            Expanded(child: _LoginButton(title: "LOGIN".tr)),
             const SizedBox(width: 12),
             Expanded(
               child: Obx(() => OutlinedButton.icon(

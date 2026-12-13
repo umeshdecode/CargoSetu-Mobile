@@ -32,7 +32,7 @@ class AppDrawer extends StatelessWidget {
             child: Obx(() {
               final userName = session.currentUserName.value.isNotEmpty
                   ? session.currentUserName.value
-                  : "User";
+                  : "User".tr;
               final email = session.currentEmail.value.isNotEmpty
                   ? session.currentEmail.value
                   : "user@cargosetu.com";
@@ -109,14 +109,14 @@ class AppDrawer extends StatelessWidget {
           _drawerItem(
             context,
             icon: Icons.dashboard_outlined,
-            title: "Dashboard",
+            title: "Dashboard".tr,
             onTap: () => Navigator.pop(context),
           ),
 
           _drawerItem(
             context,
             icon: Icons.business_outlined,
-            title: "Company Profile",
+            title: "Company Profile".tr,
             onTap: () {
               Navigator.pop(context);
               Get.toNamed(AppRoutes.companyProfile);
@@ -126,7 +126,7 @@ class AppDrawer extends StatelessWidget {
           _drawerItem(
             context,
             icon: Icons.add_box_outlined,
-            title: "Create Shipment",
+            title: "Create Shipment".tr,
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -141,7 +141,7 @@ class AppDrawer extends StatelessWidget {
           _drawerItem(
             context,
             icon: Icons.inventory_2_outlined,
-            title: "My Orders",
+            title: "My Orders".tr,
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -156,7 +156,7 @@ class AppDrawer extends StatelessWidget {
           _drawerItem(
             context,
             icon: Icons.settings_outlined,
-            title: "Settings",
+            title: "Settings".tr,
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -175,7 +175,7 @@ class AppDrawer extends StatelessWidget {
           _drawerItem(
             context,
             icon: Icons.logout,
-            title: "Logout",
+            title: "Logout".tr,
             isLogout: true,
             onTap: () {
               session.clearSession();

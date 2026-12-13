@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/language_picker.dart';
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/profile/profile_controller.dart';
@@ -44,18 +45,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         surfaceTintColor: Colors.white,
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: 'Back'.tr,
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.offAllNamed(AppRoutes.dashboard),
         ),
-        title: const Text('My profile',
+        title: Text('My profile'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
           Obx(() {
             final staff = _ctrl.profile.value;
             if (staff == null) return const SizedBox.shrink();
             return IconButton(
-              tooltip: 'Edit profile',
+              tooltip: 'Edit profile'.tr,
               icon: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
               onPressed: () => _openEdit(staff),
             );
@@ -86,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (missing.isNotEmpty) ...[
                 const SizedBox(height: ProfileStyle.gap),
                 ProfileMissingCard(
-                  title: 'Finish your profile',
+                  title: 'Finish your profile'.tr,
                   items: missing,
                   onAction: () => _openEdit(staff),
                 ),
@@ -101,6 +102,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
               const SizedBox(height: ProfileStyle.gap),
               _addressSection(staff),
+              const SizedBox(height: ProfileStyle.gap),
+              const LanguageTile(),
               const SizedBox(height: 24),
               _logoutButton(),
             ],
@@ -179,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         if (staff.primaryRoleName != null)
                           ProfileChip(staff.primaryRoleName!, icon: Icons.verified_user_rounded, onDark: true),
-                        ProfileChip(staff.isActive ? 'Active' : 'Inactive',
+                        ProfileChip(staff.isActive ? 'Active'.tr : 'Inactive'.tr,
                             icon: staff.isActive ? Icons.check_circle_rounded : Icons.pause_circle_rounded,
                             onDark: true),
                       ],
@@ -192,9 +195,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 16),
           Container(height: 1, color: Colors.white.withValues(alpha: 0.18)),
           const SizedBox(height: 12),
-          _headerLine(Icons.phone_rounded, staff.fullMobile.isNotEmpty ? staff.fullMobile : 'No mobile number'),
+          _headerLine(Icons.phone_rounded, staff.fullMobile.isNotEmpty ? staff.fullMobile : 'No mobile number'.tr),
           const SizedBox(height: 8),
-          _headerLine(Icons.mail_rounded, email.isNotEmpty ? email : 'No email added'),
+          _headerLine(Icons.mail_rounded, email.isNotEmpty ? email : 'No email added'.tr),
         ],
       ),
     );
@@ -229,13 +232,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final alt = staff.alternateMobile?.trim() ?? '';
     return ProfileFoldSection(
       icon: Icons.contact_phone_outlined,
-      title: 'Contact',
+      title: 'Contact'.tr,
       summary: _join([staff.fullMobile, staff.email]),
       initiallyOpen: true,
       children: [
-        ProfileInfoRow(icon: Icons.phone_iphone_rounded, label: 'Mobile', value: staff.fullMobile, copyable: true),
+        ProfileInfoRow(icon: Icons.phone_iphone_rounded, label: 'Mobile'.tr, value: staff.fullMobile, copyable: true),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.phone_forwarded_outlined, label: 'Alternate mobile', value: alt),
+        ProfileInfoRow(icon: Icons.phone_forwarded_outlined, label: 'Alternate mobile'.tr, value: alt),
         const ProfileRowDivider(),
         ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email', value: staff.email, copyable: true),
       ],
@@ -246,18 +249,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final roles = staff.roles.map((r) => r.label).where((l) => l.isNotEmpty).toList();
     return ProfileFoldSection(
       icon: Icons.work_outline_rounded,
-      title: 'Work',
+      title: 'Work'.tr,
       summary: _join([staff.primaryRoleName, staff.department?.label]),
       initiallyOpen: true,
       children: [
-        ProfileInfoRow(icon: Icons.admin_panel_settings_outlined, label: roles.length > 1 ? 'Roles' : 'Role', value: roles.join(', ')),
+        ProfileInfoRow(icon: Icons.admin_panel_settings_outlined, label: roles.length > 1 ? 'Roles'.tr : 'Role'.tr, value: roles.join(', ')),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.apartment_rounded, label: 'Department', value: staff.department?.label),
+        ProfileInfoRow(icon: Icons.apartment_rounded, label: 'Department'.tr, value: staff.department?.label),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.badge_outlined, label: 'Staff type', value: _readable(staff.staffType)),
+        ProfileInfoRow(icon: Icons.badge_outlined, label: 'Staff type'.tr, value: _readable(staff.staffType)),
         if (staff.lastLoginAt != null) ...[
           const ProfileRowDivider(),
-          ProfileInfoRow(icon: Icons.history_rounded, label: 'Last login', value: _dateTime(staff.lastLoginAt!)),
+          ProfileInfoRow(icon: Icons.history_rounded, label: 'Last login'.tr, value: _dateTime(staff.lastLoginAt!)),
         ],
       ],
     );
@@ -268,15 +271,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final status = _licenceStatus(expiry);
     return ProfileFoldSection(
       icon: Icons.credit_card_rounded,
-      title: 'Driving licence',
+      title: 'Driving licence'.tr,
       summary: _join([staff.licenseNumber, if (status != null) status.$1]),
       initiallyOpen: status != null && status.$2 != AppColors.success,
       children: [
-        ProfileInfoRow(icon: Icons.numbers_rounded, label: 'Licence number', value: staff.licenseNumber, copyable: true),
+        ProfileInfoRow(icon: Icons.numbers_rounded, label: 'Licence number'.tr, value: staff.licenseNumber, copyable: true),
         const ProfileRowDivider(),
         ProfileInfoRow(
           icon: Icons.event_rounded,
-          label: 'Valid till',
+          label: 'Valid till'.tr,
           value: expiry == null ? null : _date(expiry),
           trailing: status == null ? null : ProfileChip(status.$1, color: status.$2),
         ),
@@ -289,16 +292,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final location = staff.locationLine;
     return ProfileFoldSection(
       icon: Icons.location_on_outlined,
-      title: 'Address',
-      summary: location.isNotEmpty ? location : (address.isNotEmpty ? address : 'Not added'),
+      title: 'Address'.tr,
+      summary: location.isNotEmpty ? location : (address.isNotEmpty ? address : 'Not added'.tr),
       children: [
-        ProfileInfoRow(icon: Icons.home_outlined, label: 'Street', value: address),
+        ProfileInfoRow(icon: Icons.home_outlined, label: 'Street'.tr, value: address),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City', value: staff.city),
+        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City'.tr, value: staff.city),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.map_outlined, label: 'State', value: staff.state),
+        ProfileInfoRow(icon: Icons.map_outlined, label: 'State'.tr, value: staff.state),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode', value: staff.pincode),
+        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode'.tr, value: staff.pincode),
       ],
     );
   }
@@ -308,16 +311,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onPressed: () async {
         final ok = await AppDialog.showConfirm(
           context,
-          title: 'Log out?',
-          message: 'You will need to sign in again to use CargoSetu on this phone.',
-          positiveBtnText: 'Log out',
+          title: 'Log out?'.tr,
+          message: 'You will need to sign in again to use CargoSetu on this phone.'.tr,
+          positiveBtnText: 'Log out'.tr,
         );
         if (ok != true) return;
         Get.find<SessionService>().clearSession();
         Get.offAllNamed(AppRoutes.login);
       },
       icon: const Icon(Icons.logout_rounded, size: 18),
-      label: const Text('Log out', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+      label: Text('Log out'.tr, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.error,
         backgroundColor: Colors.white,
@@ -345,14 +348,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const Text("Couldn't load your profile",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
-            Text(message.isNotEmpty ? message : 'Check your internet connection and try again.',
+            Text(message.isNotEmpty ? message : 'Check your internet connection and try again.'.tr,
                 textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () => _ctrl.fetchMyProfile(),
               style: FilledButton.styleFrom(backgroundColor: AppColors.primaryBlue),
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Try again'),
+              label: Text('Try again'.tr),
             ),
           ],
         ),
@@ -378,9 +381,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (expiry == null) return null;
     final today = DateUtils.dateOnly(DateTime.now());
     final days = DateUtils.dateOnly(expiry).difference(today).inDays;
-    if (days < 0) return ('Expired', AppColors.error);
-    if (days <= 30) return ('Expires in $days day${days == 1 ? '' : 's'}', AppColors.warning);
-    return ('Valid', AppColors.success);
+    if (days < 0) return ('Expired'.tr, AppColors.error);
+    if (days <= 30) {
+      return (days == 1 ? 'Expires in 1 day'.tr : 'Expires in @days days'.trParams({'days': '$days'}), AppColors.warning);
+    }
+    return ('Valid'.tr, AppColors.success);
   }
 
   static String _join(List<String?> parts) =>

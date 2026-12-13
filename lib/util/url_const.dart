@@ -35,6 +35,8 @@ class Urls {
 
   // ─── STAFF / PROFILE ───────────────────────────────────
   static const String staff = "$baseUrl/api/v2/cargosetu/staff";
+  /// GET / PUT {"language":"HI"}: the language the user runs the app in.
+  static const String profileLanguage = "$baseUrl/api/v2/cargosetu/profile/language";
   static const String myProfile = "$staff/myprofile";
   static const String myProfileImage = "$staff/myprofile/image";
   static String staffById(int staffId) => "$staff/$staffId";

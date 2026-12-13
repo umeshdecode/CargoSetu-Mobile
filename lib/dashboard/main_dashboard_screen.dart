@@ -26,6 +26,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
     const DashboardScreen(),
     const _ComingSoonPlaceholder(
       icon: Icons.description_outlined,
+      // English keys; translated when built so a language change shows at once.
       title: 'Documents',
       subtitle: 'Generate LR copies, invoices,\nquotations and packing lists.',
     ),
@@ -112,26 +113,26 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                       _currentIndex = index;
                     });
                   },
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
                       icon: Icon(Icons.home_outlined),
                       selectedIcon: Icon(Icons.home),
-                      label: 'Home',
+                      label: 'Home'.tr,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.description_outlined),
                       selectedIcon: Icon(Icons.description),
-                      label: 'Documents',
+                      label: 'Documents'.tr,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.local_shipping_outlined),
                       selectedIcon: Icon(Icons.local_shipping),
-                      label: 'Loads',
+                      label: 'Loads'.tr,
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline),
                       selectedIcon: Icon(Icons.person),
-                      label: 'Profile',
+                      label: 'Profile'.tr,
                     ),
                   ],
                 ),
@@ -168,7 +169,7 @@ class _ComingSoonPlaceholder extends StatelessWidget {
         surfaceTintColor: Colors.white,
         automaticallyImplyLeading: false,
         title: Text(
-          title,
+          title.tr,
           style: const TextStyle(
             color: Color(0xFF0F172A),
             fontSize: 18,
@@ -202,8 +203,8 @@ class _ComingSoonPlaceholder extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Coming Soon',
+              Text(
+                'Coming Soon'.tr,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -212,7 +213,7 @@ class _ComingSoonPlaceholder extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                subtitle,
+                subtitle.tr,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 14,
@@ -229,14 +230,14 @@ class _ComingSoonPlaceholder extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.construction_outlined,
                         size: 14, color: Color(0xFF64748B)),
                     SizedBox(width: 6),
                     Text(
-                      'This module is under development',
+                      'This module is under development'.tr,
                       style: TextStyle(
                         fontSize: 12,
                         color: Color(0xFF64748B),

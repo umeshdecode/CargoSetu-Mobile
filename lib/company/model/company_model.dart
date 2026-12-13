@@ -36,6 +36,7 @@ class CompanyModel {
   final String? udyamNo;
   final String? upiId;
   final String? brandColor;
+  final String? documentLanguage;
   final String? defaultTerms;
   final String? signatoryName;
   final String? signatoryDesignation;
@@ -82,6 +83,7 @@ class CompanyModel {
     this.udyamNo,
     this.upiId,
     this.brandColor,
+    this.documentLanguage,
     this.defaultTerms,
     this.signatoryName,
     this.signatoryDesignation,
@@ -133,6 +135,7 @@ class CompanyModel {
       udyamNo: json['udyamNo'] as String?,
       upiId: json['upiId'] as String?,
       brandColor: json['brandColor'] as String?,
+      documentLanguage: json['documentLanguage'] as String?,
       defaultTerms: json['defaultTerms'] as String?,
       signatoryName: json['signatoryName'] as String?,
       signatoryDesignation: json['signatoryDesignation'] as String?,
@@ -178,6 +181,7 @@ class CompanyModel {
       if (udyamNo != null) 'udyamNo': udyamNo,
       if (upiId != null) 'upiId': upiId,
       if (brandColor != null) 'brandColor': brandColor,
+      if (documentLanguage != null) 'documentLanguage': documentLanguage,
       if (defaultTerms != null) 'defaultTerms': defaultTerms,
       if (signatoryName != null) 'signatoryName': signatoryName,
       if (signatoryDesignation != null) 'signatoryDesignation': signatoryDesignation,
@@ -291,6 +295,7 @@ class CompanyModel {
       'udyamNo': udyamNo,
       'upiId': upiId,
       'brandColor': brandColor,
+      'documentLanguage': documentLanguage,
       'defaultTerms': defaultTerms,
       'signatoryName': signatoryName,
       'signatoryDesignation': signatoryDesignation,
@@ -381,6 +386,7 @@ class CompanyModel {
     String? udyamNo,
     String? upiId,
     String? brandColor,
+    String? documentLanguage,
     String? defaultTerms,
     String? signatoryName,
     String? signatoryDesignation,
@@ -424,6 +430,7 @@ class CompanyModel {
       udyamNo: udyamNo ?? this.udyamNo,
       upiId: upiId ?? this.upiId,
       brandColor: brandColor ?? this.brandColor,
+      documentLanguage: documentLanguage ?? this.documentLanguage,
       defaultTerms: defaultTerms ?? this.defaultTerms,
       signatoryName: signatoryName ?? this.signatoryName,
       signatoryDesignation: signatoryDesignation ?? this.signatoryDesignation,

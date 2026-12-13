@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/language_service.dart';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -231,6 +232,8 @@ class ApiRequest {
       options.path = 'http://${options.path}';
     }
     final url = options.uri.toString();
+    // The server answers option labels and messages in this language.
+    options.headers['Accept-Language'] = LanguageService.headerValueFrom(_storage.read(LanguageService.storageKey));
     final isPublicEndpoint = _isPublicUrl(url);
     if (isPublicEndpoint || options.headers.containsKey('Authorization')) {
       handler.next(options);
@@ -502,6 +505,7 @@ class ApiRequest {
       '/auth/mobile/available',
       '/refreshtoken',
       '/api/v2/cargosetu/options/COUNTRY_DIAL_CODE',
+      '/api/v2/cargosetu/options/APP_LANGUAGE',
     ];
     return publicPaths.any((path) => url.contains(path));
   }

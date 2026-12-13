@@ -1,3 +1,5 @@
+import 'package:cargo_setu/l10n/language_picker.dart';
+import 'package:get/get.dart';
 import 'package:cargo_setu/theme/theme_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -21,18 +23,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("Settings"),
+        title: Text("Settings".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _sectionTitle("Appearance"),
+          _sectionTitle("Appearance".tr),
 
           ListTile(
             leading: const Icon(Icons.dark_mode),
-            title: const Text("Dark Mode"),
+            title: Text("Dark Mode".tr),
             trailing: Obx(() {
               final controller = Get.find<ThemeController>();
               return Switch(
@@ -44,11 +46,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 16),
 
-          _sectionTitle("Preferences"),
+          _sectionTitle("Preferences".tr),
+
+          const LanguageTile(),
+          const SizedBox(height: 8),
 
           _settingsTile(
             icon: Icons.notifications_outlined,
-            title: "Notifications",
+            title: "Notifications".tr,
             trailing: Switch(
               value: notificationsEnabled,
               onChanged: (value) {
@@ -59,17 +64,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 16),
 
-          _sectionTitle("About"),
+          _sectionTitle("About".tr),
 
           _settingsTile(
             icon: Icons.info_outline,
-            title: "App Version",
+            title: "App Version".tr,
             subtitle: "v1.0.0",
           ),
 
           _settingsTile(
             icon: Icons.support_agent_outlined,
-            title: "Support",
+            title: "Support".tr,
             onTap: () {
               // Navigate to support screen later
             },
