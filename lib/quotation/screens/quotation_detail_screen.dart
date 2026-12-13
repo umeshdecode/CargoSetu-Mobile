@@ -393,12 +393,18 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                               if ((l.sacCode ?? '').isNotEmpty) 'SAC ${l.sacCode}',
                               l.gstApplicable ? 'GST ${numText(l.gstRate)}%' : 'No GST',
                               if (l.reverseCharge) 'RCM',
+                              if ((l.chargeTreatment ?? '').isNotEmpty && l.chargeTreatment != 'INCLUDED')
+                                OptionController.to.labelOf(OptionLists.chargeTreatment, l.chargeTreatment),
                             ].join(' · '),
                             style: const TextStyle(fontSize: 11.5, color: AppColors.onSurfaceVariant),
                           ),
                         ]),
                       ),
-                      Text(formatInr(l.amount)),
+                      Text(formatInr(l.amount),
+                          style: l.counted
+                              ? null
+                              : const TextStyle(
+                                  color: AppColors.onSurfaceVariant, fontStyle: FontStyle.italic)),
                     ],
                   ),
                 ),

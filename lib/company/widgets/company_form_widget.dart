@@ -107,6 +107,12 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   final OptionController _options = OptionController.to;
   String? _brandColor;
   String? _documentLanguage;
+  String? _watermarkMode;
+  late final TextEditingController _taglineCtrl;
+  /// Selected header badges in order; certificate no. controllers by badge code.
+  final List<CompanyBadge> _badges = [];
+  final Map<String, TextEditingController> _badgeCertCtrls = {};
+  static const _maxBadges = 6;
   File? _sealFile;
   File? _signatureFile;
 
@@ -172,6 +178,12 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _loadOptions();
     _brandColor = c?.brandColor;
     _documentLanguage = c?.documentLanguage;
+    _watermarkMode = c?.watermarkMode;
+    _taglineCtrl = TextEditingController(text: c?.tagline ?? '');
+    for (final b in c?.badges ?? const <CompanyBadge>[]) {
+      _badges.add(b);
+      _badgeCertCtrls[b.badgeCode] = TextEditingController(text: b.certificateNo ?? '');
+    }
     _legalNameCtrl = TextEditingController(text: c?.legalName ?? '');
     _legalSameAsCompany = c != null &&
         (c.legalName ?? '').trim().isNotEmpty &&
@@ -251,7 +263,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     for (final c in [
       _legalNameCtrl, _tradeNameCtrl, _pincodeCtrl, _udyamCtrl, _upiCtrl,
       _termsCtrl, _signatoryNameCtrl, _signatoryDesignationCtrl, _bankNameCtrl,
-      _accountHolderCtrl, _accountNoCtrl, _ifscCtrl, _bankBranchCtrl,
+      _accountHolderCtrl, _accountNoCtrl, _ifscCtrl, _bankBranchCtrl, _taglineCtrl,
+      ..._badgeCertCtrls.values,
     ]) {
       c.dispose();
     }
@@ -490,6 +503,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     OptionLists.gtaTaxMode,
     OptionLists.brandColor,
     OptionLists.documentLanguage,
+    OptionLists.watermarkMode,
+    OptionLists.companyBadge,
   ];
 
   Future<void> _loadOptions({bool force = false}) async {
@@ -607,6 +622,15 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       upiId: _t(_upiCtrl),
       brandColor: _brandColor ?? '',
       documentLanguage: _documentLanguage,
+      tagline: _t(_taglineCtrl),
+      watermarkMode: _watermarkMode,
+      badges: [
+        for (final b in _badges)
+          b.copyWith(
+            certificateNo: _badgeCertCtrls[b.badgeCode]?.text.trim() ?? '',
+            validTill: b.validTill ?? '',
+          ),
+      ],
       defaultTerms: _t(_termsCtrl),
       signatoryName: _t(_signatoryNameCtrl),
       signatoryDesignation: _t(_signatoryDesignationCtrl),
@@ -1601,6 +1625,16 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 16),
           ..._documentLanguagePicker(),
           _buildField(
+            controller: _taglineCtrl,
+            label: 'Tagline'.tr,
+            hint: 'e.g. Trusted household movers since 2005'.tr,
+            icon: Icons.short_text,
+            maxLength: 200,
+          ),
+          const SizedBox(height: 16),
+          ..._watermarkPicker(),
+          ..._badgePicker(),
+          _buildField(
             controller: _termsCtrl,
             label: 'Default terms & conditions',
             hint: 'Printed at the bottom of quotations and invoices',
@@ -1635,6 +1669,114 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       ),
       const SizedBox(height: 16),
     ];
+  }
+
+  /// Faint watermark behind every page (WATERMARK_MODE: none, logo, "COPY").
+  List<Widget> _watermarkPicker() {
+    final modes = _options.list(OptionLists.watermarkMode);
+    if (modes.isEmpty) return const [];
+    final selected = _watermarkMode ?? _options.defaultCode(OptionLists.watermarkMode);
+    return [
+      _label('Watermark on documents'.tr),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final o in modes)
+            ChoiceChip(
+              label: Text(o.label),
+              selected: selected == o.code,
+              onSelected: (_) => setState(() => _watermarkMode = o.code),
+            ),
+        ],
+      ),
+      const SizedBox(height: 16),
+    ];
+  }
+
+  /// Certification badges printed in the header (COMPANY_BADGE: MSME, IBA approved, ISO ...).
+  List<Widget> _badgePicker() {
+    final options = _options.list(OptionLists.companyBadge);
+    if (options.isEmpty) return const [];
+    final chosen = _badges.map((b) => b.badgeCode).toSet();
+    return [
+      _label('Certifications shown on documents'.tr),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final o in options)
+            FilterChip(
+              label: Text(o.label),
+              selected: chosen.contains(o.code),
+              onSelected: (on) => setState(() {
+                if (on) {
+                  if (_badges.length >= _maxBadges) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text('You can show up to @n badges.'.trParams({'n': '$_maxBadges'}))));
+                    return;
+                  }
+                  _badges.add(CompanyBadge(badgeCode: o.code, label: o.label));
+                  _badgeCertCtrls.putIfAbsent(o.code, () => TextEditingController());
+                } else {
+                  _badges.removeWhere((b) => b.badgeCode == o.code);
+                }
+              }),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      for (var i = 0; i < _badges.length; i++) _badgeDetails(i, options),
+      const SizedBox(height: 4),
+    ];
+  }
+
+  Widget _badgeDetails(int i, List<OptionItem> options) {
+    final b = _badges[i];
+    final label = options.firstWhereOrNull((o) => o.code == b.badgeCode)?.label ?? b.label ?? b.badgeCode;
+    final till = (b.validTill ?? '').trim();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: _buildField(
+              controller: _badgeCertCtrls[b.badgeCode]!,
+              label: '@name certificate no.'.trParams({'name': label}),
+              hint: 'Optional'.tr,
+              icon: Icons.verified_outlined,
+              maxLength: 60,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 2,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 22),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.event, size: 18),
+                label: Text(till.isEmpty ? 'Valid till'.tr : till, overflow: TextOverflow.ellipsis),
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.tryParse(till) ?? now.add(const Duration(days: 365)),
+                    firstDate: DateTime(now.year - 1),
+                    lastDate: DateTime(now.year + 20),
+                  );
+                  if (picked == null || !mounted) return;
+                  final iso = '${picked.year.toString().padLeft(4, '0')}-'
+                      '${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                  setState(() => _badges[i] = b.copyWith(validTill: iso));
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   List<Widget> _bankSection() {

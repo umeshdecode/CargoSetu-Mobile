@@ -170,6 +170,11 @@ class LrModel {
   int? driverId;
   String? driverName;
   String? driverPhone;
+  /// Driving licence printed on the LR; the server fills it from the picked driver.
+  String? driverLicenseNo;
+  /// Demurrage: free days after arrival, then this amount per day.
+  int? demurrageFreeDays;
+  double? demurragePerDay;
 
   String? goodsInvoiceNo;
   DateTime? goodsInvoiceDate;
@@ -244,6 +249,9 @@ class LrModel {
     this.driverId,
     this.driverName,
     this.driverPhone,
+    this.driverLicenseNo,
+    this.demurrageFreeDays,
+    this.demurragePerDay,
     this.goodsInvoiceNo,
     this.goodsInvoiceDate,
     this.goodsValue,
@@ -322,6 +330,9 @@ class LrModel {
       driverId: _i(j['driverId']),
       driverName: _s(j['driverName']),
       driverPhone: _s(j['driverPhone']),
+      driverLicenseNo: _s(j['driverLicenseNo']),
+      demurrageFreeDays: _i(j['demurrageFreeDays']),
+      demurragePerDay: _d(j['demurragePerDay']),
       goodsInvoiceNo: _s(j['goodsInvoiceNo']),
       goodsInvoiceDate: _date(j['goodsInvoiceDate']),
       goodsValue: _d(j['goodsValue']),
@@ -381,6 +392,9 @@ class LrModel {
         'driverId': driverId,
         'driverName': driverName,
         'driverPhone': driverPhone,
+        'driverLicenseNo': driverLicenseNo,
+        'demurrageFreeDays': demurrageFreeDays,
+        'demurragePerDay': demurragePerDay,
         'goodsInvoiceNo': goodsInvoiceNo,
         'goodsInvoiceDate': _day(goodsInvoiceDate),
         'goodsValue': goodsValue,

@@ -13,6 +13,11 @@ void main() {
     'lib/profile/profile_screen.dart',
     'lib/auth/login_screen.dart',
     'lib/l10n/language_picker.dart',
+    'lib/company/widgets/company_form_widget.dart',
+    'lib/quotation/screens/quotation_builder_screen.dart',
+    'lib/lr/screens/lr_form_screen.dart',
+    'lib/lr/screens/lr_detail_screen.dart',
+    'lib/packing_list/screens/create_packing_list_screen.dart',
   ];
   final literal = RegExp(r"""(['"])((?:(?!\1)[^\\]|\\.)+)\1\.tr(?:Params)?\b""");
 

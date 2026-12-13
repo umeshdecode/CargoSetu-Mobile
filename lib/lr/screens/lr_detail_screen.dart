@@ -300,6 +300,14 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
       LrCard(title: 'Transport', icon: Icons.local_shipping_outlined, children: [
         InfoLine('Vehicle', lr.vehicleNo),
         InfoLine('Driver', [lr.driverName, lr.driverPhone].where((e) => (e ?? '').isNotEmpty).join(' · ')),
+        InfoLine('Driving licence'.tr, lr.driverLicenseNo),
+        if (lr.demurragePerDay != null && lr.demurragePerDay! > 0)
+          InfoLine(
+              'Demurrage'.tr,
+              '₹@rate per day after @days free days'.trParams({
+                'rate': numText(lr.demurragePerDay!),
+                'days': '${lr.demurrageFreeDays ?? 0}',
+              })),
         if (lr.challanNo != null)
           InkWell(
             onTap: lr.challanUuid == null ? null : () => Get.to(() => ChallanDetailScreen(uuid: lr.challanUuid!)),
