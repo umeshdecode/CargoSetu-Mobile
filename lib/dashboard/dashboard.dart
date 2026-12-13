@@ -45,7 +45,7 @@ class DashboardScreen extends StatelessWidget {
           children: [
             // ─── Section Label ──────────────────────────
             Text(
-              'YOUR BUSINESS PROFILE',
+              'YOUR BUSINESS PROFILE'.tr,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -70,8 +70,8 @@ class DashboardScreen extends StatelessWidget {
             // ─── Customer Management ───────────────────
             _buildMenuTile(
               icon: Icons.people_outline,
-              title: 'Customer Management',
-              subtitle: 'Directory & CRM',
+              title: 'Customer Management'.tr,
+              subtitle: 'Directory & CRM'.tr,
               onTap: () {
                 Get.toNamed(AppRoutes.customerManagement);
               },
@@ -81,12 +81,12 @@ class DashboardScreen extends StatelessWidget {
             // ─── Staff Management ──────────────────────
             _buildMenuTile(
               icon: Icons.admin_panel_settings_outlined,
-              title: 'Staff Management',
-              subtitle: 'Roles & Permissions',
+              title: 'Staff Management'.tr,
+              subtitle: 'Roles & Permissions'.tr,
               onTap: () {
                 final session = Get.find<SessionService>();
                 if (!session.hasPermission('STAFF', 'READ')) {
-                  AppSnackbar.error('You do not have permission to view staff');
+                  AppSnackbar.error('You do not have permission to view staff'.tr);
                   return;
                 }
                 Get.toNamed(AppRoutes.staffManagement);
@@ -95,11 +95,11 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 22),
 
             // ─── FLEET CONTROL ─────────────────────────
-            _buildSectionLabel('FLEET CONTROL'),
+            _buildSectionLabel('FLEET CONTROL'.tr),
             const SizedBox(height: 10),
             _buildFleetCard(
               icon: Icons.local_shipping_outlined,
-              label: 'Vehicles',
+              label: 'Vehicles'.tr,
               onTap: () {
                 Get.toNamed(AppRoutes.vehicleManagement);
               },
@@ -107,7 +107,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _buildFleetCard(
               icon: Icons.route_outlined,
-              label: 'Trip Tracking',
+              label: 'Trip Tracking'.tr,
               onTap: () {
                 Navigator.push(
                   context,
@@ -118,7 +118,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _buildFleetCard(
               icon: Icons.badge_outlined,
-              label: 'Driver Mgmt',
+              label: 'Driver Mgmt'.tr,
               onTap: () {
                 Get.toNamed(AppRoutes.drivers);
               },
@@ -128,7 +128,7 @@ class DashboardScreen extends StatelessWidget {
             // ─── AUTO-GENERATE DOCUMENTS ───────────────
             // Tiles follow the company's business type (packers & movers,
             // transport or both), as reported by the backend.
-            _buildSectionLabel('AUTO-GENERATE DOCUMENTS'),
+            _buildSectionLabel('AUTO-GENERATE DOCUMENTS'.tr),
             const SizedBox(height: 10),
             Obx(() {
               final company = Get.find<CompanyController>().currentCompany.value;
@@ -137,25 +137,25 @@ class DashboardScreen extends StatelessWidget {
                 if (has('SURVEY_QUOTATION') || has('FREIGHT_QUOTATION'))
                   _buildDocCard(
                     icon: Icons.calculate_outlined,
-                    label: 'Quotations',
+                    label: 'Quotations'.tr,
                     onTap: () { Get.toNamed(AppRoutes.quotations); },
                   ),
                 if (has('INVOICE'))
                   _buildDocCard(
                     icon: Icons.receipt_long_outlined,
-                    label: 'Invoices',
+                    label: 'Invoices'.tr,
                     onTap: () { Get.toNamed(AppRoutes.invoices); },
                   ),
                 if (has('LR'))
                   _buildDocCard(
                     icon: Icons.description_outlined,
-                    label: 'LR Copies',
+                    label: 'LR Copies'.tr,
                     onTap: () { Get.toNamed(AppRoutes.lrs); },
                   ),
                 if (has('PACKING_LIST'))
                   _buildDocCard(
                     icon: Icons.inventory_2_outlined,
-                    label: 'Packing Lists',
+                    label: 'Packing Lists'.tr,
                     onTap: () {
                       Get.toNamed(AppRoutes.packingList);
                     },
@@ -163,13 +163,13 @@ class DashboardScreen extends StatelessWidget {
                 if (has('CONSIGNMENT'))
                   _buildDocCard(
                     icon: Icons.local_shipping_outlined,
-                    label: 'Consignments',
+                    label: 'Consignments'.tr,
                     onTap: () { Get.toNamed(AppRoutes.consignments); },
                   ),
                 if (has('CHALLAN'))
                   _buildDocCard(
                     icon: Icons.assignment_outlined,
-                    label: 'Challans & POD',
+                    label: 'Challans & POD'.tr,
                     onTap: () { Get.toNamed(AppRoutes.challans); },
                   ),
               ];
@@ -192,7 +192,7 @@ class DashboardScreen extends StatelessWidget {
                   if (has('SHIFTING'))
                     _buildFleetCard(
                       icon: Icons.swap_horiz_outlined,
-                      label: 'Shifting Mgmt',
+                      label: 'Shifting Mgmt'.tr,
                       onTap: () {},
                     ),
                 ],
@@ -453,11 +453,11 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
   /// buttons) to PNG bytes. Throws when the card isn't on screen yet.
   Future<Uint8List> _captureCardPng() async {
     final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) throw StateError('Card is not ready yet');
+    if (boundary == null) throw StateError('Card is not ready yet'.tr);
     final image = await boundary.toImage(pixelRatio: 3.0);
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) throw StateError('Could not read the card image');
+      if (data == null) throw StateError('Could not read the card image'.tr);
       return data.buffer.asUint8List();
     } finally {
       image.dispose();
@@ -472,12 +472,12 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
       final bytes = await _captureCardPng();
       final saved = await saveToDownloads(bytes, _cardFileName(companyName), mime: 'image/png');
       if (saved == null) {
-        AppSnackbar.error('Could not save the business card on this phone.');
+        AppSnackbar.error('Could not save the business card on this phone.'.tr);
         return;
       }
-      AppSnackbar.success('Saved to $saved');
+      AppSnackbar.success('Saved to @path'.trParams({'path': saved}));
     } catch (e) {
-      AppSnackbar.error('Could not create the business card.');
+      AppSnackbar.error('Could not create the business card.'.tr);
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -501,10 +501,10 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
         mime: 'image/png',
       );
       if (shared == ShareFileResult.failed) {
-        AppSnackbar.error('Could not share the business card.');
+        AppSnackbar.error('Could not share the business card.'.tr);
       }
     } catch (e) {
-      AppSnackbar.error('Could not create the business card.');
+      AppSnackbar.error('Could not create the business card.'.tr);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -617,8 +617,8 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'Manage Company',
+              child: Text(
+                'Manage Company'.tr,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -645,7 +645,7 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                           )
                         : const Icon(Icons.download_outlined, size: 16),
                     label: Text(
-                      _downloading ? 'Saving…' : 'Download',
+                      _downloading ? 'Saving…'.tr : 'Download'.tr,
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -675,7 +675,7 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
                           )
                         : const Icon(Icons.share_outlined, size: 16),
                     label: Text(
-                      _sharing ? 'Sharing…' : 'Share',
+                      _sharing ? 'Sharing…'.tr : 'Share'.tr,
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
@@ -770,9 +770,9 @@ class _StatsRowState extends State<_StatsRow> {
       children: [
         Expanded(
           child: _StatTile(
-            label: 'Active Trips',
+            label: 'Active Trips'.tr,
             count: '14',
-            badgeText: 'In Transit',
+            badgeText: 'In Transit'.tr,
             badgeColor: const Color(0xFFF97316),
             badgeBgColor: const Color(0xFFFFF7ED),
           ),
@@ -785,10 +785,10 @@ class _StatsRowState extends State<_StatsRow> {
               _loadInvoices();
             },
             child: _StatTile(
-              label: 'Pending Invoices',
+              label: 'Pending Invoices'.tr,
               count: inv == null ? '-' : '${inv.openCount}',
               badgeText: inv == null
-                  ? 'Invoices'
+                  ? 'Invoices'.tr
                   : overdue
                       ? '${inv.overdueCount} overdue'
                       : formatInr(inv.outstanding, whole: true),
@@ -907,8 +907,8 @@ class _FindLoadsCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Text(
-                          'Find Loads Near Me',
+                        Text(
+                          'Find Loads Near Me'.tr,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -932,8 +932,8 @@ class _FindLoadsCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Discover active requirements in your radius.',
+                    Text(
+                      'Discover active requirements in your radius.'.tr,
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF64748B),

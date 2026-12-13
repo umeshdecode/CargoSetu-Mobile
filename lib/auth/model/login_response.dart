@@ -12,6 +12,8 @@ class LoginResponse {
   final String? email;
   final List<String> roles;
   final List<String> permissions;
+  /// APP_LANGUAGE code the user chose (EN, HI); null when never chosen.
+  final String? preferredLanguage;
 
   LoginResponse({
     required this.accessToken,
@@ -23,6 +25,7 @@ class LoginResponse {
     this.email,
     this.roles = const [],
     this.permissions = const [],
+    this.preferredLanguage,
   });
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
@@ -40,6 +43,7 @@ class LoginResponse {
       permissions: json['permissions'] != null
           ? List<String>.from(json['permissions'])
           : const [],
+      preferredLanguage: json['preferredLanguage'] as String?,
     );
   }
 
@@ -55,6 +59,7 @@ class LoginResponse {
       if (email != null) 'email': email,
       'roles': roles,
       'permissions': permissions,
+      if (preferredLanguage != null) 'preferredLanguage': preferredLanguage,
     };
   }
 }

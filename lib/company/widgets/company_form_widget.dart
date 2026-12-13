@@ -106,6 +106,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
   String? _gtaTaxMode;
   final OptionController _options = OptionController.to;
   String? _brandColor;
+  String? _documentLanguage;
   File? _sealFile;
   File? _signatureFile;
 
@@ -170,6 +171,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     _gtaTaxMode = c?.gtaTaxMode;
     _loadOptions();
     _brandColor = c?.brandColor;
+    _documentLanguage = c?.documentLanguage;
     _legalNameCtrl = TextEditingController(text: c?.legalName ?? '');
     _legalSameAsCompany = c != null &&
         (c.legalName ?? '').trim().isNotEmpty &&
@@ -487,6 +489,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     OptionLists.gstRegType,
     OptionLists.gtaTaxMode,
     OptionLists.brandColor,
+    OptionLists.documentLanguage,
   ];
 
   Future<void> _loadOptions({bool force = false}) async {
@@ -603,6 +606,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       udyamNo: _t(_udyamCtrl),
       upiId: _t(_upiCtrl),
       brandColor: _brandColor ?? '',
+      documentLanguage: _documentLanguage,
       defaultTerms: _t(_termsCtrl),
       signatoryName: _t(_signatoryNameCtrl),
       signatoryDesignation: _t(_signatoryDesignationCtrl),
@@ -1595,6 +1599,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             ],
           ),
           const SizedBox(height: 16),
+          ..._documentLanguagePicker(),
           _buildField(
             controller: _termsCtrl,
             label: 'Default terms & conditions',
@@ -1606,6 +1611,29 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
         ],
       ),
       const SizedBox(height: 20),
+    ];
+  }
+
+  /// PDF language for quotations, LRs and invoices (DOCUMENT_LANGUAGE: English, Hindi, both).
+  List<Widget> _documentLanguagePicker() {
+    final langs = _options.list(OptionLists.documentLanguage);
+    if (langs.isEmpty) return const [];
+    final selected = _documentLanguage ?? _options.defaultCode(OptionLists.documentLanguage);
+    return [
+      _label('PDF language'.tr),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final o in langs)
+            ChoiceChip(
+              label: Text(o.label),
+              selected: selected == o.code,
+              onSelected: (_) => setState(() => _documentLanguage = o.code),
+            ),
+        ],
+      ),
+      const SizedBox(height: 16),
     ];
   }
 

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/language_service.dart';
 import 'package:cargo_setu/auth/google_auth.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -95,6 +96,10 @@ class SessionService extends GetxService {
     // Store token
     _storage.write(Constant.token, token);
     isLoggedIn.value = true;
+
+    // The language saved on the user's profile wins; with none saved, keep this phone's
+    // choice and save it to the profile.
+    LanguageService.to.afterLogin(tokenResponse['preferredLanguage'] as String?);
 
     // Store user info
     final staffIdVal = tokenResponse['staffId'];
