@@ -17,7 +17,10 @@ import 'receipt_list_screen.dart';
 class InvoiceListScreen extends StatefulWidget {
   final int? customerId;
   final String title;
-  const InvoiceListScreen({super.key, this.customerId, this.title = 'Invoices'});
+
+  /// Shows proforma invoices instead of tax invoices.
+  final bool proforma;
+  const InvoiceListScreen({super.key, this.customerId, this.title = 'Invoices', this.proforma = false});
 
   @override
   State<InvoiceListScreen> createState() => _InvoiceListScreenState();
@@ -71,9 +74,10 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         paymentStatus: overdue ? InvoiceStatus.overdue : null,
         query: _query,
         customerId: widget.customerId,
+        proforma: widget.proforma,
         page: more ? _page + 1 : 0,
       );
-      if (!more && widget.customerId == null) {
+      if (!more && widget.customerId == null && !widget.proforma) {
         _api.summary().then((s) {
           if (mounted) setState(() => _summary = s);
         }).catchError((_) {});
@@ -107,13 +111,17 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   }
 
   Future<void> _new() async {
-    await startNewInvoice(context, customerId: widget.customerId);
+    await startNewInvoice(context, customerId: widget.customerId, proformaOnly: widget.proforma);
     _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final statuses = OptionController.to.list(OptionLists.invoiceStatus);
+    // Proformas use PROFORMA / CONVERTED / DRAFT / CANCELLED; tax invoices never show the proforma ones.
+    const proformaOnly = {InvoiceStatus.proforma, InvoiceStatus.converted};
+    final statuses = OptionController.to.list(OptionLists.invoiceStatus).where((s) => widget.proforma
+        ? (proformaOnly.contains(s.code) || s.code == InvoiceStatus.draft || s.code == InvoiceStatus.cancelled)
+        : !proformaOnly.contains(s.code));
     final overdueLabel = OptionController.to.labelOf(OptionLists.paymentStatus, InvoiceStatus.overdue);
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -122,10 +130,20 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.title, style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
+          Text(widget.proforma ? 'Proforma invoices'.tr : widget.title, style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
           Text('$_total invoices', style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
         ]),
         actions: [
+          if (!widget.proforma)
+            IconButton(
+              tooltip: 'Proforma invoices'.tr,
+              icon: const Icon(Icons.description_outlined),
+              onPressed: () async {
+                await Get.to(() => InvoiceListScreen(customerId: widget.customerId, proforma: true));
+                _load();
+              },
+            ),
+          if (!widget.proforma)
           TextButton.icon(
             icon: const Icon(Icons.payments_outlined, size: 18),
             label: const Text('Receipts'),
@@ -142,7 +160,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         foregroundColor: Colors.white,
         onPressed: _new,
         icon: const Icon(Icons.add),
-        label: const Text('New invoice'),
+        label: Text(widget.proforma ? 'New proforma'.tr : 'New invoice'),
       ),
       body: Column(children: [
         if (_summary != null) _summaryStrip(_summary!),
@@ -167,7 +185,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
               _chip('All', ''),
-              _chip(overdueLabel.isEmpty ? 'Overdue' : overdueLabel, InvoiceStatus.overdue),
+              if (!widget.proforma) _chip(overdueLabel.isEmpty ? 'Overdue' : overdueLabel, InvoiceStatus.overdue),
               for (final s in statuses) _chip(s.label, s.code),
             ],
           ),
@@ -243,10 +261,14 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
       );
     }
     if (_items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text('No invoices here. Tap New invoice to bill LRs, a quotation or a shifting.', textAlign: TextAlign.center),
+          padding: const EdgeInsets.all(32),
+          child: Text(
+              widget.proforma
+                  ? 'No proforma invoices yet. Tap New proforma to make one from an accepted quotation.'.tr
+                  : 'No invoices here. Tap New invoice to bill LRs, a quotation or a shifting.',
+              textAlign: TextAlign.center),
         ),
       );
     }

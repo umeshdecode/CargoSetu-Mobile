@@ -1,3 +1,4 @@
+import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
 import 'package:cargo_setu/invoice/screens/new_invoice.dart';
 import 'dart:io';
@@ -464,6 +465,7 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
               ],
             ),
           ],
+          if (q.uuid != null) LinkedDocumentsCard(type: DocType.quotation, uuid: q.uuid!, refreshKey: q),
         ],
       ),
     );
@@ -476,7 +478,34 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
   }
 
   /// Opens a new invoice filled from this accepted quotation, then the saved invoice.
-  Future<void> _createInvoice() => openNewInvoiceEditor(InvoiceEditorScreen(quotationUuid: _uuid));
+  /// Asks tax invoice or proforma (advance bill before the job), then opens the editor.
+  Future<void> _createInvoice() async {
+    final proforma = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.secondary),
+            title: Text('Tax invoice'.tr),
+            subtitle: Text('Bill the customer now'.tr),
+            onTap: () => Navigator.of(ctx).pop(false),
+          ),
+          ListTile(
+            leading: const Icon(Icons.description_outlined, color: AppColors.secondary),
+            title: Text('Proforma invoice'.tr),
+            subtitle: Text('For an advance before the job; turns into a tax invoice later'.tr),
+            onTap: () => Navigator.of(ctx).pop(true),
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (proforma == null) return;
+    await openNewInvoiceEditor(InvoiceEditorScreen(quotationUuid: _uuid, proforma: proforma));
+    _load();
+  }
 
   Widget _actions(QuotationModel q) {
     final buttons = <Widget>[];

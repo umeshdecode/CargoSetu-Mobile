@@ -27,6 +27,10 @@ class InvoiceStatus {
   static const paid = 'PAID';
   static const cancelled = 'CANCELLED';
 
+  /// A proforma that has been issued (sent to the customer), and one turned into a tax invoice.
+  static const proforma = 'PROFORMA';
+  static const converted = 'CONVERTED';
+
   /// Payment status filter value for invoices past their due date.
   static const overdue = 'OVERDUE';
 }
@@ -219,6 +223,13 @@ class InvoiceModel {
   List<InvoicePaymentRef> payments;
   List<String> warnings;
 
+  /// A proforma invoice: own number series, no payments, turns into a tax invoice.
+  bool proforma;
+  String? proformaUuid;
+  String? proformaNo;
+  String? convertedInvoiceUuid;
+  String? convertedInvoiceNo;
+
   InvoiceModel({
     this.invoiceId,
     this.uuid,
@@ -278,6 +289,11 @@ class InvoiceModel {
     this.canCancel = false,
     List<InvoicePaymentRef>? payments,
     List<String>? warnings,
+    this.proforma = false,
+    this.proformaUuid,
+    this.proformaNo,
+    this.convertedInvoiceUuid,
+    this.convertedInvoiceNo,
   })  : lrUuids = lrUuids ?? [],
         lrs = lrs ?? [],
         billTo = billTo ?? LrParty(),
@@ -344,6 +360,11 @@ class InvoiceModel {
         canCancel: j['canCancel'] == true,
         payments: _maps(j['payments']).map(InvoicePaymentRef.fromJson).toList(),
         warnings: (j['warnings'] as List? ?? const []).map((e) => e.toString()).toList(),
+        proforma: j['proforma'] == true,
+        proformaUuid: _s(j['proformaUuid']),
+        proformaNo: _s(j['proformaNo']),
+        convertedInvoiceUuid: _s(j['convertedInvoiceUuid']),
+        convertedInvoiceNo: _s(j['convertedInvoiceNo']),
       );
 
   /// What the editor sends: the server works out totals, numbers and status itself.
@@ -372,11 +393,16 @@ class InvoiceModel {
         'terms': terms,
         'notes': notes,
         'templateId': templateId,
+        'proforma': proforma,
       };
 
   bool get isSaved => uuid != null && invoiceId != null;
   bool get isDraft => status == InvoiceStatus.draft;
   bool get isCancelled => status == InvoiceStatus.cancelled;
+  bool get isConverted => status == InvoiceStatus.converted;
+
+  /// An issued proforma that can still be turned into a tax invoice.
+  bool get canConvert => proforma && status == InvoiceStatus.proforma;
   bool get isOpen => status == InvoiceStatus.issued || status == InvoiceStatus.partlyPaid;
   bool get isOverdue => (overdueDays ?? 0) > 0 && isOpen;
   bool get isBillOfSupply => docKind == 'BILL_OF_SUPPLY';

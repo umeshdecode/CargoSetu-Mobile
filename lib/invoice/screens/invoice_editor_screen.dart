@@ -12,6 +12,7 @@ import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/invoice_model.dart';
 import '../services/invoice_api.dart';
@@ -27,10 +28,13 @@ class InvoiceEditorScreen extends StatefulWidget {
   final int? shiftingId;
   final int? customerId;
 
+  /// Makes a new proforma invoice instead of a tax invoice.
+  final bool proforma;
+
   /// For tests; defaults to the real API.
   final InvoiceApi? api;
 
-  const InvoiceEditorScreen({super.key, this.api, this.uuid, this.quotationUuid, this.lrUuids, this.shiftingId, this.customerId});
+  const InvoiceEditorScreen({super.key, this.api, this.uuid, this.quotationUuid, this.lrUuids, this.shiftingId, this.customerId, this.proforma = false});
 
   @override
   State<InvoiceEditorScreen> createState() => _InvoiceEditorScreenState();
@@ -89,6 +93,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
       if (!inv.isSaved && inv.lrUuids.isEmpty && inv.quotationUuid == null) {
         inv.lines.removeWhere((l) => l.rate == 0 && l.amount == 0);
       }
+      if (!inv.isSaved && widget.proforma) inv.proforma = true;
       setState(() => _inv = inv);
     } catch (e) {
       if (mounted) setState(() => _error = InvoiceApi.messageOf(e));
@@ -236,7 +241,10 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text(widget.uuid == null ? 'New invoice' : 'Edit invoice',
+        title: Text(
+            (_inv?.proforma ?? widget.proforma)
+                ? (widget.uuid == null ? 'New proforma invoice'.tr : 'Edit proforma invoice'.tr)
+                : (widget.uuid == null ? 'New invoice' : 'Edit invoice'),
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: inv == null

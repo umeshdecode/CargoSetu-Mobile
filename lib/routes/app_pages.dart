@@ -11,6 +11,7 @@ import 'package:cargo_setu/customer/screens/customer_management_screen.dart';
 import 'package:cargo_setu/staff_management/screens/staff_list_screen.dart';
 import 'package:cargo_setu/invoice/screens/invoice_list_screen.dart';
 import 'package:cargo_setu/invoice/screens/receipt_list_screen.dart';
+import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
 import 'package:cargo_setu/lr/screens/challan_list_screen.dart';
 import 'package:cargo_setu/lr/screens/lr_list_screen.dart';
 import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
@@ -102,6 +103,22 @@ class AppPages {
     GetPage(
       name: '/challans',
       page: () => const ChallanListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.invoices,
+      page: () => const InvoiceListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.receipts,
+      page: () => const ReceiptListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.vouchers,
+      page: () => const VoucherListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.proformas,
+      page: () => const InvoiceListScreen(proforma: true),
     ),
     GetPage(
       name: '/packing-list',

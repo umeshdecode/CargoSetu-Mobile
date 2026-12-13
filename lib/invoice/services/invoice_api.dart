@@ -51,6 +51,7 @@ class InvoiceApi {
     int? customerId,
     int? quotationId,
     int? lrId,
+    bool proforma = false,
     int page = 0,
     int size = 20,
   }) async {
@@ -63,6 +64,7 @@ class InvoiceApi {
       if (customerId != null) 'customerId': customerId,
       if (quotationId != null) 'quotationId': quotationId,
       if (lrId != null) 'lrId': lrId,
+      if (proforma) 'proforma': true,
     }));
     final rows = (body['dataList'] as List? ?? const [])
         .whereType<Map>()
@@ -103,6 +105,9 @@ class InvoiceApi {
   /// user and call again with [confirm] true.
   Future<InvoiceModel> issue(String uuid, {bool confirm = false}) async =>
       _invoice(await _api.post(url: '${Urls.invoiceAction(uuid, 'issue')}?confirm=$confirm'));
+
+  /// Turns an issued proforma into a new draft tax invoice and returns that draft.
+  Future<InvoiceModel> convert(String uuid) async => _invoice(await _api.post(url: Urls.invoiceAction(uuid, 'convert')));
 
   Future<InvoiceModel> cancel(String uuid, {required String reason, String? note}) async =>
       _invoice(await _api.post(url: Urls.invoiceAction(uuid, 'cancel'), data: {'reason': reason, 'note': note}));

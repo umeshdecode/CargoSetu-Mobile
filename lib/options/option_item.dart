@@ -90,6 +90,9 @@ class OptionLists {
   static const chargeTreatment = 'CHARGE_TREATMENT';
   static const companyBadge = 'COMPANY_BADGE';
   static const watermarkMode = 'WATERMARK_MODE';
+  // Phase G4: delivery receipts and payment vouchers
+  static const damageType = 'DAMAGE_TYPE';
+  static const voucherType = 'VOUCHER_TYPE';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -105,12 +108,15 @@ class OptionLists {
   /// Every list the LR, challan and POD screens use.
   static const lr = [
     lrStatus, packingType, gstPayer, riskType, lrCopy, podCondition, lrCancelReason, lrBillingParty,
-    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState,
+    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState, damageType,
   ];
+
+  /// Every list the payment voucher screens use.
+  static const voucher = [voucherType, paymentMode, documentType];
 
   /// Every list the invoice, payment and receipt screens use.
   static const invoice = [
     invoiceKind, invoiceStatus, invoiceSource, invoiceCopy, invoiceCancelReason, paymentMode, paymentStatus,
-    receiptStatus, chargeHead, rateBasis, gstRate, indianState, gstPayer,
+    receiptStatus, chargeHead, rateBasis, gstRate, indianState, gstPayer, documentType,
   ];
 }

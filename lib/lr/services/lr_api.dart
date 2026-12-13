@@ -5,6 +5,7 @@ import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
+import '../models/delivery_receipt_model.dart';
 import '../models/lr_model.dart';
 
 /// A refusal from the server (validation, wrong status, not found) with its message.
@@ -118,6 +119,64 @@ class LrApi {
       receiveTimeout: const Duration(minutes: 2),
     ));
   }
+
+  // ── Delivery receipts (G4) ──────────────────────────────────────
+
+  /// Delivery receipts of an LR, newest first (normally one; a cancelled one may be kept).
+  Future<List<DeliveryReceiptModel>> deliveryReceipts(String lrUuid) async {
+    final body = _body(await _api.get(url: Urls.lrDeliveryReceipts(lrUuid)));
+    final rows = body['dataList'] ?? body['data'];
+    return (rows is List ? rows : const [])
+        .whereType<Map>()
+        .map((e) => DeliveryReceiptModel.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  Future<DeliveryReceiptModel> deliveryReceipt(String uuid) async {
+    final data = _body(await _api.get(url: Urls.deliveryReceipt(uuid)))['data'];
+    if (data is! Map) throw LrApiException('No delivery receipt in response.');
+    return DeliveryReceiptModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// Records delivery and makes the numbered delivery receipt in one step: who received the goods,
+  /// their condition, shortage / damage [items], an optional photo (JPEG) and signature (PNG).
+  Future<DeliveryReceiptModel> createDeliveryReceipt(
+    String lrUuid, {
+    required String receivedBy,
+    String? receiverPhone,
+    String? condition,
+    String? remarks,
+    List<DeliveryItem> items = const [],
+    String? photoPath,
+    Uint8List? signaturePng,
+  }) async {
+    final form = FormData.fromMap({
+      'receipt': MultipartFile.fromString(
+        jsonEncode({
+          'receivedBy': receivedBy,
+          'receiverPhone': receiverPhone,
+          'condition': condition,
+          'remarks': remarks,
+          'items': items.map((i) => i.toJson()).toList(),
+        }),
+        contentType: DioMediaType('application', 'json'),
+      ),
+      if (photoPath != null)
+        'photo': await MultipartFile.fromFile(photoPath, filename: 'pod.jpg', contentType: DioMediaType('image', 'jpeg')),
+      if (signaturePng != null)
+        'signature': MultipartFile.fromBytes(signaturePng, filename: 'signature.png', contentType: DioMediaType('image', 'png')),
+    });
+    final data = _body(await _api.postMultipart(
+      url: Urls.lrDeliveryReceipts(lrUuid),
+      data: form,
+      sendTimeout: const Duration(minutes: 2),
+      receiveTimeout: const Duration(minutes: 2),
+    ))['data'];
+    if (data is! Map) throw LrApiException('No delivery receipt in response.');
+    return DeliveryReceiptModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  Future<List<int>> deliveryReceiptPdf(String uuid) => _pdf('${Urls.deliveryReceipt(uuid)}/pdf', null, 'Delivery receipt');
 
   /// URL of a POD image for ApiImage ([kind] is photo or signature).
   static String podImageUrl(LrModel lr, String kind) =>

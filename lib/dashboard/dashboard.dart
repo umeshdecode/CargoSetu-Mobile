@@ -172,6 +172,17 @@ class DashboardScreen extends StatelessWidget {
                     label: 'Challans & POD'.tr,
                     onTap: () { Get.toNamed(AppRoutes.challans); },
                   ),
+                if (has('INVOICE'))
+                  _buildDocCard(
+                    icon: Icons.description_outlined,
+                    label: 'Proforma Invoices'.tr,
+                    onTap: () { Get.toNamed(AppRoutes.proformas); },
+                  ),
+                _buildDocCard(
+                  icon: Icons.currency_rupee,
+                  label: 'Payment Vouchers'.tr,
+                  onTap: () { Get.toNamed(AppRoutes.vouchers); },
+                ),
               ];
               return Column(
                 children: [

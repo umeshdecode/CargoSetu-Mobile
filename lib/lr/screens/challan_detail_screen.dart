@@ -1,6 +1,8 @@
+import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -196,6 +198,14 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
             onPressed: _busy ? null : () => _pdf(whatsapp: true),
             icon: const Icon(Icons.share_outlined),
           ),
+          if (!c.isDraft) ...[
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Payment vouchers'.tr,
+              onPressed: _busy ? null : () => _vouchers(c),
+              icon: const Icon(Icons.currency_rupee),
+            ),
+          ],
           const SizedBox(width: 10),
           if (primary != null) Expanded(child: primary),
           if (_busy && primary == null) const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()),
@@ -246,8 +256,15 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
           ],
         ),
         if ((c.remarks ?? '').isNotEmpty) LrCard(title: 'Remarks', icon: Icons.notes_outlined, children: [Text(c.remarks!)]),
+        if (c.uuid != null) LinkedDocumentsCard(type: DocType.challan, uuid: c.uuid!, refreshKey: c),
       ],
     );
+  }
+
+  /// Driver advance, diesel, toll and broker payments for this trip.
+  Future<void> _vouchers(ChallanModel c) async {
+    await Get.to(() => VoucherListScreen(challanUuid: c.uuid, challanNo: c.displayNo, vehicleNo: c.vehicleNo));
+    _load();
   }
 
   Widget _lrRow(ChallanModel c, LrModel lr) {

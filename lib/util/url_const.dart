@@ -87,6 +87,15 @@ class Urls {
   static String payment(String uuid) => "$payments/$uuid";
   static String paymentAction(String uuid, String action) => "$payments/$uuid/$action";
 
+  // G4: delivery receipts, payment vouchers, linked documents
+  static String lrDeliveryReceipts(String lrUuid) => "$lrs/$lrUuid/delivery-receipt";
+  static const String deliveryReceipts = "$baseUrl/api/v2/cargosetu/delivery-receipt";
+  static String deliveryReceipt(String uuid) => "$deliveryReceipts/$uuid";
+  static const String vouchers = "$baseUrl/api/v2/cargosetu/voucher";
+  static String voucher(String uuid) => "$vouchers/$uuid";
+  static String voucherAction(String uuid, String action) => "$vouchers/$uuid/$action";
+  static const String documentLinks = "$baseUrl/api/v2/cargosetu/document-links";
+
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";
   static const String templatesByType = "$templates/by-type";

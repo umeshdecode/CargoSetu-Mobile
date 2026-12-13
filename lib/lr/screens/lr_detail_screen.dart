@@ -1,3 +1,4 @@
+import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
 import 'package:cargo_setu/invoice/screens/lr_bill_picker_screen.dart';
 import 'package:cargo_setu/invoice/screens/new_invoice.dart';
@@ -7,14 +8,17 @@ import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/api_image.dart';
+import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../models/delivery_receipt_model.dart';
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
 import '../widgets/lr_widgets.dart';
 import 'challan_detail_screen.dart';
+import 'delivery_receipt_screen.dart';
 import 'lr_form_screen.dart';
 import 'pod_screen.dart';
 
@@ -30,6 +34,10 @@ class LrDetailScreen extends StatefulWidget {
 class _LrDetailScreenState extends State<LrDetailScreen> {
   final _api = LrApi();
   LrModel? _lr;
+  List<DeliveryReceiptModel> _receipts = [];
+
+  /// Bumped after actions so the linked documents card reloads.
+  int _linksVersion = 0;
   String? _error;
   bool _loading = true;
   bool _busy = false;
@@ -52,7 +60,17 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     });
     try {
       final lr = await _api.get(widget.uuid);
-      if (mounted) setState(() => _lr = lr);
+      if (mounted) {
+        setState(() {
+          _lr = lr;
+          _linksVersion++;
+        });
+      }
+      if (lr.status == LrStatus.delivered) {
+        _api.deliveryReceipts(widget.uuid).then((r) {
+          if (mounted) setState(() => _receipts = r);
+        }).catchError((_) {});
+      }
     } catch (e) {
       if (mounted) setState(() => _error = LrApi.messageOf(e));
     } finally {
@@ -295,6 +313,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
           InfoLine('Note', lr.cancelNote),
         ]),
       if (lr.status == LrStatus.delivered) _podCard(lr),
+      if (lr.status == LrStatus.delivered) _receiptCard(lr),
       party('Consignor', Icons.upload_outlined, lr.consignor),
       party('Consignee', Icons.download_outlined, lr.consignee),
       LrCard(title: 'Transport', icon: Icons.local_shipping_outlined, children: [
@@ -376,7 +395,53 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
       ),
       if ((lr.remarks ?? '').isNotEmpty)
         LrCard(title: 'Remarks', icon: Icons.notes_outlined, children: [Text(lr.remarks!)]),
+      if (lr.uuid != null) LinkedDocumentsCard(type: DocType.lr, uuid: lr.uuid!, refreshKey: _linksVersion),
     ];
+  }
+
+  /// The numbered delivery receipt of a delivered LR; older deliveries can get one afterwards.
+  Widget _receiptCard(LrModel lr) {
+    final active = _receipts.where((r) => !r.isCancelled).toList();
+    return LrCard(
+      title: 'Delivery receipt'.tr,
+      icon: Icons.assignment_turned_in_outlined,
+      children: [
+        for (final r in active)
+          InkWell(
+            onTap: () async {
+              await Get.to(() => DeliveryReceiptScreen(uuid: r.uuid!));
+              _load();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(
+                  child: Text(
+                    '${r.displayNo} · ${r.items.isEmpty ? 'No shortage or damage'.tr : '@n damaged / short'.trParams({'n': '${r.items.length}'})}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, size: 18),
+              ]),
+            ),
+          ),
+        if (active.isEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _busy ? null : _pod,
+              icon: const Icon(Icons.add),
+              label: Text('Make delivery receipt'.tr),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _vouchers() async {
+    final lr = _lr!;
+    await Get.to(() => VoucherListScreen(lrUuid: lr.uuid, lrNo: lr.displayNo, vehicleNo: lr.vehicleNo));
+    _load();
   }
 
   Widget _podCard(LrModel lr) => LrCard(
@@ -458,6 +523,8 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
       if (lr.canDispatch) const PopupMenuItem(value: 'dispatch', child: Text('Mark in transit (no challan)')),
       if (lr.status == LrStatus.booked || lr.status == LrStatus.inTransit || lr.status == LrStatus.delivered)
         const PopupMenuItem(value: 'invoice', child: Text('Create invoice')),
+      if (!lr.isDraft && lr.status != LrStatus.cancelled)
+        PopupMenuItem(value: 'vouchers', child: Text('Payment vouchers'.tr)),
       if (lr.canCancel) const PopupMenuItem(value: 'cancel', child: Text('Cancel LR')),
     ];
     return SafeArea(
@@ -472,6 +539,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
               onSelected: (v) => switch (v) {
                 'dispatch' => _dispatch(),
                 'invoice' => _createInvoice(),
+                'vouchers' => _vouchers(),
                 _ => _cancel(),
               },
             ),
