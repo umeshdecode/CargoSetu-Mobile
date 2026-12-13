@@ -66,13 +66,15 @@ class _PodScreenState extends State<PodScreen> {
   bool get _needsRemarks =>
       _items.isEmpty && (_opt.find(OptionLists.podCondition, _condition ?? '')?.metaBool('needsRemarks') ?? false);
 
-  /// With damage lines, switches a "fine" condition to the first one that needs remarks (damaged).
+  /// With damage lines, picks the most serious POD condition that matches an item's damage type
+  /// (e.g. DAMAGED), else the first condition that needs remarks.
   void _conditionForItems() {
     if (_items.isEmpty) return;
-    final current = _opt.find(OptionLists.podCondition, _condition ?? '');
-    if (current != null && current.metaBool('needsRemarks')) return;
-    final damaged = _opt.list(OptionLists.podCondition).where((o) => o.metaBool('needsRemarks')).firstOrNull;
-    if (damaged != null) _condition = damaged.code;
+    final needing = _opt.list(OptionLists.podCondition).where((o) => o.metaBool('needsRemarks')).toList();
+    if (needing.isEmpty) return;
+    final damage = _items.map((i) => i.damageType).whereType<String>().toSet();
+    final match = needing.reversed.where((o) => damage.contains(o.code)).firstOrNull;
+    _condition = (match ?? needing.first).code;
   }
 
   Future<void> _editItem([int? index]) async {
