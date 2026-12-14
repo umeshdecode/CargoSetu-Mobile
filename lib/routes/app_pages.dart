@@ -1,5 +1,8 @@
 import 'package:cargo_setu/auth/add_mobile_screen.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
+import 'package:cargo_setu/business_card/controllers/card_config_controller.dart';
+import 'package:cargo_setu/business_card/screens/card_customize_screen.dart';
+import 'package:cargo_setu/business_card/screens/my_business_card_screen.dart';
 import 'package:cargo_setu/company/company_create_screen.dart';
 import 'package:cargo_setu/company/branches/branches_screen.dart';
 import 'package:cargo_setu/company/company_edit_screen.dart';
@@ -186,6 +189,14 @@ class AppPages {
     GetPage(
       name: AppRoutes.staffManagement,
       page: () => const StaffListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.cardCustomize,
+      page: () => const CardCustomizeScreen(ownerType: CardOwnerType.company),
+    ),
+    GetPage(
+      name: AppRoutes.myBusinessCard,
+      page: () => const MyBusinessCardScreen(),
     ),
   ];
 }

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/business_card/screens/my_business_card_screen.dart';
 import 'package:cargo_setu/l10n/language_picker.dart';
 import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
@@ -102,6 +103,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
               const SizedBox(height: ProfileStyle.gap),
               _addressSection(staff),
+              const SizedBox(height: ProfileStyle.gap),
+              _businessCardTile(),
               const SizedBox(height: ProfileStyle.gap),
               const LanguageTile(),
               const SizedBox(height: 24),
@@ -303,6 +306,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const ProfileRowDivider(),
         ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode'.tr, value: staff.pincode),
       ],
+    );
+  }
+
+  Widget _businessCardTile() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Get.to(() => const MyBusinessCardScreen()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlueLight,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.badge_outlined, size: 20, color: AppColors.primaryBlue),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('My Business Card'.tr, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text('Your personal digital card'.tr,
+                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

@@ -56,6 +56,10 @@ class Urls {
   // ─── ROLES & PERMISSIONS ────────────────────────────────
   static const String roles = "$baseUrl/api/v2/cargosetu/role";
   static const String permissions = "$baseUrl/api/v2/cargosetu/permission";
+
+  // ─── BUSINESS CARD ──────────────────────────────────────
+  static const String businessCardCompany = "$baseUrl/api/v2/cargosetu/business-card/company";
+  static const String businessCardMe = "$baseUrl/api/v2/cargosetu/business-card/me";
   static const String departments = "$baseUrl/api/v2/cargosetu/department";
 
   // ─── QUOTATIONS (saved, numbered) ──────────────────────
