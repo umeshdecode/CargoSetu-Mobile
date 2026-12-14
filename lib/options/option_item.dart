@@ -102,6 +102,15 @@ class OptionLists {
   static const vehicleCheckResult = 'VEHICLE_CHECK_RESULT';
   static const vehicleDamageType = 'VEHICLE_DAMAGE_TYPE';
 
+  // Phase G6: run sheet, fleet documents, claims, insurance, agreements
+  static const runSheetResult = 'RUN_SHEET_RESULT';
+  static const fleetDocType = 'FLEET_DOC_TYPE';
+  static const fleetDocState = 'FLEET_DOC_STATE';
+  static const claimStatus = 'CLAIM_STATUS';
+  static const transitCoverType = 'TRANSIT_COVER_TYPE';
+  static const agreementStatus = 'AGREEMENT_STATUS';
+  static const claimPackPart = 'CLAIM_PACK_PART';
+
   /// Every list the customer forms use.
   static const customerForm = [
     customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode, appLanguage,
@@ -123,6 +132,12 @@ class OptionLists {
   static const moveDocs = [
     riskType, packingCondition, movedVehicleType, vehicleReportStage, fuelLevel, vehicleChecklistItem,
     vehicleCheckResult, vehicleDamageType,
+  ];
+
+  /// Every list the Phase G6 document screens use.
+  static const g6 = [
+    runSheetResult, fleetDocType, fleetDocState, claimStatus, transitCoverType, agreementStatus, claimPackPart,
+    damageType, paymentMode,
   ];
 
   /// Every list the payment voucher screens use.
