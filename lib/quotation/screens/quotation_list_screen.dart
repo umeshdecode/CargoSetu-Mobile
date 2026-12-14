@@ -69,7 +69,7 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
   Future<void> _newQuotation() async {
     final types = allowedQuoteTypes();
     if (types.isEmpty) {
-      AppSnackbar.info('Quotation types are still loading. Try again in a moment.');
+      AppSnackbar.info('Quotation types are still loading. Try again in a moment.'.tr);
       return;
     }
     final type = types.length == 1
@@ -82,16 +82,16 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('New quotation', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                    child: Text('New quotation'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                   ),
                   for (final t in types)
                     ListTile(
                       leading: Icon(t.code == 'MOVE' ? Icons.inventory_2_outlined : Icons.local_shipping_outlined,
                           color: AppColors.secondary),
                       title: Text(t.label),
-                      subtitle: Text(t.code == 'MOVE' ? 'From a shifting and its survey' : 'For a customer, by route and load'),
+                      subtitle: Text(t.code == 'MOVE' ? 'From a shifting and its survey'.tr : 'For a customer, by route and load'.tr),
                       onTap: () => Navigator.of(ctx).pop(t),
                     ),
                   const SizedBox(height: 8),
@@ -129,15 +129,15 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.title ?? 'Quotations',
+            Text(widget.title ?? 'Quotations'.tr,
                 style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
-            Obx(() => Text('${_ctrl.total.value} quotations',
+            Obx(() => Text('@value quotations'.trParams({'value': '${_ctrl.total.value}'}),
                 style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12))),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Charge heads and GST',
+            tooltip: 'Charge heads and GST'.tr,
             icon: const Icon(Icons.tune),
             onPressed: () => Get.to(() => const ChargeHeadsScreen()),
           ),
@@ -149,7 +149,7 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
         foregroundColor: Colors.white,
         onPressed: _newQuotation,
         icon: const Icon(Icons.add),
-        label: const Text('New quotation'),
+        label: Text('New quotation'.tr),
       ),
       body: Column(
         children: [
@@ -158,7 +158,7 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
             child: TextField(
               onChanged: (v) => _ctrl.query.value = v,
               decoration: InputDecoration(
-                hintText: 'Search number, customer or phone',
+                hintText: 'Search number, customer or phone'.tr,
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.surfaceContainerLow,
@@ -176,7 +176,7 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
-                  _chip('All', current.isEmpty, () => _ctrl.setStatus('')),
+                  _chip('All'.tr, current.isEmpty, () => _ctrl.setStatus('')),
                   for (final s in statuses) _chip(s.label, current == s.code, () => _ctrl.setStatus(s.code)),
                 ],
               );
@@ -208,15 +208,15 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(padding: const EdgeInsets.all(16), child: Text(_ctrl.error.value!, textAlign: TextAlign.center)),
-          TextButton(onPressed: _ctrl.refreshList, child: const Text('Try again')),
+          TextButton(onPressed: _ctrl.refreshList, child: Text('Try again'.tr)),
         ]),
       );
     }
     if (items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('No quotations yet. Tap "New quotation" to make one.', textAlign: TextAlign.center),
+          child: Text('No quotations yet. Tap "New quotation" to make one.'.tr, textAlign: TextAlign.center),
         ),
       );
     }
@@ -278,7 +278,7 @@ class _QuotationListScreenState extends State<QuotationListScreen> {
                 children: [
                   Text(formatDay(q.quoteDate), style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
                   if (q.validTill != null)
-                    Text('  ·  valid till ${formatDay(q.validTill)}',
+                    Text('  ·  valid till @formatDay'.trParams({'formatDay': '${formatDay(q.validTill)}'}),
                         style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
                   const Spacer(),
                   Text(formatInr(q.grandTotal, whole: true),

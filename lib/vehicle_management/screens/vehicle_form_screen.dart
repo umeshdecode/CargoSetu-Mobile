@@ -220,7 +220,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       }
     });
 
-    AppSnackbar.success('Auto-filled from ${detail.brand?.name ?? ''} ${detail.name}');
+    AppSnackbar.success('Auto-filled from @name @qAX'.trParams({'name': '${detail.brand?.name ?? ''}', 'qAX': '${detail.name}'}));
   }
 
   Future<void> _pickDate(
@@ -253,17 +253,17 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
-      AppSnackbar.error('Please fill in all required fields properly');
+      AppSnackbar.error('Please fill in all required fields properly'.tr);
       return;
     }
 
     if (_insuranceExpiryDate == null) {
-      AppSnackbar.error('Insurance expiry date is mandatory');
+      AppSnackbar.error('Insurance expiry date is mandatory'.tr);
       return;
     }
 
     if (_pollutionExpiryDate == null) {
-      AppSnackbar.error('Pollution expiry date is mandatory');
+      AppSnackbar.error('Pollution expiry date is mandatory'.tr);
       return;
     }
 
@@ -271,7 +271,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     final int computedCapacityKg = _weightUnit == 'Ton' ? (rawCap * 1000).round() : rawCap.round();
 
     if (computedCapacityKg <= 0) {
-      AppSnackbar.error('Vehicle capacity must be greater than 0');
+      AppSnackbar.error('Vehicle capacity must be greater than 0'.tr);
       return;
     }
 
@@ -330,7 +330,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
     if (success) {
       closeScreen(true);
-      AppSnackbar.success(isEditMode ? 'Vehicle updated successfully' : 'Vehicle added successfully');
+      AppSnackbar.success(isEditMode ? 'Vehicle updated successfully'.tr : 'Vehicle added successfully'.tr);
     }
   }
 
@@ -352,7 +352,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          isEditMode ? 'Edit Vehicle' : 'Add New Vehicle',
+          isEditMode ? 'Edit Vehicle'.tr : 'Add New Vehicle'.tr,
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -398,14 +398,14 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
-                          'Quick Fill from Catalogue',
+                          'Quick Fill from Catalogue'.tr,
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Select Tata, Eicher, Mahindra model specs',
+                          'Select Tata, Eicher, Mahindra model specs'.tr,
                           style: TextStyle(fontSize: 11, color: Colors.white70),
                         ),
                       ],
@@ -426,7 +426,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       elevation: 0,
                     ),
-                    child: const Text('Browse', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Text('Browse'.tr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -438,17 +438,17 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             _buildCard([
               _buildTextField(
                 controller: _regNoController,
-                label: 'Registration Number',
-                hint: 'e.g. MH12AB1234',
+                label: 'Registration Number'.tr,
+                hint: 'e.g. MH12AB1234'.tr,
                 textCapitalization: TextCapitalization.characters,
-                validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                validator: (val) => val == null || val.trim().isEmpty ? 'Required'.tr : null,
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: _buildDropdown(
-                      label: 'Vehicle Type',
+                      label: 'Vehicle Type'.tr,
                       value: _vehicleType,
                       items: _vehicleTypes,
                       onChanged: (v) => setState(() => _vehicleType = v!),
@@ -457,7 +457,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildDropdown(
-                      label: 'Fuel Type',
+                      label: 'Fuel Type'.tr,
                       value: _fuelType,
                       items: _fuelTypes,
                       onChanged: (v) => setState(() => _fuelType = v!),
@@ -471,18 +471,18 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   Expanded(
                     child: _buildTextField(
                       controller: _manufacturerController,
-                      label: 'Manufacturer',
-                      hint: 'e.g. Tata, Mahindra',
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                      label: 'Manufacturer'.tr,
+                      hint: 'e.g. Tata, Mahindra'.tr,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Required'.tr : null,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildTextField(
                       controller: _modelController,
-                      label: 'Model',
-                      hint: 'e.g. 407, Ace',
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                      label: 'Model'.tr,
+                      hint: 'e.g. 407, Ace'.tr,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Required'.tr : null,
                     ),
                   ),
                 ],
@@ -512,7 +512,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
               return _buildCard([
                 _buildDropdown(
-                  label: 'Truck Category (Load Posting)',
+                  label: 'Truck Category (Load Posting)'.tr,
                   value: _truckType,
                   items: availableTypes,
                   onChanged: (val) {
@@ -524,7 +524,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 if (activeModel.bodyTypes.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _buildDropdown(
-                    label: 'Body Sub-Type',
+                    label: 'Body Sub-Type'.tr,
                     value: (_bodyType != null && activeModel.bodyTypes.contains(_bodyType))
                         ? _bodyType!
                         : activeModel.bodyTypes.first,
@@ -535,7 +535,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 if (activeModel.availableLengthsFeet.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _buildDropdown(
-                    label: 'Deck Length (Feet)',
+                    label: 'Deck Length (Feet)'.tr,
                     value: (_lengthOption != null && activeModel.availableLengthsFeet.contains(_lengthOption))
                         ? _lengthOption!
                         : activeModel.availableLengthsFeet.first,
@@ -546,7 +546,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 if (activeModel.availableWheelers.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _buildDropdown(
-                    label: 'Wheelers / Tyres',
+                    label: 'Wheelers / Tyres'.tr,
                     value: (_wheelerOption != null && activeModel.availableWheelers.contains(_wheelerOption))
                         ? _wheelerOption!
                         : activeModel.availableWheelers.first,
@@ -557,7 +557,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 if (activeModel.availablePassingTons.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _buildDropdown(
-                    label: 'Passing Capacity (Tons)',
+                    label: 'Passing Capacity (Tons)'.tr,
                     value: (_passingCapacityOption != null && activeModel.availablePassingTons.contains(_passingCapacityOption))
                         ? _passingCapacityOption!
                         : activeModel.availablePassingTons.first,
@@ -581,17 +581,17 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                     flex: 3,
                     child: _buildTextField(
                       controller: _capacityController,
-                      label: 'Payload Capacity',
+                      label: 'Payload Capacity'.tr,
                       hint: 'e.g. 5',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Required' : null,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Required'.tr : null,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     flex: 2,
                     child: _buildDropdown(
-                      label: 'Unit',
+                      label: 'Unit'.tr,
                       value: _weightUnit,
                       items: const ['Kg', 'Ton'],
                       onChanged: (u) => setState(() => _weightUnit = u!),
@@ -605,7 +605,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   Expanded(
                     child: _buildTextField(
                       controller: _mileageController,
-                      label: 'Mileage (km/l)',
+                      label: 'Mileage (km/l)'.tr,
                       hint: 'e.g. 14.5',
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
@@ -613,7 +613,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildDropdown(
-                      label: 'Operational Status',
+                      label: 'Operational Status'.tr,
                       value: _status,
                       items: _statuses,
                       onChanged: (s) => setState(() => _status = s!),
@@ -624,8 +624,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               const SizedBox(height: 14),
               _buildTextField(
                 controller: _locationController,
-                label: 'Current Location',
-                hint: 'e.g. Mumbai Central Depot',
+                label: 'Current Location'.tr,
+                hint: 'e.g. Mumbai Central Depot'.tr,
               ),
             ]),
             const SizedBox(height: 20),
@@ -636,15 +636,15 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             _buildCard([
               _buildTextField(
                 controller: _chassisController,
-                label: 'Chassis Number',
-                hint: 'Unique chassis identifier',
+                label: 'Chassis Number'.tr,
+                hint: 'Unique chassis identifier'.tr,
                 textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: 14),
               _buildTextField(
                 controller: _engineController,
-                label: 'Engine Number',
-                hint: 'Unique engine identifier',
+                label: 'Engine Number'.tr,
+                hint: 'Unique engine identifier'.tr,
                 textCapitalization: TextCapitalization.characters,
               ),
             ]),
@@ -655,13 +655,13 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             const SizedBox(height: 12),
             _buildCard([
               _buildDateTile(
-                label: 'Registration Date',
+                label: 'Registration Date'.tr,
                 date: _regDate,
                 onTap: () => _pickDate(context, _regDate, (d) => setState(() => _regDate = d)),
               ),
               const Divider(height: 20, color: AppColors.border),
               _buildDateTile(
-                label: 'Insurance Expiry Date *',
+                label: 'Insurance Expiry Date *'.tr,
                 date: _insuranceExpiryDate,
                 onTap: () => _pickDate(
                   context,
@@ -671,7 +671,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               ),
               const Divider(height: 20, color: AppColors.border),
               _buildDateTile(
-                label: 'Pollution / PUC Expiry Date *',
+                label: 'Pollution / PUC Expiry Date *'.tr,
                 date: _pollutionExpiryDate,
                 onTap: () => _pickDate(
                   context,
@@ -699,7 +699,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
                       : Text(
-                          isEditMode ? 'Update Vehicle' : 'Save Vehicle',
+                          isEditMode ? 'Update Vehicle'.tr : 'Save Vehicle'.tr,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                 )),
@@ -807,7 +807,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     return AppDropdown<String>(
       label: label,
       value: items.contains(value) ? value : null,
-      hint: 'Select ${label.toLowerCase()}',
+      hint: 'Select @toLowerCase'.trParams({'toLowerCase': '${label.toLowerCase()}'}),
       items: [for (final i in items) AppDropdownItem(value: i, label: i.replaceAll('_', ' '))],
       onChanged: onChanged,
     );

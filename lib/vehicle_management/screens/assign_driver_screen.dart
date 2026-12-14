@@ -44,8 +44,8 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text(
-          'Driver Assignment',
+        title: Text(
+          'Driver Assignment'.tr,
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.white,
@@ -58,7 +58,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: () => controller.loadAssignmentData(),
           ),
         ],
@@ -92,7 +92,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                       children: [
                         const Icon(Icons.person, size: 18),
                         const SizedBox(width: 6),
-                        Text('Drivers (${controller.filteredDrivers.length})'),
+                        Text('Drivers (@length)'.trParams({'length': '${controller.filteredDrivers.length}'})),
                         if (controller.selectedDriver.value != null) ...[
                           const SizedBox(width: 4),
                           const Icon(Icons.check_circle, size: 14, color: Color(0xFF16A34A)),
@@ -106,7 +106,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                       children: [
                         const Icon(Icons.local_shipping, size: 18),
                         const SizedBox(width: 6),
-                        Text('Vehicles (${controller.filteredVehicles.length})'),
+                        Text('Vehicles (@length)'.trParams({'length': '${controller.filteredVehicles.length}'})),
                         if (controller.selectedVehicle.value != null) ...[
                           const SizedBox(width: 4),
                           const Icon(Icons.check_circle, size: 14, color: Color(0xFF16A34A)),
@@ -166,8 +166,8 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Selected Assignment',
+              Text(
+                'Selected Assignment'.tr,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -181,8 +181,8 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                     controller.selectedDriver.value = null;
                     controller.selectedVehicle.value = null;
                   },
-                  child: const Text(
-                    'Clear',
+                  child: Text(
+                    'Clear'.tr,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -240,7 +240,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                               ),
                             ),
                             Text(
-                              driver?.name ?? 'Select driver',
+                              driver?.name ?? 'Select driver'.tr,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -314,7 +314,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                               ),
                             ),
                             Text(
-                              vehicle?.registrationNumber ?? 'Select vehicle',
+                              vehicle?.registrationNumber ?? 'Select vehicle'.tr,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -349,7 +349,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                     final success = await controller.assignDriverToVehicle();
                     if (success) {
                       closeScreen(true);
-                      AppSnackbar.success('Driver assigned to vehicle successfully');
+                      AppSnackbar.success('Driver assigned to vehicle successfully'.tr);
                     }
                   }
                 : null,
@@ -362,12 +362,12 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                 : const Icon(Icons.link, size: 18),
             label: Text(
               assigning
-                  ? 'Assigning...'
+                  ? 'Assigning...'.tr
                   : canAssign
-                      ? 'Assign Driver to Vehicle'
+                      ? 'Assign Driver to Vehicle'.tr
                       : driver == null
-                          ? 'Select a Driver below'
-                          : 'Select a Vehicle below',
+                          ? 'Select a Driver below'.tr
+                          : 'Select a Vehicle below'.tr,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
             style: ElevatedButton.styleFrom(
@@ -400,7 +400,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                   controller: _driverSearchController,
                   onChanged: (v) => controller.driverSearch.value = v,
                   decoration: InputDecoration(
-                    hintText: 'Search driver by name, phone, license...',
+                    hintText: 'Search driver by name, phone, license...'.tr,
                     hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                     prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
                     suffixIcon: controller.driverSearch.value.isNotEmpty
@@ -432,7 +432,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
               ),
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: 'Add new driver',
+                tooltip: 'Add new driver'.tr,
                 onPressed: () async {
                   final created = await Get.to(() => const DriverFormScreen());
                   if (created is DriverModel) {
@@ -454,7 +454,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
 
         Expanded(
           child: list.isEmpty
-              ? _buildEmptyState('No drivers found')
+              ? _buildEmptyState('No drivers found'.tr)
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: list.length,
@@ -588,7 +588,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          d.licenseNumber ?? 'No license on file',
+                          d.licenseNumber ?? 'No license on file'.tr,
                           style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -620,7 +620,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
                   controller: _vehicleSearchController,
                   onChanged: (v) => controller.vehicleSearch.value = v,
                   decoration: InputDecoration(
-                    hintText: 'Search vehicle by reg no, model, type...',
+                    hintText: 'Search vehicle by reg no, model, type...'.tr,
                     hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                     prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
                     suffixIcon: controller.vehicleSearch.value.isNotEmpty
@@ -652,7 +652,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
               ),
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: 'Add new vehicle',
+                tooltip: 'Add new vehicle'.tr,
                 onPressed: () async {
                   final created = await Get.to(() => const VehicleFormScreen());
                   if (created is VehicleModel) {
@@ -674,7 +674,7 @@ class _AssignDriverScreenState extends State<AssignDriverScreen> with SingleTick
 
         Expanded(
           child: list.isEmpty
-              ? _buildEmptyState('No vehicles found')
+              ? _buildEmptyState('No vehicles found'.tr)
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: list.length,

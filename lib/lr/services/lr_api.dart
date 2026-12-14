@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import '../models/challan_sheets_model.dart';
 import '../models/delivery_receipt_model.dart';
 import '../models/lr_model.dart';
+import 'package:get/get.dart' show Trans;
 
 /// A refusal from the server (validation, wrong status, not found) with its message.
 class LrApiException implements Exception {
@@ -23,24 +24,24 @@ class LrApi {
 
   Map<String, dynamic> _body(Response response) {
     final body = response.data;
-    if (body is! Map) throw LrApiException('Unexpected response from server.');
+    if (body is! Map) throw LrApiException('Unexpected response from server.'.tr);
     final map = Map<String, dynamic>.from(body);
     final code = map['responseCode'];
     if (code != null && code != 200) {
-      throw LrApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.').toString());
+      throw LrApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.'.tr).toString());
     }
     return map;
   }
 
   LrModel _lr(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw LrApiException('No LR in response.');
+    if (data is! Map) throw LrApiException('No LR in response.'.tr);
     return LrModel.fromJson(Map<String, dynamic>.from(data));
   }
 
   ChallanModel _challan(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw LrApiException('No challan in response.');
+    if (data is! Map) throw LrApiException('No challan in response.'.tr);
     return ChallanModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -135,7 +136,7 @@ class LrApi {
 
   Future<DeliveryReceiptModel> deliveryReceipt(String uuid) async {
     final data = _body(await _api.get(url: Urls.deliveryReceipt(uuid)))['data'];
-    if (data is! Map) throw LrApiException('No delivery receipt in response.');
+    if (data is! Map) throw LrApiException('No delivery receipt in response.'.tr);
     return DeliveryReceiptModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -173,7 +174,7 @@ class LrApi {
       sendTimeout: const Duration(minutes: 2),
       receiveTimeout: const Duration(minutes: 2),
     ))['data'];
-    if (data is! Map) throw LrApiException('No delivery receipt in response.');
+    if (data is! Map) throw LrApiException('No delivery receipt in response.'.tr);
     return DeliveryReceiptModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -219,7 +220,7 @@ class LrApi {
 
   Map<String, dynamic> _data(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw LrApiException('Unexpected response from server.');
+    if (data is! Map) throw LrApiException('Unexpected response from server.'.tr);
     return Map<String, dynamic>.from(data);
   }
 
@@ -265,7 +266,7 @@ class LrApi {
     );
     final data = response.data;
     if (response.statusCode != 200 || data == null || data.isEmpty || data.length < 5 || data[0] != 0x25) {
-      throw LrApiException('$what PDF could not be generated. Please try again.');
+      throw LrApiException('@what PDF could not be generated. Please try again.'.trParams({'what': '$what'}));
     }
     return data;
   }

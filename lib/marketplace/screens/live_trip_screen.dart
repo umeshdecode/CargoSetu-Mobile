@@ -166,8 +166,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Trip Milestone Tracking',
+            Text(
+              'Trip Milestone Tracking'.tr,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -176,7 +176,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
             ),
             if (_trip?.tripNumber != null)
               Text(
-                'Trip Ref: ${_trip!.tripNumber}',
+                'Trip Ref: @tripNumber'.trParams({'tripNumber': '${_trip!.tripNumber}'}),
                 style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
               ),
           ],
@@ -239,8 +239,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Trip In Preparation',
+            Text(
+              'Trip In Preparation'.tr,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -248,8 +248,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'A trip record is created once loading begins or advance payment is verified.',
+            Text(
+              'A trip record is created once loading begins or advance payment is verified.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
             ),
@@ -276,7 +276,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
               _buildStatusPill(_trip!.status),
               if (_trip!.actualStartTime != null)
                 Text(
-                  'Started: ${DateFormat('dd MMM, hh:mm a').format(DateTime.tryParse(_trip!.actualStartTime!) ?? DateTime.now())}',
+                  'Started: @DateFormat'.trParams({'DateFormat': '${DateFormat('dd MMM, hh:mm a').format(DateTime.tryParse(_trip!.actualStartTime!) ?? DateTime.now())}'}),
                   style: const TextStyle(
                     fontSize: 11,
                     color: Color(0xFF64748B),
@@ -291,7 +291,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.trip_origin,
@@ -300,7 +300,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                         ),
                         SizedBox(width: 4),
                         Text(
-                          'Origin',
+                          'Origin'.tr,
                           style: TextStyle(
                             fontSize: 11,
                             color: Color(0xFF64748B),
@@ -310,7 +310,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _trip!.startCity ?? 'Origin City',
+                      _trip!.startCity ?? 'Origin City'.tr,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -338,7 +338,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.location_on,
@@ -347,7 +347,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                         ),
                         SizedBox(width: 4),
                         Text(
-                          'Destination',
+                          'Destination'.tr,
                           style: TextStyle(
                             fontSize: 11,
                             color: Color(0xFF64748B),
@@ -357,7 +357,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      _trip!.endCity ?? 'Destination City',
+                      _trip!.endCity ?? 'Destination City'.tr,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -395,8 +395,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Live Location',
+          Text(
+            'Live Location'.tr,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -412,8 +412,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                   ? Container(
                       color: const Color(0xFFF1F5F9),
                       alignment: Alignment.center,
-                      child: const Text(
-                        'Waiting for location...',
+                      child: Text(
+                        'Waiting for location...'.tr,
                         style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                       ),
                     )
@@ -459,8 +459,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Milestone Progression',
+          Text(
+            'Milestone Progression'.tr,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -541,8 +541,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Trip Activity Feed',
+              Text(
+                'Trip Activity Feed'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -550,18 +550,18 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 ),
               ),
               Text(
-                '${_timeline.length} Events',
+                '@length Events'.trParams({'length': '${_timeline.length}'}),
                 style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (_timeline.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  'No milestone events recorded yet.',
+                  'No milestone events recorded yet.'.tr,
                   style: TextStyle(
                     fontSize: 13,
                     color: Color(0xFF94A3B8),
@@ -617,7 +617,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                             ),
                           if (ev.location != null)
                             Text(
-                              'Near ${ev.location}',
+                              'Near @location'.trParams({'location': '${ev.location}'}),
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: Color(0xFF64748B),
@@ -659,7 +659,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
               ),
             ),
             onPressed: _showAddMilestoneSheet,
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
@@ -669,7 +669,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Post Milestone Update',
+                  'Post Milestone Update'.tr,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -729,8 +729,8 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Record Trip Milestone',
+              Text(
+                'Record Trip Milestone'.tr,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -743,7 +743,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                   return Column(
                     children: [
                       AppDropdown<String>(
-                        label: 'Milestone type',
+                        label: 'Milestone type'.tr,
                         icon: Icons.flag_outlined,
                         value: eventType,
                         items: [for (final o in options) AppDropdownItem(value: o, label: o.replaceAll('_', ' '))],
@@ -755,7 +755,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                       TextField(
                         controller: locationCtrl,
                         decoration: InputDecoration(
-                          labelText: 'Current Location City / Landmark',
+                          labelText: 'Current Location City / Landmark'.tr,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
@@ -770,7 +770,7 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                         controller: remarksCtrl,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          labelText: 'Status Remarks',
+                          labelText: 'Status Remarks'.tr,
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -808,16 +808,16 @@ class _LiveTripScreenState extends State<LiveTripScreen> {
                     );
                     if (success) {
                       Get.snackbar(
-                        'Milestone Added',
-                        'Trip update recorded successfully.',
+                        'Milestone Added'.tr,
+                        'Trip update recorded successfully.'.tr,
                         backgroundColor: const Color(0xFF059669),
                         colorText: Colors.white,
                       );
                       _loadTripData();
                     }
                   },
-                  child: const Text(
-                    'Save Milestone',
+                  child: Text(
+                    'Save Milestone'.tr,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,

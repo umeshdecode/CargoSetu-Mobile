@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:get/get.dart' show Trans;
 
 /// What happened when the app tried to open a saved file.
 enum OpenFileResult { opened, noApp, failed }
@@ -31,9 +32,9 @@ Future<OpenFileResult> openSavedFile(String path, {String mime = 'application/pd
 String openFileProblem(OpenFileResult result, String savedPath) {
   switch (result) {
     case OpenFileResult.noApp:
-      return 'No app on this phone can open PDFs. Install a PDF viewer. The file is saved at $savedPath';
+      return 'No app on this phone can open PDFs. Install a PDF viewer. The file is saved at @savedPath'.trParams({'savedPath': '$savedPath'});
     case OpenFileResult.failed:
-      return 'Could not open the PDF. It is saved at $savedPath';
+      return 'Could not open the PDF. It is saved at @savedPath'.trParams({'savedPath': '$savedPath'});
     case OpenFileResult.opened:
       return '';
   }

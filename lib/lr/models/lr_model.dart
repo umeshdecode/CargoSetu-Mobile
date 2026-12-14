@@ -3,6 +3,8 @@
 /// come from the server.
 library;
 
+import 'package:get/get.dart' show Trans;
+
 double? _d(dynamic v) => v == null ? null : (v is num ? v.toDouble() : double.tryParse(v.toString()));
 int? _i(dynamic v) => v == null ? null : (v is num ? v.toInt() : int.tryParse(v.toString()));
 String? _s(dynamic v) {
@@ -137,6 +139,9 @@ class LrCharge {
 }
 
 class LrModel {
+  /// Language (EN / HI) for messages to the customer; null when not set. Filled on detail reads.
+  String? customerLanguage;
+
   int? lrId;
   String? uuid;
   String? lrNo;
@@ -303,7 +308,7 @@ class LrModel {
       lrId: _i(j['lrId']),
       uuid: _s(j['uuid']),
       lrNo: _s(j['lrNo']),
-      displayNo: _s(j['displayNo']) ?? _s(j['lrNo']) ?? 'Draft',
+      displayNo: _s(j['displayNo']) ?? _s(j['lrNo']) ?? 'Draft'.tr,
       lrDate: _date(j['lrDate']),
       status: _s(j['status']) ?? LrStatus.draft,
       statusLabel: _s(j['statusLabel']),
@@ -370,7 +375,7 @@ class LrModel {
       hasPodPhoto: j['hasPodPhoto'] == true,
       hasPodSignature: j['hasPodSignature'] == true,
       createdAt: _date(j['createdAt']),
-    );
+    )..customerLanguage = j['customerLanguage'] as String?;
   }
 
   Map<String, dynamic> toJson() => {

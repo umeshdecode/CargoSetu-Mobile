@@ -218,7 +218,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
       if (mounted) {
         setState(() {
           _isLoadingFleet = false;
-          _fleetLoadError = 'Unable to load your fleet vehicles. Please retry.';
+          _fleetLoadError = 'Unable to load your fleet vehicles. Please retry.'.tr;
         });
       }
     }
@@ -315,7 +315,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          _isEdit ? 'Edit Truck Post' : 'Post Available Truck',
+          _isEdit ? 'Edit Truck Post'.tr : 'Post Available Truck'.tr,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -361,14 +361,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0xFFBFDBFE)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline, size: 18, color: Color(0xFF2563EB)),
           SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Publish your truck availability to get instant load matches, verified shipper offers, and guaranteed return trip loads.',
+              'Publish your truck availability to get instant load matches, verified shipper offers, and guaranteed return trip loads.'.tr,
               style: TextStyle(
                 fontSize: 12,
                 color: Color(0xFF1E40AF),
@@ -385,7 +385,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
   Widget _buildLocationSection() {
     final distanceKm = _estimatedDistanceKm;
     return _buildCard(
-      title: 'Current Location & Preferred Route',
+      title: 'Current Location & Preferred Route'.tr,
       icon: Icons.location_on_outlined,
       children: [
         Row(
@@ -394,8 +394,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 3,
               child: CityAutocompleteField(
-                label: 'Current City *',
-                hint: 'e.g. Pune',
+                label: 'Current City *'.tr,
+                hint: 'e.g. Pune'.tr,
                 controller: _currentCityCtrl,
                 prefixIcon: const Icon(
                   Icons.my_location,
@@ -403,7 +403,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   color: Color(0xFF10B981),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    (v == null || v.trim().isEmpty) ? 'Required'.tr : null,
                 onChanged: (_) => setState(() {
                   _currentLat = null;
                   _currentLng = null;
@@ -423,8 +423,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 2,
               child: _buildTextField(
-                label: 'State',
-                hint: 'e.g. Maharashtra',
+                label: 'State'.tr,
+                hint: 'e.g. Maharashtra'.tr,
                 controller: _currentStateCtrl,
               ),
             ),
@@ -437,8 +437,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 3,
               child: CityAutocompleteField(
-                label: 'Preferred Destination / Route To *',
-                hint: 'e.g. Ahmedabad, Delhi',
+                label: 'Preferred Destination / Route To *'.tr,
+                hint: 'e.g. Ahmedabad, Delhi'.tr,
                 controller: _routeToCtrl,
                 prefixIcon: const Icon(
                   Icons.location_on,
@@ -448,7 +448,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Required';
                   if (v.trim().toLowerCase() == _currentCityCtrl.text.trim().toLowerCase()) {
-                    return 'Must differ from current city';
+                    return 'Must differ from current city'.tr;
                   }
                   return null;
                 },
@@ -471,8 +471,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 2,
               child: _buildTextField(
-                label: 'Dest. State',
-                hint: 'e.g. Gujarat',
+                label: 'Dest. State'.tr,
+                hint: 'e.g. Gujarat'.tr,
                 controller: _routeToStateCtrl,
               ),
             ),
@@ -530,8 +530,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         ],
         const SizedBox(height: 12),
         _buildTextField(
-          label: 'Return / Intermediate Route (Optional)',
-          hint: 'e.g. via Surat, Vadodara',
+          label: 'Return / Intermediate Route (Optional)'.tr,
+          hint: 'e.g. via Surat, Vadodara'.tr,
           controller: _returnRouteCtrl,
         ),
         const SizedBox(height: 12),
@@ -539,7 +539,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           children: [
             Expanded(
               child: _buildDateField(
-                label: 'Available From *',
+                label: 'Available From *'.tr,
                 date: _availableFrom,
                 onTap: () => _pickDate(isFrom: true),
               ),
@@ -547,7 +547,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildDateField(
-                label: 'Available Till',
+                label: 'Available Till'.tr,
                 date: _availableTo,
                 onTap: () => _pickDate(isFrom: false),
               ),
@@ -560,7 +560,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
   Widget _buildVehicleSpecsSection() {
     return _buildCard(
-      title: 'Vehicle & Capacity Details',
+      title: 'Vehicle & Capacity Details'.tr,
       icon: Icons.local_shipping_outlined,
       children: [
         if (_isLoadingFleet) ...[
@@ -603,7 +603,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                 TextButton.icon(
                   onPressed: _loadFleetData,
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Retry'),
+                  label: Text('Retry'.tr),
                 ),
               ],
             ),
@@ -625,9 +625,9 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'No vehicles found in your fleet. Please add a vehicle to your fleet before posting availability.',
+                    'No vehicles found in your fleet. Please add a vehicle to your fleet before posting availability.'.tr,
                     style: TextStyle(
                       fontSize: 12.5,
                       color: Color(0xFF92400E),
@@ -638,7 +638,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                 TextButton.icon(
                   onPressed: _loadFleetData,
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Retry'),
+                  label: Text('Retry'.tr),
                 ),
               ],
             ),
@@ -646,14 +646,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           const SizedBox(height: 12),
         ] else ...[
           _buildDropdown<int?>(
-            label: 'Select Vehicle from Your Fleet *',
+            label: 'Select Vehicle from Your Fleet *'.tr,
             value: _selectedVehicleId,
             validator: (val) =>
-                val == null ? 'Please select a vehicle from your fleet' : null,
+                val == null ? 'Please select a vehicle from your fleet'.tr : null,
             items: [
-              const DropdownMenuItem<int?>(
+              DropdownMenuItem<int?>(
                 value: null,
-                child: Text('Select a vehicle...'),
+                child: Text('Select a vehicle...'.tr),
               ),
               ..._myVehicles.map((v) {
                 final display = v.registrationNumber.isNotEmpty
@@ -674,7 +674,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 3,
               child: _buildTextField(
-                label: 'Available Capacity *',
+                label: 'Available Capacity *'.tr,
                 hint: 'e.g. 18.5',
                 controller: _capacityCtrl,
                 keyboardType: const TextInputType.numberWithOptions(
@@ -684,10 +684,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   if (v == null || v.trim().isEmpty) return 'Required';
                   final cap = double.tryParse(v.trim());
                   if (cap == null) return 'Invalid';
-                  if (cap <= 0) return 'Must be above 0';
+                  if (cap <= 0) return 'Must be above 0'.tr;
                   final passing = double.tryParse(_passingCapacityCtrl.text.trim());
                   if (passing != null && passing > 0 && cap > passing) {
-                    return 'Exceeds passing capacity';
+                    return 'Exceeds passing capacity'.tr;
                   }
                   return null;
                 },
@@ -697,7 +697,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 2,
               child: _buildDropdown<CapacityUnit>(
-                label: 'Unit',
+                label: 'Unit'.tr,
                 value: _capacityUnit,
                 items: CapacityUnit.values.map((u) {
                   return DropdownMenuItem(value: u, child: Text(u.name));
@@ -715,8 +715,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 3,
               child: _buildTextField(
-                label: 'Vehicle Number',
-                hint: 'e.g. MH 12 AB 1234',
+                label: 'Vehicle Number'.tr,
+                hint: 'e.g. MH 12 AB 1234'.tr,
                 controller: _vehicleNumberCtrl,
                 textCapitalization: TextCapitalization.characters,
               ),
@@ -725,7 +725,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             Expanded(
               flex: 2,
               child: _buildTextField(
-                label: 'Length (Ft)',
+                label: 'Length (Ft)'.tr,
                 hint: 'e.g. 32',
                 controller: _lengthFeetCtrl,
                 keyboardType: TextInputType.number,
@@ -735,7 +735,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         ),
         const SizedBox(height: 12),
         _buildDropdown<String>(
-          label: 'Truck Type',
+          label: 'Truck Type'.tr,
           value: _truckType,
           items: _truckTypeOptions.map((t) {
             return DropdownMenuItem(
@@ -749,7 +749,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         ),
         const SizedBox(height: 12),
         _buildDropdown<String>(
-          label: 'Body Type',
+          label: 'Body Type'.tr,
           value: _bodyType,
           items: _bodyTypeOptions.map((b) {
             return DropdownMenuItem(
@@ -763,7 +763,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         ),
         const SizedBox(height: 12),
         _buildTextField(
-          label: 'Total Passing Capacity (Tons)',
+          label: 'Total Passing Capacity (Tons)'.tr,
           hint: 'e.g. 25.0',
           controller: _passingCapacityCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -774,17 +774,17 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
   Widget _buildDriverSection() {
     return _buildCard(
-      title: 'Driver Contact (Optional)',
+      title: 'Driver Contact (Optional)'.tr,
       icon: Icons.person_outline,
       children: [
         if (_myDrivers.isNotEmpty) ...[
           _buildDropdown<int?>(
-            label: 'Select from Your Drivers (Autofill)',
+            label: 'Select from Your Drivers (Autofill)'.tr,
             value: _selectedDriverId,
             items: [
-              const DropdownMenuItem<int?>(
+              DropdownMenuItem<int?>(
                 value: null,
-                child: Text('Manual Entry / Unassigned'),
+                child: Text('Manual Entry / Unassigned'.tr),
               ),
               ..._myDrivers.map((d) {
                 return DropdownMenuItem<int?>(
@@ -798,14 +798,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           const SizedBox(height: 12),
         ],
         _buildTextField(
-          label: 'Driver Name',
-          hint: 'e.g. Rajesh Patil',
+          label: 'Driver Name'.tr,
+          hint: 'e.g. Rajesh Patil'.tr,
           controller: _driverNameCtrl,
         ),
         const SizedBox(height: 12),
         PhoneInputField(
           key: ValueKey('driverPhone_$_driverPhoneCode$_driverPhoneNumber'),
-          label: 'Driver Mobile Number',
+          label: 'Driver Mobile Number'.tr,
           initialCode: _driverPhoneCode,
           initialNumber: _driverPhoneNumber,
           onCodeChanged: (code) => _driverPhoneCode = code,
@@ -817,14 +817,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
   Widget _buildPricingSection() {
     return _buildCard(
-      title: 'Expected Freight & Rates',
+      title: 'Expected Freight & Rates'.tr,
       icon: Icons.currency_rupee,
       children: [
         Row(
           children: [
             Expanded(
               child: _buildTextField(
-                label: 'Rate / KM (₹)',
+                label: 'Rate / KM (₹)'.tr,
                 hint: 'e.g. 45',
                 controller: _ratePerKmCtrl,
                 keyboardType: TextInputType.number,
@@ -834,7 +834,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildTextField(
-                label: 'Minimum Freight (₹)',
+                label: 'Minimum Freight (₹)'.tr,
                 hint: 'e.g. 15000',
                 controller: _minPriceCtrl,
                 keyboardType: TextInputType.number,
@@ -845,27 +845,27 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         ),
         const SizedBox(height: 12),
         _buildTextField(
-          label: 'Fixed Price for this Route (₹)',
-          hint: 'e.g. 70000 for the whole trip',
+          label: 'Fixed Price for this Route (₹)'.tr,
+          hint: 'e.g. 70000 for the whole trip'.tr,
           controller: _fixedFreightCtrl,
           keyboardType: TextInputType.number,
           prefixText: '₹ ',
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Quote a per-km rate, a fixed price for the whole route, or both.',
+        Text(
+          'Quote a per-km rate, a fixed price for the whole route, or both.'.tr,
           style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _priceNegotiable,
           onChanged: (v) => setState(() => _priceNegotiable = v),
-          title: const Text(
-            'Price is negotiable',
+          title: Text(
+            'Price is negotiable'.tr,
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
-          subtitle: const Text(
-            'Shippers can send you a counter-offer.',
+          subtitle: Text(
+            'Shippers can send you a counter-offer.'.tr,
             style: TextStyle(fontSize: 12),
           ),
         ),
@@ -905,7 +905,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    _isEdit ? 'Save Changes' : 'Publish Truck Availability',
+                    _isEdit ? 'Save Changes'.tr : 'Publish Truck Availability'.tr,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -1030,7 +1030,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     return AppDropdown<T>(
       label: label,
       value: list.any((i) => i.value == value) ? value : null,
-      hint: 'Select ${label.toLowerCase()}',
+      hint: 'Select @toLowerCase'.trParams({'toLowerCase': '${label.toLowerCase()}'}),
       items: list,
       onChanged: onChanged,
       validator: validator,
@@ -1139,9 +1139,9 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
   Future<void> _submitPost() async {
     if (_selectedVehicleId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Please select a vehicle from your fleet before publishing.',
+            'Please select a vehicle from your fleet before publishing.'.tr,
           ),
         ),
       );
@@ -1152,8 +1152,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
     if (_availableFrom == null) {
       Get.snackbar(
-        'Required Field',
-        'Please select an Available From date',
+        'Required Field'.tr,
+        'Please select an Available From date'.tr,
         backgroundColor: Colors.amber.shade700,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -1163,8 +1163,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
 
     if (_availableTo != null && _availableTo!.isBefore(DateUtils.dateOnly(_availableFrom!))) {
       Get.snackbar(
-        'Check Dates',
-        'Available-to date cannot be before the available-from date.',
+        'Check Dates'.tr,
+        'Available-to date cannot be before the available-from date.'.tr,
         backgroundColor: Colors.amber.shade700,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
@@ -1235,8 +1235,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
       if (success) {
         closeScreen(true);
         Get.snackbar(
-          'Success',
-          _isEdit ? 'Your truck post has been updated.' : 'Your truck has been posted to the marketplace!',
+          'Success'.tr,
+          _isEdit ? 'Your truck post has been updated.'.tr : 'Your truck has been posted to the marketplace!'.tr,
           backgroundColor: const Color(0xFF059669),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -1244,8 +1244,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
         );
       } else {
         Get.snackbar(
-          'Error',
-          _service.lastError ?? 'Could not post truck. Please check details and try again.',
+          'Error'.tr,
+          _service.lastError ?? 'Could not post truck. Please check details and try again.'.tr,
           backgroundColor: Colors.red.shade700,
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
@@ -1254,8 +1254,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
       }
     } catch (e) {
       Get.snackbar(
-        'Error',
-        'Could not post truck. Please try again.',
+        'Error'.tr,
+        'Could not post truck. Please try again.'.tr,
         backgroundColor: Colors.red.shade700,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,

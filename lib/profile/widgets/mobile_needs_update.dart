@@ -52,7 +52,7 @@ class MobileNeedsUpdateBanner extends StatelessWidget {
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: () => openEditProfileForMobile(staff),
-                  child: const Text('Update mobile number'),
+                  child: Text('Update mobile number'.tr),
                 ),
               ],
             ),
@@ -80,10 +80,10 @@ class MobileNeedsUpdatePrompt {
     _shown = true;
     final update = await AppDialog.showConfirm(
       context,
-      title: 'Update your mobile number',
+      title: 'Update your mobile number'.tr,
       message: mobileNeedsUpdateMessage,
-      positiveBtnText: 'Update now',
-      negativeBtnText: 'Later',
+      positiveBtnText: 'Update now'.tr,
+      negativeBtnText: 'Later'.tr,
     );
     if (update == true) await openEditProfileForMobile(staff);
   }

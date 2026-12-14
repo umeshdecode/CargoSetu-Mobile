@@ -33,7 +33,7 @@ class BranchController extends GetxController {
       }
     } catch (e) {
       log('❌ Fetch branches error: $e');
-      AppSnackbar.error('Could not load branches');
+      AppSnackbar.error('Could not load branches'.tr);
     } finally {
       isLoading.value = false;
     }
@@ -51,15 +51,15 @@ class BranchController extends GetxController {
       final code = data is Map ? data['responseCode'] : null;
       if (code == 200 || code == 201) {
         await fetchBranches();
-        AppSnackbar.success(branch.branchId == null ? 'Branch added' : 'Branch updated');
+        AppSnackbar.success(branch.branchId == null ? 'Branch added'.tr : 'Branch updated'.tr);
         return true;
       }
       AppSnackbar.error(
-          (data is Map ? data['responseMessege'] : null)?.toString() ?? 'Could not save branch');
+          (data is Map ? data['responseMessege'] : null)?.toString() ?? 'Could not save branch'.tr);
       return false;
     } catch (e) {
       log('❌ Save branch error: $e');
-      AppSnackbar.error('Could not save branch');
+      AppSnackbar.error('Could not save branch'.tr);
       return false;
     } finally {
       isSaving.value = false;
@@ -71,10 +71,10 @@ class BranchController extends GetxController {
     try {
       await _api.delete(url: '${Urls.branches}/${branch.branchId}');
       branches.removeWhere((b) => b.branchId == branch.branchId);
-      AppSnackbar.success('Branch removed');
+      AppSnackbar.success('Branch removed'.tr);
     } catch (e) {
       log('❌ Delete branch error: $e');
-      AppSnackbar.error('Could not remove branch');
+      AppSnackbar.error('Could not remove branch'.tr);
     }
   }
 }

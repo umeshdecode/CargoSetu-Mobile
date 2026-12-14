@@ -119,7 +119,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     }
 
     if (_licenseExpiryDate != null && _licenseExpiryDate!.isBefore(DateTime.now())) {
-      AppSnackbar.error('License expiry date must be in the future');
+      AppSnackbar.error('License expiry date must be in the future'.tr);
       return;
     }
 
@@ -141,7 +141,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
 
     if (success) {
       closeScreen(true);
-      AppSnackbar.success(widget.driver != null ? 'Driver updated successfully' : 'Driver added successfully');
+      AppSnackbar.success(widget.driver != null ? 'Driver updated successfully'.tr : 'Driver added successfully'.tr);
     }
   }
 
@@ -153,7 +153,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          isEditMode ? 'Edit Driver' : 'Add New Driver',
+          isEditMode ? 'Edit Driver'.tr : 'Add New Driver'.tr,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.white,
@@ -188,7 +188,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isEditMode ? 'Update Driver Profile' : 'Driver Registration',
+                            isEditMode ? 'Update Driver Profile'.tr : 'Driver Registration'.tr,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -196,8 +196,8 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          const Text(
-                            'Enter driver personal, contact, and license credentials',
+                          Text(
+                            'Enter driver personal, contact, and license credentials'.tr,
                             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                           ),
                         ],
@@ -210,45 +210,45 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
 
               // Personal & Contact Details Card
               _buildSectionCard(
-                title: 'Personal & Contact Information',
+                title: 'Personal & Contact Information'.tr,
                 icon: Icons.person_outline,
                 children: [
                   _buildTextField(
-                    label: 'Full Name *',
+                    label: 'Full Name *'.tr,
                     controller: _nameController,
-                    hint: 'e.g. Ramesh Kumar',
+                    hint: 'e.g. Ramesh Kumar'.tr,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Full name is required';
-                      if (v.trim().length < 2) return 'Name must be at least 2 characters';
+                      if (v == null || v.trim().isEmpty) return 'Full name is required'.tr;
+                      if (v.trim().length < 2) return 'Name must be at least 2 characters'.tr;
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   PhoneInputField(
-                    label: 'Phone Number',
+                    label: 'Phone Number'.tr,
                     isRequired: true,
                     initialCode: _phoneCode,
                     initialNumber: _phoneNumber,
                     onCodeChanged: (code) => _phoneCode = code,
                     onNumberChanged: (number) => _phoneNumber = number,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Phone number is required';
+                      if (v == null || v.trim().isEmpty) return 'Phone number is required'.tr;
                       final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
                       if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
-                        return 'Enter a valid 10-15 digit phone number';
+                        return 'Enter a valid 10-15 digit phone number'.tr;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Email Address',
+                    label: 'Email Address'.tr,
                     controller: _emailController,
-                    hint: 'e.g. driver@cargosetu.com',
+                    hint: 'e.g. driver@cargosetu.com'.tr,
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
-                      if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address';
+                      if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address'.tr;
                       return null;
                     },
                   ),
@@ -264,18 +264,18 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
 
               // License & Experience Card
               _buildSectionCard(
-                title: 'License & Professional Details',
+                title: 'License & Professional Details'.tr,
                 icon: Icons.assignment_ind_outlined,
                 children: [
                   _buildTextField(
-                    label: 'Driving License Number',
+                    label: 'Driving License Number'.tr,
                     controller: _licenseController,
-                    hint: 'e.g. DL-1420230001234',
+                    hint: 'e.g. DL-1420230001234'.tr,
                     textCapitalization: TextCapitalization.characters,
                   ),
                   const SizedBox(height: 12),
                   _buildDateTile(
-                    label: 'License Expiry Date',
+                    label: 'License Expiry Date'.tr,
                     date: _licenseExpiryDate,
                     onTap: () {
                       _pickDate(
@@ -292,7 +292,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                     children: [
                       Expanded(
                         child: _buildTextField(
-                          label: 'Experience (Years)',
+                          label: 'Experience (Years)'.tr,
                           controller: _expController,
                           hint: 'e.g. 5',
                           keyboardType: TextInputType.number,
@@ -310,7 +310,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildDropdown(
-                          label: 'Status *',
+                          label: 'Status *'.tr,
                           value: _status,
                           items: _statuses,
                           onChanged: (val) {
@@ -322,7 +322,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                   ),
                   const SizedBox(height: 12),
                   _buildDateTile(
-                    label: 'Joining Date',
+                    label: 'Joining Date'.tr,
                     date: _joiningDate,
                     onTap: () {
                       _pickDate(
@@ -340,13 +340,13 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
 
               // Address Card
               _buildSectionCard(
-                title: 'Address & Residential',
+                title: 'Address & Residential'.tr,
                 icon: Icons.home_outlined,
                 children: [
                   _buildTextField(
-                    label: 'Full Address',
+                    label: 'Full Address'.tr,
                     controller: _addressController,
-                    hint: 'Street, city, state, pin code',
+                    hint: 'Street, city, state, pin code'.tr,
                     maxLines: 3,
                   ),
                 ],
@@ -372,7 +372,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
                       : Text(
-                          isEditMode ? 'Update Driver' : 'Add Driver',
+                          isEditMode ? 'Update Driver'.tr : 'Add Driver'.tr,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                 );
@@ -417,15 +417,15 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'App Login',
+                  Text(
+                    'App Login'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     hasLogin
-                        ? 'This driver can sign in to the app with their phone number.'
-                        : 'Grant this driver their own app login via OTP.',
+                        ? 'This driver can sign in to the app with their phone number.'.tr
+                        : 'Grant this driver their own app login via OTP.'.tr,
                     style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],
@@ -440,7 +440,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                         width: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryBlue),
                       )
-                    : const Text('Enable'),
+                    : Text('Enable'.tr),
               ),
           ],
         ),
@@ -549,7 +549,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     return AppDropdown<String>(
       label: label,
       value: items.contains(value) ? value : null,
-      hint: 'Select ${label.toLowerCase()}',
+      hint: 'Select @toLowerCase'.trParams({'toLowerCase': '${label.toLowerCase()}'}),
       items: [for (final i in items) AppDropdownItem(value: i, label: i)],
       onChanged: onChanged,
     );

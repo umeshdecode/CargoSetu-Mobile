@@ -28,8 +28,8 @@ class CreateCustomerScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'New customer',
+        title: Text(
+          'New customer'.tr,
           style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700),
         ),
       ),
@@ -40,9 +40,9 @@ class CreateCustomerScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CustomerFormHeader(
-                title: 'Add a new customer',
-                subtitle: 'Fill the sections below. Fields marked * are required, the rest can be added later.',
+              CustomerFormHeader(
+                title: 'Add a new customer'.tr,
+                subtitle: 'Fill the sections below. Fields marked * are required, the rest can be added later.'.tr,
               ),
               const SizedBox(height: 14),
               CustomerTypeSelector(form: ctrl.profile),
@@ -98,7 +98,7 @@ class CreateCustomerScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: CustomerFormActionBar(
-        primaryLabel: 'Save customer',
+        primaryLabel: 'Save customer'.tr,
         busy: ctrl.isLoading,
         onPrimary: ctrl.createCustomer,
       ),

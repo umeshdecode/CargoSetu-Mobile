@@ -83,7 +83,7 @@ class LoginController extends GetxController {
   ////////////////////////
   Future<void> login() async {
     if (userNameController.text.isEmpty || passwordController.text.isEmpty) {
-      AppSnackbar.warning("Username & Password required");
+      AppSnackbar.warning("Username & Password required".tr);
       return;
     }
 
@@ -100,7 +100,7 @@ class LoginController extends GetxController {
       final response = await _provider.login(request);
       final dataMap = _extractLoginPayload(
         response.data,
-        fallbackMessage: "Invalid email or password",
+        fallbackMessage: "Invalid email or password".tr,
       );
       if (dataMap == null) {
         return;
@@ -112,11 +112,11 @@ class LoginController extends GetxController {
       await _saveSessionAndCheckCompany(loginRes);
     } on DioException catch (e) {
       log('❌ Login failed: ${e.type} ${e.message} baseUrl=${Urls.baseUrl} response=${e.response?.data}');
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time");
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time".tr);
       AppSnackbar.error(msg);
     } catch (e) {
       log('❌ Login failed (non-Dio): $e');
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time");
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Login Failed, Try after Some time".tr);
       AppSnackbar.error(msg);
     } finally {
       isLoading.value = false;
@@ -170,12 +170,12 @@ class LoginController extends GetxController {
   Future<void> sendOtp() async {
     final number = mobileNumberController.text.trim();
     if (number.isEmpty) {
-      AppSnackbar.warning("Mobile number required");
+      AppSnackbar.warning("Mobile number required".tr);
       return;
     }
     final digits = dialCodeDigits(countryCode.value);
     if (digits != null && number.length != digits) {
-      AppSnackbar.warning("Mobile number must be $digits digits for ${countryCode.value}");
+      AppSnackbar.warning("Mobile number must be @digits digits for @value".trParams({'digits': "$digits", 'value': "${countryCode.value}"}));
       return;
     }
     if (resendIn.value > 0) return;
@@ -186,17 +186,17 @@ class LoginController extends GetxController {
       final data = response.data is Map ? response.data as Map : const {};
       otpSent.value = true;
       otpController.clear();
-      otpSentTo.value = (data['message'] ?? 'OTP sent.').toString();
+      otpSentTo.value = (data['message'] ?? 'OTP sent.'.tr).toString();
       _startResendTimer((data['resendAfterSeconds'] as num?)?.toInt() ?? 60);
       // Local backends return the code (app.auth.otp.mock); never in production.
       final mockOtp = data['mockOtp'];
       if (mockOtp != null) {
-        AppSnackbar.info("Your test OTP is: $mockOtp", title: "OTP Sent");
+        AppSnackbar.info("Your test OTP is: @mockOtp".trParams({'mockOtp': "$mockOtp"}), title: "OTP Sent".tr);
       } else {
         AppSnackbar.success(otpSentTo.value);
       }
     } on DioException catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Failed to send OTP");
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Failed to send OTP".tr);
       AppSnackbar.error(msg);
       final wait = RegExp(r'wait (\d+) seconds').firstMatch(msg);
       if (wait != null) _startResendTimer(int.parse(wait.group(1)!));
@@ -229,7 +229,7 @@ class LoginController extends GetxController {
 
   Future<void> verifyOtp() async {
     if (otpController.text.isEmpty || otpController.text.length != 6) {
-      AppSnackbar.warning("Please enter a valid 6-digit OTP");
+      AppSnackbar.warning("Please enter a valid 6-digit OTP".tr);
       return;
     }
 
@@ -242,7 +242,7 @@ class LoginController extends GetxController {
       );
       final dataMap = _extractLoginPayload(
         response.data,
-        fallbackMessage: "Invalid or expired OTP",
+        fallbackMessage: "Invalid or expired OTP".tr,
       );
       if (dataMap == null) {
         return;
@@ -252,10 +252,10 @@ class LoginController extends GetxController {
       /// SAVE FULL SESSION (token + roles + permissions)
       await _saveSessionAndCheckCompany(loginRes);
     } on DioException catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Invalid or expired OTP");
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Invalid or expired OTP".tr);
       AppSnackbar.error(msg);
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Invalid or expired OTP");
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: "Invalid or expired OTP".tr);
       AppSnackbar.error(msg);
     } finally {
       isLoading.value = false;

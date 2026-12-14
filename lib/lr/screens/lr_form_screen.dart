@@ -323,7 +323,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
     if (_saving) return;
     final ewb = _ewayNo.text.replaceAll(' ', '');
     if (ewb.isNotEmpty && !RegExp(r'^\d{12}$').hasMatch(ewb)) {
-      AppSnackbar.error('An e-way bill number has 12 digits.');
+      AppSnackbar.error('An e-way bill number has 12 digits.'.tr);
       return;
     }
     setState(() => _saving = true);
@@ -332,7 +332,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
       // Keep the saved record, so a second tap updates it instead of creating another LR.
       _lr = saved;
       closeScreen(saved);
-      AppSnackbar.success(saved.isDraft ? 'LR draft saved' : 'LR saved');
+      AppSnackbar.success(saved.isDraft ? 'LR draft saved'.tr : 'LR saved'.tr);
     } catch (e, st) {
       debugPrint('LR save failed: $e\n$st');
       AppSnackbar.error(_saveError(e));
@@ -344,7 +344,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
   /// Every failed save says so plainly, with the server's reason when it gave one.
   static String _saveError(Object e) {
     final reason = LrApi.messageOf(e).trim();
-    return reason.isEmpty ? 'LR not saved. Please try again.' : 'LR not saved. $reason';
+    return reason.isEmpty ? 'LR not saved. Please try again.'.tr : 'LR not saved. @reason'.trParams({'reason': '$reason'});
   }
 
   double get _freightPreview => _charges.fold(0.0, (s, c) => s + c.toCharge().localAmount);
@@ -411,7 +411,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Freight', style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
+                      Text('Freight'.tr, style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
                       Text(formatInr(_freightPreview), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                     ]),
                   ),
@@ -421,7 +421,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
                     icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Save'),
+                    label: Text('Save'.tr),
                   ),
                 ]),
               ),
@@ -436,7 +436,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
                     if (_lr?.quotationNo != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Text('From quotation ${_lr!.quotationNo}',
+                        child: Text('From quotation @quotationNo'.trParams({'quotationNo': '${_lr!.quotationNo}'}),
                             style: const TextStyle(color: AppColors.onSurfaceVariant)),
                       ),
                     _partySection('Consignor', 'Who sends the goods', Icons.upload_outlined, _consignor, 1),
@@ -466,28 +466,28 @@ class _LrFormScreenState extends State<LrFormScreen> {
       trailing: TextButton.icon(
         onPressed: () => _pickCustomer(p),
         icon: const Icon(Icons.person_search_outlined, size: 18),
-        label: Text(p.customerId != null ? 'Change' : 'Pick customer'),
+        label: Text(p.customerId != null ? 'Change'.tr : 'Pick customer'.tr),
       ),
       children: _partyFields(p),
     );
   }
 
   List<Widget> _partyFields(_PartyFields p) => [
-        AppTextField(label: 'Name', controller: p.name, required: true, icon: Icons.badge_outlined,
+        AppTextField(label: 'Name'.tr, controller: p.name, required: true, icon: Icons.badge_outlined,
             onChanged: (_) => p.customerId == null ? null : setState(() {})),
         _gap(),
-        AppTextField(label: 'Address', controller: p.address, optional: true, maxLines: 2),
+        AppTextField(label: 'Address'.tr, controller: p.address, optional: true, maxLines: 2),
         _gap(),
         Row(children: [
-          Expanded(child: AppTextField(label: 'City', controller: p.city, optional: true)),
+          Expanded(child: AppTextField(label: 'City'.tr, controller: p.city, optional: true)),
           const SizedBox(width: 10),
           Expanded(
-            child: AppTextField(label: 'PIN code', controller: p.pincode, optional: true, digitsOnly: true, maxLength: 6),
+            child: AppTextField(label: 'PIN code'.tr, controller: p.pincode, optional: true, digitsOnly: true, maxLength: 6),
           ),
         ]),
         _gap(),
         AppDropdown<String>(
-          label: 'State',
+          label: 'State'.tr,
           items: _items(OptionLists.indianState),
           value: p.stateCode,
           optional: true,
@@ -497,16 +497,16 @@ class _LrFormScreenState extends State<LrFormScreen> {
         _gap(),
         AppTextField(label: 'GSTIN', controller: p.gstin, optional: true, upperCase: true, maxLength: 15),
         _gap(),
-        AppTextField(label: 'Phone', controller: p.phone, optional: true, keyboardType: TextInputType.phone),
+        AppTextField(label: 'Phone'.tr, controller: p.phone, optional: true, keyboardType: TextInputType.phone),
       ];
 
   Widget _routeSection() => AppFormSection(
         icon: Icons.route_outlined,
-        title: 'Route and vehicle',
+        title: 'Route and vehicle'.tr,
         step: 3,
         children: [
           AppTapField(
-            label: 'LR date',
+            label: 'LR date'.tr,
             value: formatDay(_lrDate),
             icon: Icons.event_outlined,
             onTap: () async {
@@ -516,15 +516,15 @@ class _LrFormScreenState extends State<LrFormScreen> {
           ),
           _gap(),
           Row(children: [
-            Expanded(child: AppTextField(label: 'From city', controller: _fromCity, required: true)),
+            Expanded(child: AppTextField(label: 'From city'.tr, controller: _fromCity, required: true)),
             const SizedBox(width: 10),
-            Expanded(child: AppTextField(label: 'To city', controller: _toCity, required: true)),
+            Expanded(child: AppTextField(label: 'To city'.tr, controller: _toCity, required: true)),
           ]),
           _gap(),
           Row(children: [
             Expanded(
               child: AppDropdown<String>(
-                label: 'From state',
+                label: 'From state'.tr,
                 items: _items(OptionLists.indianState),
                 value: _fromState,
                 optional: true,
@@ -534,7 +534,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: AppDropdown<String>(
-                label: 'To state',
+                label: 'To state'.tr,
                 items: _items(OptionLists.indianState),
                 value: _toState,
                 optional: true,
@@ -544,15 +544,15 @@ class _LrFormScreenState extends State<LrFormScreen> {
           ]),
           _gap(),
           AppTextField(
-            label: 'Vehicle number',
+            label: 'Vehicle number'.tr,
             controller: _vehicleNo,
             optional: true,
             upperCase: true,
             hintText: 'MH12AB1234',
             enabled: _vehicleId == null,
-            helperText: _vehicleId != null ? 'From your fleet' : 'Type a hired truck number, or pick from your fleet',
+            helperText: _vehicleId != null ? 'From your fleet'.tr : 'Type a hired truck number, or pick from your fleet'.tr,
             suffix: IconButton(
-              tooltip: _vehicleId != null ? 'Clear' : 'Pick from fleet',
+              tooltip: _vehicleId != null ? 'Clear'.tr : 'Pick from fleet'.tr,
               icon: Icon(_vehicleId != null ? Icons.close : Icons.local_shipping_outlined),
               onPressed: _vehicleId != null
                   ? () => setState(() {
@@ -566,12 +566,12 @@ class _LrFormScreenState extends State<LrFormScreen> {
           Row(children: [
             Expanded(
               child: AppTextField(
-                label: 'Driver',
+                label: 'Driver'.tr,
                 controller: _driverName,
                 optional: true,
                 enabled: _driverId == null,
                 suffix: IconButton(
-                  tooltip: _driverId != null ? 'Clear' : 'Pick a driver',
+                  tooltip: _driverId != null ? 'Clear'.tr : 'Pick a driver'.tr,
                   icon: Icon(_driverId != null ? Icons.close : Icons.person_search_outlined),
                   onPressed: _driverId != null
                       ? () => setState(() {
@@ -587,7 +587,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: AppTextField(
-                label: 'Driver phone',
+                label: 'Driver phone'.tr,
                 controller: _driverPhone,
                 optional: true,
                 enabled: _driverId == null,
@@ -610,13 +610,13 @@ class _LrFormScreenState extends State<LrFormScreen> {
 
   Widget _goodsSection() => AppFormSection(
         icon: Icons.inventory_2_outlined,
-        title: 'Goods',
-        subtitle: 'Packages, said to contain and weight',
+        title: 'Goods'.tr,
+        subtitle: 'Packages, said to contain and weight'.tr,
         step: 4,
         trailing: TextButton.icon(
           onPressed: () => setState(() => _packages.add(_PackageRow()..packingType = _opt.defaultCode(OptionLists.packingType))),
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add row'),
+          label: Text('Add row'.tr),
         ),
         children: [
           for (var i = 0; i < _packages.length; i++) _packageRow(i),
@@ -637,13 +637,13 @@ class _LrFormScreenState extends State<LrFormScreen> {
         Row(children: [
           Expanded(
             flex: 2,
-            child: AppTextField(label: 'Packages', controller: r.count, digitsOnly: true, required: true),
+            child: AppTextField(label: 'Packages'.tr, controller: r.count, digitsOnly: true, required: true),
           ),
           const SizedBox(width: 10),
           Expanded(
             flex: 3,
             child: AppDropdown<String>(
-              label: 'Packing',
+              label: 'Packing'.tr,
               items: _items(OptionLists.packingType),
               value: r.packingType,
               onChanged: (v) => setState(() => r.packingType = v),
@@ -651,18 +651,18 @@ class _LrFormScreenState extends State<LrFormScreen> {
           ),
           if (_packages.length > 1)
             IconButton(
-              tooltip: 'Remove',
+              tooltip: 'Remove'.tr,
               icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
               onPressed: () => setState(() => _packages.removeAt(i).dispose()),
             ),
         ]),
         _gap(),
-        AppTextField(label: 'Said to contain', controller: r.description, optional: true),
+        AppTextField(label: 'Said to contain'.tr, controller: r.description, optional: true),
         _gap(),
         Row(children: [
-          Expanded(child: AppTextField(label: 'Actual wt (kg)', controller: r.actual, decimal: true, optional: true)),
+          Expanded(child: AppTextField(label: 'Actual wt (kg)'.tr, controller: r.actual, decimal: true, optional: true)),
           const SizedBox(width: 10),
-          Expanded(child: AppTextField(label: 'Charged wt (kg)', controller: r.charged, decimal: true, optional: true)),
+          Expanded(child: AppTextField(label: 'Charged wt (kg)'.tr, controller: r.charged, decimal: true, optional: true)),
           const SizedBox(width: 10),
           Expanded(child: AppTextField(label: 'HSN', controller: r.hsn, digitsOnly: true, optional: true, maxLength: 8)),
         ]),
@@ -672,15 +672,15 @@ class _LrFormScreenState extends State<LrFormScreen> {
 
   Widget _documentsSection() => AppFormSection(
         icon: Icons.receipt_long_outlined,
-        title: 'Invoice and e-way bill',
+        title: 'Invoice and e-way bill'.tr,
         step: 5,
         children: [
           Row(children: [
-            Expanded(child: AppTextField(label: 'Goods invoice no.', controller: _invoiceNo, optional: true)),
+            Expanded(child: AppTextField(label: 'Goods invoice no.'.tr, controller: _invoiceNo, optional: true)),
             const SizedBox(width: 10),
             Expanded(
               child: AppTapField(
-                label: 'Invoice date',
+                label: 'Invoice date'.tr,
                 value: _invoiceDate == null ? null : formatDay(_invoiceDate),
                 icon: Icons.event_outlined,
                 optional: true,
@@ -693,23 +693,23 @@ class _LrFormScreenState extends State<LrFormScreen> {
             ),
           ]),
           _gap(),
-          AppTextField(label: 'Invoice value (₹)', controller: _goodsValue, decimal: true, optional: true),
+          AppTextField(label: 'Invoice value (₹)'.tr, controller: _goodsValue, decimal: true, optional: true),
           _gap(),
           Row(children: [
             Expanded(
               child: AppTextField(
-                label: 'E-way bill no.',
+                label: 'E-way bill no.'.tr,
                 controller: _ewayNo,
                 digitsOnly: true,
                 maxLength: 12,
                 optional: true,
-                helperText: 'Needed when the goods are worth over ₹50,000',
+                helperText: 'Needed when the goods are worth over ₹50,000'.tr,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: AppTapField(
-                label: 'Valid till',
+                label: 'Valid till'.tr,
                 value: _ewayValidTill == null ? null : formatDay(_ewayValidTill),
                 icon: Icons.event_available_outlined,
                 optional: true,
@@ -722,14 +722,14 @@ class _LrFormScreenState extends State<LrFormScreen> {
             ),
           ]),
           _gap(),
-          AppTextField(label: 'Declared value (₹)', controller: _declaredValue, decimal: true, optional: true),
+          AppTextField(label: 'Declared value (₹)'.tr, controller: _declaredValue, decimal: true, optional: true),
         ],
       );
 
   Widget _freightSection() => AppFormSection(
         icon: Icons.currency_rupee,
-        title: 'Freight',
-        subtitle: 'No GST on the LR; it goes on the tax invoice',
+        title: 'Freight'.tr,
+        subtitle: 'No GST on the LR; it goes on the tax invoice'.tr,
         step: 6,
         trailing: TextButton.icon(
           onPressed: () => setState(() {
@@ -738,13 +738,13 @@ class _LrFormScreenState extends State<LrFormScreen> {
             _charges.add(row);
           }),
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add charge'),
+          label: Text('Add charge'.tr),
         ),
         children: [
           for (var i = 0; i < _charges.length; i++) _chargeRow(i),
           _gap(),
           AppDropdown<String>(
-            label: 'Payment term',
+            label: 'Payment term'.tr,
             items: _items(OptionLists.lrPaymentTerm),
             value: _paymentTerm,
             required: true,
@@ -752,7 +752,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
           ),
           _gap(),
           AppDropdown<String>(
-            label: 'Who pays',
+            label: 'Who pays'.tr,
             items: _items(OptionLists.lrBillingParty),
             value: _billingParty,
             onChanged: (v) => setState(() => _billingParty = v),
@@ -764,20 +764,20 @@ class _LrFormScreenState extends State<LrFormScreen> {
               child: TextButton.icon(
                 onPressed: () => _pickCustomer(_billing),
                 icon: const Icon(Icons.person_search_outlined, size: 18),
-                label: const Text('Pick billing party'),
+                label: Text('Pick billing party'.tr),
               ),
             ),
             ..._partyFields(_billing),
           ],
           _gap(),
           AppDropdown<String>(
-            label: 'GST payable by',
+            label: 'GST payable by'.tr,
             items: _items(OptionLists.gstPayer),
             value: _gstPayer,
             onChanged: (v) => setState(() => _gstPayer = v),
           ),
           _gap(),
-          AppTextField(label: 'Advance received (₹)', controller: _advance, decimal: true, optional: true,
+          AppTextField(label: 'Advance received (₹)'.tr, controller: _advance, decimal: true, optional: true,
               onChanged: (_) => setState(() {})),
         ],
       );
@@ -797,7 +797,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
         Row(children: [
           Expanded(
             child: AppDropdown<String>(
-              label: 'Charge',
+              label: 'Charge'.tr,
               items: _items(OptionLists.lrCharge),
               value: r.chargeCode,
               onChanged: (v) => setState(() {
@@ -808,7 +808,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Remove',
+            tooltip: 'Remove'.tr,
             icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
             onPressed: () => setState(() => _charges.removeAt(i).dispose()),
           ),
@@ -818,7 +818,7 @@ class _LrFormScreenState extends State<LrFormScreen> {
           Expanded(
             flex: 3,
             child: AppDropdown<String>(
-              label: 'Rate basis',
+              label: 'Rate basis'.tr,
               items: _items(OptionLists.rateBasis).where((x) => x.value != 'PERCENT').toList(),
               value: r.rateBasis,
               onChanged: (v) => setState(() => r.rateBasis = v),
@@ -827,12 +827,12 @@ class _LrFormScreenState extends State<LrFormScreen> {
           const SizedBox(width: 10),
           Expanded(
             flex: 2,
-            child: AppTextField(label: 'Qty', controller: r.quantity, decimal: true, onChanged: (_) => setState(() {})),
+            child: AppTextField(label: 'Qty'.tr, controller: r.quantity, decimal: true, onChanged: (_) => setState(() {})),
           ),
           const SizedBox(width: 10),
           Expanded(
             flex: 3,
-            child: AppTextField(label: 'Rate (₹)', controller: r.rate, decimal: true, onChanged: (_) => setState(() {})),
+            child: AppTextField(label: 'Rate (₹)'.tr, controller: r.rate, decimal: true, onChanged: (_) => setState(() {})),
           ),
         ]),
         Align(
@@ -845,22 +845,22 @@ class _LrFormScreenState extends State<LrFormScreen> {
 
   Widget _termsSection() => AppFormSection(
         icon: Icons.shield_outlined,
-        title: 'Risk, insurance and terms',
+        title: 'Risk, insurance and terms'.tr,
         step: 7,
         children: [
           AppDropdown<String>(
-            label: 'Risk',
+            label: 'Risk'.tr,
             items: _items(OptionLists.riskType),
             value: _riskType,
             onChanged: (v) => setState(() => _riskType = v),
           ),
           _gap(),
-          AppTextField(label: 'Insurance company', controller: _insuranceCompany, optional: true),
+          AppTextField(label: 'Insurance company'.tr, controller: _insuranceCompany, optional: true),
           _gap(),
           Row(children: [
-            Expanded(child: AppTextField(label: 'Policy no.', controller: _insurancePolicy, optional: true)),
+            Expanded(child: AppTextField(label: 'Policy no.'.tr, controller: _insurancePolicy, optional: true)),
             const SizedBox(width: 10),
-            Expanded(child: AppTextField(label: 'Insured amount (₹)', controller: _insuranceAmount, decimal: true, optional: true)),
+            Expanded(child: AppTextField(label: 'Insured amount (₹)'.tr, controller: _insuranceAmount, decimal: true, optional: true)),
           ]),
           _gap(),
           Row(children: [
@@ -884,9 +884,9 @@ class _LrFormScreenState extends State<LrFormScreen> {
             ),
           ]),
           _gap(),
-          AppTextField(label: 'Remarks', controller: _remarks, optional: true, maxLines: 2),
+          AppTextField(label: 'Remarks'.tr, controller: _remarks, optional: true, maxLines: 2),
           _gap(),
-          AppTextField(label: 'Terms printed on the LR', controller: _terms, optional: true, maxLines: 5),
+          AppTextField(label: 'Terms printed on the LR'.tr, controller: _terms, optional: true, maxLines: 5),
         ],
       );
 }

@@ -4,6 +4,7 @@ import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/util/textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart' show Trans;
 
 class StepAddress extends StatefulWidget {
   final Map<String, String> data;
@@ -83,12 +84,12 @@ class _StepAddressState extends State<StepAddress> {
         children: [
           /// CITY with Autocomplete Search
           CoustomTextField(
-            labelText: "City",
+            labelText: "City".tr,
             isRequired: true,
             textEditingController: cityController,
             onChanged: _onCityInputChanged,
             onTextValidator: (v) =>
-                v == null || v.isEmpty ? "City is required" : null,
+                v == null || v.isEmpty ? "City is required".tr : null,
           ),
 
           /// LOADING INDICATOR
@@ -180,7 +181,7 @@ class _StepAddressState extends State<StepAddress> {
 
           /// STATE
           CoustomTextField(
-            labelText: "State",
+            labelText: "State".tr,
             isRequired: true,
             readOnly: true,
             textEditingController: stateController,
@@ -193,7 +194,7 @@ class _StepAddressState extends State<StepAddress> {
 
           /// PINCODE
           CoustomTextField(
-            labelText: "Pincode",
+            labelText: "Pincode".tr,
             isRequired: true,
             keyboardType: TextInputType.number,
             maxLength: 6,
@@ -206,8 +207,8 @@ class _StepAddressState extends State<StepAddress> {
               widget.onChanged();
             },
             onTextValidator: (v) {
-              if (v == null || v.isEmpty) return "Pincode required";
-              if (v.length != 6) return "Invalid pincode";
+              if (v == null || v.isEmpty) return "Pincode required".tr;
+              if (v.length != 6) return "Invalid pincode".tr;
               return null;
             },
           ),

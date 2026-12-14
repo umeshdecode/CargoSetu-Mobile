@@ -56,8 +56,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
           icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Marketplace Escrow Wallet',
+        title: Text(
+          'Marketplace Escrow Wallet'.tr,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -128,7 +128,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.account_balance_wallet_outlined,
@@ -137,7 +137,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Total Ledger Balance',
+                    'Total Ledger Balance'.tr,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -152,8 +152,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                   color: Colors.white.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text(
-                  'Escrow Protected',
+                child: Text(
+                  'Escrow Protected'.tr,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -186,8 +186,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Held In Escrow',
+                      Text(
+                        'Held In Escrow'.tr,
                         style: TextStyle(fontSize: 11, color: Colors.white60),
                       ),
                       const SizedBox(height: 2),
@@ -212,8 +212,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Available Payout',
+                      Text(
+                        'Available Payout'.tr,
                         style: TextStyle(fontSize: 11, color: Colors.white60),
                       ),
                       const SizedBox(height: 2),
@@ -244,7 +244,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFBFDBFE)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, color: Color(0xFF2563EB), size: 20),
@@ -254,7 +254,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Automated Escrow Safeguard',
+                  'Automated Escrow Safeguard'.tr,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -263,7 +263,7 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'When you accept a booking, shipper advance payments are locked in CargoSetu Escrow. Funds are automatically released to the transporter upon verified delivery and POD confirmation.',
+                  'When you accept a booking, shipper advance payments are locked in CargoSetu Escrow. Funds are automatically released to the transporter upon verified delivery and POD confirmation.'.tr,
                   style: TextStyle(
                     fontSize: 12,
                     color: Color(0xFF1E3A8A),
@@ -291,8 +291,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
             icon: const Icon(Icons.add, color: Colors.white, size: 18),
-            label: const Text(
-              'Add Advance Funds',
+            label: Text(
+              'Add Advance Funds'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -301,8 +301,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
             ),
             onPressed: () {
               Get.snackbar(
-                'Add Funds',
-                'Escrow funding is triggered automatically when confirming an accepted load offer.',
+                'Add Funds'.tr,
+                'Escrow funding is triggered automatically when confirming an accepted load offer.'.tr,
                 backgroundColor: const Color(0xFF0F172A),
                 colorText: Colors.white,
               );
@@ -324,8 +324,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
               color: Color(0xFF0F172A),
               size: 18,
             ),
-            label: const Text(
-              'Request Payout',
+            label: Text(
+              'Request Payout'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -334,8 +334,8 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
             ),
             onPressed: () {
               Get.snackbar(
-                'Payout Request',
-                'Completed trip balances are settled to your linked bank account within 24 hours.',
+                'Payout Request'.tr,
+                'Completed trip balances are settled to your linked bank account within 24 hours.'.tr,
                 backgroundColor: const Color(0xFF0F172A),
                 colorText: Colors.white,
               );
@@ -354,11 +354,11 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'CargoSetu Marketplace Guarantees',
+            'CargoSetu Marketplace Guarantees'.tr,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -368,23 +368,23 @@ class _MarketplaceWalletScreenState extends State<MarketplaceWalletScreen> {
           SizedBox(height: 12),
           _GuaranteeItem(
             icon: Icons.check_circle_outline,
-            title: '100% Guaranteed Transporter Payment',
+            title: '100% Guaranteed Transporter Payment'.tr,
             description:
-                'Transporters are guaranteed freight settlement once digital POD is submitted.',
+                'Transporters are guaranteed freight settlement once digital POD is submitted.'.tr,
           ),
           SizedBox(height: 10),
           _GuaranteeItem(
             icon: Icons.security,
-            title: 'Shipper Transit Protection',
+            title: 'Shipper Transit Protection'.tr,
             description:
-                'Funds remain held securely if a vehicle fails to report or shipment is cancelled.',
+                'Funds remain held securely if a vehicle fails to report or shipment is cancelled.'.tr,
           ),
           SizedBox(height: 10),
           _GuaranteeItem(
             icon: Icons.gavel,
-            title: 'Dispute Arbitration',
+            title: 'Dispute Arbitration'.tr,
             description:
-                'CargoSetu arbitrates detention, shortages, and claims before releasing held funds.',
+                'CargoSetu arbitrates detention, shortages, and claims before releasing held funds.'.tr,
           ),
         ],
       ),

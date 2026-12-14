@@ -69,7 +69,7 @@ class QuotationBuilderController extends GetxController {
       ]);
       final q = results[0] as QuotationModel;
       if (q.isSaved && !q.editable) {
-        loadError.value = 'Only a draft can be edited. Revise the quotation to change it.';
+        loadError.value = 'Only a draft can be edited. Revise the quotation to change it.'.tr;
       }
       chargeHeads.assignAll(results[1] as List<ChargeHead>);
       quotation.value = q;
@@ -178,16 +178,16 @@ class QuotationBuilderController extends GetxController {
   /// Checks the parts the server would refuse, so the user sees them before saving.
   String? validate() {
     final q = quotation.value;
-    if (q == null) return 'Nothing to save.';
-    if (q.customerId == null) return 'Choose a customer.';
-    if (q.lines.isEmpty) return 'Add at least one charge.';
+    if (q == null) return 'Nothing to save.'.tr;
+    if (q.customerId == null) return 'Choose a customer.'.tr;
+    if (q.lines.isEmpty) return 'Add at least one charge.'.tr;
     for (final l in q.lines) {
-      if (l.description.trim().isEmpty) return 'Every charge needs a description.';
-      if (l.rate < 0 || l.quantity < 0) return 'Rates and quantities can\'t be negative.';
+      if (l.description.trim().isEmpty) return 'Every charge needs a description.'.tr;
+      if (l.rate < 0 || l.quantity < 0) return 'Rates and quantities can\'t be negative.'.tr;
     }
-    if ((q.discountPercent ?? 0) > 100) return 'Discount can\'t be over 100%.';
+    if ((q.discountPercent ?? 0) > 100) return 'Discount can\'t be over 100%.'.tr;
     if (q.validTill != null && q.quoteDate != null && q.validTill!.isBefore(q.quoteDate!)) {
-      return 'Valid till can\'t be before the quotation date.';
+      return 'Valid till can\'t be before the quotation date.'.tr;
     }
     return null;
   }

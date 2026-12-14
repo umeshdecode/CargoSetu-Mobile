@@ -33,7 +33,7 @@ class DriverController extends GetxController {
       final list = await _service.getDrivers();
       drivers.value = list;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers'.tr);
       error.value = msg;
       AppSnackbar.error(msg);
     } finally {
@@ -104,10 +104,10 @@ class DriverController extends GetxController {
           return true;
         }
       }
-      AppSnackbar.error('Failed to save driver');
+      AppSnackbar.error('Failed to save driver'.tr);
       return false;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save driver');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save driver'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {
@@ -120,15 +120,15 @@ class DriverController extends GetxController {
     try {
       final success = await _service.deleteDriver(id);
       if (success) {
-        AppSnackbar.success('Driver deleted successfully');
+        AppSnackbar.success('Driver deleted successfully'.tr);
         await loadDrivers();
         return true;
       } else {
-        AppSnackbar.error('Failed to delete driver');
+        AppSnackbar.error('Failed to delete driver'.tr);
         return false;
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete driver');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete driver'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {
@@ -143,13 +143,13 @@ class DriverController extends GetxController {
     try {
       final success = await _service.provisionDriverLogin(driver.id!);
       if (success) {
-        AppSnackbar.success('App login enabled for ${driver.name}');
+        AppSnackbar.success('App login enabled for @name'.trParams({'name': '${driver.name}'}));
         await loadDrivers();
       } else {
-        AppSnackbar.error('Unable to enable app login');
+        AppSnackbar.error('Unable to enable app login'.tr);
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to enable app login');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to enable app login'.tr);
       AppSnackbar.error(msg);
     } finally {
       isEnablingLogin.value = false;

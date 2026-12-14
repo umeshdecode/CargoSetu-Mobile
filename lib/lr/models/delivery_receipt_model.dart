@@ -37,6 +37,9 @@ class DeliveryItem {
 }
 
 class DeliveryReceiptModel {
+  /// Language (EN / HI) for messages to the customer; null when not set. Filled on detail reads.
+  String? customerLanguage;
+
   static const active = 'ACTIVE';
   static const cancelled = 'CANCELLED';
 
@@ -84,7 +87,7 @@ class DeliveryReceiptModel {
             .whereType<Map>()
             .map((e) => DeliveryItem.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
-      );
+      )..customerLanguage = j['customerLanguage'] as String?;
 
   bool get isCancelled => status == cancelled;
   String get displayNo => receiptNo ?? '-';

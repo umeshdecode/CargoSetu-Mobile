@@ -33,16 +33,16 @@ class GoogleAuth {
   /// user closed it. Throws a message for anything else.
   static Future<String?> pickAccountIdToken() async {
     if (serverClientId.isEmpty) {
-      throw 'Google sign-in is not set up in this app build.';
+      throw 'Google sign-in is not set up in this app build.'.tr;
     }
     await _ensureInitialized();
     if (!GoogleSignIn.instance.supportsAuthenticate()) {
-      throw 'Google sign-in is not supported on this device.';
+      throw 'Google sign-in is not supported on this device.'.tr;
     }
     try {
       final account = await GoogleSignIn.instance.authenticate();
       final token = account.authentication.idToken;
-      if (token == null || token.isEmpty) throw 'Google did not return a sign-in token.';
+      if (token == null || token.isEmpty) throw 'Google did not return a sign-in token.'.tr;
       return token;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||
@@ -50,7 +50,7 @@ class GoogleAuth {
         return null;
       }
       log('Google sign-in failed: ${e.code} ${e.description}');
-      throw 'Google sign-in failed. Please try again.';
+      throw 'Google sign-in failed. Please try again.'.tr;
     }
   }
 
@@ -66,7 +66,7 @@ class GoogleAuth {
       final data = res.data;
       if (data is! Map || (data['accessToken'] ?? '').toString().isEmpty) {
         AppSnackbar.error(
-            data is Map ? (data['responseMessage'] ?? 'Google sign-in failed').toString() : 'Google sign-in failed');
+            data is Map ? (data['responseMessage'] ?? 'Google sign-in failed'.tr).toString() : 'Google sign-in failed');
         return;
       }
       final map = Map<String, dynamic>.from(data);
@@ -74,7 +74,7 @@ class GoogleAuth {
       session.saveSession(LoginResponse.fromJson(map).toJson());
       await openNextScreen(map['nextStep']?.toString());
     } on DioException catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Google sign-in failed'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Google sign-in failed'.tr));
     } catch (e) {
       AppSnackbar.error(e.toString());
     } finally {

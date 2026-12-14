@@ -26,7 +26,7 @@ class DriversListBody extends StatelessWidget {
               TextField(
                 onChanged: (val) => controller.searchText.value = val,
                 decoration: InputDecoration(
-                  hintText: 'Search driver by name, phone, license...',
+                  hintText: 'Search driver by name, phone, license...'.tr,
                   hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                   prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
                   suffixIcon: Obx(() => controller.searchText.value.isNotEmpty
@@ -106,8 +106,8 @@ class DriversListBody extends StatelessWidget {
                   children: [
                     Icon(Icons.person_outline, size: 54, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
-                    const Text(
-                      'No drivers found',
+                    Text(
+                      'No drivers found'.tr,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -115,8 +115,8 @@ class DriversListBody extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Try adjusting filters or add a new driver.',
+                    Text(
+                      'Try adjusting filters or add a new driver.'.tr,
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ],
@@ -215,7 +215,7 @@ class DriversListBody extends StatelessWidget {
                               if (driver.experienceYears != null) ...[
                                 const SizedBox(width: 8),
                                 Text(
-                                  '${driver.experienceYears} yrs exp',
+                                  '@experienceYears yrs exp'.trParams({'experienceYears': '${driver.experienceYears}'}),
                                   style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                 ),
                               ],
@@ -223,8 +223,8 @@ class DriversListBody extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 const Icon(Icons.verified_user, size: 13, color: AppColors.primaryBlue),
                                 const SizedBox(width: 2),
-                                const Text(
-                                  'App login',
+                                Text(
+                                  'App login'.tr,
                                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
                                 ),
                               ],
@@ -248,34 +248,34 @@ class DriversListBody extends StatelessWidget {
                         }
                       },
                       itemBuilder: (ctx) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'edit',
                           child: Row(
                             children: [
                               Icon(Icons.edit_outlined, size: 18, color: AppColors.textPrimary),
                               SizedBox(width: 8),
-                              Text('Edit Driver'),
+                              Text('Edit Driver'.tr),
                             ],
                           ),
                         ),
                         if (!driver.hasAppLogin)
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'enable_login',
                             child: Row(
                               children: [
                                 Icon(Icons.phone_android_outlined, size: 18, color: AppColors.primaryBlue),
                                 SizedBox(width: 8),
-                                Text('Enable App Login'),
+                                Text('Enable App Login'.tr),
                               ],
                             ),
                           ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           child: Row(
                             children: [
                               Icon(Icons.delete_outline, size: 18, color: Color(0xFFDC2626)),
                               SizedBox(width: 8),
-                              Text('Delete Driver', style: TextStyle(color: Color(0xFFDC2626))),
+                              Text('Delete Driver'.tr, style: TextStyle(color: Color(0xFFDC2626))),
                             ],
                           ),
                         ),
@@ -353,7 +353,7 @@ class DriversListBody extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'License Expiry: ${_formatDate(driver.licenseExpiryDate!)}',
+                        'License Expiry: @formatDate'.trParams({'formatDate': '${_formatDate(driver.licenseExpiryDate!)}'}),
                         style: TextStyle(
                           fontSize: 11,
                           color: _isExpired(driver.licenseExpiryDate!)
@@ -410,21 +410,21 @@ class DriversListBody extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
             SizedBox(width: 8),
-            Text('Delete Driver', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Delete Driver'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete driver "${driver.name}"? This action cannot be undone.',
+          'Are you sure you want to delete driver "@name"? This action cannot be undone.'.trParams({'name': '${driver.name}'}),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel'.tr, style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -438,7 +438,7 @@ class DriversListBody extends StatelessWidget {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),

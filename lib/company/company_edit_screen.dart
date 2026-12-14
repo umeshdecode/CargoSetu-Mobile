@@ -43,8 +43,8 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Edit Company Profile',
+        title: Text(
+          'Edit Company Profile'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
@@ -63,14 +63,14 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
 
         if (company == null) {
           if (isLoading) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircularProgressIndicator(color: AppColors.primaryBlue),
                   SizedBox(height: 16),
                   Text(
-                    'Loading company details...',
+                    'Loading company details...'.tr,
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
@@ -90,8 +90,8 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
                   const Icon(Icons.error_outline,
                       size: 56, color: AppColors.textHint),
                   const SizedBox(height: 16),
-                  const Text(
-                    'No company data available to edit',
+                  Text(
+                    'No company data available to edit'.tr,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -102,7 +102,7 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
                   ElevatedButton.icon(
                     onPressed: () => companyCtrl.fetchCurrentCompany(),
                     icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Retry Fetch'),
+                    label: Text('Retry Fetch'.tr),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryBlue,
                       foregroundColor: Colors.white,
@@ -116,7 +116,7 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
 
         return LoadingOverlay(
           isLoading: companyCtrl.isSubmitting.value,
-          message: 'Updating company profile...',
+          message: 'Updating company profile...'.tr,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: CompanyFormWidget(
@@ -131,10 +131,10 @@ class _CompanyEditScreenState extends State<CompanyEditScreen> {
                 if (success && context.mounted) {
                   await AppDialog.showSuccess(
                     context,
-                    title: 'Profile Updated! ✨',
+                    title: 'Profile Updated! ✨'.tr,
                     message:
-                        'Company profile and brand assets have been updated successfully.',
-                    positiveBtnText: 'Back to Profile',
+                        'Company profile and brand assets have been updated successfully.'.tr,
+                    positiveBtnText: 'Back to Profile'.tr,
                     onPositive: () {
                       Navigator.of(context).pop();
                       Get.back();

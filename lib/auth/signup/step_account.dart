@@ -1,5 +1,6 @@
 import 'package:cargo_setu/util/textfield.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart' show Trans;
 
 class StepAccount extends StatefulWidget {
   final Map data;
@@ -42,7 +43,7 @@ class _StepAccountState extends State<StepAccount> {
       child: Column(
         children: [
           CoustomTextField(
-            labelText: "First Name",
+            labelText: "First Name".tr,
             isRequired: true,
             textEditingController: firstNameController, // ✅ FIX
             onChanged: (v) {
@@ -55,7 +56,7 @@ class _StepAccountState extends State<StepAccount> {
           const SizedBox(height: 16),
 
           CoustomTextField(
-            labelText: "Last Name",
+            labelText: "Last Name".tr,
             isRequired: true,
             textEditingController: lastNameController, // ✅ FIX
             onChanged: (v) {
@@ -68,7 +69,7 @@ class _StepAccountState extends State<StepAccount> {
           const SizedBox(height: 16),
 
           CoustomTextField(
-            labelText: "Email",
+            labelText: "Email".tr,
             isRequired: true,
             keyboardType: TextInputType.emailAddress,
             textEditingController: emailController, // ✅ FIX
@@ -78,7 +79,7 @@ class _StepAccountState extends State<StepAccount> {
             },
             onTextValidator: (v) {
               if (v == null || v.isEmpty) return "Required";
-              if (!v.contains('@')) return "Invalid email";
+              if (!v.contains('@')) return "Invalid email".tr;
               return null;
             },
           ),

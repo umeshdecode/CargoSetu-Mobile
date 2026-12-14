@@ -50,10 +50,10 @@ class ShiftingTabs extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      shiftings.length == 1 ? 'Shifting job' : 'Shifting jobs (${shiftings.length})',
+                      shiftings.length == 1 ? 'Shifting job'.tr : 'Shifting jobs (@length)'.trParams({'length': '${shiftings.length}'}),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                     ),
-                    const Text('Where the goods move from and to, and when',
+                    Text('Where the goods move from and to, and when'.tr,
                         style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ],
                 ),
@@ -61,7 +61,7 @@ class ShiftingTabs extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onAdd,
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Add another'),
+                label: Text('Add another'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryBlue,
                   side: const BorderSide(color: Color(0xFFBFDBFE)),
@@ -116,7 +116,7 @@ class ShiftingTabs extends StatelessWidget {
         onSelected: (_) => onSelect(i),
         onDeleted: () => onRemove(i),
         deleteIcon: Icon(Icons.close_rounded, size: 16, color: sel ? Colors.white : AppColors.textSecondary),
-        deleteButtonTooltipMessage: 'Remove this shifting',
+        deleteButtonTooltipMessage: 'Remove this shifting'.tr,
       ),
     );
   }
@@ -137,19 +137,19 @@ class ShiftingDetailsSection extends StatelessWidget {
       children: [
         AppFormSection(
           icon: Icons.category_outlined,
-          title: 'Type and status',
-          subtitle: 'What is being moved and whether the job is finished',
+          title: 'Type and status'.tr,
+          subtitle: 'What is being moved and whether the job is finished'.tr,
           children: [
             Obx(() {
               final list = types.isNotEmpty ? types.toSet().toList() : ShiftingTypeHelper.defaultTypes;
               final current = ShiftingTypeHelper.normalize(shifting.shiftingType.value, list);
               return AppDropdown<String>(
-                label: 'Shifting type',
+                label: 'Shifting type'.tr,
                 required: true,
                 value: list.contains(current) ? current : null,
-                hint: 'Choose the type of move',
-                sheetTitle: 'Type of shifting',
-                searchHint: 'Search shifting type',
+                hint: 'Choose the type of move'.tr,
+                sheetTitle: 'Type of shifting'.tr,
+                searchHint: 'Search shifting type'.tr,
                 items: [
                   for (final t in list)
                     AppDropdownItem(value: t, label: t, icon: ShiftingTypeHelper.getIcon(t)),
@@ -176,10 +176,10 @@ class ShiftingDetailsSection extends StatelessWidget {
                   activeThumbColor: AppColors.success,
                   secondary: Icon(done ? Icons.task_alt_rounded : Icons.pending_actions_rounded,
                       color: done ? AppColors.success : AppColors.statusWarning),
-                  title: Text(done ? 'Completed' : 'In progress',
+                  title: Text(done ? 'Completed'.tr : 'In progress'.tr,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                   subtitle: Text(
-                    done ? 'Goods delivered. Turn off to reopen.' : 'Turn on once the goods are delivered',
+                    done ? 'Goods delivered. Turn off to reopen.'.tr : 'Turn on once the goods are delivered'.tr,
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ),
@@ -194,15 +194,15 @@ class ShiftingDetailsSection extends StatelessWidget {
         const SizedBox(height: 14),
         AppFormSection(
           icon: Icons.event_note_rounded,
-          title: 'Schedule',
-          subtitle: 'Survey, moving and delivery dates',
+          title: 'Schedule'.tr,
+          subtitle: 'Survey, moving and delivery dates'.tr,
           children: [
             Obx(() => AppTapField(
-                  label: 'Survey date',
+                  label: 'Survey date'.tr,
                   optional: true,
                   icon: Icons.fact_check_outlined,
                   value: _fmtDate(shifting.surveyDate.value),
-                  placeholder: 'When you visit to check the goods',
+                  placeholder: 'When you visit to check the goods'.tr,
                   onTap: () => _pickDate(context, shifting.surveyDate),
                   onClear: () => shifting.surveyDate.value = null,
                 )),
@@ -212,20 +212,20 @@ class ShiftingDetailsSection extends StatelessWidget {
               children: [
                 Expanded(
                   child: Obx(() => AppTapField(
-                        label: 'Moving date',
+                        label: 'Moving date'.tr,
                         icon: Icons.calendar_today_rounded,
                         value: _fmtDate(shifting.shiftingStartDate.value),
-                        placeholder: 'Pick date',
+                        placeholder: 'Pick date'.tr,
                         onTap: () => _pickDate(context, shifting.shiftingStartDate),
                       )),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Obx(() => AppTapField(
-                        label: 'Delivery by',
+                        label: 'Delivery by'.tr,
                         icon: Icons.event_available_rounded,
                         value: _fmtDate(shifting.expectedDeliveryDate.value),
-                        placeholder: 'Pick date',
+                        placeholder: 'Pick date'.tr,
                         onTap: () => _pickDate(context, shifting.expectedDeliveryDate,
                             first: shifting.shiftingStartDate.value),
                       )),
@@ -237,19 +237,19 @@ class ShiftingDetailsSection extends StatelessWidget {
         const SizedBox(height: 14),
         AppFormSection(
           icon: Icons.payments_outlined,
-          title: 'Advance received',
-          subtitle: 'Booking amount the customer has already paid',
+          title: 'Advance received'.tr,
+          subtitle: 'Booking amount the customer has already paid'.tr,
           accent: AppColors.success,
           children: [
             AppTextField(
-              label: 'Advance / token amount',
+              label: 'Advance / token amount'.tr,
               optional: true,
               controller: shifting.advancePaidCtrl,
               decimal: true,
               maxLength: 10,
               prefixText: '₹ ',
               hintText: 'e.g. 5000',
-              helperText: 'This is deducted from the final bill.',
+              helperText: 'This is deducted from the final bill.'.tr,
             ),
           ],
         ),
@@ -332,16 +332,16 @@ class ShiftingAddressBlock extends StatelessWidget {
     return AppFormSection(
       icon: pickup ? Icons.trip_origin_rounded : Icons.flag_rounded,
       accent: color,
-      title: pickup ? 'Pickup address (From)' : 'Drop address (To)',
-      subtitle: pickup ? 'Where we collect the goods' : 'Where we deliver the goods',
+      title: pickup ? 'Pickup address (From)'.tr : 'Drop address (To)'.tr,
+      subtitle: pickup ? 'Where we collect the goods'.tr : 'Where we deliver the goods'.tr,
       children: [
         Obx(() => LocationSearchField(
-              label: 'City',
+              label: 'City'.tr,
               required: true,
               controller: _city,
               kind: PlaceKind.city,
-              hintText: pickup ? 'Search city, e.g. Jaipur' : 'Search city, e.g. Pune',
-              helperText: 'Type 2 letters and pick from the list. State and country fill in by themselves.',
+              hintText: pickup ? 'Search city, e.g. Jaipur'.tr : 'Search city, e.g. Pune'.tr,
+              helperText: 'Type 2 letters and pick from the list. State and country fill in by themselves.'.tr,
               errorText: _cityError.value,
               onChanged: (v) {
                 if (v.trim().isNotEmpty) _cityError.value = '';
@@ -350,23 +350,23 @@ class ShiftingAddressBlock extends StatelessWidget {
             )),
         const SizedBox(height: 14),
         LocationSearchField(
-          label: 'Area / locality',
+          label: 'Area / locality'.tr,
           optional: true,
           controller: _area,
           kind: PlaceKind.area,
           near: () => _city.text,
-          hintText: 'e.g. Malviya Nagar, Sector 21 or PIN code',
-          helperText: 'Colony, sector or neighbourhood in the $side city.',
+          hintText: 'e.g. Malviya Nagar, Sector 21 or PIN code'.tr,
+          helperText: 'Colony, sector or neighbourhood in the @side city.'.trParams({'side': '$side'}),
           onSelected: (s) => _applyPlace(s, overwriteState: false),
         ),
         const SizedBox(height: 14),
         AppTextField(
-          label: 'House / building and street',
+          label: 'House / building and street'.tr,
           optional: true,
           controller: _address,
           icon: Icons.home_outlined,
           maxLines: 2,
-          hintText: 'Flat no., building, street, landmark',
+          hintText: 'Flat no., building, street, landmark'.tr,
         ),
         const SizedBox(height: 14),
         Obx(() {
@@ -378,22 +378,22 @@ class ShiftingAddressBlock extends StatelessWidget {
                 flex: 3,
                 child: india
                     ? AppDropdown<String>(
-                        label: 'State',
+                        label: 'State'.tr,
                         value: _state.value,
-                        hint: 'Select state',
+                        hint: 'Select state'.tr,
                         icon: Icons.map_outlined,
-                        sheetTitle: 'Select state',
-                        searchHint: 'Search state',
+                        sheetTitle: 'Select state'.tr,
+                        searchHint: 'Search state'.tr,
                         clearable: true,
                         items: optionDropdownItems(OptionController.to.list(OptionLists.indianState),
                             valueIsLabel: true),
                         onChanged: (v) => _state.value = v,
                       )
                     : LocationSearchField(
-                        label: 'State / region',
+                        label: 'State / region'.tr,
                         controller: _stateCtrl,
                         kind: PlaceKind.state,
-                        hintText: 'Search state',
+                        hintText: 'Search state'.tr,
                         onChanged: (v) => _state.value = v.trim(),
                       ),
               ),
@@ -401,11 +401,11 @@ class ShiftingAddressBlock extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: AppTextField(
-                  label: india ? 'Pincode' : 'Postal code',
+                  label: india ? 'Pincode'.tr : 'Postal code'.tr,
                   controller: _pincode,
                   digitsOnly: india,
                   maxLength: india ? 6 : 10,
-                  hintText: india ? '6 digits' : 'Postal code',
+                  hintText: india ? '6 digits' : 'Postal code'.tr,
                   icon: Icons.pin_drop_outlined,
                 ),
               ),
@@ -414,10 +414,10 @@ class ShiftingAddressBlock extends StatelessWidget {
         }),
         const SizedBox(height: 14),
         LocationSearchField(
-          label: 'Country',
+          label: 'Country'.tr,
           controller: _countryCtrl,
           kind: PlaceKind.country,
-          hintText: 'Search country',
+          hintText: 'Search country'.tr,
           onChanged: (v) => _country.value = v.trim(),
           onSelected: (s) {
             final c = PlaceKind.country.titleOf(s);
@@ -426,18 +426,18 @@ class ShiftingAddressBlock extends StatelessWidget {
           },
         ),
         const SizedBox(height: 14),
-        const AppSubheading('Building access', icon: Icons.stairs_outlined),
+        AppSubheading('Building access'.tr, icon: Icons.stairs_outlined),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: AppTextField(
-                label: 'Floor',
+                label: 'Floor'.tr,
                 controller: _floor,
                 digitsOnly: true,
                 maxLength: 3,
                 icon: Icons.layers_outlined,
-                hintText: '0 = ground',
+                hintText: '0 = ground'.tr,
               ),
             ),
             const SizedBox(width: 12),
@@ -445,11 +445,11 @@ class ShiftingAddressBlock extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const AppFieldLabel('Lift available?'),
+                  AppFieldLabel('Lift available?'.tr),
                   Obx(() => SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: true, label: Text('Yes'), icon: Icon(Icons.elevator_outlined, size: 18)),
-                          ButtonSegment(value: false, label: Text('No')),
+                        segments: [
+                          ButtonSegment(value: true, label: Text('Yes'.tr), icon: Icon(Icons.elevator_outlined, size: 18)),
+                          ButtonSegment(value: false, label: Text('No'.tr)),
                         ],
                         selected: {_lift.value},
                         showSelectedIcon: false,
@@ -468,7 +468,7 @@ class ShiftingAddressBlock extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        const AppFieldFooter(helperText: 'Floor and lift change the labour charge in the quotation.'),
+        AppFieldFooter(helperText: 'Floor and lift change the labour charge in the quotation.'.tr),
       ],
     );
   }

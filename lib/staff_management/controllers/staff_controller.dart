@@ -37,7 +37,7 @@ class StaffController extends GetxController {
       final list = await _service.getStaff();
       staffList.value = list;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load staff');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load staff'.tr);
       error.value = msg;
       AppSnackbar.error(msg);
     } finally {
@@ -103,10 +103,10 @@ class StaffController extends GetxController {
           return true;
         }
       }
-      AppSnackbar.error('Failed to save staff member');
+      AppSnackbar.error('Failed to save staff member'.tr);
       return false;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save staff member');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save staff member'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {
@@ -119,15 +119,15 @@ class StaffController extends GetxController {
     try {
       final success = await _service.deleteStaff(staffId);
       if (success) {
-        AppSnackbar.success('Staff member deleted successfully');
+        AppSnackbar.success('Staff member deleted successfully'.tr);
         await loadStaff();
         return true;
       } else {
-        AppSnackbar.error('Failed to delete staff member');
+        AppSnackbar.error('Failed to delete staff member'.tr);
         return false;
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete staff member');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete staff member'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {

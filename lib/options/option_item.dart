@@ -104,7 +104,7 @@ class OptionLists {
 
   /// Every list the customer forms use.
   static const customerForm = [
-    customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode,
+    customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode, appLanguage,
   ];
 
   /// Every list the quotation screens use.

@@ -368,7 +368,7 @@ class _MobileOtpTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     CoustomTextField(
-                      labelText: "6-digit code",
+                      labelText: "6-digit code".tr,
                       keyboardType: TextInputType.number,
                       maxLength: 6,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -442,7 +442,7 @@ class _EmailLoginTab extends StatelessWidget {
         const SizedBox(height: 8),
 
         CoustomTextField(
-          labelText: "example@email.com",
+          labelText: "example@email.com".tr,
           keyboardType: TextInputType.emailAddress,
           textEditingController: controller.userNameController,
           onChanged: (_) {},
@@ -503,7 +503,7 @@ class _EmailLoginTab extends StatelessWidget {
                     ? const SizedBox(
                         width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.g_mobiledata, size: 28),
-                label: const Text("Google"),
+                label: Text("Google".tr),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(

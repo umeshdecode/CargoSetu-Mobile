@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 class PackingItemModel {
   final int? id;
   final int shiftId;

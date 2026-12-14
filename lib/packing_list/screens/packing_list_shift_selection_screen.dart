@@ -19,8 +19,8 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.white,
-        title: const Text(
-          'Packing Lists',
+        title: Text(
+          'Packing Lists'.tr,
           style: TextStyle(
             color: Color(0xFF0F172A),
             fontSize: 18,
@@ -41,8 +41,8 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Select Shifting Order',
+                Text(
+                  'Select Shifting Order'.tr,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -51,7 +51,7 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Search shifting orders by Customer Name, City, or Mobile No to generate packaging lists.',
+                  'Search shifting orders by Customer Name, City, or Mobile No to generate packaging lists.'.tr,
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Colors.grey.shade600,
@@ -62,7 +62,7 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
                 TextField(
                   onChanged: (val) => controller.searchQuery.value = val,
                   decoration: InputDecoration(
-                    hintText: 'Search by customer, city, phone...',
+                    hintText: 'Search by customer, city, phone...'.tr,
                     hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
                     prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
                     suffixIcon: Obx(() {
@@ -127,7 +127,7 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
                         ElevatedButton.icon(
                           onPressed: () => controller.fetchShiftings(refresh: true),
                           icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: const Text('Try Again'),
+                          label: Text('Try Again'.tr),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primaryBlue,
                             foregroundColor: Colors.white,
@@ -155,8 +155,8 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
                           child: const Icon(Icons.inventory_2_outlined, size: 44, color: Color(0xFF94A3B8)),
                         ),
                         const SizedBox(height: 14),
-                        const Text(
-                          'No Shiftings Found',
+                        Text(
+                          'No Shiftings Found'.tr,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -164,8 +164,8 @@ class PackingListShiftSelectionScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'No shifting orders match your current search query.',
+                        Text(
+                          'No shifting orders match your current search query.'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                         ),
@@ -340,8 +340,8 @@ class _ShiftingCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'FROM CITY',
+                          Text(
+                            'FROM CITY'.tr,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -369,8 +369,8 @@ class _ShiftingCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'TO CITY',
+                          Text(
+                            'TO CITY'.tr,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -402,8 +402,8 @@ class _ShiftingCard extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: onTap,
                     icon: const Icon(Icons.post_add_rounded, size: 18),
-                    label: const Text(
-                      'Create / View Packaging List',
+                    label: Text(
+                      'Create / View Packaging List'.tr,
                       style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                     ),
                     style: ElevatedButton.styleFrom(

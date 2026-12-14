@@ -61,7 +61,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       symbol: '₹',
       decimalDigits: 0,
     );
-    final bookingRef = _booking.bookingNumber ?? 'Booking Request';
+    final bookingRef = _booking.bookingNumber ?? 'Booking Request'.tr;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -86,7 +86,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             ),
             if (_booking.listingNumber != null)
               Text(
-                'Listing Ref: ${_booking.listingNumber}',
+                'Listing Ref: @listingNumber'.trParams({'listingNumber': '${_booking.listingNumber}'}),
                 style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
               ),
           ],
@@ -141,8 +141,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Booking Status',
+                  Text(
+                    'Booking Status'.tr,
                     style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                   ),
                   const SizedBox(height: 4),
@@ -188,8 +188,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   Expanded(
                     child: Text(
                       widget.isIncomingRequest
-                          ? 'Awaiting your approval as listing owner. Review the proposed terms below.'
-                          : 'Waiting for listing owner approval. Trip execution activates once accepted.',
+                          ? 'Awaiting your approval as listing owner. Review the proposed terms below.'.tr
+                          : 'Waiting for listing owner approval. Trip execution activates once accepted.'.tr,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -220,7 +220,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Counter-Offer Freight: ₹${_booking.counterFreight!.toStringAsFixed(0)}',
+                      'Counter-Offer Freight: ₹@toStringAsFixed'.trParams({'toStringAsFixed': '${_booking.counterFreight!.toStringAsFixed(0)}'}),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -242,7 +242,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 border: Border.all(color: const Color(0xFFFECACA)),
               ),
               child: Text(
-                'Rejection Reason: ${_booking.rejectionReason}',
+                'Rejection Reason: @rejectionReason'.trParams({'rejectionReason': '${_booking.rejectionReason}'}),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -272,12 +272,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.payments_outlined, size: 18, color: AppColors.primary),
               SizedBox(width: 8),
               Text(
-                'Route & Financial Agreement',
+                'Route & Financial Agreement'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -290,7 +290,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           if (_booking.originCity != null ||
               _booking.destinationCity != null) ...[
             _buildRow(
-              'Route',
+              'Route'.tr,
               '${_booking.originCity ?? "Origin"} → ${_booking.destinationCity ?? "Destination"}',
               isBold: true,
             ),
@@ -299,21 +299,21 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           if (_booking.requestedCapacity != null &&
               _booking.requestedCapacity! > 0) ...[
             _buildRow(
-              'Requested Capacity',
+              'Requested Capacity'.tr,
               '${_booking.requestedCapacity} ${_booking.capacityUnit ?? "TONNE"}',
             ),
             const SizedBox(height: 8),
           ],
           if (_booking.proposedFreight != null) ...[
             _buildRow(
-              'Proposed Freight',
+              'Proposed Freight'.tr,
               currencyFormatter.format(_booking.proposedFreight),
             ),
             const SizedBox(height: 8),
           ],
           if (_booking.counterFreight != null) ...[
             _buildRow(
-              'Counter Freight',
+              'Counter Freight'.tr,
               currencyFormatter.format(_booking.counterFreight),
               isBold: true,
               valueColor: const Color(0xFF2563EB),
@@ -321,31 +321,31 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             const SizedBox(height: 8),
           ],
           _buildRow(
-            'Agreed / Active Freight',
+            'Agreed / Active Freight'.tr,
             currencyFormatter.format(effectiveFreight),
             isBold: true,
           ),
           const Divider(height: 20, color: Color(0xFFF1F5F9)),
           _buildRow(
-            'Payment Terms',
+            'Payment Terms'.tr,
             _booking.paymentTerms.name.replaceAll('_', ' '),
           ),
           if (advancePct > 0) ...[
             const SizedBox(height: 8),
             _buildRow(
-              'Advance ($advancePct%)',
+              'Advance (@advancePct%)'.trParams({'advancePct': '$advancePct'}),
               currencyFormatter.format(advanceAmount),
               valueColor: const Color(0xFF2563EB),
             ),
             const SizedBox(height: 8),
             _buildRow(
-              'Balance on Delivery',
+              'Balance on Delivery'.tr,
               currencyFormatter.format(balanceAmount),
             ),
           ],
           if (_booking.remarks != null && _booking.remarks!.isNotEmpty) ...[
             const Divider(height: 20, color: Color(0xFFF1F5F9)),
-            _buildRow('Remarks', _booking.remarks!),
+            _buildRow('Remarks'.tr, _booking.remarks!),
           ],
         ],
       ),
@@ -368,7 +368,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.local_shipping_outlined,
@@ -377,7 +377,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
               SizedBox(width: 8),
               Text(
-                'Assigned Vehicle & Crew',
+                'Assigned Vehicle & Crew'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -388,10 +388,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           ),
           const SizedBox(height: 14),
           if (hasVehicle)
-            _buildRow('Vehicle Number', _booking.vehicleNumber!, isBold: true)
+            _buildRow('Vehicle Number'.tr, _booking.vehicleNumber!, isBold: true)
           else
-            const Text(
-              'Vehicle not yet assigned by transporter',
+            Text(
+              'Vehicle not yet assigned by transporter'.tr,
               style: TextStyle(
                 fontSize: 13,
                 color: Color(0xFF94A3B8),
@@ -406,8 +406,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Driver',
+                    Text(
+                      'Driver'.tr,
                       style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                     ),
                     const SizedBox(height: 2),
@@ -436,12 +436,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                         color: const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.phone, size: 14, color: Color(0xFF2563EB)),
                           SizedBox(width: 6),
                           Text(
-                            'Call Driver',
+                            'Call Driver'.tr,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -474,7 +474,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.business_outlined,
@@ -483,7 +483,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Trading Parties',
+                    'Trading Parties'.tr,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -495,19 +495,19 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               TextButton.icon(
                 onPressed: _openChat,
                 icon: const Icon(Icons.chat_bubble_outline, size: 15),
-                label: const Text('Chat'),
+                label: Text('Chat'.tr),
               ),
             ],
           ),
           const SizedBox(height: 10),
           _buildRow(
-            'Shipper',
-            _booking.shipperCompanyName ?? 'Verified Shipper',
+            'Shipper'.tr,
+            _booking.shipperCompanyName ?? 'Verified Shipper'.tr,
           ),
           const Divider(height: 20, color: Color(0xFFF1F5F9)),
           _buildRow(
-            'Transporter',
-            _booking.transporterCompanyName ?? 'Verified Transporter',
+            'Transporter'.tr,
+            _booking.transporterCompanyName ?? 'Verified Transporter'.tr,
           ),
         ],
       ),
@@ -546,8 +546,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               color: const Color(0xFFFFFBEB),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Text(
-              'Waiting for the other party to respond.',
+            child: Text(
+              'Waiting for the other party to respond.'.tr,
               style: TextStyle(fontSize: 13, color: Color(0xFF92400E)),
             ),
           ),
@@ -571,7 +571,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     onPressed: _acceptBooking,
                     icon: const Icon(Icons.check_circle_outline, size: 18),
                     label: Text(
-                      isCountered ? 'Accept Counter' : 'Accept Request',
+                      isCountered ? 'Accept Counter'.tr : 'Accept Request'.tr,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -594,8 +594,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     ),
                     onPressed: _showCounterDialog,
                     icon: const Icon(Icons.swap_horiz, size: 18),
-                    label: const Text(
-                      'Counter Price',
+                    label: Text(
+                      'Counter Price'.tr,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -621,8 +621,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   onPressed: _showRejectDialog,
                   icon: const Icon(Icons.close, size: 16),
-                  label: const Text(
-                    'Reject Request',
+                  label: Text(
+                    'Reject Request'.tr,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -640,8 +640,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   onPressed: _showCancelDialog,
                   icon: const Icon(Icons.cancel_outlined, size: 16),
-                  label: const Text(
-                    'Cancel Request',
+                  label: Text(
+                    'Cancel Request'.tr,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -668,8 +668,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
               onPressed: _showAssignDialog,
               icon: const Icon(Icons.local_shipping_outlined, size: 18),
-              label: const Text(
-                'Assign Vehicle & Driver',
+              label: Text(
+                'Assign Vehicle & Driver'.tr,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
@@ -695,7 +695,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   Get.to(() => LiveTripScreen(bookingId: _booking.id!));
                 }
               },
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -705,7 +705,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Track Trip Execution & Milestones',
+                    'Track Trip Execution & Milestones'.tr,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -729,8 +729,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: _showCancelDialog,
-                  child: const Text(
-                    'Cancel Booking',
+                  child: Text(
+                    'Cancel Booking'.tr,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -750,8 +750,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: _showDisputeDialog,
-                  child: const Text(
-                    'Raise Dispute',
+                  child: Text(
+                    'Raise Dispute'.tr,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -778,13 +778,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               onPressed: _showRatingDialog,
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.star, color: Colors.amber, size: 18),
                   SizedBox(width: 6),
                   Text(
-                    'Leave Partner Review',
+                    'Leave Partner Review'.tr,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -824,11 +824,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             final vehicles = (snap.data?[0] ?? const []).cast<VehicleModel>();
             final drivers = (snap.data?[1] ?? const []).cast<DriverModel>();
             if (vehicles.isEmpty || drivers.isEmpty) {
-              return const SizedBox(
+              return SizedBox(
                 height: 140,
                 child: Center(
                   child: Text(
-                    'Add at least one vehicle and one driver in Vehicle Management first.',
+                    'Add at least one vehicle and one driver in Vehicle Management first.'.tr,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -839,17 +839,17 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Assign Vehicle & Driver',
+                  Text(
+                    'Assign Vehicle & Driver'.tr,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 16),
                   AppDropdown<int>(
-                    label: 'Vehicle',
+                    label: 'Vehicle'.tr,
                     required: true,
                     icon: Icons.local_shipping_outlined,
-                    hint: 'Choose a vehicle',
-                    searchHint: 'Search vehicle number',
+                    hint: 'Choose a vehicle'.tr,
+                    searchHint: 'Search vehicle number'.tr,
                     value: vehicles.any((v) => v.id == vehicleId) ? vehicleId : null,
                     items: [
                       for (final v in vehicles.where((v) => v.id != null))
@@ -859,11 +859,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   const SizedBox(height: 12),
                   AppDropdown<int>(
-                    label: 'Driver',
+                    label: 'Driver'.tr,
                     required: true,
                     icon: Icons.badge_outlined,
-                    hint: 'Choose a driver',
-                    searchHint: 'Search name or phone',
+                    hint: 'Choose a driver'.tr,
+                    searchHint: 'Search name or phone'.tr,
                     value: drivers.any((d) => d.id == driverId) ? driverId : null,
                     items: [
                       for (final d in drivers.where((d) => d.id != null))
@@ -888,15 +888,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                                 _booking = res;
                                 _hasChanged = true;
                               });
-                              Get.snackbar('Vehicle Assigned', 'The trip has been created.',
+                              Get.snackbar('Vehicle Assigned'.tr, 'The trip has been created.'.tr,
                                   backgroundColor: const Color(0xFF059669), colorText: Colors.white);
                             } else {
-                              Get.snackbar('Could Not Assign',
-                                  _service.lastError ?? 'Please try again.',
+                              Get.snackbar('Could Not Assign'.tr,
+                                  _service.lastError ?? 'Please try again.'.tr,
                                   backgroundColor: const Color(0xFF991B1B), colorText: Colors.white);
                             }
                           },
-                    child: const Text('Assign & Start Trip'),
+                    child: Text('Assign & Start Trip'.tr),
                   ),
                 ],
               ),
@@ -916,15 +916,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         _hasChanged = true;
       });
       Get.snackbar(
-        'Booking Confirmed',
-        'Booking has been accepted and confirmed!',
+        'Booking Confirmed'.tr,
+        'Booking has been accepted and confirmed!'.tr,
         backgroundColor: const Color(0xFF059669),
         colorText: Colors.white,
       );
     } else if (res == null) {
       Get.snackbar(
-        'Could Not Accept',
-        _service.lastError ?? 'Could not accept this booking. Please try again.',
+        'Could Not Accept'.tr,
+        _service.lastError ?? 'Could not accept this booking. Please try again.'.tr,
         backgroundColor: const Color(0xFF991B1B),
         colorText: Colors.white,
       );
@@ -939,7 +939,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     final remarksCtrl = TextEditingController();
 
     Get.defaultDialog(
-      title: 'Propose Counter Freight',
+      title: 'Propose Counter Freight'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: Column(
@@ -948,8 +948,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           TextField(
             controller: freightCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Counter Freight Amount (₹)',
+            decoration: InputDecoration(
+              labelText: 'Counter Freight Amount (₹)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
@@ -957,15 +957,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           TextField(
             controller: remarksCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Remarks (Optional)',
+            decoration: InputDecoration(
+              labelText: 'Remarks (Optional)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
         ],
       ),
-      textConfirm: 'Send Counter',
-      textCancel: 'Cancel',
+      textConfirm: 'Send Counter'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primaryBlue,
       onConfirm: () async {
@@ -985,15 +985,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             _hasChanged = true;
           });
           Get.snackbar(
-            'Counter Sent',
-            'Counter freight of ₹${val.toStringAsFixed(0)} has been sent.',
+            'Counter Sent'.tr,
+            'Counter freight of ₹@toStringAsFixed has been sent.'.trParams({'toStringAsFixed': '${val.toStringAsFixed(0)}'}),
             backgroundColor: AppColors.primaryBlue,
             colorText: Colors.white,
           );
         } else if (res == null) {
           Get.snackbar(
-            'Counter Not Sent',
-            _service.lastError ?? 'Could not send the counter. Please try again.',
+            'Counter Not Sent'.tr,
+            _service.lastError ?? 'Could not send the counter. Please try again.'.tr,
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
@@ -1006,19 +1006,19 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     final reasonCtrl = TextEditingController();
 
     Get.defaultDialog(
-      title: 'Reject Booking Request',
+      title: 'Reject Booking Request'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: TextField(
         controller: reasonCtrl,
         maxLines: 2,
-        decoration: const InputDecoration(
-          labelText: 'Reason for rejection',
+        decoration: InputDecoration(
+          labelText: 'Reason for rejection'.tr,
           border: OutlineInputBorder(),
         ),
       ),
-      textConfirm: 'Reject Request',
-      textCancel: 'Cancel',
+      textConfirm: 'Reject Request'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: const Color(0xFFDC2626),
       onConfirm: () async {
@@ -1036,8 +1036,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             _hasChanged = true;
           });
           Get.snackbar(
-            'Rejected',
-            'Booking request has been rejected.',
+            'Rejected'.tr,
+            'Booking request has been rejected.'.tr,
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
@@ -1058,7 +1058,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       bookingId: _booking.id,
       listingId: _booking.listingId,
       participantCompanyId: targetCompanyId,
-      initialMessage: 'Regarding booking ${_booking.bookingNumber ?? ""}',
+      initialMessage: 'Regarding booking @bookingNumber'.trParams({'bookingNumber': '${_booking.bookingNumber ?? ""}'}),
     );
     if (convo != null && convo.id != null) {
       Get.to(
@@ -1068,7 +1068,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               (widget.isIncomingRequest
                   ? _booking.requestedByCompanyName
                   : _booking.listingOwnerCompanyName) ??
-              'Booking Chat',
+              'Booking Chat'.tr,
         ),
       );
     }
@@ -1114,8 +1114,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Cancel Booking',
+            Text(
+              'Cancel Booking'.tr,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -1123,8 +1123,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Cancellation after confirmation may impact performance score.',
+            Text(
+              'Cancellation after confirmation may impact performance score.'.tr,
               style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
             ),
             const SizedBox(height: 16),
@@ -1132,7 +1132,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               controller: reasonCtrl,
               maxLines: 3,
               decoration: InputDecoration(
-                hintText: 'Enter reason for cancellation...',
+                hintText: 'Enter reason for cancellation...'.tr,
                 contentPadding: const EdgeInsets.all(12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -1159,16 +1159,16 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   );
                   if (success) {
                     Get.snackbar(
-                      'Cancelled',
-                      'Booking has been cancelled.',
+                      'Cancelled'.tr,
+                      'Booking has been cancelled.'.tr,
                       backgroundColor: Colors.red.shade700,
                       colorText: Colors.white,
                     );
                     _refreshBooking();
                   }
                 },
-                child: const Text(
-                  'Confirm Cancellation',
+                child: Text(
+                  'Confirm Cancellation'.tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -1199,8 +1199,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Raise Marketplace Dispute',
+              Text(
+                'Raise Marketplace Dispute'.tr,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -1213,7 +1213,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   return Column(
                     children: [
                       AppDropdown<DisputeCategory>(
-                        label: 'Dispute category',
+                        label: 'Dispute category'.tr,
                         required: true,
                         icon: Icons.report_problem_outlined,
                         value: category,
@@ -1230,7 +1230,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                         controller: amountCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Claimed Amount (₹)',
+                          labelText: 'Claimed Amount (₹)'.tr,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
@@ -1245,7 +1245,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                         controller: descCtrl,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          labelText: 'Description & Evidence Details',
+                          labelText: 'Description & Evidence Details'.tr,
                           contentPadding: const EdgeInsets.all(12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -1276,16 +1276,16 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     final success = await _service.raiseDispute(dispute);
                     if (success) {
                       Get.snackbar(
-                        'Dispute Raised',
-                        'Our operations team has received your dispute.',
+                        'Dispute Raised'.tr,
+                        'Our operations team has received your dispute.'.tr,
                         backgroundColor: Colors.amber.shade700,
                         colorText: Colors.white,
                       );
                       _refreshBooking();
                     }
                   },
-                  child: const Text(
-                    'Submit Dispute',
+                  child: Text(
+                    'Submit Dispute'.tr,
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -1316,8 +1316,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Rate Counterpart Experience',
+                Text(
+                  'Rate Counterpart Experience'.tr,
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -1345,7 +1345,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   maxLines: 2,
                   decoration: InputDecoration(
                     hintText:
-                        'Share feedback regarding timeliness, condition, and communication...',
+                        'Share feedback regarding timeliness, condition, and communication...'.tr,
                     contentPadding: const EdgeInsets.all(12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -1371,15 +1371,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       final success = await _service.submitRating(review);
                       if (success) {
                         Get.snackbar(
-                          'Thank You',
-                          'Your rating has been submitted.',
+                          'Thank You'.tr,
+                          'Your rating has been submitted.'.tr,
                           backgroundColor: const Color(0xFF059669),
                           colorText: Colors.white,
                         );
                       }
                     },
-                    child: const Text(
-                      'Submit Rating',
+                    child: Text(
+                      'Submit Rating'.tr,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,

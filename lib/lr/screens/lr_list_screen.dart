@@ -102,26 +102,26 @@ class _LrListScreenState extends State<LrListScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
-            child: Text('New LR', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            child: Text('New LR'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           ),
           ListTile(
             leading: const Icon(Icons.edit_note, color: AppColors.secondary),
-            title: const Text('Blank LR'),
-            subtitle: const Text('Type in the consignor, consignee and goods'),
+            title: Text('Blank LR'.tr),
+            subtitle: Text('Type in the consignor, consignee and goods'.tr),
             onTap: () => Navigator.of(ctx).pop('blank'),
           ),
           ListTile(
             leading: const Icon(Icons.request_quote_outlined, color: AppColors.secondary),
-            title: const Text('From an accepted quotation'),
-            subtitle: const Text('Parties, route and freight copied'),
+            title: Text('From an accepted quotation'.tr),
+            subtitle: Text('Parties, route and freight copied'.tr),
             onTap: () => Navigator.of(ctx).pop('quotation'),
           ),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined, color: AppColors.secondary),
-            title: const Text('From a shifting'),
-            subtitle: const Text('Household move: packages and value from the survey'),
+            title: Text('From a shifting'.tr),
+            subtitle: Text('Household move: packages and value from the survey'.tr),
             onTap: () => Navigator.of(ctx).pop('shifting'),
           ),
           const SizedBox(height: 8),
@@ -152,7 +152,7 @@ class _LrListScreenState extends State<LrListScreen> {
       final page = await QuotationApi().list(status: QuotationStatus.accepted, size: 50);
       if (!mounted) return null;
       if (page.items.isEmpty) {
-        AppSnackbar.info('No accepted quotations yet. Mark a quotation accepted first.');
+        AppSnackbar.info('No accepted quotations yet. Mark a quotation accepted first.'.tr);
         return null;
       }
       return await showModalBottomSheet<QuotationModel>(
@@ -164,9 +164,9 @@ class _LrListScreenState extends State<LrListScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('Accepted quotations', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                child: Text('Accepted quotations'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               ),
               Flexible(
                 child: ListView(shrinkWrap: true, children: [
@@ -199,11 +199,11 @@ class _LrListScreenState extends State<LrListScreen> {
         iconTheme: const IconThemeData(color: AppColors.primary),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.title, style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
-          Text('$_total LRs', style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
+          Text('@total LRs'.trParams({'total': '$_total'}), style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
         ]),
         actions: [
           IconButton(
-            tooltip: 'Challans & POD',
+            tooltip: 'Challans & POD'.tr,
             icon: const Icon(Icons.assignment_outlined),
             onPressed: () => Get.to(() => const ChallanListScreen()),
           ),
@@ -215,7 +215,7 @@ class _LrListScreenState extends State<LrListScreen> {
         foregroundColor: Colors.white,
         onPressed: _newLr,
         icon: const Icon(Icons.add),
-        label: const Text('New LR'),
+        label: Text('New LR'.tr),
       ),
       body: Column(children: [
         Padding(
@@ -223,7 +223,7 @@ class _LrListScreenState extends State<LrListScreen> {
           child: TextField(
             onChanged: _search,
             decoration: InputDecoration(
-              hintText: 'Search LR no., party, vehicle or e-way bill',
+              hintText: 'Search LR no., party, vehicle or e-way bill'.tr,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppColors.surfaceContainerLow,
@@ -238,7 +238,7 @@ class _LrListScreenState extends State<LrListScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
-              _chip('All', _status.isEmpty, ''),
+              _chip('All'.tr, _status.isEmpty, ''),
               for (final s in statuses) _chip(s.label, _status == s.code, s.code),
             ],
           ),
@@ -270,15 +270,15 @@ class _LrListScreenState extends State<LrListScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
     if (_items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text('No LRs yet. Tap New LR to book a consignment.', textAlign: TextAlign.center),
+          child: Text('No LRs yet. Tap New LR to book a consignment.'.tr, textAlign: TextAlign.center),
         ),
       );
     }
@@ -338,7 +338,7 @@ class LrTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Row(children: [
-              Text('${lr.totalPackages ?? 0} pkgs · ${numText(lr.totalChargedWeight)} kg',
+              Text('@v pkgs · @numText kg'.trParams({'v': '${lr.totalPackages ?? 0}', 'numText': '${numText(lr.totalChargedWeight)}'}),
                   style: const TextStyle(fontSize: 12.5)),
               const Spacer(),
               Text('${lr.paymentTermLabel ?? ''}  ${formatInr(lr.freightTotal, whole: true)}',

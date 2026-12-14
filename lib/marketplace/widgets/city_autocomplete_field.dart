@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Shared city/state autocomplete field reusing [LocationService] (Photon GeoJSON + Indian city fallback).
 /// Supports debounced search, loading indicator, empty state, and canonical city/state/coordinate capture.
@@ -288,13 +289,13 @@ class _CityAutocompleteFieldState extends State<CityAutocompleteField> {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.info_outline, size: 14, color: Color(0xFF64748B)),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'No matching cities found — you can still continue with your entered city.',
+                    'No matching cities found — you can still continue with your entered city.'.tr,
                     style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                   ),
                 ),

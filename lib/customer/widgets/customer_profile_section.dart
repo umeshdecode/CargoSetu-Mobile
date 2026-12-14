@@ -22,8 +22,8 @@ class CustomerTypeSelector extends StatelessWidget {
       final options = OptionController.to.list(OptionLists.customerType);
       return CustomerFormCard(
         icon: Icons.badge_outlined,
-        title: 'Who is the customer?',
-        subtitle: 'This decides which details we ask for below',
+        title: 'Who is the customer?'.tr,
+        subtitle: 'This decides which details we ask for below'.tr,
         trailing: form.customerCode == null
             ? null
             : Container(
@@ -37,13 +37,13 @@ class CustomerTypeSelector extends StatelessWidget {
               ),
         children: [
           if (options.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
                   SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   SizedBox(width: 10),
-                  Text('Loading customer types…', style: TextStyle(color: AppColors.textSecondary)),
+                  Text('Loading customer types…'.tr, style: TextStyle(color: AppColors.textSecondary)),
                 ],
               ),
             )
@@ -71,8 +71,8 @@ class CustomerTypeSelector extends StatelessWidget {
               child: SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 secondary: const Icon(Icons.local_shipping_outlined, color: AppColors.secondary),
-                title: const Text('Add a shifting job now', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: const Text('Turn off for freight-only customers',
+                title: Text('Add a shifting job now'.tr, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                subtitle: Text('Turn off for freight-only customers'.tr,
                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 value: form.withShifting.value,
                 onChanged: (v) => form.withShifting.value = v,
@@ -156,16 +156,16 @@ class CustomerBusinessCard extends StatelessWidget {
         padding: const EdgeInsets.only(top: 14),
         child: CustomerFormCard(
           icon: Icons.business_rounded,
-          title: 'Business details',
-          subtitle: 'Printed on quotations, LRs and GST invoices',
+          title: 'Business details'.tr,
+          subtitle: 'Printed on quotations, LRs and GST invoices'.tr,
           children: [
             CustomerInput(
-              label: 'Business / legal name *',
+              label: 'Business / legal name *'.tr,
               controller: form.legalNameCtrl,
               errorText: form.legalNameError.value,
               icon: Icons.storefront_outlined,
-              hintText: 'e.g. Sharma Traders Pvt Ltd',
-              helperText: 'Write it exactly as on the GST certificate.',
+              hintText: 'e.g. Sharma Traders Pvt Ltd'.tr,
+              helperText: 'Write it exactly as on the GST certificate.'.tr,
             ),
             const SizedBox(height: 14),
             CustomerInput(
@@ -174,8 +174,8 @@ class CustomerBusinessCard extends StatelessWidget {
               controller: form.gstinCtrl,
               errorText: form.gstinError.value,
               icon: Icons.receipt_outlined,
-              hintText: '15 characters, e.g. 24ABCDE1234F1Z5',
-              helperText: 'Leave empty if the customer is not GST registered. PAN fills in from it.',
+              hintText: '15 characters, e.g. 24ABCDE1234F1Z5'.tr,
+              helperText: 'Leave empty if the customer is not GST registered. PAN fills in from it.'.tr,
               upperCase: true,
               maxLength: 15,
               onChanged: form.onGstinChanged,
@@ -187,7 +187,7 @@ class CustomerBusinessCard extends StatelessWidget {
               controller: form.panCtrl,
               errorText: form.panError.value,
               icon: Icons.credit_card_outlined,
-              hintText: '10 characters, e.g. ABCDE1234F',
+              hintText: '10 characters, e.g. ABCDE1234F'.tr,
               upperCase: true,
               maxLength: 10,
             ),
@@ -210,15 +210,15 @@ class CustomerBillingCard extends StatelessWidget {
       padding: const EdgeInsets.only(top: 14),
       child: Obx(() => CustomerFormCard(
             icon: Icons.receipt_long_outlined,
-            title: 'Billing address & terms',
-            subtitle: 'Used on invoices. State decides CGST+SGST or IGST.',
+            title: 'Billing address & terms'.tr,
+            subtitle: 'Used on invoices. State decides CGST+SGST or IGST.'.tr,
             children: [
               CustomerInput(
-                label: 'Billing address',
+                label: 'Billing address'.tr,
                 optional: true,
                 controller: form.billingAddressCtrl,
                 icon: Icons.home_work_outlined,
-                hintText: 'House / office no., street, area',
+                hintText: 'House / office no., street, area'.tr,
                 maxLines: 2,
               ),
               const SizedBox(height: 14),
@@ -228,10 +228,10 @@ class CustomerBillingCard extends StatelessWidget {
                   Expanded(
                     flex: 3,
                     child: LocationSearchField(
-                      label: 'City',
+                      label: 'City'.tr,
                       controller: form.billingCityCtrl,
                       kind: PlaceKind.city,
-                      hintText: 'Search city',
+                      hintText: 'Search city'.tr,
                       onSelected: (s) {
                         final match = _indianState(s.state);
                         if (match != null) form.billingState.value = match;
@@ -246,10 +246,10 @@ class CustomerBillingCard extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: CustomerInput(
-                      label: 'Pincode',
+                      label: 'Pincode'.tr,
                       controller: form.billingPincodeCtrl,
                       errorText: form.pincodeError.value,
-                      hintText: '6 digits',
+                      hintText: '6 digits'.tr,
                       digitsOnly: true,
                       maxLength: 6,
                     ),
@@ -258,13 +258,13 @@ class CustomerBillingCard extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               OptionDropdown(
-                label: 'State',
+                label: 'State'.tr,
                 options: options.list(OptionLists.indianState),
                 value: form.billingState.value,
                 valueIsLabel: true,
                 icon: Icons.map_outlined,
-                hint: 'Select state',
-                helperText: 'Same state as your company = CGST + SGST; other state = IGST.',
+                hint: 'Select state'.tr,
+                helperText: 'Same state as your company = CGST + SGST; other state = IGST.'.tr,
                 onChanged: (v) => form.billingState.value = v,
               ),
               if (form.isBusiness) ...[
@@ -274,7 +274,7 @@ class CustomerBillingCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CustomerInput(
-                        label: 'Credit days',
+                        label: 'Credit days'.tr,
                         controller: form.creditDaysCtrl,
                         icon: Icons.schedule_outlined,
                         hintText: 'e.g. 30',
@@ -285,7 +285,7 @@ class CustomerBillingCard extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: CustomerInput(
-                        label: 'Credit limit (₹)',
+                        label: 'Credit limit (₹)'.tr,
                         controller: form.creditLimitCtrl,
                         icon: Icons.account_balance_wallet_outlined,
                         hintText: 'e.g. 50000',
@@ -295,20 +295,20 @@ class CustomerBillingCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const AppFieldFooter(helperText: 'Days allowed to pay after the invoice, and the most they may owe.'),
+                AppFieldFooter(helperText: 'Days allowed to pay after the invoice, and the most they may owe.'.tr),
               ],
               if (form.hasFreightModule) ...[
                 const SizedBox(height: 14),
                 OptionDropdown(
-                  label: 'Default LR payment',
+                  label: 'Default LR payment'.tr,
                   options: options.list(OptionLists.lrPaymentTerm),
                   value: form.paymentTerm.value,
                   icon: Icons.payments_outlined,
-                  hint: 'Who usually pays the freight',
+                  hint: 'Who usually pays the freight'.tr,
                   onChanged: (v) => form.paymentTerm.value = v,
                 ),
                 const SizedBox(height: 14),
-                const AppFieldLabel('Party role', optional: true),
+                AppFieldLabel('Party role'.tr, optional: true),
                 OptionChips(
                   options: form.roleOptions,
                   selected: form.roles.toList(),
@@ -316,20 +316,29 @@ class CustomerBillingCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 14),
-              const AppFieldLabel('Tags', optional: true),
+              OptionDropdown(
+                label: 'Message language'.tr,
+                options: options.list(OptionLists.appLanguage),
+                value: form.language.value,
+                icon: Icons.translate,
+                hint: 'Language for WhatsApp, SMS and email to this customer'.tr,
+                onChanged: (v) => form.language.value = v,
+              ),
+              const SizedBox(height: 14),
+              AppFieldLabel('Tags'.tr, optional: true),
               OptionChips(
                 options: options.list(OptionLists.customerTag),
                 selected: form.tags.toList(),
                 onToggle: (c) => form.toggle(form.tags, c),
               ),
-              const AppFieldFooter(helperText: 'Tags help you filter customers later.'),
+              AppFieldFooter(helperText: 'Tags help you filter customers later.'.tr),
               const SizedBox(height: 14),
               CustomerInput(
-                label: 'Notes',
+                label: 'Notes'.tr,
                 optional: true,
                 controller: form.notesCtrl,
                 icon: Icons.sticky_note_2_outlined,
-                hintText: 'Anything your team should know',
+                hintText: 'Anything your team should know'.tr,
                 maxLines: 3,
               ),
             ],
@@ -361,12 +370,12 @@ class CustomerAddressesCard extends StatelessWidget {
         padding: const EdgeInsets.only(top: 14),
         child: CustomerFormCard(
           icon: Icons.location_city_outlined,
-          title: 'Branch / delivery addresses',
-          subtitle: 'Other offices, godowns or delivery points',
+          title: 'Branch / delivery addresses'.tr,
+          subtitle: 'Other offices, godowns or delivery points'.tr,
           trailing: TextButton.icon(
             onPressed: form.addAddress,
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Add'),
+            label: Text('Add'.tr),
           ),
           children: [
             if (form.addresses.isEmpty)
@@ -396,26 +405,26 @@ class CustomerAddressesCard extends StatelessWidget {
             children: [
               Expanded(
                 child: CustomerInput(
-                  label: 'Address ${i + 1} name',
+                  label: 'Address @v name'.trParams({'v': '${i + 1}'}),
                   controller: a.labelCtrl,
                   icon: Icons.label_outline,
-                  hintText: 'e.g. Surat branch',
+                  hintText: 'e.g. Surat branch'.tr,
                 ),
               ),
               IconButton(
                 onPressed: () => form.removeAddress(i),
                 icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
-                tooltip: 'Remove address',
+                tooltip: 'Remove address'.tr,
               ),
             ],
           ),
           const SizedBox(height: 10),
           CustomerInput(
-            label: 'Address *',
+            label: 'Address *'.tr,
             controller: a.addressCtrl,
             maxLines: 2,
             icon: Icons.home_work_outlined,
-            hintText: 'Building, street, area',
+            hintText: 'Building, street, area'.tr,
           ),
           const SizedBox(height: 8),
           Row(
@@ -424,10 +433,10 @@ class CustomerAddressesCard extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: LocationSearchField(
-                  label: 'City',
+                  label: 'City'.tr,
                   controller: a.cityCtrl,
                   kind: PlaceKind.city,
-                  hintText: 'Search city',
+                  hintText: 'Search city'.tr,
                   onSelected: (s) {
                     final match = CustomerBillingCard._indianState(s.state);
                     if (match != null) a.state.value = match;
@@ -438,46 +447,46 @@ class CustomerAddressesCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: CustomerInput(
-                    label: 'Pincode', controller: a.pincodeCtrl, hintText: '6 digits', digitsOnly: true, maxLength: 6),
+                    label: 'Pincode'.tr, controller: a.pincodeCtrl, hintText: '6 digits'.tr, digitsOnly: true, maxLength: 6),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Obx(() => OptionDropdown(
-                label: 'State',
+                label: 'State'.tr,
                 options: states,
                 value: a.state.value,
                 valueIsLabel: true,
                 icon: Icons.map_outlined,
-                hint: 'Select state',
+                hint: 'Select state'.tr,
                 onChanged: (v) => a.state.value = v,
               )),
           const SizedBox(height: 8),
           CustomerInput(
-            label: 'GSTIN of this branch',
+            label: 'GSTIN of this branch'.tr,
             optional: true,
             controller: a.gstinCtrl,
             icon: Icons.receipt_outlined,
-            hintText: '15 characters',
+            hintText: '15 characters'.tr,
             upperCase: true,
             maxLength: 15,
           ),
           const SizedBox(height: 8),
           CustomerInput(
-            label: 'Contact person',
+            label: 'Contact person'.tr,
             optional: true,
             controller: a.contactPersonCtrl,
             icon: Icons.person_outline,
-            hintText: 'Who to call at this address',
+            hintText: 'Who to call at this address'.tr,
           ),
           const SizedBox(height: 8),
-          PhoneInput(label: 'Contact number', optional: true, code: a.contactCode, controller: a.contactNoCtrl),
+          PhoneInput(label: 'Contact number'.tr, optional: true, code: a.contactCode, controller: a.contactNoCtrl),
           const SizedBox(height: 8),
           Obx(() => Wrap(
                 spacing: 8,
                 children: [
                   FilterChip(
-                    label: const Text('Default billing', style: TextStyle(fontSize: 12)),
+                    label: Text('Default billing'.tr, style: TextStyle(fontSize: 12)),
                     selected: a.defaultBilling.value,
                     onSelected: (v) {
                       for (final other in form.addresses) {
@@ -487,7 +496,7 @@ class CustomerAddressesCard extends StatelessWidget {
                     },
                   ),
                   FilterChip(
-                    label: const Text('Default delivery', style: TextStyle(fontSize: 12)),
+                    label: Text('Default delivery'.tr, style: TextStyle(fontSize: 12)),
                     selected: a.defaultDelivery.value,
                     onSelected: (v) {
                       for (final other in form.addresses) {

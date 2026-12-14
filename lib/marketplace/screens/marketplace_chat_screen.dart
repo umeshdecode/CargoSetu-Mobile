@@ -193,8 +193,8 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No Conversations Yet',
+              Text(
+                'No Conversations Yet'.tr,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -202,8 +202,8 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Direct negotiations and booking inquiries will appear here.',
+              Text(
+                'Direct negotiations and booking inquiries will appear here.'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
               ),
@@ -351,9 +351,9 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
       children: [
         Expanded(
           child: _messages.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'No messages yet. Send a greeting to start.',
+                    'No messages yet. Send a greeting to start.'.tr,
                     style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                   ),
                 )
@@ -472,7 +472,7 @@ class _MarketplaceChatScreenState extends State<MarketplaceChatScreen> {
             child: TextField(
               controller: _textController,
               decoration: InputDecoration(
-                hintText: 'Type your message...',
+                hintText: 'Type your message...'.tr,
                 hintStyle: const TextStyle(
                   fontSize: 13,
                   color: Color(0xFF94A3B8),

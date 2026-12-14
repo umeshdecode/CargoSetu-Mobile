@@ -5,6 +5,7 @@ import '../options/option_item.dart';
 import '../theme/app_colors.dart';
 import '../util/constant.dart';
 import 'dial_code_picker.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Reusable phone input field with country code picker.
 /// Used in company form, signup, and any phone number fields.
@@ -166,7 +167,7 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
                 ),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: digits != null ? '$digits-digit number' : 'Phone number',
+                  hintText: digits != null ? '$digits-digit number' : 'Phone number'.tr,
                   hintStyle: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textHint,

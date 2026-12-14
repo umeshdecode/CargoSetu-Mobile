@@ -46,7 +46,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void next() async {
     if (step == 3 && !passwordsMatch(signupData)) {
-      AppSnackbar.error('Password and confirm password do not match.');
+      AppSnackbar.error('Password and confirm password do not match.'.tr);
       return;
     }
     if (!isStepValid(step, signupData)) return;
@@ -70,10 +70,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
           // Futuristic Success Dialog
           await AppDialog.showSuccess(
             context,
-            title: "Account Created! 🎉",
+            title: "Account Created! 🎉".tr,
             message:
-                "Welcome to CargoSetu, ${signupData['firstName']}! Your account has been registered and logged in successfully. Let's create your company workspace.",
-            positiveBtnText: "Continue to Setup",
+                "Welcome to CargoSetu, @firstName! Your account has been registered and logged in successfully. Let's create your company workspace.".trParams({'firstName': "${signupData['firstName']}"}),
+            positiveBtnText: "Continue to Setup".tr,
             onPositive: () {
               Navigator.of(context).pop();
               Get.offAllNamed(AppRoutes.dashboard);
@@ -82,10 +82,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         } else {
           await AppDialog.showSuccess(
             context,
-            title: "Account Created! 🎉",
+            title: "Account Created! 🎉".tr,
             message:
-                "Your account has been registered successfully. Please log in with your email and password.",
-            positiveBtnText: "Go to Login",
+                "Your account has been registered successfully. Please log in with your email and password.".tr,
+            positiveBtnText: "Go to Login".tr,
             onPositive: () {
               Navigator.of(context).pop();
               Navigator.pushReplacement(
@@ -157,9 +157,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Center(
+                        Center(
                           child: Text(
-                            "Create your account",
+                            "Create your account".tr,
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -214,7 +214,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     ),
                                   ),
                                   child: CustomText(
-                                    title: "Back",
+                                    title: "Back".tr,
                                     colors: Colors.blue,
                                   ),
                                 ),
@@ -251,8 +251,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                       )
                                     : CustomText(
                                         title: step == 3
-                                            ? "Create Account"
-                                            : "Next",
+                                            ? "Create Account".tr
+                                            : "Next".tr,
                                         colors: Colors.white,
                                       ),
                               ),
@@ -285,7 +285,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                           height: 18,
                                           child: CircularProgressIndicator(strokeWidth: 2))
                                       : const Icon(Icons.g_mobiledata, size: 28),
-                                  label: const Text("Continue with Google"),
+                                  label: Text("Continue with Google".tr),
                                 ),
                               )),
                         ],
@@ -301,12 +301,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           },
                           child: RichText(
                             textAlign: TextAlign.center,
-                            text: const TextSpan(
-                              text: "Already have an account? ",
+                            text: TextSpan(
+                              text: "Already have an account? ".tr,
                               style: TextStyle(color: Colors.black54),
                               children: [
                                 TextSpan(
-                                  text: "Login",
+                                  text: "Login".tr,
                                   style: TextStyle(
                                     color: Colors.blue,
                                     fontWeight: FontWeight.w600,

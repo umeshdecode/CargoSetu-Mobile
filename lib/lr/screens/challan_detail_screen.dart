@@ -78,7 +78,7 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('Cancel'.tr)),
           TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('OK')),
         ],
       ),
@@ -92,22 +92,22 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
   }
 
   Future<void> _dispatch() async {
-    final ok = await _confirm('Dispatch truck',
+    final ok = await _confirm('Dispatch truck'.tr,
         'The challan gets its number and all ${_c!.lrUuids.length} LRs on it move to In transit. You can\'t edit it after this.');
-    if (ok) await _run(() => _api.dispatchChallan(widget.uuid), done: 'Truck dispatched');
+    if (ok) await _run(() => _api.dispatchChallan(widget.uuid), done: 'Truck dispatched'.tr);
   }
 
   Future<void> _arrive() async {
-    final ok = await _confirm('Mark arrived', 'Use this when the truck reaches. Record each LR\'s delivery (POD) below.');
-    if (ok) await _run(() => _api.arriveChallan(widget.uuid), done: 'Challan marked arrived');
+    final ok = await _confirm('Mark arrived'.tr, 'Use this when the truck reaches. Record each LR\'s delivery (POD) below.');
+    if (ok) await _run(() => _api.arriveChallan(widget.uuid), done: 'Challan marked arrived'.tr);
   }
 
   Future<void> _delete() async {
-    if (!await _confirm('Delete draft', 'This draft challan will be deleted. Its LRs stay booked.')) return;
+    if (!await _confirm('Delete draft'.tr, 'This draft challan will be deleted. Its LRs stay booked.')) return;
     setState(() => _busy = true);
     try {
       await _api.deleteChallan(widget.uuid);
-      AppSnackbar.success('Draft deleted');
+      AppSnackbar.success('Draft deleted'.tr);
       Get.back();
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
@@ -125,7 +125,7 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
         final to = c.vehicleSource == 'HIRED' && c.ownerPhone != null ? c.ownerPhone : c.driverPhone;
         await sharePdfOnWhatsApp(bytes, name,
             phone: to,
-            text: 'Challan ${c.displayNo}: ${c.vehicleNo ?? ''}, ${c.route}, ${c.lrUuids.length} LRs, ${c.totalPackages ?? 0} packages.');
+            text: 'Challan @displayNo: @vehicleNo, @route, @length LRs, @vA packages.'.trParams({'displayNo': '${c.displayNo}', 'vehicleNo': '${c.vehicleNo ?? ''}', 'route': '${c.route}', 'length': '${c.lrUuids.length}', 'vA': '${c.totalPackages ?? 0}'}));
       } else {
         await openPdfBytes(bytes, name);
       }
@@ -147,12 +147,12 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text(c?.displayNo ?? 'Challan',
+        title: Text(c?.displayNo ?? 'Challan'.tr,
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
-          if (c != null && c.isDraft) IconButton(tooltip: 'Edit', onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined)),
+          if (c != null && c.isDraft) IconButton(tooltip: 'Edit'.tr, onPressed: _busy ? null : _edit, icon: const Icon(Icons.edit_outlined)),
           if (c != null && c.isDraft)
-            IconButton(tooltip: 'Delete draft', onPressed: _busy ? null : _delete, icon: const Icon(Icons.delete_outline)),
+            IconButton(tooltip: 'Delete draft'.tr, onPressed: _busy ? null : _delete, icon: const Icon(Icons.delete_outline)),
         ],
       ),
       bottomNavigationBar: c == null ? null : _actions(c),
@@ -162,7 +162,7 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(_error!, textAlign: TextAlign.center),
-                    TextButton(onPressed: _load, child: const Text('Try again')),
+                    TextButton(onPressed: _load, child: Text('Try again'.tr)),
                   ]),
                 )
               : RefreshIndicator(onRefresh: _load, child: _body(c!)),
@@ -175,13 +175,13 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
           style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
           onPressed: _busy ? null : _dispatch,
           icon: const Icon(Icons.local_shipping),
-          label: const Text('Dispatch'),
+          label: Text('Dispatch'.tr),
         ),
       ChallanStatus.dispatched => FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
           onPressed: _busy ? null : _arrive,
           icon: const Icon(Icons.flag_outlined),
-          label: const Text('Mark arrived'),
+          label: Text('Mark arrived'.tr),
         ),
       _ => null,
     };
@@ -190,13 +190,13 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Row(children: [
           IconButton.outlined(
-            tooltip: 'Open PDF',
+            tooltip: 'Open PDF'.tr,
             onPressed: _busy ? null : () => _pdf(),
             icon: const Icon(Icons.picture_as_pdf_outlined),
           ),
           const SizedBox(width: 8),
           IconButton.outlined(
-            tooltip: 'Share on WhatsApp',
+            tooltip: 'Share on WhatsApp'.tr,
             onPressed: _busy ? null : () => _pdf(whatsapp: true),
             icon: const Icon(Icons.share_outlined),
           ),
@@ -228,24 +228,24 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
           Text(formatDay(c.challanDate), style: const TextStyle(color: AppColors.onSurfaceVariant)),
         ]),
         const SizedBox(height: 12),
-        LrCard(title: 'Truck', icon: Icons.local_shipping_outlined, children: [
-          InfoLine('Vehicle', opt.labelOf(OptionLists.vehicleSource, c.vehicleSource ?? '')),
-          InfoLine('Number', c.vehicleNo, bold: true),
-          InfoLine('Route', c.route),
-          InfoLine('Driver', [c.driverName, c.driverPhone].whereType<String>().join(' · ')),
-          InfoLine('Licence', c.driverLicenseNo),
-          InfoLine('Dispatched', c.dispatchedAt == null ? null : formatDay(c.dispatchedAt)),
-          InfoLine('Arrived', c.arrivedAt == null ? null : formatDay(c.arrivedAt)),
+        LrCard(title: 'Truck'.tr, icon: Icons.local_shipping_outlined, children: [
+          InfoLine('Vehicle'.tr, opt.labelOf(OptionLists.vehicleSource, c.vehicleSource ?? '')),
+          InfoLine('Number'.tr, c.vehicleNo, bold: true),
+          InfoLine('Route'.tr, c.route),
+          InfoLine('Driver'.tr, [c.driverName, c.driverPhone].whereType<String>().join(' · ')),
+          InfoLine('Licence'.tr, c.driverLicenseNo),
+          InfoLine('Dispatched'.tr, c.dispatchedAt == null ? null : formatDay(c.dispatchedAt)),
+          InfoLine('Arrived'.tr, c.arrivedAt == null ? null : formatDay(c.arrivedAt)),
         ]),
         if (hired)
-          LrCard(title: 'Owner and hire', icon: Icons.handshake_outlined, children: [
-            InfoLine('Owner', c.ownerName),
-            InfoLine('Phone', c.ownerPhone),
+          LrCard(title: 'Owner and hire'.tr, icon: Icons.handshake_outlined, children: [
+            InfoLine('Owner'.tr, c.ownerName),
+            InfoLine('Phone'.tr, c.ownerPhone),
             InfoLine('PAN', c.ownerPan),
             InfoLine('Broker'.tr, [c.brokerName, c.brokerPhone].whereType<String>().join(' · ')),
-            InfoLine('Hire', c.hireAmount == null ? null : formatInr(c.hireAmount)),
-            InfoLine('Advance', c.advanceAmount == null ? null : formatInr(c.advanceAmount)),
-            InfoLine('Balance', c.balanceAmount == null ? null : formatInr(c.balanceAmount), bold: true),
+            InfoLine('Hire'.tr, c.hireAmount == null ? null : formatInr(c.hireAmount)),
+            InfoLine('Advance'.tr, c.advanceAmount == null ? null : formatInr(c.advanceAmount)),
+            InfoLine('Balance'.tr, c.balanceAmount == null ? null : formatInr(c.balanceAmount), bold: true),
             if (c.settled) InfoLine('Hire'.tr, 'Settled'.tr, bold: true),
           ]),
         if (!c.isDraft && c.uuid != null)
@@ -265,17 +265,17 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
             ]),
           ]),
         LrCard(
-          title: 'LRs (${c.lrs.length})',
+          title: 'LRs (@length)'.trParams({'length': '${c.lrs.length}'}),
           icon: Icons.receipt_long_outlined,
-          trailing: Text('${c.totalPackages ?? 0} pkgs · ${numText(c.totalWeight)} kg',
+          trailing: Text('@v pkgs · @numText kg'.trParams({'v': '${c.totalPackages ?? 0}', 'numText': '${numText(c.totalWeight)}'}),
               style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
           children: [
             if (c.lrs.isEmpty)
-              const Text('No LRs yet. Tap edit to load booked LRs.', style: TextStyle(color: AppColors.onSurfaceVariant)),
+              Text('No LRs yet. Tap edit to load booked LRs.'.tr, style: TextStyle(color: AppColors.onSurfaceVariant)),
             for (final lr in c.lrs) _lrRow(c, lr),
           ],
         ),
-        if ((c.remarks ?? '').isNotEmpty) LrCard(title: 'Remarks', icon: Icons.notes_outlined, children: [Text(c.remarks!)]),
+        if ((c.remarks ?? '').isNotEmpty) LrCard(title: 'Remarks'.tr, icon: Icons.notes_outlined, children: [Text(c.remarks!)]),
         if (c.uuid != null) LinkedDocumentsCard(type: DocType.challan, uuid: c.uuid!, refreshKey: c),
       ],
     );
@@ -312,7 +312,7 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
               const SizedBox(height: 3),
               Text('${lr.consignee.name ?? '-'} · ${lr.toCity ?? '-'}',
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
-              Text('${lr.totalPackages ?? 0} pkgs · ${numText(lr.totalChargedWeight)} kg',
+              Text('@v pkgs · @numText kg'.trParams({'v': '${lr.totalPackages ?? 0}', 'numText': '${numText(lr.totalChargedWeight)}'}),
                   style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
             ]),
           ),

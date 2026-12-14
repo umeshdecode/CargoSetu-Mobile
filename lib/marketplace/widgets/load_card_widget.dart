@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/load_post_model.dart';
 import '../models/marketplace_enums.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Professional freight load card tailored for drivers, transporters, and shippers.
 /// Designed for high clarity in the field: large route badges, prominent pricing,
@@ -79,7 +80,7 @@ class LoadCardWidget extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              load.listingNumber ?? 'LOAD POST',
+                              load.listingNumber ?? 'LOAD POST'.tr,
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -96,8 +97,8 @@ class LoadCardWidget extends StatelessWidget {
                                 color: const Color(0xFFFEF3C7),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'YOUR POST',
+                              child: Text(
+                                'YOUR POST'.tr,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -205,7 +206,7 @@ class LoadCardWidget extends StatelessWidget {
                           Text(
                             load.priceType == 'PER_TON'
                                 ? 'per ton'
-                                : 'Fixed Freight',
+                                : 'Fixed Freight'.tr,
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF64748B),
@@ -222,8 +223,8 @@ class LoadCardWidget extends StatelessWidget {
                               color: const Color(0xFFF1F5F9),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Negotiable',
+                            child: Text(
+                              'Negotiable'.tr,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -285,8 +286,8 @@ class LoadCardWidget extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           load.pickupFrom != null
-                              ? 'Pickup: ${_formatDate(load.pickupFrom!)}'
-                              : 'Immediate Pickup',
+                              ? 'Pickup: @formatDate'.trParams({'formatDate': '${_formatDate(load.pickupFrom!)}'})
+                              : 'Immediate Pickup'.tr,
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF64748B),
@@ -303,8 +304,8 @@ class LoadCardWidget extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             load.createdAt != null
-                                ? 'Posted ${_formatPosted(load.createdAt!)}'
-                                : 'Posted by you',
+                                ? 'Posted @formatPosted'.trParams({'formatPosted': '${_formatPosted(load.createdAt!)}'})
+                                : 'Posted by you'.tr,
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -319,7 +320,7 @@ class LoadCardWidget extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: onBidTap,
                         icon: const Icon(Icons.gavel, size: 14),
-                        label: const Text('Bid / Book'),
+                        label: Text('Bid / Book'.tr),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryBlue,
                           foregroundColor: Colors.white,

@@ -109,7 +109,7 @@ class MarketplaceHubController extends GetxController {
 
   /// Message from the last failed action, for snackbars.
   String get lastActionError =>
-      _service.lastError ?? 'Something went wrong. Please try again.';
+      _service.lastError ?? 'Something went wrong. Please try again.'.tr;
 
   // Active Filter & Route Corridor State
   final Rx<String?> filterOrigin = Rx<String?>(null);
@@ -215,10 +215,10 @@ class MarketplaceHubController extends GetxController {
       loadsError.value = e.message;
     } on TimeoutException {
       if (requestId != _loadsRequestId) return;
-      loadsError.value = 'The server is taking too long to respond. Pull down or tap retry.';
+      loadsError.value = 'The server is taking too long to respond. Pull down or tap retry.'.tr;
     } catch (e) {
       if (requestId != _loadsRequestId) return;
-      loadsError.value = 'Could not load the marketplace. Please try again.';
+      loadsError.value = 'Could not load the marketplace. Please try again.'.tr;
     } finally {
       if (requestId == _loadsRequestId) isLoadsLoading.value = false;
     }
@@ -236,7 +236,7 @@ class MarketplaceHubController extends GetxController {
       _loadsPage = page.page;
       loadsHasMore.value = page.hasMore;
     } on MarketplaceException catch (e) {
-      Get.snackbar('Could not load more', e.message, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Could not load more'.tr, e.message, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoadingMore.value = false;
     }
@@ -284,10 +284,10 @@ class MarketplaceHubController extends GetxController {
       trucksError.value = e.message;
     } on TimeoutException {
       if (requestId != _trucksRequestId) return;
-      trucksError.value = 'The server is taking too long to respond. Pull down or tap retry.';
+      trucksError.value = 'The server is taking too long to respond. Pull down or tap retry.'.tr;
     } catch (e) {
       if (requestId != _trucksRequestId) return;
-      trucksError.value = 'Could not load the marketplace. Please try again.';
+      trucksError.value = 'Could not load the marketplace. Please try again.'.tr;
     } finally {
       if (requestId == _trucksRequestId) isTrucksLoading.value = false;
     }
@@ -305,7 +305,7 @@ class MarketplaceHubController extends GetxController {
       _trucksPage = page.page;
       trucksHasMore.value = page.hasMore;
     } on MarketplaceException catch (e) {
-      Get.snackbar('Could not load more', e.message, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Could not load more'.tr, e.message, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoadingMore.value = false;
     }
@@ -375,9 +375,9 @@ class MarketplaceHubController extends GetxController {
         activityError.value = _service.lastError!;
       }
     } on TimeoutException {
-      activityError.value = 'The server is taking too long to respond. Pull down to retry.';
+      activityError.value = 'The server is taking too long to respond. Pull down to retry.'.tr;
     } catch (e) {
-      activityError.value = 'Could not load your activity. Pull down to retry.';
+      activityError.value = 'Could not load your activity. Pull down to retry.'.tr;
     } finally {
       isActivityLoading.value = false;
     }
@@ -443,7 +443,7 @@ class MarketplaceHubController extends GetxController {
   /// Saves the current filters as an alert for the visible tab (loads or trucks).
   Future<bool> saveCurrentFiltersAsAlert() async {
     if (filterOrigin.value == null && filterDestination.value == null) {
-      _service.lastError = 'Pick an origin or destination first.';
+      _service.lastError = 'Pick an origin or destination first.'.tr;
       return false;
     }
     final ok = await _service.saveSearch(
@@ -504,8 +504,8 @@ class MarketplaceHubController extends GetxController {
 
     if (success) {
       Get.snackbar(
-        'Bid Submitted!',
-        'Your bid of ₹${amount.toStringAsFixed(0)} on route ${load.originCity} → ${load.destinationCity} has been sent to the load owner.',
+        'Bid Submitted!'.tr,
+        'Your bid of ₹@toStringAsFixed on route @originCity → @destinationCity has been sent to the load owner.'.trParams({'toStringAsFixed': '${amount.toStringAsFixed(0)}', 'originCity': '${load.originCity}', 'destinationCity': '${load.destinationCity}'}),
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFECFDF5),
         colorText: const Color(0xFF065F46),
@@ -514,7 +514,7 @@ class MarketplaceHubController extends GetxController {
       fetchMyActivity();
     } else {
       Get.snackbar(
-        'Bid Not Submitted',
+        'Bid Not Submitted'.tr,
         lastActionError,
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFFEF2F2),

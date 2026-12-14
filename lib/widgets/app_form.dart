@@ -1,6 +1,7 @@
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Shared look for form screens: section cards, field labels, text fields and hints.
 /// Use these (and [AppDropdown]) so every form in the app reads the same way.
@@ -75,8 +76,8 @@ class AppFieldLabel extends StatelessWidget {
             if (required)
               const TextSpan(text: ' *', style: TextStyle(color: AppFormStyle.error, fontWeight: FontWeight.w700)),
             if (optional)
-              const TextSpan(
-                text: '  (optional)',
+              TextSpan(
+                text: '  (optional)'.tr,
                 style: TextStyle(color: AppFormStyle.hint, fontSize: 11.5, fontWeight: FontWeight.w400),
               ),
           ],
@@ -350,7 +351,7 @@ class AppFormSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (step != null)
-                        Text('STEP $step',
+                        Text('STEP @step'.trParams({'step': '$step'}),
                             style: TextStyle(
                                 color: color, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
                       Text(title,

@@ -141,8 +141,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         surfaceTintColor: Colors.white,
         centerTitle: true,
-        title: const Text(
-          'Edit Profile',
+        title: Text(
+          'Edit Profile'.tr,
           style: TextStyle(
             color: Color(0xFF0F172A),
             fontSize: 17,
@@ -170,52 +170,52 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 24),
 
               // ── PERSONAL INFO ──────────────────────
-              _sectionHeader('Personal Information'),
+              _sectionHeader('Personal Information'.tr),
               const SizedBox(height: 12),
-              _buildField('First Name', _firstNameCtrl,
+              _buildField('First Name'.tr, _firstNameCtrl,
                   validator: _requiredValidator, maxLength: 50),
-              _buildField('Last Name', _lastNameCtrl,
+              _buildField('Last Name'.tr, _lastNameCtrl,
                   validator: _requiredValidator, maxLength: 50),
-              _buildField('Email', _emailCtrl,
+              _buildField('Email'.tr, _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
                   validator: _emailValidator,
                   maxLength: 100),
               const SizedBox(height: 8),
 
               // ── CONTACT ────────────────────────────
-              _sectionHeader('Contact Details'),
+              _sectionHeader('Contact Details'.tr),
               const SizedBox(height: 12),
               PhoneInputField(
-                label: 'Mobile Number',
+                label: 'Mobile Number'.tr,
                 initialCode: _mobileCode,
                 initialNumber: _mobileNumber,
                 onCodeChanged: (code) => _mobileCode = code,
                 onNumberChanged: (number) => _mobileNumber = number,
               ),
               const SizedBox(height: 14),
-              _buildField('Alternate Mobile', _altMobileCtrl,
+              _buildField('Alternate Mobile'.tr, _altMobileCtrl,
                   keyboardType: TextInputType.phone,
                   maxLength: 12,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly]),
               const SizedBox(height: 8),
 
               // ── ADDRESS ────────────────────────────
-              _sectionHeader('Address'),
+              _sectionHeader('Address'.tr),
               const SizedBox(height: 12),
-              _buildField('Address', _addressCtrl,
+              _buildField('Address'.tr, _addressCtrl,
                   maxLines: 2, maxLength: 200),
               _buildCityField(),
-              _buildField('State', _stateCtrl, maxLength: 50),
-              _buildField('Pincode', _pincodeCtrl,
+              _buildField('State'.tr, _stateCtrl, maxLength: 50),
+              _buildField('Pincode'.tr, _pincodeCtrl,
                   keyboardType: TextInputType.number,
                   maxLength: 10,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly]),
               const SizedBox(height: 8),
 
               // ── LICENSE ────────────────────────────
-              _sectionHeader('License Information'),
+              _sectionHeader('License Information'.tr),
               const SizedBox(height: 12),
-              _buildField('License Number', _licenseCtrl,
+              _buildField('License Number'.tr, _licenseCtrl,
                   maxLength: 20,
                   textCapitalization: TextCapitalization.characters),
               _buildDateField(),
@@ -248,8 +248,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               strokeWidth: 2.5,
                             ),
                           )
-                        : const Text(
-                            'Save Changes',
+                        : Text(
+                            'Save Changes'.tr,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -367,8 +367,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Profile Photo',
+              Text(
+                'Profile Photo'.tr,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -379,7 +379,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ListTile(
                 leading:
                     const Icon(Icons.camera_alt, color: AppColors.primaryBlue),
-                title: const Text('Take Photo'),
+                title: Text('Take Photo'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.camera);
@@ -388,7 +388,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ListTile(
                 leading: const Icon(Icons.photo_library,
                     color: AppColors.primaryBlue),
-                title: const Text('Choose from Gallery'),
+                title: Text('Choose from Gallery'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.gallery);
@@ -398,7 +398,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.delete_outline,
                       color: AppColors.error),
-                  title: const Text('Remove Photo',
+                  title: Text('Remove Photo'.tr,
                       style: TextStyle(color: AppColors.error)),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -429,10 +429,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // Upload immediately
       final success = await _ctrl.uploadProfileImage(file);
       if (success && mounted) {
-        AppSnackbar.success('Profile photo updated');
+        AppSnackbar.success('Profile photo updated'.tr);
       }
     } catch (e) {
-      AppSnackbar.error('Could not pick image');
+      AppSnackbar.error('Could not pick image'.tr);
     }
   }
 
@@ -440,7 +440,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final success = await _ctrl.removeProfileImage();
     if (success && mounted) {
       setState(() => _selectedImageFile = null);
-      AppSnackbar.success('Profile photo removed');
+      AppSnackbar.success('Profile photo removed'.tr);
     }
   }
 
@@ -522,7 +522,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildField('City', _cityCtrl, maxLength: 50),
+        _buildField('City'.tr, _cityCtrl, maxLength: 50),
         if (_showCitySuggestions && _citySuggestions.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(bottom: 14),
@@ -572,7 +572,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         borderRadius: BorderRadius.circular(12),
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: 'License Expiry Date',
+            labelText: 'License Expiry Date'.tr,
             labelStyle: const TextStyle(
               fontSize: 13,
               color: Color(0xFF94A3B8),
@@ -657,8 +657,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (success && mounted) {
       await AppDialog.showSuccess(
         context,
-        title: 'Profile Updated',
-        message: 'Your profile has been updated successfully.',
+        title: 'Profile Updated'.tr,
+        message: 'Your profile has been updated successfully.'.tr,
         positiveBtnText: 'OK',
         onPositive: () {
           Navigator.of(context).pop(); // Close dialog
@@ -672,13 +672,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   //  VALIDATORS
   // ══════════════════════════════════════════════════════
   String? _requiredValidator(String? value) {
-    if (value == null || value.trim().isEmpty) return 'This field is required';
+    if (value == null || value.trim().isEmpty) return 'This field is required'.tr;
     return null;
   }
 
   String? _emailValidator(String? value) {
     if (value == null || value.trim().isEmpty) return null; // optional
-    if (!GetUtils.isEmail(value.trim())) return 'Enter a valid email';
+    if (!GetUtils.isEmail(value.trim())) return 'Enter a valid email'.tr;
     return null;
   }
 

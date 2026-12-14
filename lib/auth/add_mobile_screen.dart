@@ -68,9 +68,9 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
 
   String? _numberError() {
     final n = _number.text.trim();
-    if (n.isEmpty) return 'Enter your mobile number';
+    if (n.isEmpty) return 'Enter your mobile number'.tr;
     final digits = dialCodeDigits(_code);
-    if (digits != null && n.length != digits) return 'Mobile number must be $digits digits for $_code';
+    if (digits != null && n.length != digits) return 'Mobile number must be @digits digits for @code'.trParams({'digits': '$digits', 'code': '$_code'});
     return null;
   }
 
@@ -86,14 +86,14 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
       final data = res.data is Map ? res.data as Map : const {};
       setState(() {
         _sent = true;
-        _sentTo = (data['message'] ?? 'OTP sent.').toString();
+        _sentTo = (data['message'] ?? 'OTP sent.'.tr).toString();
       });
       _otp.clear();
       _startTimer((data['resendAfterSeconds'] as num?)?.toInt() ?? 60);
       final mock = data['mockOtp'];
-      mock != null ? AppSnackbar.info('Your test OTP is: $mock', title: 'OTP Sent') : AppSnackbar.success(_sentTo);
+      mock != null ? AppSnackbar.info('Your test OTP is: @mock'.trParams({'mock': '$mock'}), title: 'OTP Sent'.tr) : AppSnackbar.success(_sentTo);
     } on DioException catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to send OTP');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to send OTP'.tr);
       AppSnackbar.error(msg);
       final wait = RegExp(r'wait (\d+) seconds').firstMatch(msg);
       if (wait != null) _startTimer(int.parse(wait.group(1)!));
@@ -103,14 +103,14 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
   }
 
   Future<void> _verify() async {
-    if (_otp.text.trim().length != 6) return AppSnackbar.warning('Enter the 6-digit OTP');
+    if (_otp.text.trim().length != 6) return AppSnackbar.warning('Enter the 6-digit OTP'.tr);
     setState(() => _busy = true);
     try {
       await ApiRequest().post(
         url: Urls.myMobileVerify,
         data: {'mobileCountryCode': _code, 'mobileNumber': _number.text.trim(), 'otpCode': _otp.text.trim()},
       );
-      AppSnackbar.success('Mobile number verified');
+      AppSnackbar.success('Mobile number verified'.tr);
       if (Get.isRegistered<ProfileController>()) {
         unawaited(Get.find<ProfileController>().fetchMyProfile(showLoader: false));
       }
@@ -120,7 +120,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
         closeScreen(true);
       }
     } on DioException catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Could not verify the OTP'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Could not verify the OTP'.tr));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -137,10 +137,10 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
       canPop: !widget.afterSignIn,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Your mobile number'),
+          title: Text('Your mobile number'.tr),
           automaticallyImplyLeading: !widget.afterSignIn,
           actions: [
-            if (widget.afterSignIn) TextButton(onPressed: _logout, child: const Text('Log out')),
+            if (widget.afterSignIn) TextButton(onPressed: _logout, child: Text('Log out'.tr)),
           ],
         ),
         body: SafeArea(
@@ -149,7 +149,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
             children: [
               Text(
                 widget.message ??
-                    'Add your mobile number. We send an OTP to check it, and you can use it to log in.',
+                    'Add your mobile number. We send an OTP to check it, and you can use it to log in.'.tr,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
@@ -161,7 +161,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 maxLength: 15,
                 decoration: InputDecoration(
-                  labelText: 'Mobile number',
+                  labelText: 'Mobile number'.tr,
                   border: const OutlineInputBorder(),
                   counterText: '',
                   prefixIcon: InkWell(
@@ -183,7 +183,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
                     Expanded(child: Text(_sentTo, style: TextStyle(fontSize: 12, color: Colors.grey.shade700))),
                     TextButton(
                       onPressed: _busy ? null : () => setState(() => _sent = false),
-                      child: const Text('Change number'),
+                      child: Text('Change number'.tr),
                     ),
                   ],
                 ),
@@ -193,7 +193,7 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
                 child: OutlinedButton(
                   onPressed: _busy || _resendIn > 0 ? null : _send,
                   child: Text(_resendIn > 0
-                      ? 'RESEND OTP IN ${_resendIn}s'
+                      ? 'RESEND OTP IN @resendIns'.trParams({'resendIn': '${_resendIn}'})
                       : (_sent ? 'RESEND OTP' : 'SEND OTP')),
                 ),
               ),
@@ -205,8 +205,8 @@ class _AddMobileScreenState extends State<AddMobileScreen> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   maxLength: 6,
-                  decoration: const InputDecoration(
-                    labelText: '6-digit OTP',
+                  decoration: InputDecoration(
+                    labelText: '6-digit OTP'.tr,
                     border: OutlineInputBorder(),
                     counterText: '',
                   ),

@@ -1,6 +1,7 @@
 import 'package:cargo_setu/shippment/shipment_price_estimation_screen.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'package:get/get.dart' show Trans;
 
 class CreateShipmentScreen extends StatefulWidget {
   const CreateShipmentScreen({super.key});
@@ -23,7 +24,7 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("Create Shipment"),
+        title: Text("Create Shipment".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
@@ -47,19 +48,19 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
   // ===================== STEP 1 =====================
   Step _pickupDropStep() {
     return Step(
-      title: const Text("Pickup & Drop"),
+      title: Text("Pickup & Drop".tr),
       isActive: _currentStep >= 0,
       content: Column(
         children: [
           _inputField(
             controller: _pickupController,
-            label: "Pickup Location",
+            label: "Pickup Location".tr,
             icon: Icons.location_on_outlined,
           ),
           const SizedBox(height: 16),
           _inputField(
             controller: _dropController,
-            label: "Drop Location",
+            label: "Drop Location".tr,
             icon: Icons.flag_outlined,
           ),
         ],
@@ -70,19 +71,19 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
   // ===================== STEP 2 =====================
   Step _loadDetailsStep() {
     return Step(
-      title: const Text("Load Details"),
+      title: Text("Load Details".tr),
       isActive: _currentStep >= 1,
       content: Column(
         children: [
           _inputField(
             controller: _materialController,
-            label: "Material Type",
+            label: "Material Type".tr,
             icon: Icons.inventory_2_outlined,
           ),
           const SizedBox(height: 16),
           _inputField(
             controller: _weightController,
-            label: "Weight (kg)",
+            label: "Weight (kg)".tr,
             icon: Icons.scale_outlined,
             keyboardType: TextInputType.number,
           ),
@@ -94,19 +95,19 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
   // ===================== STEP 3 =====================
   Step _vehicleScheduleStep() {
     return Step(
-      title: const Text("Vehicle & Schedule"),
+      title: Text("Vehicle & Schedule".tr),
       isActive: _currentStep >= 2,
       content: Column(
         children: [
           _inputField(
-            label: "Vehicle Type",
+            label: "Vehicle Type".tr,
             icon: Icons.local_shipping_outlined,
-            hint: "Truck / Tempo / Trailer",
+            hint: "Truck / Tempo / Trailer".tr,
           ),
           const SizedBox(height: 16),
           _inputField(
             controller: _dateController,
-            label: "Pickup Date",
+            label: "Pickup Date".tr,
             icon: Icons.calendar_today_outlined,
             readOnly: true,
             onTap: _pickDate,
@@ -119,16 +120,16 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
   // ===================== STEP 4 =====================
   Step _reviewStep() {
     return Step(
-      title: const Text("Review & Confirm"),
+      title: Text("Review & Confirm".tr),
       isActive: _currentStep >= 3,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _reviewTile("Pickup", _pickupController.text),
-          _reviewTile("Drop", _dropController.text),
-          _reviewTile("Material", _materialController.text),
-          _reviewTile("Weight", _weightController.text),
-          _reviewTile("Date", _dateController.text),
+          _reviewTile("Pickup".tr, _pickupController.text),
+          _reviewTile("Drop".tr, _dropController.text),
+          _reviewTile("Material".tr, _materialController.text),
+          _reviewTile("Weight".tr, _weightController.text),
+          _reviewTile("Date".tr, _dateController.text),
 
           const SizedBox(height: 20),
 
@@ -145,11 +146,11 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
               onPressed: () {
                 // 🔥 API call later
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Shipment Created (UI only)")),
+                  SnackBar(content: Text("Shipment Created (UI only)".tr)),
                 );
               },
-              child: const Text(
-                "CONFIRM SHIPMENT",
+              child: Text(
+                "CONFIRM SHIPMENT".tr,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
@@ -222,12 +223,12 @@ class _CreateShipmentScreenState extends State<CreateShipmentScreen> {
         if (_currentStep != 0)
           TextButton(
             onPressed: details.onStepCancel,
-            child: const Text("Back"),
+            child: Text("Back".tr),
           ),
         const Spacer(),
         ElevatedButton(
           onPressed: details.onStepContinue,
-          child: Text(_currentStep == 3 ? "Finish" : "Next"),
+          child: Text(_currentStep == 3 ? "Finish".tr : "Next".tr),
         ),
       ],
     );

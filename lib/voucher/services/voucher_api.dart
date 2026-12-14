@@ -3,6 +3,7 @@ import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
 import '../models/voucher_model.dart';
+import 'package:get/get.dart' show Trans;
 
 class VoucherApiException implements Exception {
   final String message;
@@ -17,18 +18,18 @@ class VoucherApi {
 
   Map<String, dynamic> _body(Response response) {
     final body = response.data;
-    if (body is! Map) throw VoucherApiException('Unexpected response from server.');
+    if (body is! Map) throw VoucherApiException('Unexpected response from server.'.tr);
     final map = Map<String, dynamic>.from(body);
     final code = map['responseCode'];
     if (code != null && code != 200) {
-      throw VoucherApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.').toString());
+      throw VoucherApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.'.tr).toString());
     }
     return map;
   }
 
   VoucherModel _voucher(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw VoucherApiException('No voucher in response.');
+    if (data is! Map) throw VoucherApiException('No voucher in response.'.tr);
     return VoucherModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -80,7 +81,7 @@ class VoucherApi {
     );
     final data = response.data;
     if (response.statusCode != 200 || data == null || data.length < 5 || data[0] != 0x25) {
-      throw VoucherApiException('Voucher PDF could not be generated. Please try again.');
+      throw VoucherApiException('Voucher PDF could not be generated. Please try again.'.tr);
     }
     return data;
   }

@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/translate_in.dart';
 import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/invoice/widgets/invoice_widgets.dart' show PdfAction, showPdfSheet;
 import 'package:cargo_setu/options/option_controller.dart';
@@ -61,7 +62,7 @@ class _DeliveryReceiptScreenState extends State<DeliveryReceiptScreen> {
         case PdfAction.whatsapp:
           await sharePdfOnWhatsApp(bytes, name,
               phone: r.receiverPhone,
-              text: 'Delivery receipt @no for LR @lr'.trParams({'no': r.displayNo, 'lr': r.lrNo ?? '-'}));
+              text: 'Delivery receipt @no for LR @lr'.trParamsIn(r.customerLanguage, {'no': r.displayNo, 'lr': r.lrNo ?? '-'}));
       }
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));

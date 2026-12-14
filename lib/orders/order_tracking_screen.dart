@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'package:get/get.dart' show Trans;
 
 class OrderTrackingScreen extends StatelessWidget {
   final String orderId;
@@ -14,7 +15,7 @@ class OrderTrackingScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("Order Tracking"),
+        title: Text("Order Tracking".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
@@ -25,7 +26,7 @@ class OrderTrackingScreen extends StatelessWidget {
           children: [
             /// 🔹 ORDER ID
             Text(
-              "Order #$orderId",
+              "Order #@orderId".trParams({'orderId': "$orderId"}),
               style: TextStyle(
                 fontSize: AppTheme.large,
                 fontWeight: FontWeight.bold,
@@ -37,30 +38,30 @@ class OrderTrackingScreen extends StatelessWidget {
             /// 🔹 TIMELINE
             Expanded(
               child: ListView(
-                children: const [
+                children: [
                   _TrackingStep(
-                    title: "Order Placed",
-                    subtitle: "12 Jan 2026, 10:30 AM",
+                    title: "Order Placed".tr,
+                    subtitle: "12 Jan 2026, 10:30 AM".tr,
                     isCompleted: true,
                   ),
                   _TrackingStep(
-                    title: "Pickup Scheduled",
-                    subtitle: "12 Jan 2026, 2:00 PM",
+                    title: "Pickup Scheduled".tr,
+                    subtitle: "12 Jan 2026, 2:00 PM".tr,
                     isCompleted: true,
                   ),
                   _TrackingStep(
-                    title: "In Transit",
-                    subtitle: "Vehicle is on the way",
+                    title: "In Transit".tr,
+                    subtitle: "Vehicle is on the way".tr,
                     isCompleted: true,
                   ),
                   _TrackingStep(
-                    title: "Out for Delivery",
-                    subtitle: "Expected today",
+                    title: "Out for Delivery".tr,
+                    subtitle: "Expected today".tr,
                     isCompleted: false,
                   ),
                   _TrackingStep(
-                    title: "Delivered",
-                    subtitle: "Pending",
+                    title: "Delivered".tr,
+                    subtitle: "Pending".tr,
                     isCompleted: false,
                     isLast: true,
                   ),

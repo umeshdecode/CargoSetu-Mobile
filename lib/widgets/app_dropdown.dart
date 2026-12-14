@@ -2,6 +2,7 @@ import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// One choice in an [AppDropdown].
 class AppDropdownItem<T> {
@@ -341,7 +342,7 @@ class _SelectSheetState<T> extends State<_SelectSheet<T>> {
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
-                    tooltip: 'Close',
+                    tooltip: 'Close'.tr,
                   ),
                 ],
               ),
@@ -379,7 +380,7 @@ class _SelectSheetState<T> extends State<_SelectSheet<T>> {
                           const Icon(Icons.search_off_rounded, size: 36, color: AppFormStyle.hint),
                           const SizedBox(height: 8),
                           Text(
-                            widget.items.isEmpty ? widget.emptyText : 'Nothing matches "${_q.trim()}"',
+                            widget.items.isEmpty ? widget.emptyText : 'Nothing matches "@trim"'.trParams({'trim': '${_q.trim()}'}),
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
                           ),

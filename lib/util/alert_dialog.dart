@@ -1,5 +1,6 @@
 import 'package:cargo_setu/widgets/app_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Legacy adapter for AlertDialogHelper forwarding to modern AppDialog.
 class AlertDialogHelper extends StatelessWidget {
@@ -27,10 +28,10 @@ class AlertDialogHelper extends StatelessWidget {
               title.toLowerCase().contains("success")
           ? DialogType.success
           : DialogType.info,
-      title: title.isNotEmpty ? title : "Notification",
+      title: title.isNotEmpty ? title : "Notification".tr,
       message: message,
       positiveBtnText:
-          positiveBtnText.isNotEmpty ? positiveBtnText : "Continue",
+          positiveBtnText.isNotEmpty ? positiveBtnText : "Continue".tr,
       negativeBtnText:
           negativeBtnText.isNotEmpty ? negativeBtnText : null,
       onPositive: positiveBtnClick != null

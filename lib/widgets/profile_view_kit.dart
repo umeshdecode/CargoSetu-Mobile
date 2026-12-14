@@ -2,6 +2,7 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Building blocks for read-only "profile" screens (my profile, company profile).
 /// They follow the quotation builder look: white cards with a tinted icon, sections that
@@ -45,7 +46,7 @@ class _ProfileFoldSectionState extends State<ProfileFoldSection> {
         accent: widget.accent,
         showBody: _open,
         trailing: IconButton(
-          tooltip: _open ? 'Fold ${widget.title}' : 'Open ${widget.title}',
+          tooltip: _open ? 'Fold @title'.trParams({'title': '${widget.title}'}) : 'Open @title'.trParams({'title': '${widget.title}'}),
           visualDensity: VisualDensity.compact,
           icon: Icon(_open ? Icons.expand_less : Icons.expand_more, color: AppColors.textSecondary),
           onPressed: () => setState(() => _open = !_open),
@@ -119,7 +120,7 @@ class ProfileInfoRow extends StatelessWidget {
           ?trailing,
           if (copyable && !empty)
             IconButton(
-              tooltip: 'Copy $label',
+              tooltip: 'Copy @label'.trParams({'label': '$label'}),
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.textHint),
               onPressed: () {
@@ -127,7 +128,7 @@ class ProfileInfoRow extends StatelessWidget {
                 ScaffoldMessenger.maybeOf(context)
                   ?..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(
-                    content: Text('$label copied'),
+                    content: Text('@label copied'.trParams({'label': '$label'})),
                     behavior: SnackBarBehavior.floating,
                     duration: const Duration(seconds: 2),
                   ));

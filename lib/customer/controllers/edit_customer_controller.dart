@@ -199,7 +199,7 @@ class EditCustomerController extends GetxController {
 
   Future<void> updateCustomer() async {
     if (!profile.isBusiness && firstNameCtrl.text.trim().isEmpty) {
-      _showFastTopError('Please enter customer first name');
+      _showFastTopError('Please enter customer first name'.tr);
       return;
     }
     final profileError = profile.validate(hasPersonName: firstNameCtrl.text.trim().isNotEmpty);
@@ -208,13 +208,13 @@ class EditCustomerController extends GetxController {
       return;
     }
     if (mobileCtrl.text.trim().isEmpty) {
-      _showFastTopError('Please enter customer mobile number');
+      _showFastTopError('Please enter customer mobile number'.tr);
       return;
     }
     final phoneProblem = phoneError(mobileCode.value, mobileCtrl.text.trim()) ??
         (altMobileCtrl.text.trim().isEmpty
             ? null
-            : phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile'));
+            : phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile'.tr));
     if (phoneProblem != null) {
       _showFastTopError(phoneProblem);
       return;
@@ -226,7 +226,7 @@ class EditCustomerController extends GetxController {
       s.fromCityError.value = '';
       s.toCityError.value = '';
       if (s.shiftFromCityCtrl.text.trim().isEmpty) {
-        s.fromCityError.value = 'Enter the pickup city';
+        s.fromCityError.value = 'Enter the pickup city'.tr;
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
@@ -235,7 +235,7 @@ class EditCustomerController extends GetxController {
         }
       }
       if (s.shiftToCityCtrl.text.trim().isEmpty) {
-        s.toCityError.value = 'Enter the drop city';
+        s.toCityError.value = 'Enter the drop city'.tr;
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
@@ -295,9 +295,9 @@ class EditCustomerController extends GetxController {
       final result = await _service.updateCustomer(updatedCustomer);
       if (result.ok) {
         closeScreen(true);
-        AppSnackbar.success('Customer updated successfully!');
+        AppSnackbar.success('Customer updated successfully!'.tr);
       } else {
-        _showFastTopError(result.message ?? 'Failed to update customer');
+        _showFastTopError(result.message ?? 'Failed to update customer'.tr);
       }
     } catch (e) {
       _showFastTopError(e.toString());

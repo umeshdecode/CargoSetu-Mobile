@@ -26,7 +26,7 @@ class StaffListBody extends StatelessWidget {
               TextField(
                 onChanged: (val) => controller.searchText.value = val,
                 decoration: InputDecoration(
-                  hintText: 'Search staff by name, email, mobile...',
+                  hintText: 'Search staff by name, email, mobile...'.tr,
                   hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                   prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
                   suffixIcon: Obx(() => controller.searchText.value.isNotEmpty
@@ -97,8 +97,8 @@ class StaffListBody extends StatelessWidget {
                   children: [
                     Icon(Icons.badge_outlined, size: 54, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
-                    const Text(
-                      'No staff found',
+                    Text(
+                      'No staff found'.tr,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -106,8 +106,8 @@ class StaffListBody extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Try adjusting filters or add a new staff member.',
+                    Text(
+                      'Try adjusting filters or add a new staff member.'.tr,
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ],
@@ -233,24 +233,24 @@ class StaffListBody extends StatelessWidget {
                         },
                         itemBuilder: (ctx) => [
                           if (canUpdate)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'edit',
                               child: Row(
                                 children: [
                                   Icon(Icons.edit_outlined, size: 18, color: AppColors.textPrimary),
                                   SizedBox(width: 8),
-                                  Text('Edit Staff'),
+                                  Text('Edit Staff'.tr),
                                 ],
                               ),
                             ),
                           if (canDelete)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'delete',
                               child: Row(
                                 children: [
                                   Icon(Icons.delete_outline, size: 18, color: Color(0xFFDC2626)),
                                   SizedBox(width: 8),
-                                  Text('Delete Staff', style: TextStyle(color: Color(0xFFDC2626))),
+                                  Text('Delete Staff'.tr, style: TextStyle(color: Color(0xFFDC2626))),
                                 ],
                               ),
                             ),
@@ -333,21 +333,21 @@ class StaffListBody extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
             SizedBox(width: 8),
-            Text('Delete Staff', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Delete Staff'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete staff member "${staff.displayName}"? This action cannot be undone.',
+          'Are you sure you want to delete staff member "@displayName"? This action cannot be undone.'.trParams({'displayName': '${staff.displayName}'}),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel'.tr, style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -361,7 +361,7 @@ class StaffListBody extends StatelessWidget {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),

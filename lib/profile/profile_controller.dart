@@ -68,7 +68,7 @@ class ProfileController extends GetxController {
         return true;
       }
       errorMessage.value =
-          _envelopeMessage(response.data) ?? 'Could not load your profile';
+          _envelopeMessage(response.data) ?? 'Could not load your profile'.tr;
       return false;
     } catch (e) {
       errorMessage.value = _friendlyError(e, 'Could not load your profile');
@@ -90,7 +90,7 @@ class ProfileController extends GetxController {
         errorMessage.value = '';
         return true;
       }
-      _notifyError(_envelopeMessage(response.data) ?? 'Failed to update profile');
+      _notifyError(_envelopeMessage(response.data) ?? 'Failed to update profile'.tr);
       return false;
     } catch (e) {
       _notifyError(_friendlyError(e, 'Failed to update profile'));
@@ -112,7 +112,7 @@ class ProfileController extends GetxController {
         return true;
       }
       _notifyError(
-          _envelopeMessage(response.data) ?? 'Failed to upload profile photo');
+          _envelopeMessage(response.data) ?? 'Failed to upload profile photo'.tr);
       return false;
     } catch (e) {
       _notifyError(_friendlyError(e, 'Failed to upload profile photo'));
@@ -140,7 +140,7 @@ class ProfileController extends GetxController {
         return true;
       }
       _notifyError(
-          _envelopeMessage(response.data) ?? 'Failed to remove profile photo');
+          _envelopeMessage(response.data) ?? 'Failed to remove profile photo'.tr);
       return false;
     } catch (e) {
       _notifyError(_friendlyError(e, 'Failed to remove profile photo'));
@@ -182,7 +182,7 @@ class ProfileController extends GetxController {
         }
         return saved;
       }
-      _notifyError(_envelopeMessage(response.data) ?? 'Failed to update staff');
+      _notifyError(_envelopeMessage(response.data) ?? 'Failed to update staff'.tr);
       return null;
     } catch (e) {
       _notifyError(_friendlyError(e, 'Failed to update staff'));
@@ -283,11 +283,11 @@ class ProfileController extends GetxController {
       if (error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.receiveTimeout ||
           error.type == DioExceptionType.connectionError) {
-        return 'Server unreachable. Check your connection and try again.';
+        return 'Server unreachable. Check your connection and try again.'.tr;
       }
       if (error.response?.statusCode == 401 ||
           error.response?.statusCode == 403) {
-        return 'Your session has expired. Please log in again.';
+        return 'Your session has expired. Please log in again.'.tr;
       }
     }
     return fallback;

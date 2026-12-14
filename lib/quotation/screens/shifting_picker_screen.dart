@@ -47,8 +47,8 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Choose shifting',
+            Text(
+              'Choose shifting'.tr,
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 19,
@@ -56,7 +56,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
               ),
             ),
             Obx(() => Text(
-                  '${_controller.allShiftings.length} Shiftings',
+                  '@length Shiftings'.trParams({'length': '${_controller.allShiftings.length}'}),
                   style: const TextStyle(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 12,
@@ -69,7 +69,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
             onPressed: () => _controller.fetchShiftings(refresh: true),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
           ),
         ],
       ),
@@ -93,7 +93,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
               child: TextField(
                 onChanged: (val) => _controller.searchQuery.value = val,
                 decoration: InputDecoration(
-                  hintText: 'Search by city, customer name or phone...',
+                  hintText: 'Search by city, customer name or phone...'.tr,
                   hintStyle: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
                   prefixIcon: const Icon(Icons.search, color: AppColors.secondary, size: 20),
                   suffixIcon: Obx(() => _controller.searchQuery.isNotEmpty
@@ -130,7 +130,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                       ElevatedButton.icon(
                         onPressed: () => _controller.fetchShiftings(refresh: true),
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
+                        label: Text('Retry'.tr),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
@@ -160,8 +160,8 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        const Text(
-                          'No Shiftings Found',
+                        Text(
+                          'No Shiftings Found'.tr,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -171,8 +171,8 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _controller.searchQuery.isNotEmpty
-                              ? 'No results match "${_controller.searchQuery.value}"'
-                              : 'No shiftings registered yet.',
+                              ? 'No results match "@value"'.trParams({'value': '${_controller.searchQuery.value}'})
+                              : 'No shiftings registered yet.'.tr,
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
                         ),
@@ -302,7 +302,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      item.isShiftCompleted ? 'Completed' : 'In Progress',
+                      item.isShiftCompleted ? 'Completed'.tr : 'In Progress'.tr,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -366,7 +366,7 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                     const Icon(Icons.event_outlined, size: 14, color: AppColors.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
-                      'Shift Date: ${DateFormat('dd MMM yyyy').format(item.shiftingStartDate!)}',
+                      'Shift Date: @DateFormat'.trParams({'DateFormat': '${DateFormat('dd MMM yyyy').format(item.shiftingStartDate!)}'}),
                       style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                     ),
                   ],
@@ -383,8 +383,8 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total Quote',
+                    Text(
+                      'Total Quote'.tr,
                       style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                     ),
                     Text(
@@ -406,8 +406,8 @@ class _ShiftingPickerScreenState extends State<ShiftingPickerScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => Get.back(result: item),
                   icon: const Icon(Icons.receipt_long, size: 18),
-                  label: const Text(
-                    'Quote for this shifting',
+                  label: Text(
+                    'Quote for this shifting'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   style: ElevatedButton.styleFrom(

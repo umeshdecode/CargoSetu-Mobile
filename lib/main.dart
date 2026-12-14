@@ -81,7 +81,7 @@ class CargoSetuApp extends StatelessWidget {
     return Obx(
       () => GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Cargo Setu',
+        title: 'Cargo Setu'.tr,
         // Whole-app language (English or Hindi), chosen in Profile > Language.
         translations: AppTranslations(),
         locale: LanguageService.to.locale,
@@ -168,18 +168,18 @@ class _FlutterSplashScreenState extends State<FlutterSplashScreen>
 
             /// APP NAME
             RichText(
-              text: const TextSpan(
+              text: TextSpan(
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w700,
                 ),
                 children: [
                   TextSpan(
-                    text: "Cargo",
+                    text: "Cargo".tr,
                     style: TextStyle(color: Color(0xFF2563EB)),
                   ),
                   TextSpan(
-                    text: "Setu",
+                    text: "Setu".tr,
                     style: TextStyle(color: Color(0xFFF97316)),
                   ),
                 ],
@@ -189,8 +189,8 @@ class _FlutterSplashScreenState extends State<FlutterSplashScreen>
             const SizedBox(height: 18),
 
             /// TAGLINE
-            const Text(
-              "Transport Business. Ab Digital",
+            Text(
+              "Transport Business. Ab Digital".tr,
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.black54,
@@ -223,8 +223,8 @@ class _FlutterSplashScreenState extends State<FlutterSplashScreen>
             const SizedBox(height: 12),
 
             /// LOADING TEXT
-            const Text(
-              "Loading...",
+            Text(
+              "Loading...".tr,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.black45,

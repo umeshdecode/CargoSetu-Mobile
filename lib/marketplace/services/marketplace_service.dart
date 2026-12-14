@@ -37,7 +37,7 @@ class MarketplaceService {
     final bodyCode = body is Map ? (body['responseCode'] as num?)?.toInt() : null;
     final ok = status >= 200 && status < 300 &&
         (bodyCode == null || (bodyCode >= 200 && bodyCode < 300));
-    lastError = ok ? null : (_messageFromBody(body) ?? 'Request failed ($status)');
+    lastError = ok ? null : (_messageFromBody(body) ?? 'Request failed (@status)'.trParams({'status': '$status'}));
     lastMessage = ok ? _messageFromBody(body) : null;
     return ok;
   }
@@ -984,7 +984,7 @@ class MarketplaceService {
     int requestedSize,
   ) {
     if (!_isOk(response)) {
-      throw MarketplaceException(lastError ?? 'Could not load listings');
+      throw MarketplaceException(lastError ?? 'Could not load listings'.tr);
     }
     final body = response.data;
     final raw = body is Map ? (body['dataList'] ?? body['data']) : body;
@@ -1034,7 +1034,7 @@ class MarketplaceService {
       rethrow;
     } catch (e) {
       _recordError(e, 'searchLoadsPage');
-      throw MarketplaceException(lastError ?? 'Could not load loads');
+      throw MarketplaceException(lastError ?? 'Could not load loads'.tr);
     }
   }
 
@@ -1075,7 +1075,7 @@ class MarketplaceService {
       rethrow;
     } catch (e) {
       _recordError(e, 'searchTrucksPage');
-      throw MarketplaceException(lastError ?? 'Could not load trucks');
+      throw MarketplaceException(lastError ?? 'Could not load trucks'.tr);
     }
   }
 
@@ -1296,6 +1296,6 @@ class SavedSearchModel {
 
   String get label {
     final route = '${originCity ?? 'Anywhere'} → ${destinationCity ?? 'Anywhere'}';
-    return searchType == 'TRUCK' ? 'Trucks: $route' : 'Loads: $route';
+    return searchType == 'TRUCK' ? 'Trucks: @route'.trParams({'route': '$route'}) : 'Loads: @route'.trParams({'route': '$route'});
   }
 }

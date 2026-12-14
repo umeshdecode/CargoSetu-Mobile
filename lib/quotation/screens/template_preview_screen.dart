@@ -151,9 +151,9 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
           : _templates.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'No quotation templates available.',
+                    'No quotation templates available.'.tr,
                     style: TextStyle(color: AppColors.onSurfaceVariant),
                   ),
                 )
@@ -176,8 +176,8 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'SELECTED FOR GENERATION',
+                                Text(
+                                  'SELECTED FOR GENERATION'.tr,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
@@ -204,7 +204,7 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              '${_currentPage + 1} of ${_templates.length}',
+                              '@v of @length'.trParams({'v': '${_currentPage + 1}', 'length': '${_templates.length}'}),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -298,8 +298,8 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: const Color(0xFFFDE68A)),
                   ),
-                  child: const Text(
-                    'Company Default',
+                  child: Text(
+                    'Company Default'.tr,
                     style: TextStyle(
                       color: Color(0xFFB45309),
                       fontSize: 11,
@@ -310,18 +310,18 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
               else
                 IconButton(
                   icon: const Icon(Icons.star_border, color: AppColors.textHint),
-                  tooltip: 'Set as Company Default',
+                  tooltip: 'Set as Company Default'.tr,
                   onPressed: () async {
                     try {
                       final success = await _templateService.setDefaultTemplate(template.id);
                       if (success) {
                         AppSnackbar.success(
-                          'Set "${template.name}" as default quotation template',
+                          'Set "@name" as default quotation template'.trParams({'name': '${template.name}'}),
                         );
                         _fetchTemplates();
                       }
                     } catch (e) {
-                      AppSnackbar.error('Failed to set default template');
+                      AppSnackbar.error('Failed to set default template'.tr);
                     }
                   },
                 )
@@ -368,8 +368,8 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
                       ),
                     ),
             icon: const Icon(Icons.fullscreen, color: AppColors.primaryBlue, size: 20),
-            label: const Text(
-              'Full Screen Preview',
+            label: Text(
+              'Full Screen Preview'.tr,
               style: TextStyle(
                 color: AppColors.primaryBlue,
                 fontWeight: FontWeight.w600,
@@ -405,28 +405,28 @@ class _TemplatePreviewScreenState extends State<TemplatePreviewScreen> {
                   icon: Icons.chat,
                   color: const Color(0xFF16A34A),
                   bgColor: const Color(0xFFF0FDF4),
-                  label: 'WhatsApp',
+                  label: 'WhatsApp'.tr,
                   onTap: () => _showActionSheet('whatsapp'),
                 ),
                 _actionButton(
                   icon: Icons.email_outlined,
                   color: AppColors.primaryBlue,
                   bgColor: AppColors.primaryBlueLight,
-                  label: 'Email',
+                  label: 'Email'.tr,
                   onTap: () => _showActionSheet('email'),
                 ),
                 _actionButton(
                   icon: Icons.download_outlined,
                   color: AppColors.primary,
                   bgColor: AppColors.surfaceContainerLow,
-                  label: 'Download',
+                  label: 'Download'.tr,
                   onTap: () => _showActionSheet('download'),
                 ),
                 _actionButton(
                   icon: Icons.open_in_new,
                   color: const Color(0xFF9333EA),
                   bgColor: const Color(0xFFFAF5FF),
-                  label: 'Open',
+                  label: 'Open'.tr,
                   onTap: () => _showActionSheet('open'),
                 ),
               ],
@@ -608,7 +608,7 @@ class _FullScreenHtmlPreviewScreenState extends State<_FullScreenHtmlPreviewScre
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            tooltip: 'Close Full Screen',
+            tooltip: 'Close Full Screen'.tr,
             onPressed: () => Get.back(),
           ),
         ],

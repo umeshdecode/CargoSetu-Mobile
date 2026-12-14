@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'order_tracking_screen.dart';
+import 'package:get/get.dart' show Trans;
 
 class OrderDetailScreen extends StatelessWidget {
   final String orderId;
@@ -17,7 +18,7 @@ class OrderDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("Order Details"),
+        title: Text("Order Details".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
@@ -44,7 +45,7 @@ class OrderDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Order #$orderId",
+                    "Order #@orderId".trParams({'orderId': "$orderId"}),
                     style: TextStyle(
                       fontSize: AppTheme.large,
                       fontWeight: FontWeight.bold,
@@ -52,7 +53,7 @@ class OrderDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Status: $status",
+                    "Status: @status".trParams({'status': "$status"}),
                     style: TextStyle(
                       color: AppTheme.colorPrimaryTheme,
                       fontWeight: FontWeight.w600,
@@ -66,25 +67,25 @@ class OrderDetailScreen extends StatelessWidget {
 
             /// ROUTE INFO
             _infoCard(
-              title: "Route",
+              title: "Route".tr,
               value: "Ahmedabad → Mumbai",
               icon: Icons.location_on,
             ),
 
             _infoCard(
-              title: "Pickup Date",
+              title: "Pickup Date".tr,
               value: "12 Jan 2026",
               icon: Icons.calendar_today,
             ),
 
             _infoCard(
-              title: "Vehicle Type",
+              title: "Vehicle Type".tr,
               value: "Truck (14 ft)",
               icon: Icons.local_shipping,
             ),
 
             _infoCard(
-              title: "Amount",
+              title: "Amount".tr,
               value: "₹ 4,500",
               icon: Icons.account_balance_wallet,
             ),
@@ -113,8 +114,8 @@ class OrderDetailScreen extends StatelessWidget {
                   );
                 },
 
-                child: const Text(
-                  "TRACK ORDER",
+                child: Text(
+                  "TRACK ORDER".tr,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,

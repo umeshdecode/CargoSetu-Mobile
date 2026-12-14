@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/translate_in.dart';
 import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
@@ -85,11 +86,11 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final proforma = _inv?.proforma ?? false;
     final ok = await confirmDialog(
         context,
-        proforma ? 'Issue proforma'.tr : 'Issue invoice',
+        proforma ? 'Issue proforma'.tr : 'Issue invoice'.tr,
         proforma
             ? 'The proforma gets its number now and can no longer be edited. It is not a tax invoice: convert it when you bill.'.tr
-            : 'The invoice gets its number now and can no longer be edited. Any advance from the customer is adjusted.',
-        okLabel: 'Issue');
+            : 'The invoice gets its number now and can no longer be edited. Any advance from the customer is adjusted.'.tr,
+        okLabel: 'Issue'.tr);
     if (!ok) return;
     final first = await _run(() => _api.issue(widget.uuid), reload: false);
     if (first == null) return;
@@ -97,7 +98,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Before you issue'),
+          title: Text('Before you issue'.tr),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final w in first.warnings)
               Padding(
@@ -110,8 +111,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Not now')),
-            TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Issue anyway')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('Not now'.tr)),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text('Issue anyway'.tr)),
           ],
         ),
       );
@@ -119,10 +120,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         await _load();
         return;
       }
-      await _run(() => _api.issue(widget.uuid, confirm: true), done: 'Invoice issued');
+      await _run(() => _api.issue(widget.uuid, confirm: true), done: 'Invoice issued'.tr);
       return;
     }
-    AppSnackbar.success('Invoice ${first.displayNo} issued');
+    AppSnackbar.success('Invoice @displayNo issued'.trParams({'displayNo': '${first.displayNo}'}));
     await _load();
   }
 
@@ -144,11 +145,11 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   }
 
   Future<void> _delete() async {
-    if (!await confirmDialog(context, 'Delete draft', 'This draft invoice will be deleted.', okLabel: 'Delete')) return;
+    if (!await confirmDialog(context, 'Delete draft'.tr, 'This draft invoice will be deleted.'.tr, okLabel: 'Delete'.tr)) return;
     final ok = await _run(() async {
       await _api.delete(widget.uuid);
       return true;
-    }, done: 'Draft deleted', reload: false);
+    }, done: 'Draft deleted'.tr, reload: false);
     if (ok == true) closeScreen();
   }
 
@@ -156,7 +157,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final reasons = _opt.list(OptionLists.invoiceCancelReason);
     final r = await showDialog<(String, String?)>(context: context, builder: (_) => _CancelDialog(reasons: reasons));
     if (r == null) return;
-    await _run(() => _api.cancel(widget.uuid, reason: r.$1, note: r.$2), done: 'Invoice cancelled');
+    await _run(() => _api.cancel(widget.uuid, reason: r.$1, note: r.$2), done: 'Invoice cancelled'.tr);
   }
 
   Future<void> _recordPayment() async {
@@ -167,7 +168,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
 
   Future<void> _share() async {
     final inv = _inv!;
-    final picked = await showPdfSheet(context, title: 'Invoice PDF', copies: _opt.list(OptionLists.invoiceCopy));
+    final picked = await showPdfSheet(context, title: 'Invoice PDF'.tr, copies: _opt.list(OptionLists.invoiceCopy));
     if (picked == null) return;
     final (what, copies) = picked;
     await _run(() async {
@@ -201,7 +202,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         case PdfAction.whatsapp:
           await sharePdfOnWhatsApp(bytes, name,
               phone: inv.billTo.phone,
-              text: 'Freight bill @no for @n LRs, @amount'.trParams(
+              text: 'Freight bill @no for @n LRs, @amount'.trParamsIn(inv.customerLanguage, 
                   {'no': inv.displayNo, 'n': '${inv.lrs.length}', 'amount': formatInr(inv.grandTotal)}));
       }
       return true;
@@ -209,11 +210,14 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   }
 
   String _shareText(InvoiceModel inv) {
-    final b = StringBuffer('Invoice ${inv.displayNo} dated ${formatDay(inv.invoiceDate)} for ${formatInr(inv.grandTotal)}.');
+    final lang = inv.customerLanguage;
+    final b = StringBuffer('Invoice @no dated @date for @amount.'
+        .trParamsIn(lang, {'no': inv.displayNo, 'date': formatDay(inv.invoiceDate), 'amount': formatInr(inv.grandTotal)}));
     if (inv.isOpen) {
-      b.write(' Balance due ${formatInr(inv.balanceDue)}');
-      if (inv.dueDate != null) b.write(' by ${formatDay(inv.dueDate)}');
-      b.write('.');
+      b.write(' ');
+      b.write(inv.dueDate != null
+          ? 'Balance due @amount by @date.'.trParamsIn(lang, {'amount': formatInr(inv.balanceDue), 'date': formatDay(inv.dueDate)})
+          : 'Balance due @amount.'.trParamsIn(lang, {'amount': formatInr(inv.balanceDue)}));
     }
     return b.toString();
   }
@@ -227,7 +231,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text(inv?.displayNo ?? 'Invoice',
+        title: Text(inv?.displayNo ?? 'Invoice'.tr,
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
           if (inv != null) IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _share),
@@ -257,21 +261,21 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ],
         const SizedBox(width: 8),
         Expanded(
-          child: Text(inv.docKindLabel ?? (inv.isBillOfSupply ? 'Bill of supply' : 'Tax invoice'),
+          child: Text(inv.docKindLabel ?? (inv.isBillOfSupply ? 'Bill of supply'.tr : 'Tax invoice'.tr),
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       ]),
       const SizedBox(height: 12),
       if (inv.isOpen || inv.status == InvoiceStatus.paid) _balanceCard(inv),
       if (inv.isCancelled)
-        LrCard(title: 'Cancelled', icon: Icons.block, children: [
-          InfoLine('Reason', _opt.labelOf(OptionLists.invoiceCancelReason, inv.cancelReason)),
-          InfoLine('Note', inv.cancelNote),
+        LrCard(title: 'Cancelled'.tr, icon: Icons.block, children: [
+          InfoLine('Reason'.tr, _opt.labelOf(OptionLists.invoiceCancelReason, inv.cancelReason)),
+          InfoLine('Note'.tr, inv.cancelNote),
         ]),
       if (inv.isDraft)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 12),
-          child: Text('Draft: no number yet. Check it, then tap Issue.', style: TextStyle(color: AppColors.onSurfaceVariant)),
+          child: Text('Draft: no number yet. Check it, then tap Issue.'.tr, style: TextStyle(color: AppColors.onSurfaceVariant)),
         ),
       if (inv.proforma) _proformaNote(inv),
       if (!inv.proforma && inv.proformaUuid != null)
@@ -284,24 +288,24 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             ]),
           ),
         ]),
-      LrCard(title: 'Bill to', icon: Icons.person_outline, children: [
+      LrCard(title: 'Bill to'.tr, icon: Icons.person_outline, children: [
         Text(p.name ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
         if ((p.address ?? '').isNotEmpty) Text(p.address!),
         Text([p.city, state(p.stateCode), p.pincode].where((e) => (e ?? '').isNotEmpty).join(', ')),
         InfoLine('GSTIN', p.gstin),
-        InfoLine('Phone', p.phone),
+        InfoLine('Phone'.tr, p.phone),
       ]),
-      LrCard(title: 'Invoice', icon: Icons.event_note_outlined, children: [
-        InfoLine('Date', formatDay(inv.invoiceDate)),
-        if (!inv.isDraft) InfoLine('Due', inv.dueDate == null ? null : formatDay(inv.dueDate)),
-        InfoLine('Place of supply', inv.placeOfSupplyName),
-        InfoLine('Route', inv.route),
-        InfoLine('Reverse charge', inv.reverseCharge ? 'Yes' : null),
-        InfoLine('Quotation', inv.quotationNo),
+      LrCard(title: 'Invoice'.tr, icon: Icons.event_note_outlined, children: [
+        InfoLine('Date'.tr, formatDay(inv.invoiceDate)),
+        if (!inv.isDraft) InfoLine('Due'.tr, inv.dueDate == null ? null : formatDay(inv.dueDate)),
+        InfoLine('Place of supply'.tr, inv.placeOfSupplyName),
+        InfoLine('Route'.tr, inv.route),
+        InfoLine('Reverse charge'.tr, inv.reverseCharge ? 'Yes'.tr : null),
+        InfoLine('Quotation'.tr, inv.quotationNo),
       ]),
       if (inv.lrs.isNotEmpty)
         LrCard(
-          title: 'LRs billed',
+          title: 'LRs billed'.tr,
           icon: Icons.description_outlined,
           trailing: inv.proforma
               ? null
@@ -320,7 +324,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               ]),
             ),
         ]),
-      LrCard(title: 'Charges', icon: Icons.receipt_long_outlined, children: [
+      LrCard(title: 'Charges'.tr, icon: Icons.receipt_long_outlined, children: [
         for (final l in inv.lines)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -345,7 +349,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ...invoiceTotals(inv),
       ]),
       if (inv.payments.isNotEmpty)
-        LrCard(title: 'Payments', icon: Icons.payments_outlined, children: [
+        LrCard(title: 'Payments'.tr, icon: Icons.payments_outlined, children: [
           for (final pay in inv.payments)
             InkWell(
               onTap: pay.uuid == null
@@ -370,8 +374,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               ),
             ),
         ]),
-      if ((inv.terms ?? '').isNotEmpty) LrCard(title: 'Terms', icon: Icons.gavel_outlined, children: [Text(inv.terms!)]),
-      if ((inv.notes ?? '').isNotEmpty) LrCard(title: 'Note', icon: Icons.notes_outlined, children: [Text(inv.notes!)]),
+      if ((inv.terms ?? '').isNotEmpty) LrCard(title: 'Terms'.tr, icon: Icons.gavel_outlined, children: [Text(inv.terms!)]),
+      if ((inv.notes ?? '').isNotEmpty) LrCard(title: 'Note'.tr, icon: Icons.notes_outlined, children: [Text(inv.notes!)]),
       if (inv.uuid != null)
         LinkedDocumentsCard(type: inv.proforma ? DocType.proforma : DocType.invoice, uuid: inv.uuid!, refreshKey: inv),
     ];
@@ -422,7 +426,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(paid ? 'Fully paid' : 'Balance due', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            Text(paid ? 'Fully paid'.tr : 'Balance due'.tr, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
             Text(formatInr(paid ? inv.grandTotal : inv.balanceDue),
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
           ]),
@@ -444,7 +448,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           ('Edit', Icons.edit_outlined, _edit, false),
           ('Issue', Icons.check_circle_outline, _issue, true),
         ],
-        more: const [PopupMenuItem(value: 'delete', child: Text('Delete draft'))],
+        more: [PopupMenuItem(value: 'delete', child: Text('Delete draft'.tr))],
         onMore: (_) => _delete(),
       );
     }
@@ -466,7 +470,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           ('Share', Icons.share_outlined, _share, false),
           ('Record payment', Icons.payments_outlined, _recordPayment, true),
         ],
-        more: [if (inv.canCancel) const PopupMenuItem(value: 'cancel', child: Text('Cancel invoice'))],
+        more: [if (inv.canCancel) PopupMenuItem(value: 'cancel', child: Text('Cancel invoice'.tr))],
         onMore: (_) => _cancel(),
       );
     }
@@ -499,10 +503,10 @@ class _CancelDialogState extends State<_CancelDialog> {
   Widget build(BuildContext context) {
     final ready = _reason != null && (!_needsNote || _note.text.trim().isNotEmpty);
     return AlertDialog(
-      title: const Text('Cancel invoice'),
+      title: Text('Cancel invoice'.tr),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('The number stays used and the PDF shows CANCELLED. Use this only for a mistake on the same day.'),
+          Text('The number stays used and the PDF shows CANCELLED. Use this only for a mistake on the same day.'.tr),
           const SizedBox(height: 8),
           for (final r in widget.reasons)
             RadioListTile<String>(
@@ -516,17 +520,17 @@ class _CancelDialogState extends State<_CancelDialog> {
           TextField(
             controller: _note,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: _needsNote ? 'Note (required)' : 'Note (optional)'),
+            decoration: InputDecoration(labelText: _needsNote ? 'Note (required)'.tr : 'Note (optional)'.tr),
           ),
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Keep')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Keep'.tr)),
         TextButton(
           onPressed: ready
               ? () => Navigator.of(context).pop((_reason!, _note.text.trim().isEmpty ? null : _note.text.trim()))
               : null,
-          child: const Text('Cancel invoice'),
+          child: Text('Cancel invoice'.tr),
         ),
       ],
     );

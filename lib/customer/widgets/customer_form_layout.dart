@@ -91,7 +91,7 @@ class CustomerFormActionBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: Text('Cancel'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(width: 12),

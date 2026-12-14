@@ -127,9 +127,9 @@ class PackingListController extends GetxController {
     final nextNum = (maxNum >= packingItems.length ? maxNum : packingItems.length) + 1;
 
     if (shiftId > 0) {
-      return 'BOX-S$shiftId-${nextNum.toString().padLeft(3, '0')}';
+      return 'BOX-S@shiftId-@toString'.trParams({'shiftId': '$shiftId', 'toString': '${nextNum.toString().padLeft(3, '0')}'});
     }
-    return 'BOX-${nextNum.toString().padLeft(3, '0')}';
+    return 'BOX-@toString'.trParams({'toString': '${nextNum.toString().padLeft(3, '0')}'});
   }
 
   // Helper to construct fallback incremented package number
@@ -281,8 +281,8 @@ class PackingListController extends GetxController {
       }
 
       AppSnackbar.success(
-        '${itemName.trim()} (Packaging No: $finalPkgNo) added to list.',
-        title: 'Item Added',
+        '@trim (Packaging No: @finalPkgNo) added to list.'.trParams({'trim': '${itemName.trim()}', 'finalPkgNo': '$finalPkgNo'}),
+        title: 'Item Added'.tr,
       );
       return true;
     } catch (e) {
@@ -317,7 +317,7 @@ class PackingListController extends GetxController {
         packingItems[index] = updatedItem;
       }
 
-      AppSnackbar.success('Packaging item updated successfully.');
+      AppSnackbar.success('Packaging item updated successfully.'.tr);
       return true;
     } catch (e) {
       log('Error updating packing item: $e');
@@ -334,11 +334,11 @@ class PackingListController extends GetxController {
     if (item.id != null) {
       final success = await _packingListService.deletePackingItem(item.id!);
       if (!success) {
-        AppSnackbar.error('Could not delete item from server.');
+        AppSnackbar.error('Could not delete item from server.'.tr);
         return;
       }
     }
     packingItems.removeAt(index);
-    AppSnackbar.show('Item removed from packaging list.', icon: Icons.delete_outline);
+    AppSnackbar.show('Item removed from packaging list.'.tr, icon: Icons.delete_outline);
   }
 }

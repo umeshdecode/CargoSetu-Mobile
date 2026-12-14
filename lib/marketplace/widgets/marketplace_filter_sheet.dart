@@ -162,8 +162,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
               children: [
                 Text(
                   widget.isTruckSearch
-                      ? 'Search Trucks on Route'
-                      : 'Filter Listings',
+                      ? 'Search Trucks on Route'.tr
+                      : 'Filter Listings'.tr,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -182,8 +182,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
                       _selectedCargoType = null;
                     });
                   },
-                  child: const Text(
-                    'Reset',
+                  child: Text(
+                    'Reset'.tr,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -198,8 +198,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
 
             // Origin City Autocomplete
             CityAutocompleteField(
-              label: 'From (Origin City)',
-              hint: 'e.g. Mumbai, Delhi, Ahmedabad',
+              label: 'From (Origin City)'.tr,
+              hint: 'e.g. Mumbai, Delhi, Ahmedabad'.tr,
               controller: _originCtrl,
               prefixIcon: const Icon(
                 Icons.circle,
@@ -222,8 +222,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
 
             // Destination City Autocomplete
             CityAutocompleteField(
-              label: 'To (Destination City)',
-              hint: 'e.g. Pune, Bangalore, Kolkata',
+              label: 'To (Destination City)'.tr,
+              hint: 'e.g. Pune, Bangalore, Kolkata'.tr,
               controller: _destCtrl,
               prefixIcon: const Icon(
                 Icons.location_on,
@@ -307,7 +307,7 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'Searching trucks within 200 km of route corridor',
+                            'Searching trucks within 200 km of route corridor'.tr,
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -328,7 +328,7 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
                   const Icon(Icons.radar, size: 14, color: Color(0xFF059669)),
                   const SizedBox(width: 6),
                   Text(
-                    'Matches trucks within 200 km radius',
+                    'Matches trucks within 200 km radius'.tr,
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -342,8 +342,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
             const SizedBox(height: 16),
 
             // Cargo Type Selection
-            const Text(
-              'Commodity / Cargo Type',
+            Text(
+              'Commodity / Cargo Type'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -423,8 +423,8 @@ class _MarketplaceFilterSheetState extends State<MarketplaceFilterSheet> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Apply Filters',
+                child: Text(
+                  'Apply Filters'.tr,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),

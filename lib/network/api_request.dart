@@ -36,7 +36,7 @@ class ApiRequest {
           return '$docTitle is taking longer than usual to generate. Document not generated yet, please try again after some time.';
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.connectionError:
-          return 'Unable to reach server. Please check your internet connection and try again.';
+          return 'Unable to reach server. Please check your internet connection and try again.'.tr;
         case DioExceptionType.badResponse:
           final extracted = _extractBackendMessage(error.response?.data);
           if (extracted != null) return extracted;
@@ -107,20 +107,20 @@ class ApiRequest {
 
   /// Plain words for an HTTP status, never the bare code.
   static String friendlyStatusMessage(int? status) {
-    if (status == null) return 'We could not understand the server reply. Please try again.';
-    if (status == 401) return 'Your session has ended. Please log in again.';
-    if (status == 403) return 'You do not have permission to do this. Ask your company admin.';
-    if (status == 404) return 'We could not find this. It may have been deleted.';
-    if (status == 409 || status == 422 || status == 400) return 'Some details need a fix. Please check and try again.';
-    if (status == 413) return 'This file is too large. Please choose a smaller one.';
-    if (status == 429) return 'Too many requests right now. Please wait a moment and try again.';
-    if (status >= 500) return 'Something went wrong on our side. Please try again in a minute.';
-    return 'Something went wrong. Please try again.';
+    if (status == null) return 'We could not understand the server reply. Please try again.'.tr;
+    if (status == 401) return 'Your session has ended. Please log in again.'.tr;
+    if (status == 403) return 'You do not have permission to do this. Ask your company admin.'.tr;
+    if (status == 404) return 'We could not find this. It may have been deleted.'.tr;
+    if (status == 409 || status == 422 || status == 400) return 'Some details need a fix. Please check and try again.'.tr;
+    if (status == 413) return 'This file is too large. Please choose a smaller one.'.tr;
+    if (status == 429) return 'Too many requests right now. Please wait a moment and try again.'.tr;
+    if (status >= 500) return 'Something went wrong on our side. Please try again in a minute.'.tr;
+    return 'Something went wrong. Please try again.'.tr;
   }
 
   /// User-friendly error message formatter that prevents raw stacktraces from being shown to users.
   static String formatErrorMessage(dynamic error, {String defaultMessage = 'Something went wrong, please try again later.'}) {
-    if (isSessionEnded(error)) return 'Your session has ended. Please log in again.';
+    if (isSessionEnded(error)) return 'Your session has ended. Please log in again.'.tr;
     if (error is DioException) {
       final extracted = _extractBackendMessage(error.response?.data);
       if (extracted != null) {
@@ -129,17 +129,17 @@ class ApiRequest {
 
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
-          return 'Connection timed out. Please check your internet connection.';
+          return 'Connection timed out. Please check your internet connection.'.tr;
         case DioExceptionType.sendTimeout:
-          return 'Request timed out while sending data. Please try again.';
+          return 'Request timed out while sending data. Please try again.'.tr;
         case DioExceptionType.receiveTimeout:
-          return 'Server took longer than expected to respond. Please try again after some time.';
+          return 'Server took longer than expected to respond. Please try again after some time.'.tr;
         case DioExceptionType.badResponse:
           return friendlyStatusMessage(error.response?.statusCode);
         case DioExceptionType.connectionError:
-          return 'Unable to reach the server. Please check your network connection.';
+          return 'Unable to reach the server. Please check your network connection.'.tr;
         case DioExceptionType.cancel:
-          return 'Request was cancelled.';
+          return 'Request was cancelled.'.tr;
         default:
           final innerError = error.error;
           if (innerError is FormatException) {
@@ -166,7 +166,7 @@ class ApiRequest {
               !msg.contains('timed out')) {
             return msg;
           }
-          return defaultMessage;
+          return defaultMessage.tr;
       }
     }
     if (error is FormatException && error.source is String) {
@@ -178,7 +178,7 @@ class ApiRequest {
     if (error is String && error.isNotEmpty && !error.contains('Exception')) {
       return error;
     }
-    return defaultMessage;
+    return defaultMessage.tr;
   }
 
   ApiRequest._internal() {
@@ -293,7 +293,7 @@ class ApiRequest {
         requestOptions: options,
         type: DioExceptionType.cancel,
         error: const SessionExpiredException(),
-        message: 'Your session has ended. Please log in again.',
+        message: 'Your session has ended. Please log in again.'.tr,
       );
 
   /// True when [error] only means "the session ended and the app is going to login".
@@ -479,8 +479,8 @@ class ApiRequest {
       if (Get.currentRoute != AppRoutes.login) {
         Get.offAllNamed(AppRoutes.login);
         Get.snackbar(
-          'Session Expired',
-          'Your session has expired. Please login again.',
+          'Session Expired'.tr,
+          'Your session has expired. Please login again.'.tr,
           snackPosition: SnackPosition.TOP,
           backgroundColor: const Color(0xFF1E293B),
           colorText: const Color(0xFFFFFFFF),

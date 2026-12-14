@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 /// Enums representing all domain statuses and classifications in the CargoSetu Marketplace.
 
 enum ListingType {
@@ -34,25 +35,25 @@ enum ListingStatus {
   String get displayName {
     switch (this) {
       case ListingStatus.DRAFT:
-        return 'Draft';
+        return 'Draft'.tr;
       case ListingStatus.PUBLISHED:
-        return 'Active';
+        return 'Active'.tr;
       case ListingStatus.MATCHED:
-        return 'Matched';
+        return 'Matched'.tr;
       case ListingStatus.NEGOTIATING:
-        return 'Negotiating';
+        return 'Negotiating'.tr;
       case ListingStatus.BOOKED:
-        return 'Booked';
+        return 'Booked'.tr;
       case ListingStatus.IN_PROGRESS:
-        return 'In Progress';
+        return 'In Progress'.tr;
       case ListingStatus.COMPLETED:
-        return 'Completed';
+        return 'Completed'.tr;
       case ListingStatus.CANCELLED:
-        return 'Cancelled';
+        return 'Cancelled'.tr;
       case ListingStatus.EXPIRED:
-        return 'Expired';
+        return 'Expired'.tr;
       case ListingStatus.CLOSED:
-        return 'Closed';
+        return 'Closed'.tr;
     }
   }
 }
@@ -81,27 +82,27 @@ enum CargoType {
   String get displayName {
     switch (this) {
       case CargoType.ALL:
-        return 'All Commodities';
+        return 'All Commodities'.tr;
       case CargoType.CARTON:
-        return 'Carton Boxes';
+        return 'Carton Boxes'.tr;
       case CargoType.FRAGILE:
-        return 'Fragile Goods';
+        return 'Fragile Goods'.tr;
       case CargoType.FOOD:
-        return 'Food & Agro';
+        return 'Food & Agro'.tr;
       case CargoType.ELECTRONICS:
-        return 'Electronics';
+        return 'Electronics'.tr;
       case CargoType.TEXTILE:
-        return 'Textile & Apparel';
+        return 'Textile & Apparel'.tr;
       case CargoType.INDUSTRIAL:
-        return 'Industrial Goods';
+        return 'Industrial Goods'.tr;
       case CargoType.PERISHABLE:
-        return 'Perishable Goods';
+        return 'Perishable Goods'.tr;
       case CargoType.HAZARDOUS:
-        return 'Hazardous (HAZMAT)';
+        return 'Hazardous (HAZMAT)'.tr;
       case CargoType.FMCG:
-        return 'FMCG Goods';
+        return 'FMCG Goods'.tr;
       case CargoType.GENERAL:
-        return 'General Freight';
+        return 'General Freight'.tr;
     }
   }
 }
@@ -129,15 +130,15 @@ enum CapacityUnit {
   String get displayName {
     switch (this) {
       case CapacityUnit.TONNE:
-        return 'Tons (MT)';
+        return 'Tons (MT)'.tr;
       case CapacityUnit.KG:
-        return 'Kilograms (Kg)';
+        return 'Kilograms (Kg)'.tr;
       case CapacityUnit.POUND:
-        return 'Pounds (lb)';
+        return 'Pounds (lb)'.tr;
       case CapacityUnit.CBM:
-        return 'Cubic Meters (CBM)';
+        return 'Cubic Meters (CBM)'.tr;
       case CapacityUnit.SQ_FT:
-        return 'Square Feet (sq ft)';
+        return 'Square Feet (sq ft)'.tr;
     }
   }
 }
@@ -166,21 +167,21 @@ enum PaymentTermType {
   String get displayName {
     switch (this) {
       case PaymentTermType.ADVANCE_PERCENT:
-        return 'Advance + Balance';
+        return 'Advance + Balance'.tr;
       case PaymentTermType.HALF_ADVANCE:
-        return '50% Advance';
+        return '50% Advance'.tr;
       case PaymentTermType.FULL_ADVANCE:
-        return '100% Advance';
+        return '100% Advance'.tr;
       case PaymentTermType.TO_PAY:
-        return 'To Pay on Delivery';
+        return 'To Pay on Delivery'.tr;
       case PaymentTermType.PARTIAL_TO_PAY:
-        return 'Partial To Pay';
+        return 'Partial To Pay'.tr;
       case PaymentTermType.CREDIT:
-        return 'Credit Terms';
+        return 'Credit Terms'.tr;
       case PaymentTermType.CASH_TO_DRIVER:
-        return 'Cash To Driver';
+        return 'Cash To Driver'.tr;
       case PaymentTermType.DIRECT_TO_OWNER:
-        return 'Direct To Transporter Owner';
+        return 'Direct To Transporter Owner'.tr;
     }
   }
 }
@@ -203,17 +204,17 @@ enum OfferStatus {
   String get displayName {
     switch (this) {
       case OfferStatus.PENDING:
-        return 'Pending';
+        return 'Pending'.tr;
       case OfferStatus.ACCEPTED:
-        return 'Accepted';
+        return 'Accepted'.tr;
       case OfferStatus.REJECTED:
-        return 'Rejected';
+        return 'Rejected'.tr;
       case OfferStatus.COUNTERED:
-        return 'Countered';
+        return 'Countered'.tr;
       case OfferStatus.EXPIRED:
-        return 'Expired';
+        return 'Expired'.tr;
       case OfferStatus.WITHDRAWN:
-        return 'Withdrawn';
+        return 'Withdrawn'.tr;
     }
   }
 }
@@ -243,24 +244,24 @@ enum BookingStatus {
     switch (this) {
       case BookingStatus.REQUESTED:
       case BookingStatus.PENDING_APPROVAL:
-        return 'Pending Approval';
+        return 'Pending Approval'.tr;
       case BookingStatus.COUNTERED:
-        return 'Counter Offered';
+        return 'Counter Offered'.tr;
       case BookingStatus.ACCEPTED:
       case BookingStatus.CONFIRMED:
-        return 'Confirmed';
+        return 'Confirmed'.tr;
       case BookingStatus.REJECTED:
-        return 'Rejected';
+        return 'Rejected'.tr;
       case BookingStatus.PENDING_PAYMENT:
-        return 'Pending Payment';
+        return 'Pending Payment'.tr;
       case BookingStatus.IN_PROGRESS:
-        return 'In Transit';
+        return 'In Transit'.tr;
       case BookingStatus.COMPLETED:
-        return 'Completed';
+        return 'Completed'.tr;
       case BookingStatus.CANCELLED:
-        return 'Cancelled';
+        return 'Cancelled'.tr;
       case BookingStatus.DISPUTED:
-        return 'Disputed';
+        return 'Disputed'.tr;
     }
   }
 }
@@ -302,7 +303,8 @@ enum MarketplaceTripStatus {
           if (word.isEmpty) return word;
           return word[0].toUpperCase() + word.substring(1);
         })
-        .join(' ');
+        .join(' ')
+        .tr;
   }
 }
 

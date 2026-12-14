@@ -94,11 +94,11 @@ class AppPages {
     ),
     GetPage(
       name: '/lrs',
-      page: () => const LrListScreen(title: 'LR Copies'),
+      page: () => LrListScreen(title: 'LR Copies'.tr),
     ),
     GetPage(
       name: '/consignments',
-      page: () => const LrListScreen(title: 'Consignments'),
+      page: () => LrListScreen(title: 'Consignments'.tr),
     ),
     GetPage(
       name: '/challans',

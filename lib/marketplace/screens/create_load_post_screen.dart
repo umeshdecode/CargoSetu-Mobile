@@ -152,7 +152,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          _isEdit ? 'Edit Load Post' : 'Post Freight Load',
+          _isEdit ? 'Edit Load Post'.tr : 'Post Freight Load'.tr,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -173,7 +173,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
             children: [
               // ─── Section 1: Route ───
               _sectionCard(
-                title: '1. Route & Schedule',
+                title: '1. Route & Schedule'.tr,
                 icon: Icons.navigation_outlined,
                 children: [
                   Row(
@@ -183,15 +183,15 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 3,
                         child: CityAutocompleteField(
                           controller: _originCityCtrl,
-                          label: 'Origin City (Pickup) *',
-                          hint: 'e.g. Mumbai, Pune',
+                          label: 'Origin City (Pickup) *'.tr,
+                          hint: 'e.g. Mumbai, Pune'.tr,
                           prefixIcon: const Icon(
                             Icons.circle,
                             size: 10,
                             color: Color(0xFF10B981),
                           ),
                           validator: (v) => v?.trim().isEmpty == true
-                              ? 'Origin city is required'
+                              ? 'Origin city is required'.tr
                               : null,
                           onLocationSelected: (loc) {
                             setState(() {
@@ -211,8 +211,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 2,
                         child: _textInput(
                           controller: _originStateCtrl,
-                          label: 'Origin State',
-                          hint: 'State',
+                          label: 'Origin State'.tr,
+                          hint: 'State'.tr,
                         ),
                       ),
                     ],
@@ -220,8 +220,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   const SizedBox(height: 12),
                   _textInput(
                     controller: _originAddressCtrl,
-                    label: 'Pickup Address / Area (Optional)',
-                    hint: 'e.g. MIDC Industrial Area Phase 2',
+                    label: 'Pickup Address / Area (Optional)'.tr,
+                    hint: 'e.g. MIDC Industrial Area Phase 2'.tr,
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -231,8 +231,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 3,
                         child: CityAutocompleteField(
                           controller: _destCityCtrl,
-                          label: 'Destination City (Delivery) *',
-                          hint: 'e.g. Delhi, Ahmedabad',
+                          label: 'Destination City (Delivery) *'.tr,
+                          hint: 'e.g. Delhi, Ahmedabad'.tr,
                           prefixIcon: const Icon(
                             Icons.location_on,
                             size: 12,
@@ -240,11 +240,11 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                           ),
                           validator: (v) {
                             if (v?.trim().isEmpty == true) {
-                              return 'Destination city is required';
+                              return 'Destination city is required'.tr;
                             }
                             if (v!.trim().toLowerCase() ==
                                 _originCityCtrl.text.trim().toLowerCase()) {
-                              return 'Destination must differ from origin';
+                              return 'Destination must differ from origin'.tr;
                             }
                             return null;
                           },
@@ -266,8 +266,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 2,
                         child: _textInput(
                           controller: _destStateCtrl,
-                          label: 'Dest. State',
-                          hint: 'State',
+                          label: 'Dest. State'.tr,
+                          hint: 'State'.tr,
                         ),
                       ),
                     ],
@@ -296,8 +296,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                           Expanded(
                             child: Text(
                               distKm != null
-                                  ? 'Route Distance: ${LocationService.formatDistanceKm(distKm, includeMethodLabel: true)}'
-                                  : 'Route distance unavailable for selected cities',
+                                  ? 'Route Distance: @formatDistanceKm'.trParams({'formatDistanceKm': '${LocationService.formatDistanceKm(distKm, includeMethodLabel: true)}'})
+                                  : 'Route distance unavailable for selected cities'.tr,
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -312,15 +312,15 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   const SizedBox(height: 12),
                   _textInput(
                     controller: _destAddressCtrl,
-                    label: 'Delivery Address / Area (Optional)',
-                    hint: 'e.g. Transport Nagar, Warehouse #4',
+                    label: 'Delivery Address / Area (Optional)'.tr,
+                    hint: 'e.g. Transport Nagar, Warehouse #4'.tr,
                   ),
                   const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
                         child: _datePickerTile(
-                          label: 'Pickup Date',
+                          label: 'Pickup Date'.tr,
                           selectedDate: _pickupDate,
                           onTap: () => _pickDate(true),
                         ),
@@ -328,7 +328,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _datePickerTile(
-                          label: 'Delivery By',
+                          label: 'Delivery By'.tr,
                           selectedDate: _deliveryDate,
                           onTap: () => _pickDate(false),
                         ),
@@ -342,11 +342,11 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
               // ─── Section 2: Commodity & Cargo ───
               _sectionCard(
-                title: '2. Cargo Specifications',
+                title: '2. Cargo Specifications'.tr,
                 icon: Icons.inventory_2_outlined,
                 children: [
                   _dropdownInput<CargoType>(
-                    label: 'Cargo Category *',
+                    label: 'Cargo Category *'.tr,
                     value: _cargoType,
                     items: CargoType.values.map((c) {
                       return DropdownMenuItem(
@@ -365,13 +365,13 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 3,
                         child: _textInput(
                           controller: _weightCtrl,
-                          label: 'Weight *',
+                          label: 'Weight *'.tr,
                           hint: 'e.g. 15.5',
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           validator: (v) {
                             final w = double.tryParse(v?.trim() ?? '');
                             if (v == null || v.trim().isEmpty) return 'Required';
-                            if (w == null || w <= 0) return 'Enter a weight above 0';
+                            if (w == null || w <= 0) return 'Enter a weight above 0'.tr;
                             return null;
                           },
                         ),
@@ -380,7 +380,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       Expanded(
                         flex: 2,
                         child: _dropdownInput<CapacityUnit>(
-                          label: 'Unit',
+                          label: 'Unit'.tr,
                           value: _weightUnit,
                           items: CapacityUnit.values.map((u) {
                             return DropdownMenuItem(
@@ -401,8 +401,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       Expanded(
                         child: _textInput(
                           controller: _packageCountCtrl,
-                          label: 'Package Count',
-                          hint: 'e.g. 120 boxes',
+                          label: 'Package Count'.tr,
+                          hint: 'e.g. 120 boxes'.tr,
                           keyboardType: TextInputType.number,
                         ),
                       ),
@@ -410,7 +410,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       Expanded(
                         child: _textInput(
                           controller: _volumeCtrl,
-                          label: 'Volume (CFT)',
+                          label: 'Volume (CFT)'.tr,
                           hint: 'e.g. 800',
                           keyboardType: TextInputType.number,
                         ),
@@ -420,8 +420,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   const SizedBox(height: 14),
                   _textInput(
                     controller: _descriptionCtrl,
-                    label: 'Material Description',
-                    hint: 'e.g. Industrial pipes, palletized carton goods',
+                    label: 'Material Description'.tr,
+                    hint: 'e.g. Industrial pipes, palletized carton goods'.tr,
                     maxLines: 2,
                   ),
                 ],
@@ -431,11 +431,11 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
               // ─── Section 3: Vehicle Requirements ───
               _sectionCard(
-                title: '3. Truck Requirements',
+                title: '3. Truck Requirements'.tr,
                 icon: Icons.local_shipping_outlined,
                 children: [
                   _dropdownInput<String>(
-                    label: 'Body Type',
+                    label: 'Body Type'.tr,
                     value: _bodyType,
                     items:
                         [
@@ -458,7 +458,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                     children: [
                       Expanded(
                         child: _dropdownInput<String>(
-                          label: 'Truck Category',
+                          label: 'Truck Category'.tr,
                           value: _truckType,
                           items:
                               [
@@ -484,7 +484,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       Expanded(
                         child: _textInput(
                           controller: _lengthCtrl,
-                          label: 'Min Length (Ft)',
+                          label: 'Min Length (Ft)'.tr,
                           hint: 'e.g. 32',
                           keyboardType: TextInputType.number,
                         ),
@@ -498,7 +498,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
               // ─── Section 4: Commercials ───
               _sectionCard(
-                title: '4. Expected Freight & Terms',
+                title: '4. Expected Freight & Terms'.tr,
                 icon: Icons.payments_outlined,
                 children: [
                   Row(
@@ -507,7 +507,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                         flex: 3,
                         child: _textInput(
                           controller: _priceCtrl,
-                          label: 'Asking Freight (₹)',
+                          label: 'Asking Freight (₹)'.tr,
                           hint: 'e.g. 45000',
                           keyboardType: TextInputType.number,
                           prefixIcon: const Padding(
@@ -526,16 +526,16 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       Expanded(
                         flex: 2,
                         child: _dropdownInput<String>(
-                          label: 'Rate Type',
+                          label: 'Rate Type'.tr,
                           value: _priceType,
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'FIXED',
-                              child: Text('Fixed Rate'),
+                              child: Text('Fixed Rate'.tr),
                             ),
                             DropdownMenuItem(
                               value: 'PER_TON',
-                              child: Text('Per Ton'),
+                              child: Text('Per Ton'.tr),
                             ),
                           ],
                           onChanged: (val) {
@@ -547,7 +547,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   ),
                   const SizedBox(height: 14),
                   _dropdownInput<PaymentTermType>(
-                    label: 'Payment Terms',
+                    label: 'Payment Terms'.tr,
                     value: _paymentTerms,
                     items: PaymentTermType.values.map((t) {
                       return DropdownMenuItem(
@@ -561,8 +561,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   ),
                   if (_paymentTerms == PaymentTermType.ADVANCE_PERCENT) ...[
                     const SizedBox(height: 14),
-                    const Text(
-                      'Advance Percentage',
+                    Text(
+                      'Advance Percentage'.tr,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -624,7 +624,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                           ),
                         )
                       : Text(
-                          _isEdit ? 'Save Changes' : 'Publish Load on Marketplace',
+                          _isEdit ? 'Save Changes'.tr : 'Publish Load on Marketplace'.tr,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -647,8 +647,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
         _pickupDate != null &&
         _deliveryDate!.isBefore(DateUtils.dateOnly(_pickupDate!))) {
       Get.snackbar(
-        'Check Dates',
-        'Delivery date cannot be before the pickup date.',
+        'Check Dates'.tr,
+        'Delivery date cannot be before the pickup date.'.tr,
         backgroundColor: Colors.amber.shade700,
         colorText: Colors.white,
       );
@@ -657,8 +657,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
 
     if (_pickupDate == null) {
       Get.snackbar(
-        'Pickup Date Required',
-        'Please select a scheduled pickup date.',
+        'Pickup Date Required'.tr,
+        'Please select a scheduled pickup date.'.tr,
         backgroundColor: Colors.amber.shade700,
         colorText: Colors.white,
       );
@@ -732,10 +732,10 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       // Tell the hub a load was created so it refreshes its feed.
       closeScreen(true);
       Get.snackbar(
-        _isEdit ? 'Load Updated' : 'Load Published!',
+        _isEdit ? 'Load Updated'.tr : 'Load Published!'.tr,
         _isEdit
-            ? 'Your load post has been updated.'
-            : 'Your freight load has been published. Fleet operators and truckers can now discover and bid on it.',
+            ? 'Your load post has been updated.'.tr
+            : 'Your freight load has been published. Fleet operators and truckers can now discover and bid on it.'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFECFDF5),
         colorText: const Color(0xFF065F46),
@@ -743,8 +743,8 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       );
     } else {
       Get.snackbar(
-        'Submission Failed',
-        _service.lastError ?? 'Could not publish load. Please check details and try again.',
+        'Submission Failed'.tr,
+        _service.lastError ?? 'Could not publish load. Please check details and try again.'.tr,
         snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFFDC2626),
@@ -863,7 +863,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
     return AppDropdown<T>(
       label: label,
       value: list.any((i) => i.value == value) ? value : null,
-      hint: 'Select ${label.toLowerCase()}',
+      hint: 'Select @toLowerCase'.trParams({'toLowerCase': '${label.toLowerCase()}'}),
       items: list,
       onChanged: onChanged,
       

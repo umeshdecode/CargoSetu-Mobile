@@ -57,7 +57,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          truck.listingNumber ?? 'Truck Availability',
+          truck.listingNumber ?? 'Truck Availability'.tr,
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -94,9 +94,9 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                           size: 20,
                         ),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Booking request sent. Waiting for transporter approval.',
+                            'Booking request sent. Waiting for transporter approval.'.tr,
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
@@ -131,7 +131,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                         onPressed: () =>
                             Get.to(() => const MyBookingsScreen(initialTab: 0)),
                         icon: const Icon(Icons.open_in_new, size: 15),
-                        label: const Text('View My Booking Requests'),
+                        label: Text('View My Booking Requests'.tr),
                         style: TextButton.styleFrom(
                           foregroundColor: const Color(0xFFB45309),
                           visualDensity: VisualDensity.compact,
@@ -173,7 +173,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                       children: [
                         Text(
                           truck.vehicleNumber ??
-                              (truck.truckType ?? 'Commercial Vehicle'),
+                              (truck.truckType ?? 'Commercial Vehicle'.tr),
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -182,7 +182,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          truck.companyName ?? 'Verified Fleet Operator',
+                          truck.companyName ?? 'Verified Fleet Operator'.tr,
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -229,7 +229,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
 
             // ─── Location & Route ───
             _buildCard(
-              title: 'Current Location & Route',
+              title: 'Current Location & Route'.tr,
               icon: Icons.navigation_outlined,
               child: Column(
                 children: [
@@ -245,8 +245,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Current Stationed City',
+                            Text(
+                              'Current Stationed City'.tr,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: Color(0xFF64748B),
@@ -284,8 +284,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Target Route / Heading To',
+                              Text(
+                                'Target Route / Heading To'.tr,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF64748B),
@@ -349,7 +349,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
 
             // ─── Capacity Specifications ───
             _buildCard(
-              title: 'Payload & Vehicle Specs',
+              title: 'Payload & Vehicle Specs'.tr,
               icon: Icons.tune,
               child: Column(
                 children: [
@@ -357,7 +357,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                     children: [
                       Expanded(
                         child: _infoPair(
-                          'Available Capacity',
+                          'Available Capacity'.tr,
                           truck.availableCapacity != null
                               ? '${truck.availableCapacity} ${truck.capacityUnit.name}'
                               : 'Full Truckload',
@@ -365,7 +365,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                       ),
                       Expanded(
                         child: _infoPair(
-                          'Total Passing',
+                          'Total Passing'.tr,
                           truck.passingCapacityTons != null
                               ? '${truck.passingCapacityTons} Tons'
                               : 'Standard',
@@ -378,13 +378,13 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                     children: [
                       Expanded(
                         child: _infoPair(
-                          'Body Type',
-                          truck.bodyType ?? 'Open Body',
+                          'Body Type'.tr,
+                          truck.bodyType ?? 'Open Body'.tr,
                         ),
                       ),
                       Expanded(
                         child: _infoPair(
-                          'Length',
+                          'Length'.tr,
                           truck.truckLengthFeet != null
                               ? '${truck.truckLengthFeet} Ft'
                               : 'Standard',
@@ -402,21 +402,21 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                         if (truck.pricePerKm != null && truck.pricePerKm! > 0)
                         Expanded(
                           child: _infoPair(
-                            'Estimated Rate',
+                            'Estimated Rate'.tr,
                             '₹${truck.pricePerKm!.toStringAsFixed(0)} / km',
                           ),
                         ),
                         if (truck.fixedFreight != null && truck.fixedFreight! > 0)
                           Expanded(
                             child: _infoPair(
-                              truck.priceNegotiable ? 'Route Price (Negotiable)' : 'Route Price (Fixed)',
+                              truck.priceNegotiable ? 'Route Price (Negotiable)'.tr : 'Route Price (Fixed)'.tr,
                               '₹${NumberFormat.decimalPattern('en_IN').format(truck.fixedFreight!.round())}',
                             ),
                           ),
                         if (truck.minimumPrice != null)
                           Expanded(
                             child: _infoPair(
-                              'Minimum Freight',
+                              'Minimum Freight'.tr,
                               '₹${truck.minimumPrice!.toStringAsFixed(0)}',
                             ),
                           ),
@@ -432,7 +432,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             // ─── Driver Contact Card ───
             if (truck.driverName != null && truck.driverName!.isNotEmpty)
               _buildCard(
-                title: 'Assigned Driver',
+                title: 'Assigned Driver'.tr,
                 icon: Icons.person_outline,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -468,7 +468,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                             backgroundColor: const Color(0xFFF1F5F9),
                             foregroundColor: AppColors.primaryBlue,
                           ),
-                          tooltip: 'Chat with Operator / Driver',
+                          tooltip: 'Chat with Operator / Driver'.tr,
                         ),
                         if (truck.driverPhone != null &&
                             truck.driverPhone!.isNotEmpty) ...[
@@ -480,7 +480,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                               backgroundColor: const Color(0xFF10B981),
                               foregroundColor: Colors.white,
                             ),
-                            tooltip: 'Call Driver',
+                            tooltip: 'Call Driver'.tr,
                           ),
                         ],
                       ],
@@ -507,7 +507,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                         if (updated == true) closeScreen(true);
                       },
                       icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('Edit Post', style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: Text('Edit Post'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryBlue,
                         side: const BorderSide(color: AppColors.primaryBlue),
@@ -523,7 +523,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _startChat(context),
                   icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: const Text('Chat'),
+                  label: Text('Chat'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryBlue,
                     side: const BorderSide(color: AppColors.primaryBlue),
@@ -552,8 +552,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                       ),
                       label: Text(
                         _requestSent
-                            ? 'Request Sent (Pending Approval)'
-                            : 'Request Truck Capacity',
+                            ? 'Request Sent (Pending Approval)'.tr
+                            : 'Request Truck Capacity'.tr,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -597,7 +597,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
     final advancePct = ValueNotifier<int>(50);
 
     Get.defaultDialog(
-      title: 'Request Truck Capacity',
+      title: 'Request Truck Capacity'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       // The form can be taller than the space left above the keyboard, so cap its
@@ -623,7 +623,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              'Send a booking request to ${truck.companyName ?? "the transporter"}. The booking will be confirmed only after the listing owner accepts.',
+              'Send a booking request to @transporter. The booking will be confirmed only after the listing owner accepts.'.trParams({'transporter': '${truck.companyName ?? "the transporter"}'}),
               style: const TextStyle(fontSize: 12, color: Color(0xFF1E40AF)),
             ),
           ),
@@ -631,8 +631,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           TextField(
             controller: freightCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Proposed Freight Amount (₹)',
+            decoration: InputDecoration(
+              labelText: 'Proposed Freight Amount (₹)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
@@ -641,7 +641,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             controller: weightCtrl,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-              labelText: 'Requested Capacity (${truck.capacityUnit.name})',
+              labelText: 'Requested Capacity (@name)'.trParams({'name': '${truck.capacityUnit.name}'}),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -649,10 +649,10 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           ValueListenableBuilder<int>(
             valueListenable: advancePct,
             builder: (_, value, _) => AppDropdown<int>(
-              label: 'Advance payment',
+              label: 'Advance payment'.tr,
               icon: Icons.percent_rounded,
               value: value,
-              items: [for (final p in const [0, 25, 50, 75, 100]) AppDropdownItem(value: p, label: '$p% advance')],
+              items: [for (final p in const [0, 25, 50, 75, 100]) AppDropdownItem(value: p, label: '@p% advance'.trParams({'p': '$p'}))],
               onChanged: (p) {
                 if (p != null) advancePct.value = p;
               },
@@ -663,8 +663,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             controller: remarksCtrl,
             maxLines: 2,
             maxLength: 500,
-            decoration: const InputDecoration(
-              labelText: 'Notes / Pickup Instructions (Optional)',
+            decoration: InputDecoration(
+              labelText: 'Notes / Pickup Instructions (Optional)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
@@ -674,8 +674,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           );
         },
       ),
-      textConfirm: 'Send Booking Request',
-      textCancel: 'Cancel',
+      textConfirm: 'Send Booking Request'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primaryBlue,
       onConfirm: () async {
@@ -683,8 +683,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
         final capacity = double.tryParse(weightCtrl.text.trim()) ?? 0.0;
         if (amount <= 0) {
           Get.snackbar(
-            'Invalid Freight',
-            'Please enter a valid proposed freight amount.',
+            'Invalid Freight'.tr,
+            'Please enter a valid proposed freight amount.'.tr,
             snackPosition: SnackPosition.BOTTOM,
           );
           return;
@@ -692,8 +692,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
         final available = truck.availableCapacity;
         if (available != null && capacity > available) {
           Get.snackbar(
-            'Too Much Capacity',
-            'This truck has only $available ${truck.capacityUnit.name} available.',
+            'Too Much Capacity'.tr,
+            'This truck has only @available @name available.'.trParams({'available': '$available', 'name': '${truck.capacityUnit.name}'}),
             snackPosition: SnackPosition.BOTTOM,
           );
           return;
@@ -733,16 +733,16 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
             setState(() => _requestSent = true);
           }
           Get.snackbar(
-            'Booking Request Sent',
-            'Booking request sent. Waiting for transporter approval.',
+            'Booking Request Sent'.tr,
+            'Booking request sent. Waiting for transporter approval.'.tr,
             snackPosition: SnackPosition.TOP,
             backgroundColor: const Color(0xFFFFFBEB),
             colorText: const Color(0xFF92400E),
           );
         } else {
           Get.snackbar(
-            'Booking Request Not Sent',
-            svc.lastError ?? 'Could not send the booking request. Please try again.',
+            'Booking Request Not Sent'.tr,
+            svc.lastError ?? 'Could not send the booking request. Please try again.'.tr,
             snackPosition: SnackPosition.TOP,
             backgroundColor: const Color(0xFFFEF2F2),
             colorText: const Color(0xFFDC2626),
@@ -774,7 +774,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This is your company\'s post$when. Bids and requests from others appear under My Activity.',
+              'This is your company\'s post@when. Bids and requests from others appear under My Activity.'.trParams({'when': '$when'}),
               style: const TextStyle(fontSize: 13, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
             ),
           ),
@@ -849,7 +849,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           content: Text(message),
           backgroundColor: const Color(0xFF991B1B),
           action: SnackBarAction(
-            label: 'Retry',
+            label: 'Retry'.tr,
             textColor: Colors.white,
             onPressed: () => _startChat(context),
           ),
@@ -873,7 +873,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
         participantCompanyId: truck.companyId!,
         participantStaffId: truck.postedByStaffId!,
         initialMessage:
-            'Hi, I am inquiring about your truck ${truck.vehicleNumber ?? ""}: stationed at ${truck.currentCity}.',
+            'Hi, I am inquiring about your truck @vehicleNumber: stationed at @currentCity.'.trParams({'vehicleNumber': '${truck.vehicleNumber ?? ""}', 'currentCity': '${truck.currentCity}'}),
       );
 
       if (!context.mounted) return;
@@ -885,7 +885,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
           MaterialPageRoute(
             builder: (_) => MarketplaceChatScreen(
               conversationId: conversation.id,
-              title: truck.companyName ?? 'Transporter Chat',
+              title: truck.companyName ?? 'Transporter Chat'.tr,
             ),
           ),
         );
@@ -903,8 +903,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
   Future<void> _makePhoneCall(String? rawPhone) async {
     if (rawPhone == null || rawPhone.trim().isEmpty) {
       Get.snackbar(
-        'Phone Unavailable',
-        'No phone number available for this contact.',
+        'Phone Unavailable'.tr,
+        'No phone number available for this contact.'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFF991B1B),
@@ -917,8 +917,8 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
       await launchUrl(uri);
     } else {
       Get.snackbar(
-        'Call Failed',
-        'Could not launch phone dialer for $rawPhone',
+        'Call Failed'.tr,
+        'Could not launch phone dialer for @rawPhone'.trParams({'rawPhone': '$rawPhone'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFF991B1B),

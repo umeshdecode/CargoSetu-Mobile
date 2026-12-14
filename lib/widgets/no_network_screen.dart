@@ -1,5 +1,6 @@
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Full-screen "No Internet Connection" screen.
 ///
@@ -42,7 +43,7 @@ class NoNetworkScreen extends StatelessWidget {
 
                 // ─── Title ─────────────────────────────────────
                 Text(
-                  title ?? 'No Internet Connection',
+                  title ?? 'No Internet Connection'.tr,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 22,
@@ -57,7 +58,7 @@ class NoNetworkScreen extends StatelessWidget {
                 // ─── Subtitle ──────────────────────────────────
                 Text(
                   subtitle ??
-                      'Looks like your connection took a wrong route.\nPlease check your network and try again.',
+                      'Looks like your connection took a wrong route.\nPlease check your network and try again.'.tr,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
@@ -76,8 +77,8 @@ class NoNetworkScreen extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(Icons.refresh, size: 20),
-                      label: const Text(
-                        'Try Again',
+                      label: Text(
+                        'Try Again'.tr,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -104,7 +105,7 @@ class NoNetworkScreen extends StatelessWidget {
                         size: 14, color: Colors.grey.shade500),
                     const SizedBox(width: 6),
                     Text(
-                      'Check Wi-Fi or mobile data settings',
+                      'Check Wi-Fi or mobile data settings'.tr,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade500,

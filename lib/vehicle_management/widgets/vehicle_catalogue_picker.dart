@@ -63,8 +63,8 @@ class _VehicleCataloguePickerBottomSheetState extends State<VehicleCataloguePick
       widget.onModelSelected(detail);
     } else {
       Get.snackbar(
-        'Notice',
-        'Model specifications unavailable, auto-filling name & brand.',
+        'Notice'.tr,
+        'Model specifications unavailable, auto-filling name & brand.'.tr,
         backgroundColor: Colors.orange.shade700,
         colorText: Colors.white,
       );
@@ -109,12 +109,12 @@ class _VehicleCataloguePickerBottomSheetState extends State<VehicleCataloguePick
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.directions_bus_outlined, color: AppColors.primaryBlue),
                     SizedBox(width: 8),
                     Text(
-                      'Vehicle Catalogue',
+                      'Vehicle Catalogue'.tr,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -142,7 +142,7 @@ class _VehicleCataloguePickerBottomSheetState extends State<VehicleCataloguePick
                 controller.searchCatalogue(val);
               },
               decoration: InputDecoration(
-                hintText: 'Search by model (e.g. Signa, Intra, Pro 2059)...',
+                hintText: 'Search by model (e.g. Signa, Intra, Pro 2059)...'.tr,
                 hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                 prefixIcon: const Icon(Icons.search, color: AppColors.primaryBlue, size: 20),
                 suffixIcon: _searchController.text.isNotEmpty
@@ -182,7 +182,7 @@ class _VehicleCataloguePickerBottomSheetState extends State<VehicleCataloguePick
               child: Row(
                 children: [
                   ChoiceChip(
-                    label: const Text('All Brands'),
+                    label: Text('All Brands'.tr),
                     selected: _selectedBrandSlug == null,
                     selectedColor: AppColors.primaryBlue,
                     backgroundColor: AppColors.bgLight,
@@ -234,13 +234,13 @@ class _VehicleCataloguePickerBottomSheetState extends State<VehicleCataloguePick
                     children: [
                       Icon(Icons.find_in_page_outlined, size: 48, color: Colors.grey.shade400),
                       const SizedBox(height: 10),
-                      const Text(
-                        'No matching models found',
+                      Text(
+                        'No matching models found'.tr,
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Try searching with a different keyword or brand.',
+                      Text(
+                        'Try searching with a different keyword or brand.'.tr,
                         style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ],

@@ -15,7 +15,7 @@ Future<bool> confirmNoDuplicateCustomer(
   final check = await service.checkDuplicate(
       mobileCode: mobileCode, mobile: mobile, gstin: gstin, excludeCustomerId: excludeCustomerId);
   if (check.blocked && check.gstinMatches.isNotEmpty) {
-    AppSnackbar.warning('GSTIN already used by ${DuplicateCheck.nameOf(check.gstinMatches.first)}');
+    AppSnackbar.warning('GSTIN already used by @nameOf'.trParams({'nameOf': '${DuplicateCheck.nameOf(check.gstinMatches.first)}'}));
     return false;
   }
   if (check.mobileMatches.isEmpty) return true;
@@ -23,11 +23,11 @@ Future<bool> confirmNoDuplicateCustomer(
   final proceed = await Get.dialog<bool>(
     AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Mobile number already used'),
-      content: Text('This number belongs to:\n$names\n\nFamilies and brokers often share a phone. Save anyway?'),
+      title: Text('Mobile number already used'.tr),
+      content: Text('This number belongs to:\n@names\n\nFamilies and brokers often share a phone. Save anyway?'.trParams({'names': '$names'})),
       actions: [
-        TextButton(onPressed: () => Get.back(result: false), child: const Text('Go back')),
-        ElevatedButton(onPressed: () => Get.back(result: true), child: const Text('Save anyway')),
+        TextButton(onPressed: () => Get.back(result: false), child: Text('Go back'.tr)),
+        ElevatedButton(onPressed: () => Get.back(result: true), child: Text('Save anyway'.tr)),
       ],
     ),
   );
