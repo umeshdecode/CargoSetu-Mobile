@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/invoice_model.dart';
+import 'package:get/get.dart' show Trans;
 
 export 'package:cargo_setu/lr/widgets/lr_widgets.dart'
     show
@@ -71,7 +72,7 @@ class InvoiceTile extends StatelessWidget {
               Text(formatInr(inv.grandTotal), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
               const Spacer(),
               if (inv.isOpen)
-                Text('Due ${formatInr(inv.balanceDue)}',
+                Text('Due @formatInr'.trParams({'formatInr': '${formatInr(inv.balanceDue)}'}),
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
@@ -158,19 +159,19 @@ class TotalRow extends StatelessWidget {
 
 /// The totals block of an invoice (editor and detail).
 List<Widget> invoiceTotals(InvoiceModel inv, {bool showPaid = true}) => [
-      TotalRow('Subtotal', formatInr(inv.subtotal)),
-      if (inv.discountAmount > 0) TotalRow('Discount', '- ${formatInr(inv.discountAmount)}'),
-      if (inv.discountAmount > 0) TotalRow('Taxable value', formatInr(inv.taxableTotal)),
+      TotalRow('Subtotal'.tr, formatInr(inv.subtotal)),
+      if (inv.discountAmount > 0) TotalRow('Discount'.tr, '- ${formatInr(inv.discountAmount)}'),
+      if (inv.discountAmount > 0) TotalRow('Taxable value'.tr, formatInr(inv.taxableTotal)),
       if (inv.cgst > 0) TotalRow('CGST', formatInr(inv.cgst)),
       if (inv.sgst > 0) TotalRow('SGST', formatInr(inv.sgst)),
       if (inv.igst > 0) TotalRow('IGST', formatInr(inv.igst)),
-      if (inv.rcmTax > 0) TotalRow('GST under reverse charge (paid by customer)', formatInr(inv.rcmTax)),
-      if (inv.roundOff != 0) TotalRow('Round off', formatInr(inv.roundOff)),
+      if (inv.rcmTax > 0) TotalRow('GST under reverse charge (paid by customer)'.tr, formatInr(inv.rcmTax)),
+      if (inv.roundOff != 0) TotalRow('Round off'.tr, formatInr(inv.roundOff)),
       const Divider(),
-      TotalRow('Total', formatInr(inv.grandTotal), bold: true),
+      TotalRow('Total'.tr, formatInr(inv.grandTotal), bold: true),
       if (showPaid && (inv.amountReceived > 0 || inv.amountCredited > 0)) ...[
-        TotalRow('Received', '- ${formatInr(inv.amountReceived + inv.amountCredited)}', color: const Color(0xFF16A34A)),
-        TotalRow('Balance due', formatInr(inv.balanceDue), bold: true, color: const Color(0xFFDC2626)),
+        TotalRow('Received'.tr, '- ${formatInr(inv.amountReceived + inv.amountCredited)}', color: const Color(0xFF16A34A)),
+        TotalRow('Balance due'.tr, formatInr(inv.balanceDue), bold: true, color: const Color(0xFFDC2626)),
       ],
     ];
 
@@ -182,7 +183,7 @@ Future<bool> confirmDialog(BuildContext context, String title, String message, {
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('Cancel'.tr)),
         TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(okLabel)),
       ],
     ),
@@ -206,13 +207,13 @@ Widget actionBar({required List<(String, IconData, VoidCallback, bool)> buttons,
                       style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
                       onPressed: busy ? null : onTap,
                       icon: Icon(icon, size: 18),
-                      label: Text(label, overflow: TextOverflow.ellipsis),
+                      label: Text(label.tr, overflow: TextOverflow.ellipsis),
                     )
                   : OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
                       onPressed: busy ? null : onTap,
                       icon: Icon(icon, size: 18),
-                      label: Text(label, overflow: TextOverflow.ellipsis),
+                      label: Text(label.tr, overflow: TextOverflow.ellipsis),
                     ),
             ),
           ),
@@ -263,7 +264,7 @@ Future<(PdfAction, Set<String>)?> showPdfSheet(BuildContext context, {required S
             child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           ),
           if (copies.isNotEmpty) ...[
-            const Text('Copies to include', style: TextStyle(color: AppColors.onSurfaceVariant)),
+            Text('Copies to include'.tr, style: TextStyle(color: AppColors.onSurfaceVariant)),
             for (final c in copies)
               CheckboxListTile(
                 value: selected.contains(c.code),
@@ -274,9 +275,9 @@ Future<(PdfAction, Set<String>)?> showPdfSheet(BuildContext context, {required S
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
             child: Row(children: [
-              action(PdfAction.preview, 'Preview', Icons.visibility_outlined),
-              action(PdfAction.download, 'Download', Icons.download_outlined),
-              action(PdfAction.whatsapp, 'WhatsApp', Icons.send_outlined, primary: true),
+              action(PdfAction.preview, 'Preview'.tr, Icons.visibility_outlined),
+              action(PdfAction.download, 'Download'.tr, Icons.download_outlined),
+              action(PdfAction.whatsapp, 'WhatsApp'.tr, Icons.send_outlined, primary: true),
             ]),
           ),
         ]),

@@ -46,8 +46,8 @@ class ErrorScreen extends StatelessWidget {
                 const SizedBox(height: 36),
 
                 // ─── Title ─────────────────────────────────────
-                const Text(
-                  'Oops! Something Went Wrong',
+                Text(
+                  'Oops! Something Went Wrong'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
@@ -60,8 +60,8 @@ class ErrorScreen extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // ─── Subtitle ──────────────────────────────────
-                const Text(
-                  'Our transport system hit a bump in the road.\nDon\'t worry — your data is safe.\nPlease try again or head back home.',
+                Text(
+                  'Our transport system hit a bump in the road.\nDon\'t worry — your data is safe.\nPlease try again or head back home.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -80,8 +80,8 @@ class ErrorScreen extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(Icons.refresh, size: 20),
-                      label: const Text(
-                        'Try Again',
+                      label: Text(
+                        'Try Again'.tr,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -108,8 +108,8 @@ class ErrorScreen extends StatelessWidget {
                       onPressed: () =>
                           Get.offAllNamed(AppRoutes.dashboard),
                       icon: const Icon(Icons.home_outlined, size: 20),
-                      label: const Text(
-                        'Back to Dashboard',
+                      label: Text(
+                        'Back to Dashboard'.tr,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,

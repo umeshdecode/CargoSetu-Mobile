@@ -4,6 +4,7 @@ import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart' show Trans;
 
 class StepContact extends StatefulWidget {
   final Map<String, String> data;
@@ -82,7 +83,7 @@ class _StepContactState extends State<StepContact> {
       child: Column(
         children: [
           CoustomTextField(
-            labelText: "Mobile Number",
+            labelText: "Mobile Number".tr,
             isRequired: true,
             keyboardType: TextInputType.phone,
             maxLength: 15,
@@ -116,13 +117,13 @@ class _StepContactState extends State<StepContact> {
 
             onTextValidator: (v) {
               if (v == null || v.isEmpty) {
-                return "Mobile number is required";
+                return "Mobile number is required".tr;
               }
               final digits = dialCodeDigits(countryCode);
               if (digits != null ? v.length != digits : v.length < 8) {
                 return digits != null
-                    ? "Mobile number must be $digits digits for $countryCode"
-                    : "Enter valid mobile number";
+                    ? "Mobile number must be @digits digits for @countryCode".trParams({'digits': "$digits", 'countryCode': "$countryCode"})
+                    : "Enter valid mobile number".tr;
               }
               return null;
             },

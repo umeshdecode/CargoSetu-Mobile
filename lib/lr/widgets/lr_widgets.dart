@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/lr_api.dart';
+import 'package:get/get.dart' show Trans;
 
 export 'package:cargo_setu/quotation/widgets/quotation_widgets.dart' show formatInr, formatDay, numText, statusColor;
 
@@ -102,7 +103,7 @@ String get _pdfCacheDir => '${Directory.systemTemp.path}/lr_pdfs';
 Future<String> savePdfForSharing(List<int> bytes, String fileName) async {
   final path = await TemplateService()
       .savePdfToFile(bytes: bytes, fileName: fileName, targetDirectoryPath: _pdfCacheDir);
-  if (path == null) throw LrApiException('Could not save the PDF on this phone.');
+  if (path == null) throw LrApiException('Could not save the PDF on this phone.'.tr);
   return path;
 }
 
@@ -110,7 +111,7 @@ Future<String> savePdfForSharing(List<int> bytes, String fileName) async {
 Future<void> openPdfBytes(List<int> bytes, String fileName) async {
   final path = await savePdfForSharing(bytes, fileName);
   final opened = await openSavedFile(path);
-  if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
+  if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved'.tr);
 }
 
 /// "Download": keeps a copy in the phone's Downloads folder and opens it right away.
@@ -119,9 +120,9 @@ Future<void> downloadPdfBytes(List<int> bytes, String fileName) async {
   final path = await savePdfForSharing(bytes, fileName);
   final opened = await openSavedFile(path);
   if (opened == OpenFileResult.opened) {
-    if (saved != null) AppSnackbar.success('Also saved to $saved');
+    if (saved != null) AppSnackbar.success('Also saved to @saved'.trParams({'saved': '$saved'}));
   } else {
-    AppSnackbar.info(openFileProblem(opened, saved ?? path), title: 'PDF downloaded');
+    AppSnackbar.info(openFileProblem(opened, saved ?? path), title: 'PDF downloaded'.tr);
   }
 }
 
@@ -136,9 +137,9 @@ Future<void> sharePdfOnWhatsApp(List<int> bytes, String fileName, {String? phone
   final url = Uri.parse('https://wa.me/$to?text=${Uri.encodeComponent(text)}');
   if (await canLaunchUrl(url)) {
     await launchUrl(url, mode: LaunchMode.externalApplication);
-    AppSnackbar.info('Could not attach the PDF. Use Download and attach it in the chat.', title: 'WhatsApp opened');
+    AppSnackbar.info('Could not attach the PDF. Use Download and attach it in the chat.'.tr, title: 'WhatsApp opened'.tr);
   } else {
-    AppSnackbar.error('Could not open WhatsApp');
+    AppSnackbar.error('Could not open WhatsApp'.tr);
   }
 }
 

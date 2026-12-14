@@ -3,52 +3,38 @@ import 'dart:io';
 import 'package:cargo_setu/l10n/hi.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every literal 'text'.tr in the translated screens needs a Hindi entry in lib/l10n/hi.dart.
+/// Every literal 'text'.tr anywhere in lib/ needs a Hindi entry in lib/l10n/hi.dart,
+/// and every Hindi entry keeps the same @placeholders as its English key.
 void main() {
-  const files = [
-    'lib/widgets/app_drawer.dart',
-    'lib/widgets/settings_screen.dart',
-    'lib/dashboard/main_dashboard_screen.dart',
-    'lib/dashboard/dashboard.dart',
-    'lib/profile/profile_screen.dart',
-    'lib/auth/login_screen.dart',
-    'lib/l10n/language_picker.dart',
-    'lib/company/widgets/company_form_widget.dart',
-    'lib/quotation/screens/quotation_builder_screen.dart',
-    'lib/lr/screens/lr_form_screen.dart',
-    'lib/lr/screens/lr_detail_screen.dart',
-    'lib/packing_list/screens/create_packing_list_screen.dart',
-    'lib/lr/screens/pod_screen.dart',
-    'lib/lr/screens/delivery_receipt_screen.dart',
-    'lib/documents/linked_documents.dart',
-    'lib/voucher/screens/voucher_list_screen.dart',
-    'lib/voucher/screens/voucher_form_screen.dart',
-    'lib/voucher/screens/voucher_detail_screen.dart',
-    'lib/invoice/screens/invoice_list_screen.dart',
-    'lib/invoice/screens/new_invoice.dart',
-    'lib/invoice/screens/invoice_detail_screen.dart',
-    'lib/invoice/screens/invoice_editor_screen.dart',
-    'lib/quotation/screens/quotation_detail_screen.dart',
-    'lib/lr/screens/challan_detail_screen.dart',
-    'lib/lr/screens/challan_form_screen.dart',
-    'lib/lr/screens/hire_slip_screen.dart',
-    'lib/movedocs/screens/move_documents_screen.dart',
-    'lib/movedocs/screens/goods_declaration_form_screen.dart',
-    'lib/movedocs/screens/goods_declaration_screen.dart',
-    'lib/movedocs/screens/vehicle_report_form_screen.dart',
-    'lib/movedocs/screens/vehicle_report_screen.dart',
-    'lib/lr/screens/trip_sheet_screen.dart',
-  ];
   final literal = RegExp(r"""(['"])((?:(?!\1)[^\\]|\\.)+)\1\.tr(?:Params)?\b""");
+  final param = RegExp(r'@[A-Za-z_]\w*');
 
-  test('translated screens have Hindi for every .tr text', () {
+  List<File> dartFiles() => Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart') && !f.path.contains('${Platform.pathSeparator}l10n${Platform.pathSeparator}hi.dart'))
+      .toList();
+
+  test('every .tr text in lib has Hindi', () {
     final missing = <String>{};
-    for (final f in files) {
-      for (final m in literal.allMatches(File(f).readAsStringSync())) {
-        final key = m.group(2)!.replaceAll(r'\n', '\n').replaceAll(r"\'", "'");
-        if (!hi.containsKey(key)) missing.add('$f: $key');
+    for (final f in dartFiles()) {
+      for (final m in literal.allMatches(f.readAsStringSync())) {
+        final key = m.group(2)!.replaceAll(r'\n', '\n').replaceAll(r"\'", "'").replaceAll(r'\$', r'$');
+        if (!hi.containsKey(key)) missing.add('${f.path}: $key');
       }
     }
     expect(missing, isEmpty, reason: 'Add these to lib/l10n/hi.dart');
+  });
+
+  test('Hindi keeps every @placeholder of the English text', () {
+    final bad = <String>[];
+    hi.forEach((en, hindi) {
+      // '@secss' is GetX's way of writing "@secs" followed by "s", so compare by prefix.
+      final a = param.allMatches(en).map((m) => m[0]!).toSet();
+      final b = param.allMatches(hindi).map((m) => m[0]!).toSet();
+      final ok = a.every((x) => b.any(x.startsWith)) && b.every((y) => a.any((x) => x.startsWith(y)));
+      if (!ok) bad.add(en);
+    });
+    expect(bad, isEmpty);
   });
 }

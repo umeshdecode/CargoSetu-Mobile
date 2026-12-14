@@ -161,22 +161,22 @@ class CreateCustomerController extends GetxController {
 
     // Business customers need the business name; the person is only the contact.
     if (!profile.isBusiness && firstNameCtrl.text.trim().isEmpty) {
-      firstNameError.value = 'First name is required';
-      firstErrorMessage ??= 'Please enter customer first name';
+      firstNameError.value = 'First name is required'.tr;
+      firstErrorMessage ??= 'Please enter customer first name'.tr;
     }
     firstErrorMessage ??= profile.validate(hasPersonName: firstNameCtrl.text.trim().isNotEmpty);
 
     final mobile = mobileCtrl.text.trim();
     if (mobile.isEmpty) {
-      mobileError.value = 'Mobile number is required';
-      firstErrorMessage ??= 'Please enter primary mobile number';
+      mobileError.value = 'Mobile number is required'.tr;
+      firstErrorMessage ??= 'Please enter primary mobile number'.tr;
     } else if (phoneError(mobileCode.value, mobile) != null) {
       mobileError.value = phoneError(mobileCode.value, mobile)!;
       firstErrorMessage ??= mobileError.value;
     }
     if (altMobileCtrl.text.trim().isNotEmpty) {
       firstErrorMessage ??=
-          phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile');
+          phoneError(altMobileCode.value, altMobileCtrl.text.trim(), what: 'Alternate mobile'.tr);
     }
 
     for (int i = 0; profile.showShifting && i < shiftings.length; i++) {
@@ -184,7 +184,7 @@ class CreateCustomerController extends GetxController {
       s.fromCityError.value = '';
       s.toCityError.value = '';
       if (s.shiftFromCityCtrl.text.trim().isEmpty) {
-        s.fromCityError.value = 'Enter the pickup city';
+        s.fromCityError.value = 'Enter the pickup city'.tr;
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
@@ -193,7 +193,7 @@ class CreateCustomerController extends GetxController {
         }
       }
       if (s.shiftToCityCtrl.text.trim().isEmpty) {
-        s.toCityError.value = 'Enter the drop city';
+        s.toCityError.value = 'Enter the drop city'.tr;
         if (firstErrorMessage == null) {
           activeShiftIndex.value = i;
           firstErrorMessage = shiftings.length > 1
@@ -253,9 +253,9 @@ class CreateCustomerController extends GetxController {
       final result = await _service.createCustomer(newCustomer);
       if (result.ok) {
         closeScreen(true);
-        AppSnackbar.success('Customer created successfully!');
+        AppSnackbar.success('Customer created successfully!'.tr);
       } else {
-        _showFastTopError(result.message ?? 'Failed to create customer. Please check input values.');
+        _showFastTopError(result.message ?? 'Failed to create customer. Please check input values.'.tr);
       }
     } catch (e) {
       _showFastTopError(e.toString());

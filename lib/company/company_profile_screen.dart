@@ -48,19 +48,19 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         elevation: 0,
         surfaceTintColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: 'Back'.tr,
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           // Navigator, not Get.back(): Get.back() only closes a visible snackbar.
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Company profile',
+        title: Text('Company profile'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
         centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined, color: AppColors.primaryBlue),
             onPressed: _edit,
-            tooltip: 'Edit company',
+            tooltip: 'Edit company'.tr,
           ),
         ],
         bottom: PreferredSize(
@@ -75,13 +75,13 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         OptionController.to.lists.length;
 
         if (company == null && isLoading) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(color: AppColors.primaryBlue),
                 SizedBox(height: 16),
-                Text('Loading company profile...', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                Text('Loading company profile...'.tr, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
               ],
             ),
           );
@@ -111,7 +111,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               if (company.missingProfileItems.isNotEmpty) ...[
                 const SizedBox(height: ProfileStyle.gap),
                 ProfileMissingCard(
-                  title: 'Add these so your documents print correctly',
+                  title: 'Add these so your documents print correctly'.tr,
                   items: company.missingProfileItems.map(_missingLabel).toList(),
                   onAction: _edit,
                 ),
@@ -216,7 +216,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                         if ((company.businessType ?? '').isNotEmpty)
                           ProfileChip(_label(OptionLists.businessType, company.businessType)!,
                               icon: Icons.local_shipping_rounded, onDark: true),
-                        ProfileChip(gstin.isNotEmpty ? 'GST registered' : 'No GSTIN',
+                        ProfileChip(gstin.isNotEmpty ? 'GST registered'.tr : 'No GSTIN'.tr,
                             icon: gstin.isNotEmpty ? Icons.verified_rounded : Icons.info_outline_rounded,
                             onDark: true),
                       ],
@@ -234,28 +234,28 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               Expanded(
                 child: ProfileQuickAction(
                   icon: Icons.call_rounded,
-                  label: 'Call',
+                  label: 'Call'.tr,
                   onTap: call == null ? null : () => _launch('tel:${_formatPhone(call)}'),
                 ),
               ),
               Expanded(
                 child: ProfileQuickAction(
                   icon: Icons.chat_rounded,
-                  label: 'WhatsApp',
+                  label: 'WhatsApp'.tr,
                   onTap: whatsapp.isEmpty ? null : () => _launch('https://wa.me/${_digits(whatsapp)}'),
                 ),
               ),
               Expanded(
                 child: ProfileQuickAction(
                   icon: Icons.mail_rounded,
-                  label: 'Email',
+                  label: 'Email'.tr,
                   onTap: email.isEmpty ? null : () => _launch('mailto:$email'),
                 ),
               ),
               Expanded(
                 child: ProfileQuickAction(
                   icon: Icons.language_rounded,
-                  label: 'Website',
+                  label: 'Website'.tr,
                   onTap: website.isEmpty
                       ? null
                       : () => _launch(website.startsWith('http') ? website : 'https://$website'),
@@ -285,8 +285,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         Expanded(
           child: _shortcutTile(
             icon: Icons.store_mall_directory_outlined,
-            title: 'Branches',
-            subtitle: 'Your offices',
+            title: 'Branches'.tr,
+            subtitle: 'Your offices'.tr,
             onTap: () => Get.toNamed(AppRoutes.companyBranches),
           ),
         ),
@@ -294,8 +294,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         Expanded(
           child: _shortcutTile(
             icon: Icons.edit_note_rounded,
-            title: 'Edit details',
-            subtitle: 'Logo, bank',
+            title: 'Edit details'.tr,
+            subtitle: 'Logo, bank'.tr,
             onTap: _edit,
           ),
         ),
@@ -362,26 +362,26 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         .length;
     return ProfileFoldSection(
       icon: Icons.phone_in_talk_outlined,
-      title: 'Contact',
+      title: 'Contact'.tr,
       summary: _join([
         c.companyEmail,
         if (numbers > 0) '$numbers number${numbers == 1 ? '' : 's'}',
       ]),
       initiallyOpen: true,
       children: _rows([
-        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email', value: c.companyEmail, copyable: true),
+        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email'.tr, value: c.companyEmail, copyable: true),
         ProfileInfoRow(
-            icon: Icons.chat_outlined, label: 'WhatsApp', value: _phoneOrNull(c.whatsappNumber), copyable: true),
+            icon: Icons.chat_outlined, label: 'WhatsApp'.tr, value: _phoneOrNull(c.whatsappNumber), copyable: true),
         ProfileInfoRow(
-            icon: Icons.phone_iphone_rounded, label: 'Contact no. 1', value: _phoneOrNull(c.contactNo1), copyable: true),
+            icon: Icons.phone_iphone_rounded, label: 'Contact no. 1'.tr, value: _phoneOrNull(c.contactNo1), copyable: true),
         if ((c.contactNo2 ?? '').trim().isNotEmpty)
           ProfileInfoRow(
-              icon: Icons.phone_iphone_rounded, label: 'Contact no. 2', value: _formatPhone(c.contactNo2!), copyable: true),
+              icon: Icons.phone_iphone_rounded, label: 'Contact no. 2'.tr, value: _formatPhone(c.contactNo2!), copyable: true),
         if ((c.landlineNo ?? '').trim().isNotEmpty)
-          ProfileInfoRow(icon: Icons.phone_rounded, label: 'Landline', value: c.landlineNo, copyable: true),
+          ProfileInfoRow(icon: Icons.phone_rounded, label: 'Landline'.tr, value: c.landlineNo, copyable: true),
         if ((c.tollFreeNumber ?? '').trim().isNotEmpty)
-          ProfileInfoRow(icon: Icons.support_agent_rounded, label: 'Toll-free', value: c.tollFreeNumber, copyable: true),
-        ProfileInfoRow(icon: Icons.language_rounded, label: 'Website', value: c.website),
+          ProfileInfoRow(icon: Icons.support_agent_rounded, label: 'Toll-free'.tr, value: c.tollFreeNumber, copyable: true),
+        ProfileInfoRow(icon: Icons.language_rounded, label: 'Website'.tr, value: c.website),
       ]),
     );
   }
@@ -390,35 +390,35 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     final gstin = c.gstNumber?.trim() ?? '';
     return ProfileFoldSection(
       icon: Icons.receipt_long_outlined,
-      title: 'Business & tax',
+      title: 'Business & tax'.tr,
       summary: _join([
-        gstin.isNotEmpty ? 'GSTIN $gstin' : 'No GSTIN',
+        gstin.isNotEmpty ? 'GSTIN @gstin'.trParams({'gstin': '$gstin'}) : 'No GSTIN'.tr,
         if ((c.panNumber ?? '').isNotEmpty) 'PAN ${c.panNumber}',
       ]),
       initiallyOpen: true,
       children: _rows([
         ProfileInfoRow(
             icon: Icons.local_shipping_outlined,
-            label: 'Business type',
+            label: 'Business type'.tr,
             value: _label(OptionLists.businessType, c.businessType)),
-        ProfileInfoRow(icon: Icons.gavel_rounded, label: 'Legal name', value: c.legalName),
+        ProfileInfoRow(icon: Icons.gavel_rounded, label: 'Legal name'.tr, value: c.legalName),
         if ((c.tradeName ?? '').trim().isNotEmpty && c.tradeName!.trim() != c.companyName.trim())
-          ProfileInfoRow(icon: Icons.storefront_outlined, label: 'Trade name', value: c.tradeName),
+          ProfileInfoRow(icon: Icons.storefront_outlined, label: 'Trade name'.tr, value: c.tradeName),
         ProfileInfoRow(
             icon: Icons.how_to_reg_outlined,
-            label: 'GST registration',
+            label: 'GST registration'.tr,
             value: _label(OptionLists.gstRegType, c.gstRegType)),
         ProfileInfoRow(icon: Icons.qr_code_2_rounded, label: 'GSTIN', value: gstin, copyable: true),
         if ((c.stateCode ?? '').trim().isNotEmpty)
-          ProfileInfoRow(icon: Icons.tag_rounded, label: 'GST state code', value: c.stateCode),
+          ProfileInfoRow(icon: Icons.tag_rounded, label: 'GST state code'.tr, value: c.stateCode),
         ProfileInfoRow(icon: Icons.credit_card_outlined, label: 'PAN', value: c.panNumber, copyable: true),
         if ((c.gtaTaxMode ?? '').trim().isNotEmpty)
           ProfileInfoRow(
               icon: Icons.percent_rounded,
-              label: 'GTA tax mode',
+              label: 'GTA tax mode'.tr,
               value: _label(OptionLists.gtaTaxMode, c.gtaTaxMode)),
         if ((c.udyamNo ?? '').trim().isNotEmpty)
-          ProfileInfoRow(icon: Icons.factory_outlined, label: 'Udyam no.', value: c.udyamNo, copyable: true),
+          ProfileInfoRow(icon: Icons.factory_outlined, label: 'Udyam no.'.tr, value: c.udyamNo, copyable: true),
       ]),
     );
   }
@@ -427,14 +427,14 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     final cityLine = _join([c.city, c.state], ', ');
     return ProfileFoldSection(
       icon: Icons.location_on_outlined,
-      title: 'Address',
-      summary: cityLine.isEmpty ? 'Not added' : _join([cityLine, c.pincode], ' '),
+      title: 'Address'.tr,
+      summary: cityLine.isEmpty ? 'Not added'.tr : _join([cityLine, c.pincode], ' '),
       children: _rows([
-        ProfileInfoRow(icon: Icons.home_work_outlined, label: 'Street', value: c.address),
-        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City / State', value: cityLine),
-        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode', value: c.pincode),
-        ProfileInfoRow(icon: Icons.public_rounded, label: 'Country', value: c.country),
-        ProfileInfoRow(icon: Icons.account_tree_outlined, label: 'Main branch', value: c.mainBranch),
+        ProfileInfoRow(icon: Icons.home_work_outlined, label: 'Street'.tr, value: c.address),
+        ProfileInfoRow(icon: Icons.location_city_rounded, label: 'City / State'.tr, value: cityLine),
+        ProfileInfoRow(icon: Icons.pin_drop_outlined, label: 'Pincode'.tr, value: c.pincode),
+        ProfileInfoRow(icon: Icons.public_rounded, label: 'Country'.tr, value: c.country),
+        ProfileInfoRow(icon: Icons.account_tree_outlined, label: 'Main branch'.tr, value: c.mainBranch),
       ]),
     );
   }
@@ -444,21 +444,21 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     final masked = acc.length > 4 ? '•••• ${acc.substring(acc.length - 4)}' : acc;
     return ProfileFoldSection(
       icon: Icons.account_balance_outlined,
-      title: 'Bank & payments',
+      title: 'Bank & payments'.tr,
       summary: (c.bankName ?? '').trim().isEmpty && acc.isEmpty
-          ? 'Not added'
+          ? 'Not added'.tr
           : _join([c.bankName, if (acc.isNotEmpty) masked, if ((c.upiId ?? '').isNotEmpty) 'UPI']),
       children: _rows([
-        ProfileInfoRow(icon: Icons.account_balance_rounded, label: 'Bank', value: c.bankName),
-        ProfileInfoRow(icon: Icons.person_outline_rounded, label: 'Account holder', value: c.accountHolder),
+        ProfileInfoRow(icon: Icons.account_balance_rounded, label: 'Bank'.tr, value: c.bankName),
+        ProfileInfoRow(icon: Icons.person_outline_rounded, label: 'Account holder'.tr, value: c.accountHolder),
         ProfileInfoRow(
           icon: Icons.numbers_rounded,
-          label: 'Account number',
+          label: 'Account number'.tr,
           value: _showAccountNo ? acc : masked,
           copyable: _showAccountNo,
           trailing: acc.length > 4
               ? IconButton(
-                  tooltip: _showAccountNo ? 'Hide account number' : 'Show account number',
+                  tooltip: _showAccountNo ? 'Hide account number'.tr : 'Show account number'.tr,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(_showAccountNo ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                       size: 19, color: AppColors.textHint),
@@ -467,8 +467,8 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               : null,
         ),
         ProfileInfoRow(icon: Icons.code_rounded, label: 'IFSC', value: c.ifscCode, copyable: true),
-        ProfileInfoRow(icon: Icons.place_outlined, label: 'Bank branch', value: c.bankBranch),
-        ProfileInfoRow(icon: Icons.qr_code_rounded, label: 'UPI ID', value: c.upiId, copyable: true),
+        ProfileInfoRow(icon: Icons.place_outlined, label: 'Bank branch'.tr, value: c.bankBranch),
+        ProfileInfoRow(icon: Icons.qr_code_rounded, label: 'UPI ID'.tr, value: c.upiId, copyable: true),
       ]),
     );
   }
@@ -483,7 +483,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     final brand = ProfileStyle.hexColor(c.brandColor);
     return ProfileFoldSection(
       icon: Icons.draw_outlined,
-      title: 'Documents & signing',
+      title: 'Documents & signing'.tr,
       summary: _join(['$added of 3 images added', c.signatoryName]),
       initiallyOpen: added < 3,
       children: [
@@ -499,12 +499,12 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
         ..._rows([
           ProfileInfoRow(
             icon: Icons.person_pin_outlined,
-            label: 'Authorised signatory',
+            label: 'Authorised signatory'.tr,
             value: _join([c.signatoryName, c.signatoryDesignation], ', '),
           ),
           ProfileInfoRow(
             icon: Icons.palette_outlined,
-            label: 'Brand colour',
+            label: 'Brand colour'.tr,
             value: brand == null ? null : c.brandColor!.toUpperCase(),
             trailing: brand == null
                 ? null
@@ -520,7 +520,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                     ),
                   ),
           ),
-          ProfileInfoRow(icon: Icons.notes_rounded, label: 'Default terms', value: c.defaultTerms),
+          ProfileInfoRow(icon: Icons.notes_rounded, label: 'Default terms'.tr, value: c.defaultTerms),
         ]),
       ],
     );
@@ -545,12 +545,12 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                 ? ApiImage(url,
                     fit: BoxFit.contain,
                     fallback: const Icon(Icons.broken_image_outlined, color: AppColors.textHint))
-                : const Column(
+                : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, color: AppColors.primaryBlue, size: 22),
                       SizedBox(height: 4),
-                      Text('Add',
+                      Text('Add'.tr,
                           style: TextStyle(
                               fontSize: 11.5, color: AppColors.primaryBlue, fontWeight: FontWeight.w600)),
                     ],
@@ -585,14 +585,14 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Delete company',
+                Text('Delete company'.tr,
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                 SizedBox(height: 2),
-                Text('Deactivates this company and archives its documents.',
+                Text('Deactivates this company and archives its documents.'.tr,
                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
@@ -600,7 +600,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
           TextButton(
             onPressed: () => _handleDeleteCompany(context, companyCtrl),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Request delete', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text('Request delete'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -620,11 +620,11 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
               child: const Icon(Icons.business_outlined, size: 44, color: AppColors.primaryBlue),
             ),
             const SizedBox(height: 16),
-            const Text('No company yet',
+            Text('No company yet'.tr,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
-            const Text(
-              'Create your company profile to see and manage its details here.',
+            Text(
+              'Create your company profile to see and manage its details here.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.4),
             ),
@@ -635,14 +635,14 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
                 OutlinedButton.icon(
                   onPressed: () => companyCtrl.fetchCurrentCompany(),
                   icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Retry'),
+                  label: Text('Retry'.tr),
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryBlue),
                 ),
                 const SizedBox(width: 12),
                 FilledButton.icon(
                   onPressed: () => Get.toNamed(AppRoutes.companyCreate),
                   icon: const Icon(Icons.add_business, size: 18),
-                  label: const Text('Create company'),
+                  label: Text('Create company'.tr),
                   style: FilledButton.styleFrom(backgroundColor: AppColors.primaryBlue),
                 ),
               ],
@@ -695,7 +695,7 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
     final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((_) => false);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No app found to open this'), behavior: SnackBarBehavior.floating),
+        SnackBar(content: Text('No app found to open this'.tr), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -705,15 +705,15 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
       case 'PINCODE':
         return 'Pincode';
       case 'BANK_DETAILS':
-        return 'Bank details';
+        return 'Bank details'.tr;
       case 'LOGO':
         return 'Logo';
       case 'SEAL':
-        return 'Seal / stamp';
+        return 'Seal / stamp'.tr;
       case 'SIGNATURE':
         return 'Signature';
       case 'SIGNATORY_NAME':
-        return 'Signatory name';
+        return 'Signatory name'.tr;
       default:
         final s = key.toLowerCase().replaceAll('_', ' ');
         return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -723,11 +723,11 @@ class _CompanyProfileScreenState extends State<CompanyProfileScreen> {
   void _handleDeleteCompany(BuildContext context, CompanyController companyCtrl) async {
     final confirmed = await AppDialog.showConfirm(
       context,
-      title: 'Delete company profile?',
+      title: 'Delete company profile?'.tr,
       message:
-          'This will deactivate your company profile. All transport documents associated with this workspace will be archived.',
-      positiveBtnText: 'Delete workspace',
-      negativeBtnText: 'Cancel',
+          'This will deactivate your company profile. All transport documents associated with this workspace will be archived.'.tr,
+      positiveBtnText: 'Delete workspace'.tr,
+      negativeBtnText: 'Cancel'.tr,
     );
 
     if (confirmed == true) {

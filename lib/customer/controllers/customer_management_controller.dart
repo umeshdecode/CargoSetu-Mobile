@@ -101,7 +101,7 @@ class CustomerManagementController extends GetxController {
       }
     } catch (e) {
       log('Error fetching customers: $e');
-      loadError.value = 'Failed to load customers. Pull to try again.';
+      loadError.value = 'Failed to load customers. Pull to try again.'.tr;
     } finally {
       isLoading.value = false;
     }
@@ -113,21 +113,21 @@ class CustomerManagementController extends GetxController {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626), size: 24),
             SizedBox(width: 8),
-            Text('Delete Customer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('Delete Customer'.tr, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete ${customer.fullName}? This action cannot be undone.',
+          'Are you sure you want to delete @fullName? This action cannot be undone.'.trParams({'fullName': '${customer.fullName}'}),
           style: const TextStyle(fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel'.tr, style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -136,7 +136,7 @@ class CustomerManagementController extends GetxController {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),
@@ -150,12 +150,12 @@ class CustomerManagementController extends GetxController {
           allCustomers.removeWhere((c) =>
               (c.customerId != null && c.customerId == customer.customerId) ||
               (c.uuid != null && c.uuid == customer.uuid));
-          AppSnackbar.success('Customer ${customer.fullName} deleted successfully');
+          AppSnackbar.success('Customer @fullName deleted successfully'.trParams({'fullName': '${customer.fullName}'}));
         } else {
-          AppSnackbar.error('Unable to delete customer');
+          AppSnackbar.error('Unable to delete customer'.tr);
         }
       } catch (e) {
-        AppSnackbar.error('Failed to delete customer: $e');
+        AppSnackbar.error('Failed to delete customer: @e'.trParams({'e': '$e'}));
       } finally {
         isDeleting.value = false;
       }

@@ -27,7 +27,7 @@ Future<void> openBoxLabels(int shiftingId) async {
     if (path == null) return;
     final opened = await openSavedFile(path);
     if (opened != OpenFileResult.opened) {
-      AppSnackbar.info(openFileProblem(opened, path), title: 'Saved to device');
+      AppSnackbar.info(openFileProblem(opened, path), title: 'Saved to device'.tr);
     }
   } catch (e) {
     AppSnackbar.error(ApiRequest.formatDocumentErrorMessage(e, docTitle: 'Box labels'.tr));
@@ -51,8 +51,8 @@ class CreatePackingListScreen extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Packaging List',
+            Text(
+              'Packaging List'.tr,
               style: TextStyle(
                 color: Color(0xFF0F172A),
                 fontSize: 18,
@@ -94,11 +94,11 @@ class CreatePackingListScreen extends StatelessWidget {
           if (shifting != null)
             IconButton(
               icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primaryBlue),
-              tooltip: 'Download / Send Packaging List',
+              tooltip: 'Download / Send Packaging List'.tr,
               onPressed: () {
                 Get.to(() => TemplatePreviewScreen(
                       docType: 'PACKING_LIST',
-                      docTitle: 'Packaging List',
+                      docTitle: 'Packaging List'.tr,
                       shifting: shifting,
                     ));
               },
@@ -148,7 +148,7 @@ class CreatePackingListScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Route: ${shifting.shiftFromCity} ➔ ${shifting.shiftToCity}',
+                            'Route: @shiftFromCity ➔ @shiftToCity'.trParams({'shiftFromCity': '${shifting.shiftFromCity}', 'shiftToCity': '${shifting.shiftToCity}'}),
                             style: const TextStyle(
                               color: Color(0xFF94A3B8),
                               fontSize: 12,
@@ -164,7 +164,7 @@ class CreatePackingListScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '${controller.packingItems.length} Items',
+                            '@length Items'.trParams({'length': '${controller.packingItems.length}'}),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -185,7 +185,7 @@ class CreatePackingListScreen extends StatelessWidget {
                 TextField(
                   onChanged: (val) => controller.itemSearchQuery.value = val,
                   decoration: InputDecoration(
-                    hintText: 'Filter items by name, category, box no...',
+                    hintText: 'Filter items by name, category, box no...'.tr,
                     hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
                     prefixIcon: const Icon(Icons.filter_list_rounded, color: Color(0xFF64748B), size: 18),
                     filled: true,
@@ -214,7 +214,7 @@ class CreatePackingListScreen extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Showing $filtered of $total items',
+                          'Showing @filtered of @total items'.trParams({'filtered': '$filtered', 'total': '$total'}),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -259,7 +259,7 @@ class CreatePackingListScreen extends StatelessWidget {
                             if (shifting != null) controller.fetchPackingItems(shifting.shiftingId);
                           },
                           icon: const Icon(Icons.refresh, size: 16),
-                          label: const Text('Retry'),
+                          label: Text('Retry'.tr),
                         ),
                       ],
                     ),
@@ -285,8 +285,8 @@ class CreatePackingListScreen extends StatelessWidget {
                           child: const Icon(Icons.post_add_rounded, size: 40, color: Color(0xFF94A3B8)),
                         ),
                         const SizedBox(height: 14),
-                        const Text(
-                          'No Packaging Items Added Yet',
+                        Text(
+                          'No Packaging Items Added Yet'.tr,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -294,8 +294,8 @@ class CreatePackingListScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Tap "+ Add Item" below to start adding packaging list items with auto Sr. No. counting.',
+                        Text(
+                          'Tap "+ Add Item" below to start adding packaging list items with auto Sr. No. counting.'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                         ),
@@ -347,7 +347,7 @@ class CreatePackingListScreen extends StatelessWidget {
                       onPressed: () {
                         Get.to(() => TemplatePreviewScreen(
                               docType: 'PACKING_LIST',
-                              docTitle: 'Packaging List',
+                              docTitle: 'Packaging List'.tr,
                               shifting: shifting,
                             ));
                       },
@@ -360,8 +360,8 @@ class CreatePackingListScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                      label: const Text(
-                        'Export/Send',
+                      label: Text(
+                        'Export/Send'.tr,
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -374,7 +374,7 @@ class CreatePackingListScreen extends StatelessWidget {
                     onPressed: () => _showAddEditItemSheet(context),
                     icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
                     label: Text(
-                      'Add Item (#${controller.nextSrNo})',
+                      'Add Item (#@nextSrNo)'.trParams({'nextSrNo': '${controller.nextSrNo}'}),
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -404,12 +404,12 @@ class CreatePackingListScreen extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Packaging Item?'),
-        content: Text('Are you sure you want to remove "${item.itemName}" from the packaging list?'),
+        title: Text('Delete Packaging Item?'.tr),
+        content: Text('Are you sure you want to remove "@itemName" from the packaging list?'.trParams({'itemName': '${item.itemName}'})),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+            child: Text('Cancel'.tr, style: TextStyle(color: Color(0xFF64748B))),
           ),
           ElevatedButton(
             onPressed: () {
@@ -420,7 +420,7 @@ class CreatePackingListScreen extends StatelessWidget {
               backgroundColor: const Color(0xFFEF4444),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),
@@ -488,7 +488,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
 
     itemNameCtrl = TextEditingController(text: widget.item?.itemName ?? '');
     pkgNoCtrl = TextEditingController(text: defaultPkgNo);
-    roomNameCtrl = TextEditingController(text: widget.item?.roomName ?? 'General');
+    roomNameCtrl = TextEditingController(text: widget.item?.roomName ?? 'General'.tr);
     remarksCtrl = TextEditingController(text: widget.item?.remarks ?? '');
     quantityCtrl = TextEditingController(text: '${widget.item?.quantity ?? 1}');
     final declared = widget.item?.declaredValue;
@@ -523,7 +523,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
   Future<void> _handleSave({required bool keepOpen}) async {
     final name = itemNameCtrl.text.trim();
     if (name.isEmpty) {
-      AppSnackbar.warning('Please enter the item name.');
+      AppSnackbar.warning('Please enter the item name.'.tr);
       return;
     }
 
@@ -632,7 +632,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                'Sr. No. #$autoSrNo',
+                                'Sr. No. #@autoSrNo'.trParams({'autoSrNo': '$autoSrNo'}),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
@@ -642,7 +642,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              isEdit ? 'Edit Packaging Item' : 'Add Packaging Item',
+                              isEdit ? 'Edit Packaging Item'.tr : 'Add Packaging Item'.tr,
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -662,8 +662,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
 
                     // ─── QUICK SUGGESTIONS CHIPS ────────────────
                     if (!isEdit) ...[
-                      const Text(
-                        'QUICK ITEM SUGGESTIONS',
+                      Text(
+                        'QUICK ITEM SUGGESTIONS'.tr,
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -704,15 +704,15 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                     ],
 
                     // ─── ITEM NAME ─────────────────────────────
-                    const Text(
-                      'Item Name *',
+                    Text(
+                      'Item Name *'.tr,
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: itemNameCtrl,
                       decoration: InputDecoration(
-                        hintText: 'e.g. Sofa 3 Seater, LED TV 55", Refrigerator',
+                        hintText: 'e.g. Sofa 3 Seater, LED TV 55", Refrigerator'.tr,
                         hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                         filled: true,
                         fillColor: const Color(0xFFF8FAFC),
@@ -733,15 +733,15 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Custom Packaging No / Box',
+                              Text(
+                                'Custom Packaging No / Box'.tr,
                                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                               ),
                               const SizedBox(height: 6),
                               TextField(
                                 controller: pkgNoCtrl,
                                 decoration: InputDecoration(
-                                  hintText: 'e.g. BOX-001',
+                                  hintText: 'e.g. BOX-001'.tr,
                                   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
@@ -761,15 +761,15 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Room Name',
+                              Text(
+                                'Room Name'.tr,
                                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                               ),
                               const SizedBox(height: 6),
                               TextField(
                                 controller: roomNameCtrl,
                                 decoration: InputDecoration(
-                                  hintText: 'e.g. Living Room, Bedroom',
+                                  hintText: 'e.g. Living Room, Bedroom'.tr,
                                   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                                   filled: true,
                                   fillColor: const Color(0xFFF8FAFC),
@@ -789,10 +789,10 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
 
                     // ─── SURVEY: TYPE, QUANTITY, DECLARED VALUE ──
                     OptionDropdown(
-                      label: 'Item type (for volume and truck size)',
+                      label: 'Item type (for volume and truck size)'.tr,
                       options: OptionController.to.list(OptionLists.itemVolume),
                       value: selectedItemType,
-                      hint: 'Choose the closest item',
+                      hint: 'Choose the closest item'.tr,
                       onChanged: (v) => setState(() => selectedItemType = v),
                     ),
                     const SizedBox(height: 12),
@@ -800,7 +800,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                       children: [
                         Expanded(
                           child: CustomerInput(
-                            label: 'Quantity',
+                            label: 'Quantity'.tr,
                             controller: quantityCtrl,
                             digitsOnly: true,
                             maxLength: 4,
@@ -809,7 +809,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: CustomerInput(
-                            label: 'Declared value each (₹)',
+                            label: 'Declared value each (₹)'.tr,
                             controller: declaredValueCtrl,
                             digitsOnly: true,
                             maxLength: 9,
@@ -820,8 +820,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                     const SizedBox(height: 14),
 
                     // ─── CATEGORY SELECTOR ─────────────────────
-                    const Text(
-                      'Category',
+                    Text(
+                      'Category'.tr,
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
@@ -854,8 +854,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                     const SizedBox(height: 14),
 
                     // ─── ITEM CONDITION ────────────────────────
-                    const Text(
-                      'Item Condition',
+                    Text(
+                      'Item Condition'.tr,
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
@@ -867,7 +867,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                             : TextButton.icon(
                                 onPressed: () => OptionController.to.load([OptionLists.packingCondition], force: true),
                                 icon: const Icon(Icons.refresh, size: 16),
-                                label: const Text('Could not load conditions. Tap to retry.'),
+                                label: Text('Could not load conditions. Tap to retry.'.tr),
                               );
                       }
                       return SingleChildScrollView(
@@ -900,8 +900,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                     const SizedBox(height: 14),
 
                     // ─── REMARK ────────────────────────────────
-                    const Text(
-                      'Remark / Notes',
+                    Text(
+                      'Remark / Notes'.tr,
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
                     ),
                     const SizedBox(height: 6),
@@ -909,7 +909,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                       controller: remarksCtrl,
                       maxLines: 2,
                       decoration: InputDecoration(
-                        hintText: 'e.g. Glass top wrapped with bubble wrap, slight scratch on leg',
+                        hintText: 'e.g. Glass top wrapped with bubble wrap, slight scratch on leg'.tr,
                         hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
                         filled: true,
                         fillColor: const Color(0xFFF8FAFC),
@@ -939,8 +939,8 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                     ),
-                                    child: const Text(
-                                      '+ Add & Next',
+                                    child: Text(
+                                      '+ Add & Next'.tr,
                                       style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
@@ -969,7 +969,7 @@ class _AddEditPackingItemSheetState extends State<_AddEditPackingItemSheet> {
                                     ),
                                   ),
                                   child: Text(
-                                    isEdit ? 'Save Changes' : 'Add Item',
+                                    isEdit ? 'Save Changes'.tr : 'Add Item'.tr,
                                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                                   ),
                                 ),
@@ -1125,7 +1125,7 @@ class _PackingItemCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Category: ${item.category}',
+                  'Category: @category'.trParams({'category': '${item.category}'}),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -1146,7 +1146,7 @@ class _PackingItemCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'Condition: ${condition?.label ?? item.conditionStatus}',
+                    'Condition: @conditionStatus'.trParams({'conditionStatus': '${condition?.label ?? item.conditionStatus}'}),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -1165,7 +1165,7 @@ class _PackingItemCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'Room: ${item.roomName}',
+                    'Room: @roomName'.trParams({'roomName': '${item.roomName}'}),
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
@@ -1188,7 +1188,7 @@ class _PackingItemCard extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFF1F5F9)),
               ),
               child: Text(
-                'Remark: ${item.remarks}',
+                'Remark: @remarks'.trParams({'remarks': '${item.remarks}'}),
                 style: const TextStyle(
                   fontSize: 11.5,
                   fontStyle: FontStyle.italic,

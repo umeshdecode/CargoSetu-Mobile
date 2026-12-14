@@ -4,6 +4,7 @@ import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Text field that suggests cities, states, countries or areas as the user types.
 /// Uses [LocationService.searchPlaces] (Photon / OpenStreetMap plus India Post for areas
@@ -178,8 +179,8 @@ class _LocationSearchFieldState extends State<LocationSearchField> {
                         Expanded(
                           child: Text(
                               _failed
-                                  ? 'Could not search places right now. You can keep what you typed.'
-                                  : 'No match found. You can keep what you typed.',
+                                  ? 'Could not search places right now. You can keep what you typed.'.tr
+                                  : 'No match found. You can keep what you typed.'.tr,
                               style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                         ),
                       ],

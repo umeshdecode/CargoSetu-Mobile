@@ -19,8 +19,8 @@ class VehiclesListScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Fleet Vehicles',
+        title: Text(
+          'Fleet Vehicles'.tr,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -30,7 +30,7 @@ class VehiclesListScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: () => Get.find<VehicleController>().loadVehicles(),
           ),
           const SizedBox(width: 4),
@@ -41,8 +41,8 @@ class VehiclesListScreen extends StatelessWidget {
         onPressed: () => Get.to(() => const VehicleFormScreen()),
         backgroundColor: AppColors.primaryBlue,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'Add Vehicle',
+        label: Text(
+          'Add Vehicle'.tr,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),

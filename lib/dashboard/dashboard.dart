@@ -248,16 +248,16 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Text(
-            'Cargo',
+          Text(
+            'Cargo'.tr,
             style: TextStyle(
               color: Color(0xFF0F172A),
               fontSize: 20,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const Text(
-            'Setu',
+          Text(
+            'Setu'.tr,
             style: TextStyle(
               color: AppColors.accentOrange,
               fontSize: 20,
@@ -508,7 +508,7 @@ class _BusinessProfileCardState extends State<_BusinessProfileCard> {
 
       final shared = await shareFileToWhatsApp(
         path,
-        text: 'Here is our business card${companyName.isEmpty ? '' : ' - $companyName'}.',
+        text: 'Here is our business card@companyName.'.trParams({'companyName': '${companyName.isEmpty ? '' : ' - $companyName'}'}),
         mime: 'image/png',
       );
       if (shared == ShareFileResult.failed) {

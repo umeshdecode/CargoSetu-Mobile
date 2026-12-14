@@ -101,7 +101,7 @@ class _PodScreenState extends State<PodScreen> {
       final picked = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
       if (picked != null) setState(() => _photo = File(picked.path));
     } catch (_) {
-      AppSnackbar.error('Could not open the camera.');
+      AppSnackbar.error('Could not open the camera.'.tr);
     }
   }
 
@@ -110,11 +110,11 @@ class _PodScreenState extends State<PodScreen> {
     final receivedBy = _receivedBy.text.trim();
     final remarks = _remarks.text.trim();
     if (receivedBy.isEmpty) {
-      AppSnackbar.error('Enter who received the goods.');
+      AppSnackbar.error('Enter who received the goods.'.tr);
       return;
     }
     if (_condition == null) {
-      AppSnackbar.error('Pick the condition of the goods.');
+      AppSnackbar.error('Pick the condition of the goods.'.tr);
       return;
     }
     if (_needsRemarks && remarks.isEmpty) {
@@ -155,7 +155,7 @@ class _PodScreenState extends State<PodScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text('Deliver ${widget.lr.displayNo}',
+        title: Text('Deliver @displayNo'.trParams({'displayNo': '${widget.lr.displayNo}'}),
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: SafeArea(
@@ -167,7 +167,7 @@ class _PodScreenState extends State<PodScreen> {
             icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.task_alt),
-            label: const Text('Mark delivered'),
+            label: Text('Mark delivered'.tr),
           ),
         ),
       ),
@@ -176,24 +176,24 @@ class _PodScreenState extends State<PodScreen> {
         children: [
           AppFormSection(
             icon: Icons.person_pin_circle_outlined,
-            title: 'Received by',
+            title: 'Received by'.tr,
             subtitle: '${widget.lr.consignee.name ?? 'Consignee'}, ${widget.lr.toCity ?? ''}',
             step: 1,
             children: [
-              AppTextField(label: 'Receiver name', controller: _receivedBy, required: true, icon: Icons.badge_outlined),
+              AppTextField(label: 'Receiver name'.tr, controller: _receivedBy, required: true, icon: Icons.badge_outlined),
               const SizedBox(height: 12),
-              AppTextField(label: 'Receiver phone', controller: _phone, optional: true, keyboardType: TextInputType.phone),
+              AppTextField(label: 'Receiver phone'.tr, controller: _phone, optional: true, keyboardType: TextInputType.phone),
             ],
           ),
           const SizedBox(height: 12),
           AppFormSection(
             icon: Icons.inventory_outlined,
-            title: 'Condition',
-            subtitle: '${widget.lr.totalPackages ?? 0} packages booked',
+            title: 'Condition'.tr,
+            subtitle: '@v packages booked'.trParams({'v': '${widget.lr.totalPackages ?? 0}'}),
             step: 2,
             children: [
               AppDropdown<String>(
-                label: 'Goods condition',
+                label: 'Goods condition'.tr,
                 items: conditions,
                 value: _condition,
                 required: true,
@@ -201,7 +201,7 @@ class _PodScreenState extends State<PodScreen> {
               ),
               const SizedBox(height: 12),
               AppTextField(
-                label: _needsRemarks ? 'Remarks (what is damaged or short)' : 'Remarks',
+                label: _needsRemarks ? 'Remarks (what is damaged or short)'.tr : 'Remarks'.tr,
                 controller: _remarks,
                 required: _needsRemarks,
                 optional: !_needsRemarks,
@@ -228,8 +228,8 @@ class _PodScreenState extends State<PodScreen> {
           const SizedBox(height: 12),
           AppFormSection(
             icon: Icons.photo_camera_outlined,
-            title: 'Photo',
-            subtitle: 'Signed LR copy or the delivered goods',
+            title: 'Photo'.tr,
+            subtitle: 'Signed LR copy or the delivered goods'.tr,
             step: 3,
             children: [
               if (_photo != null)
@@ -242,7 +242,7 @@ class _PodScreenState extends State<PodScreen> {
                     right: 6,
                     top: 6,
                     child: IconButton.filledTonal(
-                      tooltip: 'Remove photo',
+                      tooltip: 'Remove photo'.tr,
                       onPressed: () => setState(() => _photo = null),
                       icon: const Icon(Icons.close),
                     ),
@@ -254,7 +254,7 @@ class _PodScreenState extends State<PodScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _takePhoto(ImageSource.camera),
                     icon: const Icon(Icons.photo_camera),
-                    label: Text(_photo == null ? 'Take photo' : 'Retake'),
+                    label: Text(_photo == null ? 'Take photo'.tr : 'Retake'.tr),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -262,7 +262,7 @@ class _PodScreenState extends State<PodScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _takePhoto(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Gallery'),
+                    label: Text('Gallery'.tr),
                   ),
                 ),
               ]),
@@ -271,10 +271,10 @@ class _PodScreenState extends State<PodScreen> {
           const SizedBox(height: 12),
           AppFormSection(
             icon: Icons.draw_outlined,
-            title: 'Signature',
-            subtitle: 'Receiver signs with a finger',
+            title: 'Signature'.tr,
+            subtitle: 'Receiver signs with a finger'.tr,
             step: 4,
-            trailing: TextButton(onPressed: _signature.clear, child: const Text('Clear')),
+            trailing: TextButton(onPressed: _signature.clear, child: Text('Clear'.tr)),
             children: [SignaturePad(controller: _signature)],
           ),
         ],

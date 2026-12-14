@@ -240,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const ProfileRowDivider(),
         ProfileInfoRow(icon: Icons.phone_forwarded_outlined, label: 'Alternate mobile'.tr, value: alt),
         const ProfileRowDivider(),
-        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email', value: staff.email, copyable: true),
+        ProfileInfoRow(icon: Icons.alternate_email_rounded, label: 'Email'.tr, value: staff.email, copyable: true),
       ],
     );
   }
@@ -345,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.error),
             ),
             const SizedBox(height: 16),
-            const Text("Couldn't load your profile",
+            Text("Couldn't load your profile".tr,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
             const SizedBox(height: 8),
             Text(message.isNotEmpty ? message : 'Check your internet connection and try again.'.tr,

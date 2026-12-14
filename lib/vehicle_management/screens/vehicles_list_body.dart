@@ -26,7 +26,7 @@ class VehiclesListBody extends StatelessWidget {
               TextField(
                 onChanged: (val) => controller.searchText.value = val,
                 decoration: InputDecoration(
-                  hintText: 'Search by registration, model, type...',
+                  hintText: 'Search by registration, model, type...'.tr,
                   hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                   prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
                   suffixIcon: Obx(() => controller.searchText.value.isNotEmpty
@@ -107,8 +107,8 @@ class VehiclesListBody extends StatelessWidget {
                   children: [
                     Icon(Icons.local_shipping_outlined, size: 54, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
-                    const Text(
-                      'No vehicles found',
+                    Text(
+                      'No vehicles found'.tr,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -116,8 +116,8 @@ class VehiclesListBody extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Try changing filters or add a new vehicle.',
+                    Text(
+                      'Try changing filters or add a new vehicle.'.tr,
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ],
@@ -221,23 +221,23 @@ class VehiclesListBody extends StatelessWidget {
                             }
                           },
                           itemBuilder: (ctx) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'edit',
                               child: Row(
                                 children: [
                                   Icon(Icons.edit_outlined, size: 18, color: AppColors.textPrimary),
                                   SizedBox(width: 8),
-                                  Text('Edit Vehicle'),
+                                  Text('Edit Vehicle'.tr),
                                 ],
                               ),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'delete',
                               child: Row(
                                 children: [
                                   Icon(Icons.delete_outline, size: 18, color: Color(0xFFDC2626)),
                                   SizedBox(width: 8),
-                                  Text('Delete Vehicle', style: TextStyle(color: Color(0xFFDC2626))),
+                                  Text('Delete Vehicle'.tr, style: TextStyle(color: Color(0xFFDC2626))),
                                 ],
                               ),
                             ),
@@ -261,7 +261,7 @@ class VehiclesListBody extends StatelessWidget {
                 if (vehicle.bodyType != null && vehicle.bodyType!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Body: ${vehicle.bodyType}',
+                    'Body: @bodyType'.trParams({'bodyType': '${vehicle.bodyType}'}),
                     style: const TextStyle(fontSize: 11, color: AppColors.primaryBlue, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -299,7 +299,7 @@ class VehiclesListBody extends StatelessWidget {
                       Expanded(
                         child: _buildSpecCol(
                           icon: Icons.scale_outlined,
-                          label: 'Capacity',
+                          label: 'Capacity'.tr,
                           value: vehicle.formattedCapacity,
                         ),
                       ),
@@ -307,7 +307,7 @@ class VehiclesListBody extends StatelessWidget {
                       Expanded(
                         child: _buildSpecCol(
                           icon: Icons.local_gas_station_outlined,
-                          label: 'Fuel',
+                          label: 'Fuel'.tr,
                           value: vehicle.fuelType,
                         ),
                       ),
@@ -315,7 +315,7 @@ class VehiclesListBody extends StatelessWidget {
                       Expanded(
                         child: _buildSpecCol(
                           icon: Icons.speed_outlined,
-                          label: 'Mileage',
+                          label: 'Mileage'.tr,
                           value: vehicle.mileage != null ? '${vehicle.mileage} km/l' : 'N/A',
                         ),
                       ),
@@ -350,7 +350,7 @@ class VehiclesListBody extends StatelessWidget {
                     children: [
                       if (vehicle.insuranceExpiryDate != null)
                         Text(
-                          'Insurance: ${_formatDate(vehicle.insuranceExpiryDate!)}',
+                          'Insurance: @formatDate'.trParams({'formatDate': '${_formatDate(vehicle.insuranceExpiryDate!)}'}),
                           style: TextStyle(
                             fontSize: 11,
                             color: _isExpired(vehicle.insuranceExpiryDate!)
@@ -363,7 +363,7 @@ class VehiclesListBody extends StatelessWidget {
                         ),
                       if (vehicle.pollutionExpiryDate != null)
                         Text(
-                          'PUC: ${_formatDate(vehicle.pollutionExpiryDate!)}',
+                          'PUC: @formatDate'.trParams({'formatDate': '${_formatDate(vehicle.pollutionExpiryDate!)}'}),
                           style: TextStyle(
                             fontSize: 11,
                             color: _isExpired(vehicle.pollutionExpiryDate!)
@@ -459,21 +459,21 @@ class VehiclesListBody extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
             SizedBox(width: 8),
-            Text('Delete Vehicle', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Delete Vehicle'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete vehicle "${vehicle.registrationNumber}"? This action cannot be undone.',
+          'Are you sure you want to delete vehicle "@registrationNumber"? This action cannot be undone.'.trParams({'registrationNumber': '${vehicle.registrationNumber}'}),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel'.tr, style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -487,7 +487,7 @@ class VehiclesListBody extends StatelessWidget {
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 class VehicleAssignmentModel {
   final int? id;
   final int driverId;
@@ -31,7 +32,7 @@ class VehicleAssignmentModel {
       driverId: json['driverId'] is int
           ? json['driverId']
           : (json['driverId'] != null ? int.tryParse(json['driverId'].toString()) ?? 0 : 0),
-      driverName: (json['driverName'] ?? 'Unknown Driver').toString(),
+      driverName: (json['driverName'] ?? 'Unknown Driver'.tr).toString(),
       vehicleId: json['vehicleId'] is int
           ? json['vehicleId']
           : (json['vehicleId'] != null ? int.tryParse(json['vehicleId'].toString()) ?? 0 : 0),

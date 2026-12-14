@@ -3,6 +3,7 @@ import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
 import '../models/invoice_model.dart';
+import 'package:get/get.dart' show Trans;
 
 /// A refusal from the server (validation, wrong status, not found) with its message.
 class InvoiceApiException implements Exception {
@@ -18,24 +19,24 @@ class InvoiceApi {
 
   Map<String, dynamic> _body(Response response) {
     final body = response.data;
-    if (body is! Map) throw InvoiceApiException('Unexpected response from server.');
+    if (body is! Map) throw InvoiceApiException('Unexpected response from server.'.tr);
     final map = Map<String, dynamic>.from(body);
     final code = map['responseCode'];
     if (code != null && code != 200) {
-      throw InvoiceApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.').toString());
+      throw InvoiceApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.'.tr).toString());
     }
     return map;
   }
 
   InvoiceModel _invoice(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw InvoiceApiException('No invoice in response.');
+    if (data is! Map) throw InvoiceApiException('No invoice in response.'.tr);
     return InvoiceModel.fromJson(Map<String, dynamic>.from(data));
   }
 
   PaymentModel _payment(Response r) {
     final data = _body(r)['data'];
-    if (data is! Map) throw InvoiceApiException('No receipt in response.');
+    if (data is! Map) throw InvoiceApiException('No receipt in response.'.tr);
     return PaymentModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -158,7 +159,7 @@ class InvoiceApi {
     );
     final data = response.data;
     if (response.statusCode != 200 || data == null || data.isEmpty || data.length < 5 || data[0] != 0x25) {
-      throw InvoiceApiException('$what PDF could not be generated. Please try again.');
+      throw InvoiceApiException('@what PDF could not be generated. Please try again.'.trParams({'what': '$what'}));
     }
     return data;
   }

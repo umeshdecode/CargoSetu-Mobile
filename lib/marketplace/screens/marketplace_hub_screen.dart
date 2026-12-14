@@ -117,7 +117,7 @@ class _MarketplaceHubView extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Filtered by: ${_filterDescription(controller)}',
+                          'Filtered by: @filterDescription'.trParams({'filterDescription': '${_filterDescription(controller)}'}),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -151,9 +151,9 @@ class _MarketplaceHubView extends StatelessWidget {
                         onTap: () async {
                           final ok = await controller.saveCurrentFiltersAsAlert();
                           Get.snackbar(
-                            ok ? 'Alert Saved' : 'Could Not Save Alert',
+                            ok ? 'Alert Saved'.tr : 'Could Not Save Alert'.tr,
                             ok
-                                ? "We'll notify you when a matching ${controller.currentTabIndex.value == 1 ? 'truck' : 'load'} is posted."
+                                ? "We'll notify you when a matching @load is posted.".trParams({'load': "${controller.currentTabIndex.value == 1 ? 'truck' : 'load'}"})
                                 : controller.lastActionError,
                             snackPosition: SnackPosition.TOP,
                           );
@@ -169,13 +169,13 @@ class _MarketplaceHubView extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: controller.clearFilters,
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 2,
                           ),
                           child: Text(
-                            'Clear',
+                            'Clear'.tr,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -270,13 +270,13 @@ class _MarketplaceHubView extends StatelessWidget {
       backgroundColor: Colors.white,
       elevation: 0,
       titleSpacing: 0,
-      title: const Row(
+      title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.hub_outlined, color: AppColors.primaryBlue, size: 22),
           SizedBox(width: 8),
           Text(
-            'Marketplace',
+            'Marketplace'.tr,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
@@ -298,7 +298,7 @@ class _MarketplaceHubView extends StatelessWidget {
               backgroundColor: AppColors.primaryBlue,
               child: const Icon(Icons.tune, color: Color(0xFF334155)),
             ),
-            tooltip: 'Filter Listings',
+            tooltip: 'Filter Listings'.tr,
             onPressed: () {
               MarketplaceFilterSheet.show(
                 context: context,
@@ -317,12 +317,12 @@ class _MarketplaceHubView extends StatelessWidget {
         }),
         IconButton(
           icon: const Icon(Icons.chat_bubble_outline, color: Color(0xFF334155)),
-          tooltip: 'Marketplace Chat',
+          tooltip: 'Marketplace Chat'.tr,
           onPressed: () => Get.to(() => const MarketplaceChatScreen()),
         ),
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, color: Color(0xFF334155)),
-          tooltip: 'Marketplace Options',
+          tooltip: 'Marketplace Options'.tr,
           onSelected: (val) {
             if (val == 'bookings') {
               Get.to(() => const MyBookingsScreen(initialTab: 0));
@@ -337,7 +337,7 @@ class _MarketplaceHubView extends StatelessWidget {
             }
           },
           itemBuilder: (context) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'activity',
               child: Row(
                 children: [
@@ -347,11 +347,11 @@ class _MarketplaceHubView extends StatelessWidget {
                     color: Color(0xFF334155),
                   ),
                   SizedBox(width: 10),
-                  Text('My Activity & Bids', style: TextStyle(fontSize: 14)),
+                  Text('My Activity & Bids'.tr, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'bookings',
               child: Row(
                 children: [
@@ -361,11 +361,11 @@ class _MarketplaceHubView extends StatelessWidget {
                     color: Color(0xFF334155),
                   ),
                   SizedBox(width: 10),
-                  Text('My Booking Requests', style: TextStyle(fontSize: 14)),
+                  Text('My Booking Requests'.tr, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'incoming',
               child: Row(
                 children: [
@@ -375,11 +375,11 @@ class _MarketplaceHubView extends StatelessWidget {
                     color: Color(0xFF334155),
                   ),
                   SizedBox(width: 10),
-                  Text('Incoming Requests', style: TextStyle(fontSize: 14)),
+                  Text('Incoming Requests'.tr, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'alerts',
               child: Row(
                 children: [
@@ -389,11 +389,11 @@ class _MarketplaceHubView extends StatelessWidget {
                     color: Color(0xFF334155),
                   ),
                   SizedBox(width: 10),
-                  Text('Saved Searches & Alerts', style: TextStyle(fontSize: 14)),
+                  Text('Saved Searches & Alerts'.tr, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'wallet',
               child: Row(
                 children: [
@@ -403,7 +403,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     color: Color(0xFF334155),
                   ),
                   SizedBox(width: 10),
-                  Text('Escrow Wallet', style: TextStyle(fontSize: 14)),
+                  Text('Escrow Wallet'.tr, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -434,19 +434,19 @@ class _MarketplaceHubView extends StatelessWidget {
           child: Row(
             children: [
               _tabButton(
-                title: 'Find Loads',
+                title: 'Find Loads'.tr,
                 icon: Icons.inventory_2_outlined,
                 isSelected: activeTab == 0,
                 onTap: () => controller.setTab(0),
               ),
               _tabButton(
-                title: 'Find Trucks',
+                title: 'Find Trucks'.tr,
                 icon: Icons.local_shipping_outlined,
                 isSelected: activeTab == 1,
                 onTap: () => controller.setTab(1),
               ),
               _tabButton(
-                title: 'My Activity',
+                title: 'My Activity'.tr,
                 icon: Icons.assignment_outlined,
                 isSelected: activeTab == 2,
                 badgeCount: badgeCount,
@@ -547,11 +547,11 @@ class _MarketplaceHubView extends StatelessWidget {
     final listView = controller.loads.isEmpty
         ? _scrollableEmpty(
             _buildEmptyState(
-              title: 'No Loads Found',
+              title: 'No Loads Found'.tr,
               subtitle: controller.hasActiveFilters
-                  ? 'No active loads match your filters. Try a wider radius, or save this search to get an alert.'
-                  : 'There are no active freight load postings right now.',
-              buttonLabel: 'Post a Load',
+                  ? 'No active loads match your filters. Try a wider radius, or save this search to get an alert.'.tr
+                  : 'There are no active freight load postings right now.'.tr,
+              buttonLabel: 'Post a Load'.tr,
               onButtonTap: () async {
                 final created = await Get.to(() => const CreateLoadPostScreen());
                 if (created == true) controller.fetchLoads();
@@ -585,7 +585,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   onBidTap: () {
                     OfferBottomSheet.show(
                       context: context,
-                      title: 'Submit Offer',
+                      title: 'Submit Offer'.tr,
                       routeSubtitle: '${load.originCity} → ${load.destinationCity}',
                       targetPrice: load.askingPrice,
                       initialTerms: load.paymentTerms,
@@ -629,13 +629,13 @@ class _MarketplaceHubView extends StatelessWidget {
     final listView = controller.trucks.isEmpty
         ? _scrollableEmpty(
             _buildEmptyState(
-              title: 'No Available Trucks',
+              title: 'No Available Trucks'.tr,
               subtitle:
                   controller.filterOrigin.value != null ||
                       controller.filterDestination.value != null
-                  ? 'No trucks found within ${controller.filterRadiusKm.value.round()} km of the selected route corridor.'
-                  : 'There are no active truck capacity postings right now.',
-              buttonLabel: 'Post Available Truck',
+                  ? 'No trucks found within @round km of the selected route corridor.'.trParams({'round': '${controller.filterRadiusKm.value.round()}'})
+                  : 'There are no active truck capacity postings right now.'.tr,
+              buttonLabel: 'Post Available Truck'.tr,
               onButtonTap: () async {
                 final created = await Get.to(() => const CreateTruckPostScreen());
                 if (created == true) controller.fetchTrucks();
@@ -769,7 +769,7 @@ class _MarketplaceHubView extends StatelessWidget {
                 children: [
                   _activitySubChip(
                     label:
-                        'My Bids (${controller.myBids.where((o) => o.status != OfferStatus.COUNTERED).length})',
+                        'My Bids (@where)'.trParams({'where': '${controller.myBids.where((o) => o.status != OfferStatus.COUNTERED).length}'}),
                     icon: Icons.gavel_outlined,
                     isSelected: subTab == 0,
                     badgeCount: controller.bidsAwaitingMeCount,
@@ -778,7 +778,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   const SizedBox(width: 8),
                   _activitySubChip(
                     label:
-                        'My Booking Requests (${controller.myOutgoingBookings.length})',
+                        'My Booking Requests (@length)'.trParams({'length': '${controller.myOutgoingBookings.length}'}),
                     icon: Icons.outbox_outlined,
                     isSelected: subTab == 1,
                     onTap: () => controller.setActivitySubTab(1),
@@ -786,7 +786,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   const SizedBox(width: 8),
                   _activitySubChip(
                     label:
-                        'Incoming Requests (${controller.incomingBookings.length + controller.incomingOffers.where((o) => o.status != OfferStatus.COUNTERED).length})',
+                        'Incoming Requests (@where)'.trParams({'where': '${controller.incomingBookings.length + controller.incomingOffers.where((o) => o.status != OfferStatus.COUNTERED).length}'}),
                     icon: Icons.move_to_inbox_outlined,
                     isSelected: subTab == 2,
                     badgeCount: incomingCount,
@@ -795,7 +795,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   const SizedBox(width: 8),
                   _activitySubChip(
                     label:
-                        'My Listings (${controller.myLoads.length + controller.myTrucks.length})',
+                        'My Listings (@length)'.trParams({'length': '${controller.myLoads.length + controller.myTrucks.length}'}),
                     icon: Icons.list_alt_outlined,
                     isSelected: subTab == 3,
                     onTap: () => controller.setActivitySubTab(3),
@@ -831,7 +831,7 @@ class _MarketplaceHubView extends StatelessWidget {
                       const SizedBox(height: 12),
                       OutlinedButton(
                         onPressed: controller.fetchMyActivity,
-                        child: const Text('Try Again'),
+                        child: Text('Try Again'.tr),
                       ),
                     ],
                   ),
@@ -927,10 +927,10 @@ class _MarketplaceHubView extends StatelessWidget {
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
           _buildEmptyState(
-        title: 'No Bids Submitted Yet',
+        title: 'No Bids Submitted Yet'.tr,
         subtitle:
-            'Bids and price offers you place on freight loads or trucks will appear here.',
-        buttonLabel: 'Browse Loads',
+            'Bids and price offers you place on freight loads or trucks will appear here.'.tr,
+        buttonLabel: 'Browse Loads'.tr,
         onButtonTap: () => controller.setTab(0),
           ),
         ),
@@ -974,10 +974,10 @@ class _MarketplaceHubView extends StatelessWidget {
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
           _buildEmptyState(
-        title: 'No Outgoing Booking Requests',
+        title: 'No Outgoing Booking Requests'.tr,
         subtitle:
-            'Truck capacity requests you send to transporters will appear here with live approval status.',
-        buttonLabel: 'Find Trucks',
+            'Truck capacity requests you send to transporters will appear here with live approval status.'.tr,
+        buttonLabel: 'Find Trucks'.tr,
         onButtonTap: () => controller.setTab(1),
           ),
         ),
@@ -1023,10 +1023,10 @@ class _MarketplaceHubView extends StatelessWidget {
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
           _buildEmptyState(
-        title: 'No Incoming Requests Yet',
+        title: 'No Incoming Requests Yet'.tr,
         subtitle:
-            'Booking requests and bids received on your load or truck listings will appear here for approval.',
-        buttonLabel: 'Create Listing',
+            'Booking requests and bids received on your load or truck listings will appear here for approval.'.tr,
+        buttonLabel: 'Create Listing'.tr,
         onButtonTap: () => _showPostChoiceSheet(context, controller),
           ),
         ),
@@ -1045,10 +1045,10 @@ class _MarketplaceHubView extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           if (controller.incomingBookings.isNotEmpty) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: Text(
-                'Incoming Booking Requests',
+                'Incoming Booking Requests'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1070,10 +1070,10 @@ class _MarketplaceHubView extends StatelessWidget {
             ),
           ],
           if (offers.isNotEmpty) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6, bottom: 10),
               child: Text(
-                'Incoming Bids & Price Offers',
+                'Incoming Bids & Price Offers'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1109,10 +1109,10 @@ class _MarketplaceHubView extends StatelessWidget {
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
           _buildEmptyState(
-        title: 'You Have No Active Posts',
+        title: 'You Have No Active Posts'.tr,
         subtitle:
-            'Post loads or truck availability to connect with freight partners across India.',
-        buttonLabel: 'Create Post',
+            'Post loads or truck availability to connect with freight partners across India.'.tr,
+        buttonLabel: 'Create Post'.tr,
         onButtonTap: () => _showPostChoiceSheet(context, controller),
           ),
         ),
@@ -1126,10 +1126,10 @@ class _MarketplaceHubView extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           if (controller.myLoads.isNotEmpty) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: Text(
-                'My Load Postings',
+                'My Load Postings'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1171,10 +1171,10 @@ class _MarketplaceHubView extends StatelessWidget {
             ),
           ],
           if (controller.myTrucks.isNotEmpty) ...[
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8, bottom: 10),
               child: Text(
-                'My Truck Availability Postings',
+                'My Truck Availability Postings'.tr,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1234,10 +1234,10 @@ class _MarketplaceHubView extends StatelessWidget {
     final routeText =
         (offer.originCity != null && offer.destinationCity != null)
         ? '${offer.originCity} → ${offer.destinationCity}'
-        : (offer.listingNumber ?? 'Marketplace Listing');
+        : (offer.listingNumber ?? 'Marketplace Listing'.tr);
     final counterpartName = isIncoming
-        ? (offer.offeredByCompanyName ?? 'Bidder Company')
-        : (offer.listingOwnerCompanyName ?? 'Listing Owner');
+        ? (offer.offeredByCompanyName ?? 'Bidder Company'.tr)
+        : (offer.listingOwnerCompanyName ?? 'Listing Owner'.tr);
     // In "Incoming" I am the listing owner; in "My Bids" I am the bidder. Only the live PENDING
     // offer is actionable, and only by the party it is waiting on (never its author).
     final myCompanyId = isIncoming ? offer.listingOwnerCompanyId : offer.bidderCompanyId;
@@ -1322,7 +1322,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     if (offer.listingAskingPrice != null &&
                         offer.listingAskingPrice! > 0)
                       Text(
-                        'Asking Price: ${currencyFormatter.format(offer.listingAskingPrice)}',
+                        'Asking Price: @format'.trParams({'format': '${currencyFormatter.format(offer.listingAskingPrice)}'}),
                         style: const TextStyle(
                           fontSize: 11.5,
                           color: Color(0xFF64748B),
@@ -1345,8 +1345,8 @@ class _MarketplaceHubView extends StatelessWidget {
                   Text(
                     offer.createdByCompanyId != null &&
                             offer.createdByCompanyId == offer.listingOwnerCompanyId
-                        ? (isIncoming ? 'Your Counter' : 'Owner Counter')
-                        : (isIncoming ? 'Offered Rate' : 'Your Bid'),
+                        ? (isIncoming ? 'Your Counter'.tr : 'Owner Counter'.tr)
+                        : (isIncoming ? 'Offered Rate'.tr : 'Your Bid'.tr),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF64748B),
@@ -1391,7 +1391,7 @@ class _MarketplaceHubView extends StatelessWidget {
           if (offer.remarks != null && offer.remarks!.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Note: ${offer.remarks}',
+              'Note: @remarks'.trParams({'remarks': '${offer.remarks}'}),
               style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
             ),
           ],
@@ -1407,17 +1407,17 @@ class _MarketplaceHubView extends StatelessWidget {
                   onPressed: () async {
                     final ok = await controller.acceptOffer(offer.id!);
                     Get.snackbar(
-                      ok ? 'Offer Accepted' : 'Could Not Accept Offer',
+                      ok ? 'Offer Accepted'.tr : 'Could Not Accept Offer'.tr,
                       ok
                           ? (controller.lastActionMessage ??
-                                'Booking confirmed. Find it under My Bookings.')
+                                'Booking confirmed. Find it under My Bookings.'.tr)
                           : controller.lastActionError,
                       backgroundColor: ok ? const Color(0xFF059669) : const Color(0xFF991B1B),
                       colorText: Colors.white,
                     );
                   },
                   icon: const Icon(Icons.check, size: 15),
-                  label: Text(isCounterFromOtherSide ? 'Accept Counter' : 'Accept'),
+                  label: Text(isCounterFromOtherSide ? 'Accept Counter'.tr : 'Accept'.tr),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF059669),
                     foregroundColor: Colors.white,
@@ -1429,7 +1429,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   onPressed: () {
                     OfferBottomSheet.show(
                       context: context,
-                      title: 'Send Counter-Offer',
+                      title: 'Send Counter-Offer'.tr,
                       routeSubtitle: routeText,
                       targetPrice: offer.offeredAmount,
                       initialTerms: offer.paymentTerms,
@@ -1443,9 +1443,9 @@ class _MarketplaceHubView extends StatelessWidget {
                           remarks: remarks,
                         );
                         Get.snackbar(
-                          ok ? 'Counter-Offer Sent' : 'Counter-Offer Failed',
+                          ok ? 'Counter-Offer Sent'.tr : 'Counter-Offer Failed'.tr,
                           ok
-                              ? 'Proposed ₹${amount.toStringAsFixed(0)}'
+                              ? 'Proposed ₹@toStringAsFixed'.trParams({'toStringAsFixed': '${amount.toStringAsFixed(0)}'})
                               : controller.lastActionError,
                           backgroundColor: ok ? AppColors.primaryBlue : const Color(0xFF991B1B),
                           colorText: Colors.white,
@@ -1454,7 +1454,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.swap_horiz, size: 15),
-                  label: const Text('Counter'),
+                  label: Text('Counter'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryBlue,
                     side: const BorderSide(color: AppColors.primaryBlue),
@@ -1465,14 +1465,14 @@ class _MarketplaceHubView extends StatelessWidget {
                   onPressed: () async {
                     final ok = await controller.rejectOffer(offer.id!);
                     Get.snackbar(
-                      ok ? 'Offer Rejected' : 'Could Not Reject',
-                      ok ? 'Offer has been declined.' : controller.lastActionError,
+                      ok ? 'Offer Rejected'.tr : 'Could Not Reject'.tr,
+                      ok ? 'Offer has been declined.'.tr : controller.lastActionError,
                       backgroundColor: const Color(0xFF991B1B),
                       colorText: Colors.white,
                     );
                   },
                   icon: const Icon(Icons.close, size: 15),
-                  label: const Text('Reject'),
+                  label: Text('Reject'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFDC2626),
                     side: const BorderSide(color: Color(0xFFFECACA)),
@@ -1485,13 +1485,13 @@ class _MarketplaceHubView extends StatelessWidget {
                   onPressed: () async {
                     final ok = await controller.rejectOffer(offer.id!);
                     Get.snackbar(
-                      ok ? 'Offer Withdrawn' : 'Could Not Withdraw',
-                      ok ? 'Your offer has been withdrawn.' : controller.lastActionError,
+                      ok ? 'Offer Withdrawn'.tr : 'Could Not Withdraw'.tr,
+                      ok ? 'Your offer has been withdrawn.'.tr : controller.lastActionError,
                       snackPosition: SnackPosition.TOP,
                     );
                   },
                   icon: const Icon(Icons.undo, size: 15),
-                  label: const Text('Withdraw'),
+                  label: Text('Withdraw'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF475569),
                     visualDensity: VisualDensity.compact,
@@ -1502,7 +1502,7 @@ class _MarketplaceHubView extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => _showOfferThread(context, controller, offer.id!, currencyFormatter),
                   icon: const Icon(Icons.history, size: 15),
-                  label: const Text('History'),
+                  label: Text('History'.tr),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF475569),
                     visualDensity: VisualDensity.compact,
@@ -1517,7 +1517,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     final convo = await controller.service.startConversation(
                       listingId: offer.listingId,
                       participantCompanyId: targetCompanyId,
-                      initialMessage: 'Regarding offer on $routeText',
+                      initialMessage: 'Regarding offer on @routeText'.trParams({'routeText': '$routeText'}),
                     );
                     if (convo != null && convo.id != null) {
                       Get.to(
@@ -1532,7 +1532,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   Get.to(() => const MarketplaceChatScreen());
                 },
                 icon: const Icon(Icons.chat_bubble_outline, size: 15),
-                label: const Text('Chat'),
+                label: Text('Chat'.tr),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF475569),
                   visualDensity: VisualDensity.compact,
@@ -1555,14 +1555,14 @@ class _MarketplaceHubView extends StatelessWidget {
     final routeText =
         (booking.originCity != null && booking.destinationCity != null)
         ? '${booking.originCity} → ${booking.destinationCity}'
-        : (booking.bookingNumber ?? 'Booking Request');
+        : (booking.bookingNumber ?? 'Booking Request'.tr);
     final counterpartName = isIncoming
         ? (booking.requestedByCompanyName ??
               booking.shipperCompanyName ??
-              'Requester Company')
+              'Requester Company'.tr)
         : (booking.listingOwnerCompanyName ??
               booking.transporterCompanyName ??
-              'Listing Owner');
+              'Listing Owner'.tr);
     final canApprove =
         isIncoming &&
         (booking.status == BookingStatus.PENDING_APPROVAL ||
@@ -1611,7 +1611,7 @@ class _MarketplaceHubView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          booking.bookingNumber ?? 'BOOKING REQ',
+                          booking.bookingNumber ?? 'BOOKING REQ'.tr,
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -1658,7 +1658,7 @@ class _MarketplaceHubView extends StatelessWidget {
                       if (booking.requestedCapacity != null &&
                           booking.requestedCapacity! > 0)
                         Text(
-                          'Requested Capacity: ${booking.requestedCapacity} ${booking.capacityUnit ?? "TONNE"}',
+                          'Requested Capacity: @requestedCapacity @TONNE'.trParams({'requestedCapacity': '${booking.requestedCapacity}', 'TONNE': '${booking.capacityUnit ?? "TONNE"}'}),
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF64748B),
@@ -1682,8 +1682,8 @@ class _MarketplaceHubView extends StatelessWidget {
                     ),
                     Text(
                       booking.status == BookingStatus.CONFIRMED
-                          ? 'Confirmed'
-                          : 'Proposed',
+                          ? 'Confirmed'.tr
+                          : 'Proposed'.tr,
                       style: const TextStyle(
                         fontSize: 11,
                         color: Color(0xFF64748B),
@@ -1707,7 +1707,7 @@ class _MarketplaceHubView extends StatelessWidget {
                   border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
                 child: Text(
-                  'Counter Freight: ${currencyFormatter.format(booking.counterFreight)}',
+                  'Counter Freight: @format'.trParams({'format': '${currencyFormatter.format(booking.counterFreight)}'}),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1720,7 +1720,7 @@ class _MarketplaceHubView extends StatelessWidget {
                 booking.rejectionReason!.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                'Rejection Reason: ${booking.rejectionReason}',
+                'Rejection Reason: @rejectionReason'.trParams({'rejectionReason': '${booking.rejectionReason}'}),
                 style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF991B1B),
@@ -1744,18 +1744,18 @@ class _MarketplaceHubView extends StatelessWidget {
                       );
                       if (ok) {
                         Get.snackbar(
-                          'Booking Confirmed',
-                          'Booking request has been approved and confirmed.',
+                          'Booking Confirmed'.tr,
+                          'Booking request has been approved and confirmed.'.tr,
                           backgroundColor: const Color(0xFF059669),
                           colorText: Colors.white,
                         );
                       } else {
-                        Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
+                        Get.snackbar('Action Failed'.tr, controller.lastActionError, snackPosition: SnackPosition.TOP);
                       }
                     },
                     icon: const Icon(Icons.check, size: 15),
                     label: Text(
-                      canRespondCounter ? 'Accept Counter' : 'Accept',
+                      canRespondCounter ? 'Accept Counter'.tr : 'Accept'.tr,
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF059669),
@@ -1769,7 +1769,7 @@ class _MarketplaceHubView extends StatelessWidget {
                       onPressed: () =>
                           _promptBookingCounter(context, controller, booking),
                       icon: const Icon(Icons.swap_horiz, size: 15),
-                      label: const Text('Counter'),
+                      label: Text('Counter'.tr),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryBlue,
                         side: const BorderSide(color: AppColors.primaryBlue),
@@ -1780,7 +1780,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     onPressed: () =>
                         _promptBookingReject(context, controller, booking),
                     icon: const Icon(Icons.close, size: 15),
-                    label: const Text('Reject'),
+                    label: Text('Reject'.tr),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFDC2626),
                       side: const BorderSide(color: Color(0xFFFECACA)),
@@ -1797,7 +1797,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.visibility_outlined, size: 15),
-                  label: const Text('Details'),
+                  label: Text('Details'.tr),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primaryBlue,
                     visualDensity: VisualDensity.compact,
@@ -1816,7 +1816,7 @@ class _MarketplaceHubView extends StatelessWidget {
                         listingId: booking.listingId,
                         participantCompanyId: targetCompanyId,
                         initialMessage:
-                            'Regarding booking ${booking.bookingNumber ?? ""}',
+                            'Regarding booking @bookingNumber'.trParams({'bookingNumber': '${booking.bookingNumber ?? ""}'}),
                       );
                       if (convo != null && convo.id != null) {
                         Get.to(
@@ -1831,7 +1831,7 @@ class _MarketplaceHubView extends StatelessWidget {
                     Get.to(() => const MarketplaceChatScreen());
                   },
                   icon: const Icon(Icons.chat_bubble_outline, size: 15),
-                  label: const Text('Chat'),
+                  label: Text('Chat'.tr),
                   style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFF475569),
                     visualDensity: VisualDensity.compact,
@@ -1858,7 +1858,7 @@ class _MarketplaceHubView extends StatelessWidget {
     final remarksCtrl = TextEditingController();
 
     Get.defaultDialog(
-      title: 'Propose Counter Freight',
+      title: 'Propose Counter Freight'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: Column(
@@ -1867,8 +1867,8 @@ class _MarketplaceHubView extends StatelessWidget {
           TextField(
             controller: freightCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Counter Freight Amount (₹)',
+            decoration: InputDecoration(
+              labelText: 'Counter Freight Amount (₹)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
@@ -1876,15 +1876,15 @@ class _MarketplaceHubView extends StatelessWidget {
           TextField(
             controller: remarksCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Remarks (Optional)',
+            decoration: InputDecoration(
+              labelText: 'Remarks (Optional)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
         ],
       ),
-      textConfirm: 'Send Counter',
-      textCancel: 'Cancel',
+      textConfirm: 'Send Counter'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primaryBlue,
       onConfirm: () async {
@@ -1900,13 +1900,13 @@ class _MarketplaceHubView extends StatelessWidget {
         );
         if (ok) {
           Get.snackbar(
-            'Counter Sent',
-            'Counter freight of ₹${val.toStringAsFixed(0)} has been sent.',
+            'Counter Sent'.tr,
+            'Counter freight of ₹@toStringAsFixed has been sent.'.trParams({'toStringAsFixed': '${val.toStringAsFixed(0)}'}),
             backgroundColor: AppColors.primaryBlue,
             colorText: Colors.white,
           );
         } else {
-          Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
+          Get.snackbar('Action Failed'.tr, controller.lastActionError, snackPosition: SnackPosition.TOP);
         }
       },
     );
@@ -1919,19 +1919,19 @@ class _MarketplaceHubView extends StatelessWidget {
   ) {
     final reasonCtrl = TextEditingController();
     Get.defaultDialog(
-      title: 'Reject Booking Request',
+      title: 'Reject Booking Request'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: TextField(
         controller: reasonCtrl,
         maxLines: 2,
-        decoration: const InputDecoration(
-          labelText: 'Reason for rejection',
+        decoration: InputDecoration(
+          labelText: 'Reason for rejection'.tr,
           border: OutlineInputBorder(),
         ),
       ),
-      textConfirm: 'Reject Request',
-      textCancel: 'Cancel',
+      textConfirm: 'Reject Request'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: const Color(0xFFDC2626),
       onConfirm: () async {
@@ -1945,13 +1945,13 @@ class _MarketplaceHubView extends StatelessWidget {
         );
         if (ok) {
           Get.snackbar(
-            'Rejected',
-            'Booking request rejected and capacity restored.',
+            'Rejected'.tr,
+            'Booking request rejected and capacity restored.'.tr,
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
         } else {
-          Get.snackbar('Action Failed', controller.lastActionError, snackPosition: SnackPosition.TOP);
+          Get.snackbar('Action Failed'.tr, controller.lastActionError, snackPosition: SnackPosition.TOP);
         }
       },
     );
@@ -2094,7 +2094,7 @@ class _MarketplaceHubView extends StatelessWidget {
         child: TextButton.icon(
           onPressed: onEdit,
           icon: const Icon(Icons.edit_outlined, size: 16),
-          label: const Text('Edit post'),
+          label: Text('Edit post'.tr),
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primaryBlue,
             visualDensity: VisualDensity.compact,
@@ -2117,9 +2117,9 @@ class _MarketplaceHubView extends StatelessWidget {
         children: [
           const Icon(Icons.timer_off_outlined, size: 18, color: Color(0xFF92400E)),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Expired — no longer visible to others.',
+              'Expired — no longer visible to others.'.tr,
               style: TextStyle(fontSize: 12.5, color: Color(0xFF92400E)),
             ),
           ),
@@ -2127,12 +2127,12 @@ class _MarketplaceHubView extends StatelessWidget {
             onPressed: () async {
               final ok = await controller.renewListing(listingId, isLoad: isLoad);
               Get.snackbar(
-                ok ? 'Listing Renewed' : 'Could Not Renew',
-                ok ? 'Your listing is live again for 72 hours.' : controller.lastActionError,
+                ok ? 'Listing Renewed'.tr : 'Could Not Renew'.tr,
+                ok ? 'Your listing is live again for 72 hours.'.tr : controller.lastActionError,
                 snackPosition: SnackPosition.TOP,
               );
             },
-            child: const Text('Renew'),
+            child: Text('Renew'.tr),
           ),
         ],
       ),
@@ -2175,8 +2175,8 @@ class _MarketplaceHubView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Negotiation History',
+                  Text(
+                    'Negotiation History'.tr,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 12),
@@ -2193,7 +2193,7 @@ class _MarketplaceHubView extends StatelessWidget {
                         final byOwner = step.createdByCompanyId != null &&
                             step.createdByCompanyId == step.listingOwnerCompanyId;
                         final who = byOwner
-                            ? (step.listingOwnerCompanyName ?? 'Listing owner')
+                            ? (step.listingOwnerCompanyName ?? 'Listing owner'.tr)
                             : (step.bidderCompanyName ?? 'Bidder');
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2209,7 +2209,7 @@ class _MarketplaceHubView extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${i == 0 ? 'Bid' : 'Counter'} by $who',
+                                    '@Counter by @who'.trParams({'Counter': '${i == 0 ? 'Bid' : 'Counter'}', 'who': '$who'}),
                                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                                   ),
                                   if (step.remarks != null && step.remarks!.isNotEmpty)
@@ -2259,8 +2259,8 @@ class _MarketplaceHubView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Saved Searches & Alerts',
+                Text(
+                  'Saved Searches & Alerts'.tr,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
@@ -2271,9 +2271,9 @@ class _MarketplaceHubView extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (items.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: Text('No saved searches yet.')),
+                    child: Center(child: Text('No saved searches yet.'.tr)),
                   )
                 else
                   ...items.map(
@@ -2292,7 +2292,7 @@ class _MarketplaceHubView extends StatelessWidget {
                       },
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
-                        tooltip: 'Delete',
+                        tooltip: 'Delete'.tr,
                         onPressed: search.id == null
                             ? null
                             : () => controller.deleteSavedSearch(search.id!),
@@ -2324,7 +2324,7 @@ class _MarketplaceHubView extends StatelessWidget {
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: controller.fetchMarketplaceFeed,
-              child: const Text('Try Again'),
+              child: Text('Try Again'.tr),
             ),
           ],
         ),
@@ -2362,8 +2362,8 @@ class _MarketplaceHubView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'What would you like to post?',
+            Text(
+              'What would you like to post?'.tr,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -2383,12 +2383,12 @@ class _MarketplaceHubView extends StatelessWidget {
                   color: AppColors.primaryBlue,
                 ),
               ),
-              title: const Text(
-                'Post a Load (Freight Demand)',
+              title: Text(
+                'Post a Load (Freight Demand)'.tr,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
-              subtitle: const Text(
-                'I have goods to transport and need a truck',
+              subtitle: Text(
+                'I have goods to transport and need a truck'.tr,
                 style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
               onTap: () async {
@@ -2417,12 +2417,12 @@ class _MarketplaceHubView extends StatelessWidget {
                   color: Color(0xFF059669),
                 ),
               ),
-              title: const Text(
-                'Post Truck Availability',
+              title: Text(
+                'Post Truck Availability'.tr,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
-              subtitle: const Text(
-                'I have an empty or returning truck looking for loads',
+              subtitle: Text(
+                'I have an empty or returning truck looking for loads'.tr,
                 style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
               onTap: () async {
@@ -2447,9 +2447,9 @@ class _MarketplaceHubView extends StatelessWidget {
   String _filterDescription(MarketplaceHubController controller) {
     final parts = <String>[];
     if (controller.filterOrigin.value != null)
-      parts.add('From ${controller.filterOrigin.value}');
+      parts.add('From @value'.trParams({'value': '${controller.filterOrigin.value}'}));
     if (controller.filterDestination.value != null)
-      parts.add('To ${controller.filterDestination.value}');
+      parts.add('To @value'.trParams({'value': '${controller.filterDestination.value}'}));
     if (controller.filterCargoType.value != null)
       parts.add(controller.filterCargoType.value!.displayName);
     return parts.join(', ');

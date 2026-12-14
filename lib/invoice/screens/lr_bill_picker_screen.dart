@@ -8,6 +8,7 @@ import 'package:cargo_setu/util/close_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/invoice_widgets.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Picks LRs to bill: booked, in-transit or delivered LRs that are on no invoice yet. Once
 /// the first LR is ticked, only LRs of the same billing party can be added. Returns their uuids.
@@ -81,7 +82,7 @@ class _LrBillPickerScreenState extends State<LrBillPickerScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: const Text('LRs to bill', style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
+        title: Text('LRs to bill'.tr, style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -91,8 +92,8 @@ class _LrBillPickerScreenState extends State<LrBillPickerScreen> {
             onPressed: _picked.isEmpty ? null : () => closeScreen(_picked.keys.toList()),
             icon: const Icon(Icons.receipt_long_outlined),
             label: Text(_picked.isEmpty
-                ? 'Tick the LRs to bill'
-                : 'Bill ${_picked.length} LR${_picked.length == 1 ? '' : 's'} · ${formatInr(total, whole: true)}'),
+                ? 'Tick the LRs to bill'.tr
+                : 'Bill @length LR@s · @formatInr'.trParams({'length': '${_picked.length}', 's': '${_picked.length == 1 ? '' : 's'}', 'formatInr': '${formatInr(total, whole: true)}'})),
           ),
         ),
       ),
@@ -108,7 +109,7 @@ class _LrBillPickerScreenState extends State<LrBillPickerScreen> {
               });
             },
             decoration: InputDecoration(
-              hintText: 'Search LR no., party or vehicle',
+              hintText: 'Search LR no., party or vehicle'.tr,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppColors.surfaceContainerLow,
@@ -120,7 +121,7 @@ class _LrBillPickerScreenState extends State<LrBillPickerScreen> {
         if (_picked.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: Text('Billing ${_picked.values.first.payerName ?? 'the same party'}. LRs of other parties are greyed out.',
+            child: Text('Billing @party. LRs of other parties are greyed out.'.trParams({'party': '${_picked.values.first.payerName ?? 'the same party'}'}),
                 style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
           ),
         Expanded(child: _list()),
@@ -134,15 +135,15 @@ class _LrBillPickerScreenState extends State<LrBillPickerScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
     if (_items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text('No LRs waiting to be billed. Book an LR first.', textAlign: TextAlign.center),
+          child: Text('No LRs waiting to be billed. Book an LR first.'.tr, textAlign: TextAlign.center),
         ),
       );
     }

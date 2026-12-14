@@ -82,9 +82,9 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       final name = 'Quotation_${saved.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf';
       final path = await TemplateService().savePdfToFile(
           bytes: bytes, fileName: name, targetDirectoryPath: '${Directory.systemTemp.path}/quotations');
-      if (path == null) throw QuotationApiException('Could not save the PDF on this phone.');
+      if (path == null) throw QuotationApiException('Could not save the PDF on this phone.'.tr);
       final opened = await openSavedFile(path);
-      if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved');
+      if (opened != OpenFileResult.opened) AppSnackbar.info(openFileProblem(opened, path), title: 'PDF saved'.tr);
     } catch (e) {
       AppSnackbar.error(QuotationApi.messageOf(e));
     } finally {
@@ -113,7 +113,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       subtitle: open ? null : summary,
       showBody: open,
       trailing: IconButton(
-        tooltip: open ? 'Fold $title' : 'Open $title',
+        tooltip: open ? 'Fold @title'.trParams({'title': '$title'}) : 'Open @title'.trParams({'title': '$title'}),
         icon: Icon(open ? Icons.expand_less : Icons.expand_more, color: AppColors.textSecondary),
         onPressed: () => _toggle(id, open),
       ),
@@ -132,10 +132,10 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(
-      content: Text('${line.description.isEmpty ? 'Charge' : line.description} removed'),
+      content: Text('@description removed'.trParams({'description': '${line.description.isEmpty ? 'Charge' : line.description}'})),
       duration: const Duration(seconds: 4),
       behavior: SnackBarBehavior.floating,
-      action: SnackBarAction(label: 'Undo', onPressed: () => _ctrl.insertLine(index, line)),
+      action: SnackBarAction(label: 'Undo'.tr, onPressed: () => _ctrl.insertLine(index, line)),
     ));
   }
 
@@ -160,7 +160,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
         title: Obx(() {
           final q = _ctrl.quotation.value;
           return Text(
-            q == null ? 'Quotation' : (q.isSaved ? 'Edit ${q.displayNo}' : 'New quotation'),
+            q == null ? 'Quotation'.tr : (q.isSaved ? 'Edit @displayNo'.trParams({'displayNo': '${q.displayNo}'}) : 'New quotation'.tr),
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700),
           );
         }),
@@ -173,9 +173,9 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(_ctrl.loadError.value ?? 'Could not open the quotation.', textAlign: TextAlign.center),
+                Text(_ctrl.loadError.value ?? 'Could not open the quotation.'.tr, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
-                TextButton(onPressed: _ctrl.load, child: const Text('Try again')),
+                TextButton(onPressed: _ctrl.load, child: Text('Try again'.tr)),
               ]),
             ),
           );
@@ -214,7 +214,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Grand total', style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
+                      Text('Grand total'.tr, style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
                       Text(formatInr(_ctrl.quotation.value!.grandTotal),
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     ],
@@ -225,7 +225,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                   icon: _previewing
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: const Text('Preview'),
+                  label: Text('Preview'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: AppColors.primary),
@@ -239,7 +239,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                   icon: _ctrl.isSaving.value
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.save_outlined),
-                  label: const Text('Save draft'),
+                  label: Text('Save draft'.tr),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -268,13 +268,13 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
           Text([q.customerCode, q.customerMobile].where((s) => s != null && s.isNotEmpty).join(' · '),
               style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant)),
         if ((q.customerGstin ?? '').isNotEmpty)
-          Text('GSTIN ${q.customerGstin}', style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant)),
+          Text('GSTIN @customerGstin'.trParams({'customerGstin': '${q.customerGstin}'}), style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant)),
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _dateField('Quotation date', q.quoteDate, (d) => _ctrl.edit((q) => q.quoteDate = d))),
+            Expanded(child: _dateField('Quotation date'.tr, q.quoteDate, (d) => _ctrl.edit((q) => q.quoteDate = d))),
             const SizedBox(width: 12),
-            Expanded(child: _dateField('Valid till', q.validTill, (d) => _ctrl.edit((q) => q.validTill = d))),
+            Expanded(child: _dateField('Valid till'.tr, q.validTill, (d) => _ctrl.edit((q) => q.validTill = d))),
           ],
         ),
       ],
@@ -286,7 +286,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     return _fold(
       id: 'route',
       icon: Icons.route_outlined,
-      title: q.isMove ? 'Move details' : 'Route and load',
+      title: q.isMove ? 'Move details'.tr : 'Route and load'.tr,
       hasData: (q.fromCity ?? '').isNotEmpty && (q.toCity ?? '').isNotEmpty,
       summary: [
         if (route.isNotEmpty) route,
@@ -295,15 +295,15 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       ].join(' · '),
       children: [
         Row(children: [
-          Expanded(child: _text('From city', q.fromCity, (v) => _ctrl.edit((q) => q.fromCity = v))),
+          Expanded(child: _text('From city'.tr, q.fromCity, (v) => _ctrl.edit((q) => q.fromCity = v))),
           const SizedBox(width: 12),
-          Expanded(child: _text('To city', q.toCity, (v) => _ctrl.edit((q) => q.toCity = v))),
+          Expanded(child: _text('To city'.tr, q.toCity, (v) => _ctrl.edit((q) => q.toCity = v))),
         ]),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
             child: OptionDropdown(
-              label: 'From state',
+              label: 'From state'.tr,
               options: _ctrl.states,
               value: q.fromStateCode,
               onChanged: (v) => _ctrl.edit((q) => q.fromStateCode = v),
@@ -312,7 +312,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: OptionDropdown(
-              label: 'To state',
+              label: 'To state'.tr,
               options: _ctrl.states,
               value: q.toStateCode,
               onChanged: (v) => _ctrl.edit((q) => q.toStateCode = v, recalc: false),
@@ -320,42 +320,42 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
           ),
         ]),
         const SizedBox(height: 10),
-        _text('From address', q.fromAddress, (v) => _ctrl.edit((q) => q.fromAddress = v, recalc: false), maxLines: 2),
+        _text('From address'.tr, q.fromAddress, (v) => _ctrl.edit((q) => q.fromAddress = v, recalc: false), maxLines: 2),
         const SizedBox(height: 10),
-        _text('To address', q.toAddress, (v) => _ctrl.edit((q) => q.toAddress = v, recalc: false), maxLines: 2),
+        _text('To address'.tr, q.toAddress, (v) => _ctrl.edit((q) => q.toAddress = v, recalc: false), maxLines: 2),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
-            child: _text('From pincode', q.fromPincode, (v) => _ctrl.edit((q) => q.fromPincode = v, recalc: false),
+            child: _text('From pincode'.tr, q.fromPincode, (v) => _ctrl.edit((q) => q.fromPincode = v, recalc: false),
                 digits: true, maxLength: 6),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _text('To pincode', q.toPincode, (v) => _ctrl.edit((q) => q.toPincode = v, recalc: false),
+            child: _text('To pincode'.tr, q.toPincode, (v) => _ctrl.edit((q) => q.toPincode = v, recalc: false),
                 digits: true, maxLength: 6),
           ),
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: _dateField(q.isMove ? 'Move date' : 'Pickup date', q.moveDate, (d) => _ctrl.edit((q) => q.moveDate = d, recalc: false))),
+          Expanded(child: _dateField(q.isMove ? 'Move date'.tr : 'Pickup date'.tr, q.moveDate, (d) => _ctrl.edit((q) => q.moveDate = d, recalc: false))),
           const SizedBox(width: 12),
           Expanded(
-            child: _number('Declared value (₹)', q.declaredValue, (v) => _ctrl.edit((q) => q.declaredValue = v),
+            child: _number('Declared value (₹)'.tr, q.declaredValue, (v) => _ctrl.edit((q) => q.declaredValue = v),
                 key: 'declared-$_surveyVersion'),
           ),
         ]),
         if (!q.isMove) ...[
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: _text('Vehicle type', q.vehicleType, (v) => _ctrl.edit((q) => q.vehicleType = v, recalc: false))),
+            Expanded(child: _text('Vehicle type'.tr, q.vehicleType, (v) => _ctrl.edit((q) => q.vehicleType = v, recalc: false))),
             const SizedBox(width: 12),
-            Expanded(child: _number('Weight (kg)', q.weightKg, (v) => _ctrl.edit((q) => q.weightKg = v))),
+            Expanded(child: _number('Weight (kg)'.tr, q.weightKg, (v) => _ctrl.edit((q) => q.weightKg = v))),
           ]),
           const SizedBox(height: 10),
-          _text('Material', q.material, (v) => _ctrl.edit((q) => q.material = v, recalc: false)),
+          _text('Material'.tr, q.material, (v) => _ctrl.edit((q) => q.material = v, recalc: false)),
           const SizedBox(height: 10),
           OptionDropdown(
-            label: 'Freight payment',
+            label: 'Freight payment'.tr,
             options: _ctrl.paymentTerms,
             value: q.lrPaymentTerm,
             onChanged: (v) => _ctrl.edit((q) => q.lrPaymentTerm = v, recalc: false),
@@ -375,9 +375,9 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
         );
     return CustomerFormCard(
       icon: Icons.inventory_2_outlined,
-      title: 'Survey',
+      title: 'Survey'.tr,
       trailing: IconButton(
-        tooltip: 'Refresh from packing list',
+        tooltip: 'Refresh from packing list'.tr,
         icon: const Icon(Icons.refresh, size: 20),
         onPressed: () async {
           await _ctrl.refreshSurvey();
@@ -386,9 +386,9 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       ),
       children: [
         Row(children: [
-          stat('Items', '${q.itemCount ?? 0}'),
-          stat('Rooms', '${q.roomCount ?? 0}'),
-          stat('Volume', '${numText(q.totalCft ?? 0)} CFT'),
+          stat('Items'.tr, '${q.itemCount ?? 0}'),
+          stat('Rooms'.tr, '${q.roomCount ?? 0}'),
+          stat('Volume'.tr, '${numText(q.totalCft ?? 0)} CFT'),
         ]),
         const SizedBox(height: 12),
         Row(
@@ -397,7 +397,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
             Expanded(
               flex: 3,
               child: OptionDropdown(
-                label: 'Truck',
+                label: 'Truck'.tr,
                 options: _ctrl.truckSizes,
                 value: q.suggestedTruck,
                 onChanged: (v) => _ctrl.edit((q) {
@@ -409,16 +409,16 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
             const SizedBox(width: 12),
             Expanded(
               flex: 2,
-              child: _number('Trips', q.truckTrips?.toDouble(),
+              child: _number('Trips'.tr, q.truckTrips?.toDouble(),
                   (v) => _ctrl.edit((q) => q.truckTrips = v?.round(), recalc: false),
                   key: 'trips-$_surveyVersion', whole: true),
             ),
           ],
         ),
         if ((q.itemCount ?? 0) == 0)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text('Add items with their type in the packing list to get a volume and truck suggestion.',
+            child: Text('Add items with their type in the packing list to get a volume and truck suggestion.'.tr,
                 style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
           ),
       ],
@@ -446,7 +446,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
   }
 
   Future<void> _addCustomCharge() async {
-    final name = await _askText('Other charge', 'What is this charge for?');
+    final name = await _askText('Other charge'.tr, 'What is this charge for?'.tr);
     if (name != null && name.isNotEmpty) _addAndReveal(() => _ctrl.addCustomLine(name));
   }
 
@@ -457,8 +457,8 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     final count = q.lines.length;
     return CustomerFormCard(
       icon: Icons.receipt_long_outlined,
-      title: 'Charges',
-      subtitle: count == 0 ? 'Add what you will charge the customer' : '$count ${count == 1 ? 'charge' : 'charges'} · ${formatInr(total)}',
+      title: 'Charges'.tr,
+      subtitle: count == 0 ? 'Add what you will charge the customer'.tr : '$count ${count == 1 ? 'charge' : 'charges'} · ${formatInr(total)}',
       children: [
         if (q.taxMode != 'NONE' && _ctrl.gstModes.isNotEmpty) ...[
           _gstChoice(q),
@@ -472,7 +472,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
               color: AppColors.primaryBlueLight,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text('No charges yet. Pick one below to start.',
+            child: Text('No charges yet. Pick one below to start.'.tr,
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           ),
         for (var i = 0; i < q.lines.length; i++)
@@ -487,10 +487,10 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                 padding: const EdgeInsets.only(right: 20),
                 alignment: Alignment.centerRight,
                 decoration: BoxDecoration(color: const Color(0xFFDC2626), borderRadius: BorderRadius.circular(12)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.delete_outline, color: Colors.white),
                   SizedBox(width: 6),
-                  Text('Remove', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  Text('Remove'.tr, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                 ]),
               ),
               child: _LineEditor(
@@ -527,7 +527,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Add another charge',
+          Text('Add another charge'.tr,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: 8),
           Wrap(
@@ -546,7 +546,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
                 ),
               ActionChip(
                 avatar: const Icon(Icons.edit_note, size: 18, color: Colors.white),
-                label: const Text('Other charge'),
+                label: Text('Other charge'.tr),
                 labelStyle: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600),
                 backgroundColor: AppColors.primaryBlue,
                 side: BorderSide.none,
@@ -573,7 +573,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('How should GST be added?',
+          Text('How should GST be added?'.tr,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: 8),
           Wrap(
@@ -607,7 +607,7 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
           if (_ctrl.commonGst) ...[
             const SizedBox(height: 10),
             OptionDropdown(
-              label: 'GST rate for all charges',
+              label: 'GST rate for all charges'.tr,
               options: _ctrl.gstRates,
               value: numText(q.commonGstRate ?? 0),
               onChanged: (v) => _ctrl.setCommonGstRate(double.tryParse(v ?? '') ?? 0),
@@ -625,32 +625,32 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     return _fold(
       id: 'discount',
       icon: Icons.percent,
-      title: 'Discount and advance',
+      title: 'Discount and advance'.tr,
       hasData: true, // starts folded
       summary: [
         discount,
-        (q.advanceAmount ?? 0) > 0 ? 'Advance ${formatInr(q.advanceAmount, whole: true)}' : 'No advance',
+        (q.advanceAmount ?? 0) > 0 ? 'Advance @formatInr'.trParams({'formatInr': '${formatInr(q.advanceAmount, whole: true)}'}) : 'No advance'.tr,
       ].join(' · '),
       children: [
         Row(children: [
           Expanded(
-            child: _number('Discount %', q.discountPercent,
+            child: _number('Discount %'.tr, q.discountPercent,
                 (v) => _ctrl.setDiscount(percent: v, amount: q.discountAmount)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _number('or discount ₹', q.discountAmount,
+            child: _number('or discount ₹'.tr, q.discountAmount,
                 (v) => _ctrl.setDiscount(percent: q.discountPercent, amount: v)),
           ),
         ]),
         if ((q.discountPercent ?? 0) > 0 && (q.discountAmount ?? 0) > 0)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('The percent is used; clear it to use an amount.',
+            child: Text('The percent is used; clear it to use an amount.'.tr,
                 style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
           ),
         const SizedBox(height: 10),
-        _number('Advance (₹)', q.advanceAmount, (v) => _ctrl.edit((q) => q.advanceAmount = v, recalc: false)),
+        _number('Advance (₹)'.tr, q.advanceAmount, (v) => _ctrl.edit((q) => q.advanceAmount = v, recalc: false)),
       ],
     );
   }
@@ -661,16 +661,16 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     return _fold(
       id: 'terms',
       icon: Icons.notes_outlined,
-      title: 'Terms and notes',
+      title: 'Terms and notes'.tr,
       hasData: true, // starts folded
       summary: [
-        hasTerms ? 'Terms added' : 'No terms',
+        hasTerms ? 'Terms added'.tr : 'No terms'.tr,
         if (hasNote) 'note added',
       ].join(' · '),
       children: [
-        _text('Terms and conditions', q.terms, (v) => _ctrl.edit((q) => q.terms = v, recalc: false), maxLines: 5),
+        _text('Terms and conditions'.tr, q.terms, (v) => _ctrl.edit((q) => q.terms = v, recalc: false), maxLines: 5),
         const SizedBox(height: 10),
-        _text('Note to customer', q.notes, (v) => _ctrl.edit((q) => q.notes = v, recalc: false), maxLines: 3),
+        _text('Note to customer'.tr, q.notes, (v) => _ctrl.edit((q) => q.notes = v, recalc: false), maxLines: 3),
       ],
     );
   }
@@ -679,30 +679,30 @@ class _QuotationBuilderScreenState extends State<QuotationBuilderScreen> {
     final discount = q.subtotal - q.taxableTotal;
     return CustomerFormCard(
       icon: Icons.calculate_outlined,
-      title: 'Totals',
+      title: 'Totals'.tr,
       trailing: _ctrl.isCalculating.value
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : null,
       children: [
-        AmountRow('Subtotal', formatInr(q.subtotal)),
-        if (discount > 0.004) AmountRow('Discount', '- ${formatInr(discount)}'),
-        AmountRow('Taxable value', formatInr(q.taxableTotal)),
+        AmountRow('Subtotal'.tr, formatInr(q.subtotal)),
+        if (discount > 0.004) AmountRow('Discount'.tr, '- ${formatInr(discount)}'),
+        AmountRow('Taxable value'.tr, formatInr(q.taxableTotal)),
         if (q.cgst > 0) AmountRow('CGST', formatInr(q.cgst)),
         if (q.sgst > 0) AmountRow('SGST', formatInr(q.sgst)),
         if (q.igst > 0) AmountRow('IGST', formatInr(q.igst)),
-        if (q.roundOff != 0) AmountRow('Round off', formatInr(q.roundOff)),
+        if (q.roundOff != 0) AmountRow('Round off'.tr, formatInr(q.roundOff)),
         const Divider(),
-        AmountRow('Grand total', formatInr(q.grandTotal), bold: true),
+        AmountRow('Grand total'.tr, formatInr(q.grandTotal), bold: true),
         if (q.rcmTax > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('GST of ${formatInr(q.rcmTax)} on transport is payable by the customer under reverse charge.',
+            child: Text('GST of @formatInr on transport is payable by the customer under reverse charge.'.trParams({'formatInr': '${formatInr(q.rcmTax)}'}),
                 style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
           ),
         if ((q.placeOfSupplyName ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Place of supply: ${q.placeOfSupplyName}',
+            child: Text('Place of supply: @placeOfSupplyName'.trParams({'placeOfSupplyName': '${q.placeOfSupplyName}'}),
                 style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
           ),
         if (_ctrl.calcError.value != null)
@@ -813,8 +813,8 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
         onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.of(context).pop(_c.text.trim()), child: const Text('Add')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel'.tr)),
+        TextButton(onPressed: () => Navigator.of(context).pop(_c.text.trim()), child: Text('Add'.tr)),
       ],
     );
   }
@@ -1005,13 +1005,13 @@ class _LineEditor extends StatelessWidget {
               Expanded(
                 child: _BoundField(
                   key: const ValueKey('desc'),
-                  label: 'Charge',
+                  label: 'Charge'.tr,
                   initial: line.description,
                   onChanged: (v) => onChanged((l) => l.description = v),
                 ),
               ),
               IconButton(
-                tooltip: 'Remove',
+                tooltip: 'Remove'.tr,
                 icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 22),
                 onPressed: onRemove,
               ),
@@ -1028,7 +1028,7 @@ class _LineEditor extends StatelessWidget {
                     width: 64,
                     child: _BoundField(
                       key: const ValueKey('qty'),
-                      label: 'Qty',
+                      label: 'Qty'.tr,
                       initial: numText(line.quantity),
                       number: true,
                       onChanged: (v) => onChanged((l) => l.quantity = double.tryParse(v) ?? 0),
@@ -1042,7 +1042,7 @@ class _LineEditor extends StatelessWidget {
                 Expanded(
                   child: _BoundField(
                     key: const ValueKey('rate'),
-                    label: percent ? 'Rate (% of declared)' : 'Rate (₹)',
+                    label: percent ? 'Rate (% of declared)'.tr : 'Rate (₹)'.tr,
                     initial: numText(line.rate),
                     number: true,
                     onChanged: (v) => onChanged((l) => l.rate = double.tryParse(v) ?? 0),
@@ -1059,7 +1059,7 @@ class _LineEditor extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text('Amount', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                      Text('Amount'.tr, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
                       Text(formatInr(amountOf(line)),
                           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppColors.textPrimary)),
                     ],
@@ -1076,7 +1076,7 @@ class _LineEditor extends StatelessWidget {
               children: [
                 Expanded(
                   child: OptionDropdown(
-                    label: 'Basis',
+                    label: 'Basis'.tr,
                     options: rateBases,
                     value: line.rateBasis,
                     onChanged: (v) => onChanged((l) {
@@ -1137,7 +1137,7 @@ class _LineEditor extends StatelessWidget {
                 Expanded(
                   child: Text(
                     [
-                      line.gstApplicable ? 'Add GST' : 'No GST on this charge',
+                      line.gstApplicable ? 'Add GST'.tr : 'No GST on this charge'.tr,
                       if ((line.sacCode ?? '').isNotEmpty) 'SAC ${line.sacCode}',
                       if (line.reverseCharge) 'reverse charge',
                     ].join(' · '),
@@ -1149,7 +1149,7 @@ class _LineEditor extends StatelessWidget {
           else if ((line.sacCode ?? '').isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('SAC ${line.sacCode}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              child: Text('SAC @sacCode'.trParams({'sacCode': '${line.sacCode}'}), style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ),
         ],
       ),

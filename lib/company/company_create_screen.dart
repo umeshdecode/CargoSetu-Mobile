@@ -25,8 +25,8 @@ class CompanyCreateScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Register Your Company',
+        title: Text(
+          'Register Your Company'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
@@ -42,7 +42,7 @@ class CompanyCreateScreen extends StatelessWidget {
       ),
       body: Obx(() => LoadingOverlay(
             isLoading: companyCtrl.isSubmitting.value,
-            message: 'Setting up your company profile...',
+            message: 'Setting up your company profile...'.tr,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -85,12 +85,12 @@ class CompanyCreateScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Create Organization',
+                                'Create Organization'.tr,
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 18,
@@ -99,7 +99,7 @@ class CompanyCreateScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Tell us what your business does. We set up the right customers, documents and templates for you.',
+                                'Tell us what your business does. We set up the right customers, documents and templates for you.'.tr,
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontSize: 12.5,
@@ -128,10 +128,10 @@ class CompanyCreateScreen extends StatelessWidget {
                       if (success && context.mounted) {
                         await AppDialog.showSuccess(
                           context,
-                          title: 'Company Created! 🎉',
+                          title: 'Company Created! 🎉'.tr,
                           message:
-                              '${company.companyName} has been registered successfully. You now have full access to all CargoSetu TMS tools.',
-                          positiveBtnText: 'Open Dashboard',
+                              '@companyName has been registered successfully. You now have full access to all CargoSetu TMS tools.'.trParams({'companyName': '${company.companyName}'}),
+                          positiveBtnText: 'Open Dashboard'.tr,
                           onPositive: () {
                             Navigator.of(context).pop();
                             Get.offAllNamed(AppRoutes.dashboard);

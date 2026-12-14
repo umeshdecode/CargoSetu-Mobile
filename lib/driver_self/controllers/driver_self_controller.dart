@@ -37,19 +37,19 @@ class DriverTripStatus {
   static String label(String status) {
     switch (status) {
       case started:
-        return 'Start Trip';
+        return 'Start Trip'.tr;
       case reachedPickup:
-        return 'Reached Pickup';
+        return 'Reached Pickup'.tr;
       case loading:
-        return 'Begin Loading';
+        return 'Begin Loading'.tr;
       case inTransit:
-        return 'In Transit';
+        return 'In Transit'.tr;
       case reachedDestination:
-        return 'Reached Destination';
+        return 'Reached Destination'.tr;
       case unloading:
-        return 'Begin Unloading';
+        return 'Begin Unloading'.tr;
       case completed:
-        return 'Complete';
+        return 'Complete'.tr;
       default:
         return status;
     }
@@ -104,7 +104,7 @@ class DriverSelfController extends GetxController {
       trips.value = results[2] as List<DriverSelfTrip>;
       await _syncLocationTimer();
     } catch (e) {
-      error.value = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to load your details.');
+      error.value = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to load your details.'.tr);
     } finally {
       isLoading.value = false;
     }
@@ -120,10 +120,10 @@ class DriverSelfController extends GetxController {
     isAdvancing.value = true;
     try {
       await _service.updateTripStatus(trip.tripId!, next);
-      AppSnackbar.success('Trip is now ${DriverTripStatus.label(next)}');
+      AppSnackbar.success('Trip is now @label'.trParams({'label': '${DriverTripStatus.label(next)}'}));
       await loadAll();
     } catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to update trip status.'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to update trip status.'.tr));
     } finally {
       isAdvancing.value = false;
     }
@@ -135,12 +135,12 @@ class DriverSelfController extends GetxController {
     try {
       final ok = await _service.uploadProofOfDelivery(trip.tripId!, photo);
       if (ok) {
-        AppSnackbar.success('Proof of delivery uploaded.');
+        AppSnackbar.success('Proof of delivery uploaded.'.tr);
       } else {
-        AppSnackbar.error('Unable to upload proof of delivery.');
+        AppSnackbar.error('Unable to upload proof of delivery.'.tr);
       }
     } catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to upload proof of delivery.'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to upload proof of delivery.'.tr));
     } finally {
       isUploadingPod.value = false;
     }

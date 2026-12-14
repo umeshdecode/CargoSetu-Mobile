@@ -32,7 +32,7 @@ class EditCustomerScreen extends StatelessWidget {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'Edit customer',
+          'Edit customer'.tr,
           style: TextStyle(
             color: AppColors.primary,
             fontSize: 20,
@@ -117,8 +117,8 @@ class EditCustomerScreen extends StatelessWidget {
   Widget _buildHeaderCard(EditCustomerController ctrl) {
     final name = ctrl.initialCustomer.fullName.trim();
     return CustomerFormHeader(
-      title: name.isEmpty ? 'Customer' : name,
-      subtitle: 'Change any detail and tap Save. Fields marked * are required.',
+      title: name.isEmpty ? 'Customer'.tr : name,
+      subtitle: 'Change any detail and tap Save. Fields marked * are required.'.tr,
       initials: name.isEmpty ? '?' : name.split(RegExp(r'\s+')).take(2).map((w) => w[0].toUpperCase()).join(),
     );
   }
@@ -130,12 +130,12 @@ class EditCustomerScreen extends StatelessWidget {
     return CustomerFormCard(
       key: ValueKey('shifting_quotations_${ctrl.activeShiftIndex.value}'),
       icon: Icons.receipt_long,
-      title: 'Quotations',
+      title: 'Quotations'.tr,
       children: [
         Text(
           shiftingId == null
-              ? 'Save this shifting first, then make a quotation for it.'
-              : 'Charges, GST and discounts are set on the quotation. Each revision is kept.',
+              ? 'Save this shifting first, then make a quotation for it.'.tr
+              : 'Charges, GST and discounts are set on the quotation. Each revision is kept.'.tr,
           style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
@@ -148,10 +148,10 @@ class EditCustomerScreen extends StatelessWidget {
                     : () => Get.to(() => QuotationListScreen(
                           customerId: customerId,
                           shiftingId: shiftingId,
-                          title: 'Quotations',
+                          title: 'Quotations'.tr,
                         )),
                 icon: const Icon(Icons.list_alt, size: 18),
-                label: const Text('View all'),
+                label: Text('View all'.tr),
               ),
             ),
             const SizedBox(width: 10),
@@ -166,7 +166,7 @@ class EditCustomerScreen extends StatelessWidget {
                       },
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('New quotation'),
+                label: Text('New quotation'.tr),
               ),
             ),
           ],
@@ -176,5 +176,5 @@ class EditCustomerScreen extends StatelessWidget {
   }
 
   Widget _buildBottomActionBar(EditCustomerController ctrl) =>
-      CustomerFormActionBar(primaryLabel: 'Save changes', busy: ctrl.isSaving, onPrimary: ctrl.updateCustomer);
+      CustomerFormActionBar(primaryLabel: 'Save changes'.tr, busy: ctrl.isSaving, onPrimary: ctrl.updateCustomer);
 }

@@ -54,7 +54,7 @@ class AssignmentController extends GetxController {
         selectedVehicle.value = filteredVehicles.first;
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers and vehicles');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load drivers and vehicles'.tr);
       AppSnackbar.error(msg);
     } finally {
       isLoading.value = false;
@@ -116,7 +116,7 @@ class AssignmentController extends GetxController {
 
   Future<bool> assignDriverToVehicle() async {
     if (!canAssign) {
-      AppSnackbar.error('Please select both a driver and a vehicle');
+      AppSnackbar.error('Please select both a driver and a vehicle'.tr);
       return false;
     }
 
@@ -124,7 +124,7 @@ class AssignmentController extends GetxController {
     final vehicle = selectedVehicle.value!;
 
     if (driver.id == null || vehicle.id == null) {
-      AppSnackbar.error('Invalid driver or vehicle selection');
+      AppSnackbar.error('Invalid driver or vehicle selection'.tr);
       return false;
     }
 
@@ -136,11 +136,11 @@ class AssignmentController extends GetxController {
         selectedVehicle.value = null;
         return true;
       } else {
-        AppSnackbar.error('Failed to assign driver to vehicle');
+        AppSnackbar.error('Failed to assign driver to vehicle'.tr);
         return false;
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to assign driver');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to assign driver'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {

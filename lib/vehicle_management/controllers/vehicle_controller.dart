@@ -93,7 +93,7 @@ class VehicleController extends GetxController {
       final list = await _service.getVehicles();
       vehicles.value = list;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicles');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicles'.tr);
       error.value = msg;
       AppSnackbar.error(msg);
     } finally {
@@ -192,10 +192,10 @@ class VehicleController extends GetxController {
           return true;
         }
       }
-      AppSnackbar.error('Failed to save vehicle');
+      AppSnackbar.error('Failed to save vehicle'.tr);
       return false;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save vehicle');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to save vehicle'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {
@@ -208,15 +208,15 @@ class VehicleController extends GetxController {
     try {
       final success = await _service.deleteVehicle(id);
       if (success) {
-        AppSnackbar.success('Vehicle deleted successfully');
+        AppSnackbar.success('Vehicle deleted successfully'.tr);
         await loadVehicles();
         return true;
       } else {
-        AppSnackbar.error('Failed to delete vehicle');
+        AppSnackbar.error('Failed to delete vehicle'.tr);
         return false;
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete vehicle');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to delete vehicle'.tr);
       AppSnackbar.error(msg);
       return false;
     } finally {

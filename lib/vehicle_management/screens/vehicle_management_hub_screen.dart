@@ -74,11 +74,11 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Logistics Control',
+              'Logistics Control'.tr,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -86,7 +86,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
               ),
             ),
             Text(
-              'Vehicle & Driver Management',
+              'Vehicle & Driver Management'.tr,
               style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textSecondary,
@@ -97,7 +97,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: _refreshCurrentTab,
           ),
           const SizedBox(width: 4),
@@ -163,7 +163,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
           onPressed: () => Get.to(() => const VehicleFormScreen()),
           onExpand: () => _fabCollapsed.value = false,
           icon: Icons.add,
-          label: 'Add Vehicle',
+          label: 'Add Vehicle'.tr,
           backgroundColor: AppColors.primaryBlue,
         );
       case _driversTab:
@@ -172,7 +172,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
           onPressed: () => Get.to(() => const DriverFormScreen()),
           onExpand: () => _fabCollapsed.value = false,
           icon: Icons.person_add_outlined,
-          label: 'Add Driver',
+          label: 'Add Driver'.tr,
           backgroundColor: const Color(0xFFF97316),
         );
       default:
@@ -186,7 +186,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
           },
           onExpand: () => _fabCollapsed.value = false,
           icon: Icons.add_link,
-          label: 'Assign Driver',
+          label: 'Assign Driver'.tr,
           backgroundColor: AppColors.primaryBlue,
         );
     }
@@ -196,12 +196,12 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
             Icon(Icons.apps_rounded, size: 18, color: AppColors.textSecondary),
             SizedBox(width: 8),
             Text(
-              'FLEET MODULES',
+              'FLEET MODULES'.tr,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -216,8 +216,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
           children: [
             Expanded(
               child: Obx(() => _buildModuleCard(
-                    title: 'Vehicles',
-                    subtitle: 'Manage fleet',
+                    title: 'Vehicles'.tr,
+                    subtitle: 'Manage fleet'.tr,
                     count: vehicleController.vehicles.length,
                     icon: Icons.local_shipping_outlined,
                     accentColor: const Color(0xFF2563EB),
@@ -229,8 +229,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
             const SizedBox(width: 10),
             Expanded(
               child: Obx(() => _buildModuleCard(
-                    title: 'Drivers',
-                    subtitle: 'Manage staff',
+                    title: 'Drivers'.tr,
+                    subtitle: 'Manage staff'.tr,
                     count: driverController.drivers.length,
                     icon: Icons.person_outline,
                     accentColor: const Color(0xFFF97316),
@@ -242,8 +242,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
             const SizedBox(width: 10),
             Expanded(
               child: Obx(() => _buildModuleCard(
-                    title: 'Assign',
-                    subtitle: 'Pair vehicle',
+                    title: 'Assign'.tr,
+                    subtitle: 'Pair vehicle'.tr,
                     count: assignmentController.activeAssignmentCount.value,
                     icon: Icons.link_rounded,
                     accentColor: AppColors.primaryBlue,
@@ -367,7 +367,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
   }
 
   Widget _buildAssignmentsHeader() {
-    return const Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
@@ -375,7 +375,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
             Icon(Icons.assignment_outlined, size: 20, color: AppColors.primaryBlue),
             SizedBox(width: 8),
             Text(
-              'Vehicle Assignments',
+              'Vehicle Assignments'.tr,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -395,7 +395,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
         TextField(
           onChanged: (val) => assignmentController.searchText.value = val,
           decoration: InputDecoration(
-            hintText: 'Search driver, reg number, or ID...',
+            hintText: 'Search driver, reg number, or ID...'.tr,
             hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
             prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
             suffixIcon: Obx(() => assignmentController.searchText.value.isNotEmpty
@@ -466,8 +466,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
             children: [
               Icon(Icons.link_off_rounded, size: 48, color: Colors.grey.shade400),
               const SizedBox(height: 12),
-              const Text(
-                'No vehicle assignments found',
+              Text(
+                'No vehicle assignments found'.tr,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -475,8 +475,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Assign drivers to vehicles to track your logistics operations.',
+              Text(
+                'Assign drivers to vehicles to track your logistics operations.'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -537,7 +537,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      item.active ? 'Active' : 'Inactive',
+                      item.active ? 'Active'.tr : 'Inactive'.tr,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -652,8 +652,8 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
                   icon: const Icon(Icons.link_off_rounded, size: 16),
-                  label: const Text(
-                    'Unassign',
+                  label: Text(
+                    'Unassign'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
@@ -669,21 +669,21 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
     Get.dialog(
       AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.link_off_rounded, color: Color(0xFFDC2626)),
             SizedBox(width: 8),
-            Text('Unassign Driver', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Unassign Driver'.tr, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          'Are you sure you want to unassign ${item.driverName} from vehicle ${item.registrationNumber}?',
+          'Are you sure you want to unassign @driverName from vehicle @registrationNumber?'.trParams({'driverName': '${item.driverName}', 'registrationNumber': '${item.registrationNumber}'}),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel'.tr, style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -697,7 +697,7 @@ class _VehicleManagementHubScreenState extends State<VehicleManagementHubScreen>
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Unassign'),
+            child: Text('Unassign'.tr),
           ),
         ],
       ),

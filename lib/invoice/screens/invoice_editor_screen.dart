@@ -86,7 +86,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             );
       if (!mounted) return;
       if (!inv.isDraft) {
-        setState(() => _error = 'Only draft invoices can be edited.');
+        setState(() => _error = 'Only draft invoices can be edited.'.tr);
         return;
       }
       // A blank invoice comes with one empty line; drop it so the user picks a charge.
@@ -163,17 +163,17 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     if (inv == null || _saving) return;
     FocusScope.of(context).unfocus();
     if ((inv.billTo.name ?? '').trim().isEmpty) {
-      AppSnackbar.error('Enter who the invoice is billed to.');
+      AppSnackbar.error('Enter who the invoice is billed to.'.tr);
       return;
     }
     if (inv.lines.isEmpty) {
-      AppSnackbar.error('Add at least one charge.');
+      AppSnackbar.error('Add at least one charge.'.tr);
       return;
     }
     setState(() => _saving = true);
     try {
       final saved = await _api.save(inv);
-      AppSnackbar.success(inv.isSaved ? 'Invoice updated' : 'Draft invoice saved');
+      AppSnackbar.success(inv.isSaved ? 'Invoice updated'.tr : 'Draft invoice saved'.tr);
       closeScreen(saved);
     } catch (e) {
       AppSnackbar.error(InvoiceApi.messageOf(e));
@@ -224,9 +224,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('Removed ${removed.description.isEmpty ? 'charge' : removed.description}'),
+        content: Text('Removed @description'.trParams({'description': '${removed.description.isEmpty ? 'charge' : removed.description}'})),
         action: SnackBarAction(
-          label: 'Undo',
+          label: 'Undo'.tr,
           onPressed: () => _edit((inv) => inv.lines.insert(i.clamp(0, inv.lines.length), removed)),
         ),
       ));
@@ -244,7 +244,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         title: Text(
             (_inv?.proforma ?? widget.proforma)
                 ? (widget.uuid == null ? 'New proforma invoice'.tr : 'Edit proforma invoice'.tr)
-                : (widget.uuid == null ? 'New invoice' : 'Edit invoice'),
+                : (widget.uuid == null ? 'New invoice'.tr : 'Edit invoice'.tr),
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: inv == null
@@ -255,7 +255,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_calculating ? 'Working out…' : 'Total',
+                      Text(_calculating ? 'Working out…'.tr : 'Total'.tr,
                           style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
                       Text(formatInr(inv.grandTotal),
                           style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primary)),
@@ -267,7 +267,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
                     icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Save draft'),
+                    label: Text('Save draft'.tr),
                   ),
                 ]),
               ),
@@ -275,7 +275,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : inv == null
-              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error ?? 'Invoice not found')))
+              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error ?? 'Invoice not found'.tr)))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                   children: [
@@ -304,17 +304,17 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     void party(void Function(LrParty p) f) => _edit((inv) => f(inv.billTo));
     return AppFormSection(
       icon: Icons.person_outline,
-      title: 'Bill to',
-      subtitle: inv.customerId != null ? 'From the customer record; edit for this invoice only' : 'Type the party',
+      title: 'Bill to'.tr,
+      subtitle: inv.customerId != null ? 'From the customer record; edit for this invoice only'.tr : 'Type the party'.tr,
       trailing: inv.lrUuids.isEmpty && inv.quotationUuid == null
-          ? TextButton(onPressed: _changeCustomer, child: Text(inv.customerId == null ? 'Pick customer' : 'Change'))
+          ? TextButton(onPressed: _changeCustomer, child: Text(inv.customerId == null ? 'Pick customer'.tr : 'Change'.tr))
           : null,
       children: [
-        BoundField(key: ValueKey('name$v'), label: 'Name', initial: p.name ?? '', onChanged: (s) => party((p) => p.name = s)),
+        BoundField(key: ValueKey('name$v'), label: 'Name'.tr, initial: p.name ?? '', onChanged: (s) => party((p) => p.name = s)),
         const SizedBox(height: 10),
         BoundField(
           key: ValueKey('gstin$v'),
-          label: 'GSTIN (blank if unregistered)',
+          label: 'GSTIN (blank if unregistered)'.tr,
           initial: p.gstin ?? '',
           upperCase: true,
           maxLength: 15,
@@ -323,7 +323,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         const SizedBox(height: 10),
         BoundField(
           key: ValueKey('addr$v'),
-          label: 'Address',
+          label: 'Address'.tr,
           initial: p.address ?? '',
           maxLines: 2,
           onChanged: (s) => party((p) => p.address = s),
@@ -331,7 +331,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
-            child: BoundField(key: ValueKey('city$v'), label: 'City', initial: p.city ?? '', onChanged: (s) => party((p) => p.city = s)),
+            child: BoundField(key: ValueKey('city$v'), label: 'City'.tr, initial: p.city ?? '', onChanged: (s) => party((p) => p.city = s)),
           ),
           const SizedBox(width: 10),
           SizedBox(
@@ -348,7 +348,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         ]),
         const SizedBox(height: 10),
         OptionDropdown(
-          label: 'State (decides CGST + SGST or IGST)',
+          label: 'State (decides CGST + SGST or IGST)'.tr,
           options: states,
           value: p.stateCode,
           onChanged: (s) => party((p) => p.stateCode = s),
@@ -356,7 +356,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         const SizedBox(height: 10),
         BoundField(
           key: ValueKey('phone$v'),
-          label: 'Phone (for WhatsApp)',
+          label: 'Phone (for WhatsApp)'.tr,
           initial: p.phone ?? '',
           keyboardType: TextInputType.phone,
           onChanged: (s) => party((p) => p.phone = s),
@@ -369,26 +369,26 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     final states = _opt.list(OptionLists.indianState);
     return AppFormSection(
       icon: Icons.local_shipping_outlined,
-      title: 'Invoice and supply',
+      title: 'Invoice and supply'.tr,
       subtitle: inv.placeOfSupplyName == null ? null : 'Place of supply: ${inv.placeOfSupplyName}',
       children: [
         DateBox(
-          label: 'Invoice date',
+          label: 'Invoice date'.tr,
           value: inv.invoiceDate,
           last: DateTime.now(),
           onPicked: (d) => _edit((inv) => inv.invoiceDate = d, recalc: false),
         ),
         const SizedBox(height: 10),
         Row(children: [
-          Expanded(child: BoundField(label: 'From city', initial: inv.fromCity ?? '', onChanged: (s) => _edit((i) => i.fromCity = s, recalc: false))),
+          Expanded(child: BoundField(label: 'From city'.tr, initial: inv.fromCity ?? '', onChanged: (s) => _edit((i) => i.fromCity = s, recalc: false))),
           const SizedBox(width: 10),
-          Expanded(child: BoundField(label: 'To city', initial: inv.toCity ?? '', onChanged: (s) => _edit((i) => i.toCity = s, recalc: false))),
+          Expanded(child: BoundField(label: 'To city'.tr, initial: inv.toCity ?? '', onChanged: (s) => _edit((i) => i.toCity = s, recalc: false))),
         ]),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
             child: OptionDropdown(
-              label: 'From state',
+              label: 'From state'.tr,
               options: states,
               value: inv.fromStateCode,
               onChanged: (s) => _edit((i) => i.fromStateCode = s),
@@ -397,7 +397,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: OptionDropdown(
-              label: 'To state',
+              label: 'To state'.tr,
               options: states,
               value: inv.toStateCode,
               onChanged: (s) => _edit((i) => i.toStateCode = s, recalc: false),
@@ -407,7 +407,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
         if (inv.lrUuids.isNotEmpty && _opt.list(OptionLists.gstPayer).isNotEmpty) ...[
           const SizedBox(height: 10),
           OptionDropdown(
-            label: 'GST paid by',
+            label: 'GST paid by'.tr,
             options: _opt.list(OptionLists.gstPayer),
             value: inv.gstPayer,
             clearable: false,
@@ -415,9 +415,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           ),
         ],
         if (inv.reverseCharge)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 10),
-            child: AppInfoNote('Reverse charge: the customer pays the GST on freight to the government, so it is not added to the total.'),
+            child: AppInfoNote('Reverse charge: the customer pays the GST on freight to the government, so it is not added to the total.'.tr),
           ),
       ],
     );
@@ -425,8 +425,8 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
 
   Widget _lrsCard(InvoiceModel inv) => AppFormSection(
         icon: Icons.description_outlined,
-        title: 'LRs on this invoice',
-        subtitle: '${inv.lrs.isNotEmpty ? inv.lrs.length : inv.lrUuids.length} LR(s)',
+        title: 'LRs on this invoice'.tr,
+        subtitle: '@length LR(s)'.trParams({'length': '${inv.lrs.isNotEmpty ? inv.lrs.length : inv.lrUuids.length}'}),
         children: [
           for (final lr in inv.lrs)
             Padding(
@@ -448,8 +448,8 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     final addable = _heads.where((h) => !used.contains(h.code)).toList();
     return AppFormSection(
       icon: Icons.receipt_long_outlined,
-      title: 'Charges',
-      subtitle: inv.lines.isEmpty ? 'Add what you are billing' : '${inv.lines.length} charge(s) · ${formatInr(inv.subtotal)}',
+      title: 'Charges'.tr,
+      subtitle: inv.lines.isEmpty ? 'Add what you are billing'.tr : '@length charge(s) · @formatInr'.trParams({'length': '${inv.lines.length}', 'formatInr': '${formatInr(inv.subtotal)}'}),
       children: [
         for (var i = 0; i < inv.lines.length; i++)
           _LineCard(
@@ -468,7 +468,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             border: Border.all(color: AppFormStyle.border),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Add a charge', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            Text('Add a charge'.tr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final h in addable)
@@ -481,7 +481,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
                 ),
               ActionChip(
                 avatar: const Icon(Icons.edit_note, size: 18, color: Colors.white),
-                label: const Text('Other charge', style: TextStyle(color: Colors.white)),
+                label: Text('Other charge'.tr, style: TextStyle(color: Colors.white)),
                 backgroundColor: AppColors.primaryBlue,
                 side: BorderSide.none,
                 onPressed: _addCustom,
@@ -495,11 +495,11 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
 
   Widget _totalsCard(InvoiceModel inv) => AppFormSection(
         icon: Icons.calculate_outlined,
-        title: 'Totals',
-        subtitle: inv.isBillOfSupply ? 'Bill of supply: no GST' : null,
+        title: 'Totals'.tr,
+        subtitle: inv.isBillOfSupply ? 'Bill of supply: no GST'.tr : null,
         children: [
           BoundField(
-            label: 'Discount (₹)',
+            label: 'Discount (₹)'.tr,
             initial: numText(inv.discountAmount),
             number: true,
             onChanged: (s) => _edit((i) {
@@ -513,19 +513,19 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: AppInfoNote(
-                  '${formatInr(inv.advanceAvailable)} advance from this customer will be adjusted when you issue the invoice.'),
+                  '@formatInr advance from this customer will be adjusted when you issue the invoice.'.trParams({'formatInr': '${formatInr(inv.advanceAvailable)}'})),
             ),
         ],
       );
 
   Widget _termsCard(InvoiceModel inv) => AppFormSection(
         icon: Icons.notes_outlined,
-        title: 'Terms and notes',
+        title: 'Terms and notes'.tr,
         children: [
-          BoundField(label: 'Terms', initial: inv.terms ?? '', maxLines: 4, onChanged: (s) => _edit((i) => i.terms = s, recalc: false)),
+          BoundField(label: 'Terms'.tr, initial: inv.terms ?? '', maxLines: 4, onChanged: (s) => _edit((i) => i.terms = s, recalc: false)),
           const SizedBox(height: 10),
           BoundField(
-            label: 'Note on the invoice (optional)',
+            label: 'Note on the invoice (optional)'.tr,
             initial: inv.notes ?? '',
             maxLines: 2,
             onChanged: (s) => _edit((i) => i.notes = s.trim().isEmpty ? null : s, recalc: false),
@@ -568,10 +568,10 @@ class _LineCard extends StatelessWidget {
             child: Text('$index', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primaryBlue)),
           ),
           Expanded(
-            child: BoundField(label: 'Charge', initial: line.description, onChanged: (v) => onChanged((l) => l.description = v)),
+            child: BoundField(label: 'Charge'.tr, initial: line.description, onChanged: (v) => onChanged((l) => l.description = v)),
           ),
           IconButton(
-            tooltip: 'Remove',
+            tooltip: 'Remove'.tr,
             icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 22),
             onPressed: onRemove,
           ),
@@ -584,7 +584,7 @@ class _LineCard extends StatelessWidget {
               SizedBox(
                 width: 64,
                 child: BoundField(
-                  label: 'Qty',
+                  label: 'Qty'.tr,
                   initial: numText(line.quantity),
                   number: true,
                   onChanged: (v) => onChanged((l) => l.quantity = double.tryParse(v) ?? 0),
@@ -597,7 +597,7 @@ class _LineCard extends StatelessWidget {
             ],
             Expanded(
               child: BoundField(
-                label: percent ? 'Rate (% of declared)' : 'Rate (₹)',
+                label: percent ? 'Rate (% of declared)'.tr : 'Rate (₹)'.tr,
                 initial: numText(line.rate),
                 number: true,
                 onChanged: (v) => onChanged((l) => l.rate = double.tryParse(v) ?? 0),
@@ -609,7 +609,7 @@ class _LineCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               decoration: BoxDecoration(color: AppColors.primaryBlueLight, borderRadius: BorderRadius.circular(8)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                const Text('Amount', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                Text('Amount'.tr, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
                 Text(formatInr(amount), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               ]),
             ),
@@ -621,7 +621,7 @@ class _LineCard extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: OptionDropdown(
-                label: 'Basis',
+                label: 'Basis'.tr,
                 options: opt.list(OptionLists.rateBasis),
                 value: line.rateBasis,
                 clearable: false,
@@ -656,7 +656,7 @@ class _LineCard extends StatelessWidget {
             Expanded(
               child: Text(
                 [
-                  line.gstApplicable ? 'Add GST' : 'No GST on this charge',
+                  line.gstApplicable ? 'Add GST'.tr : 'No GST on this charge'.tr,
                   if ((line.sacCode ?? '').isNotEmpty) 'SAC ${line.sacCode}',
                   if (line.reverseCharge) 'reverse charge',
                 ].join(' · '),
@@ -687,17 +687,17 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Other charge'),
+        title: Text('Other charge'.tr),
         content: TextField(
           controller: _c,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'What is this charge for?'),
+          decoration: InputDecoration(labelText: 'What is this charge for?'.tr),
           onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(_c.text.trim()), child: const Text('Add')),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Cancel'.tr)),
+          TextButton(onPressed: () => Navigator.of(context).pop(_c.text.trim()), child: Text('Add'.tr)),
         ],
       );
 }

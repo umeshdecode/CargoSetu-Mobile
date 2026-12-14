@@ -50,7 +50,7 @@ class LoadDetailScreen extends StatelessWidget {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          load.listingNumber ?? 'Load Details',
+          load.listingNumber ?? 'Load Details'.tr,
           style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -69,7 +69,7 @@ class LoadDetailScreen extends StatelessWidget {
           children: [
             // ─── Route Card ───
             _buildCard(
-              title: 'Route Details',
+              title: 'Route Details'.tr,
               icon: Icons.navigation_outlined,
               child: Column(
                 children: [
@@ -185,13 +185,13 @@ class LoadDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _infoPair(
-                        'Pickup Schedule',
+                        'Pickup Schedule'.tr,
                         load.pickupFrom != null
                             ? _formatDate(load.pickupFrom!)
                             : 'Immediate',
                       ),
                       _infoPair(
-                        'Expected Delivery',
+                        'Expected Delivery'.tr,
                         load.deliveryTo != null
                             ? _formatDate(load.deliveryTo!)
                             : 'Flexible',
@@ -206,7 +206,7 @@ class LoadDetailScreen extends StatelessWidget {
 
             // ─── Commercials & Pricing Card ───
             _buildCard(
-              title: 'Freight & Payment Terms',
+              title: 'Freight & Payment Terms'.tr,
               icon: Icons.payments_outlined,
               child: Column(
                 children: [
@@ -216,8 +216,8 @@ class LoadDetailScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Asking Freight',
+                          Text(
+                            'Asking Freight'.tr,
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF64748B),
@@ -247,8 +247,8 @@ class LoadDetailScreen extends StatelessWidget {
                         ),
                         child: Text(
                           load.priceType == 'PER_TON'
-                              ? 'Per Ton Rate'
-                              : 'Fixed Rate',
+                              ? 'Per Ton Rate'.tr
+                              : 'Fixed Rate'.tr,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -265,11 +265,11 @@ class LoadDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _infoPair(
-                        'Settlement Mode',
+                        'Settlement Mode'.tr,
                         load.paymentTerms.displayName,
                       ),
                       _infoPair(
-                        'Advance Required',
+                        'Advance Required'.tr,
                         load.advancePercentage != null
                             ? '${load.advancePercentage}%'
                             : 'Negotiable',
@@ -284,7 +284,7 @@ class LoadDetailScreen extends StatelessWidget {
 
             // ─── Commodity Specifications ───
             _buildCard(
-              title: 'Commodity & Cargo Specs',
+              title: 'Commodity & Cargo Specs'.tr,
               icon: Icons.inventory_2_outlined,
               child: Column(
                 children: [
@@ -292,13 +292,13 @@ class LoadDetailScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _infoPair(
-                          'Cargo Category',
+                          'Cargo Category'.tr,
                           load.cargoType.displayName,
                         ),
                       ),
                       Expanded(
                         child: _infoPair(
-                          'Weight',
+                          'Weight'.tr,
                           load.weight != null
                               ? '${load.weight} ${load.weightUnit.name}'
                               : 'Not specified',
@@ -311,7 +311,7 @@ class LoadDetailScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _infoPair(
-                          'Volume',
+                          'Volume'.tr,
                           load.volume != null
                               ? '${load.volume} CFT'
                               : 'Not specified',
@@ -319,7 +319,7 @@ class LoadDetailScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: _infoPair(
-                          'Packages Count',
+                          'Packages Count'.tr,
                           load.packageCount != null
                               ? '${load.packageCount} units'
                               : 'Loose / Bulk',
@@ -337,8 +337,8 @@ class LoadDetailScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Material Description',
+                          Text(
+                            'Material Description'.tr,
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF64748B),
@@ -365,26 +365,26 @@ class LoadDetailScreen extends StatelessWidget {
 
             // ─── Truck Requirements ───
             _buildCard(
-              title: 'Required Vehicle Spec',
+              title: 'Required Vehicle Spec'.tr,
               icon: Icons.local_shipping_outlined,
               child: Row(
                 children: [
                   Expanded(
                     child: _infoPair(
-                      'Truck Type',
-                      load.requiredTruckType ?? 'Any Suitable',
+                      'Truck Type'.tr,
+                      load.requiredTruckType ?? 'Any Suitable'.tr,
                     ),
                   ),
                   Expanded(
                     child: _infoPair(
-                      'Body Type',
-                      load.requiredBodyType ?? 'Open / Container',
+                      'Body Type'.tr,
+                      load.requiredBodyType ?? 'Open / Container'.tr,
                     ),
                   ),
                   if (load.requiredTruckLength != null)
                     Expanded(
                       child: _infoPair(
-                        'Min Length',
+                        'Min Length'.tr,
                         '${load.requiredTruckLength} Ft',
                       ),
                     ),
@@ -396,7 +396,7 @@ class LoadDetailScreen extends StatelessWidget {
 
             // ─── Shipper Card ───
             _buildCard(
-              title: 'Posted By',
+              title: 'Posted By'.tr,
               icon: Icons.business_outlined,
               child: Row(
                 children: [
@@ -419,7 +419,7 @@ class LoadDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          load.companyName ?? 'Verified Enterprise Shipper',
+                          load.companyName ?? 'Verified Enterprise Shipper'.tr,
                           style: const TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
@@ -428,7 +428,7 @@ class LoadDetailScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          load.verificationStatus ?? 'Identity & GST Verified',
+                          load.verificationStatus ?? 'Identity & GST Verified'.tr,
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF10B981),
@@ -446,7 +446,7 @@ class LoadDetailScreen extends StatelessWidget {
                       backgroundColor: const Color(0xFFF1F5F9),
                       foregroundColor: AppColors.primaryBlue,
                     ),
-                    tooltip: 'Chat with Shipper',
+                    tooltip: 'Chat with Shipper'.tr,
                   ),
                   const SizedBox(width: 8),
                   if (!load.isOwn)
@@ -457,7 +457,7 @@ class LoadDetailScreen extends StatelessWidget {
                       backgroundColor: const Color(0xFFF1F5F9),
                       foregroundColor: const Color(0xFF10B981),
                     ),
-                    tooltip: 'Call Shipper',
+                    tooltip: 'Call Shipper'.tr,
                   ),
                 ],
               ),
@@ -481,7 +481,7 @@ class LoadDetailScreen extends StatelessWidget {
                         if (updated == true) closeScreen(true);
                       },
                       icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('Edit Post', style: TextStyle(fontWeight: FontWeight.w700)),
+                      label: Text('Edit Post'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryBlue,
                         side: const BorderSide(color: AppColors.primaryBlue),
@@ -497,7 +497,7 @@ class LoadDetailScreen extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => _startChat(context),
                   icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: const Text('Chat'),
+                  label: Text('Chat'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryBlue,
                     side: const BorderSide(color: AppColors.primaryBlue),
@@ -518,7 +518,7 @@ class LoadDetailScreen extends StatelessWidget {
                       onPressed: () {
                         OfferBottomSheet.show(
                           context: context,
-                          title: 'Submit Offer for Load',
+                          title: 'Submit Offer for Load'.tr,
                           routeSubtitle:
                               '${load.originCity} → ${load.destinationCity}',
                           targetPrice: load.askingPrice,
@@ -540,16 +540,16 @@ class LoadDetailScreen extends StatelessWidget {
                             if (Get.isDialogOpen ?? false) Get.back(); // close loader
                             if (success) {
                               Get.snackbar(
-                                'Bid Placed!',
-                                'Your offer of ₹${amount.toStringAsFixed(0)} was sent to ${load.companyName ?? "the shipper"}.',
+                                'Bid Placed!'.tr,
+                                'Your offer of ₹@toStringAsFixed was sent to @shipper.'.trParams({'toStringAsFixed': '${amount.toStringAsFixed(0)}', 'shipper': '${load.companyName ?? "the shipper"}'}),
                                 snackPosition: SnackPosition.TOP,
                                 backgroundColor: const Color(0xFFECFDF5),
                                 colorText: const Color(0xFF065F46),
                               );
                             } else {
                               Get.snackbar(
-                                'Bid Not Placed',
-                                service.lastError ?? 'Could not submit your bid. Please try again.',
+                                'Bid Not Placed'.tr,
+                                service.lastError ?? 'Could not submit your bid. Please try again.'.tr,
                                 snackPosition: SnackPosition.TOP,
                                 backgroundColor: const Color(0xFFFEF2F2),
                                 colorText: const Color(0xFFDC2626),
@@ -559,8 +559,8 @@ class LoadDetailScreen extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.gavel, size: 18),
-                      label: const Text(
-                        'Submit Bid / Book Load',
+                      label: Text(
+                        'Submit Bid / Book Load'.tr,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -608,7 +608,7 @@ class LoadDetailScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This is your company\'s post$when. Bids and requests from others appear under My Activity.',
+              'This is your company\'s post@when. Bids and requests from others appear under My Activity.'.trParams({'when': '$when'}),
               style: const TextStyle(fontSize: 13, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
             ),
           ),
@@ -699,7 +699,7 @@ class LoadDetailScreen extends StatelessWidget {
           content: Text(message),
           backgroundColor: const Color(0xFF991B1B),
           action: SnackBarAction(
-            label: 'Retry',
+            label: 'Retry'.tr,
             textColor: Colors.white,
             onPressed: () => _startChat(context),
           ),
@@ -723,7 +723,7 @@ class LoadDetailScreen extends StatelessWidget {
         participantCompanyId: load.companyId!,
         participantStaffId: load.postedByStaffId!,
         initialMessage:
-            'Hi, I am interested in your load ${load.listingNumber ?? ""}: ${load.originCity} to ${load.destinationCity}.',
+            'Hi, I am interested in your load @listingNumber: @originCity to @destinationCity.'.trParams({'listingNumber': '${load.listingNumber ?? ""}', 'originCity': '${load.originCity}', 'destinationCity': '${load.destinationCity}'}),
       );
 
       if (!context.mounted) return;
@@ -735,7 +735,7 @@ class LoadDetailScreen extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => MarketplaceChatScreen(
               conversationId: conversation.id,
-              title: load.companyName ?? 'Shipper Chat',
+              title: load.companyName ?? 'Shipper Chat'.tr,
             ),
           ),
         );
@@ -753,8 +753,8 @@ class LoadDetailScreen extends StatelessWidget {
   Future<void> _makePhoneCall(String? rawPhone) async {
     if (rawPhone == null || rawPhone.trim().isEmpty) {
       Get.snackbar(
-        'Phone Unavailable',
-        'No phone number available for this contact.',
+        'Phone Unavailable'.tr,
+        'No phone number available for this contact.'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFF991B1B),
@@ -767,8 +767,8 @@ class LoadDetailScreen extends StatelessWidget {
       await launchUrl(uri);
     } else {
       Get.snackbar(
-        'Call Failed',
-        'Could not launch phone dialer for $rawPhone',
+        'Call Failed'.tr,
+        'Could not launch phone dialer for @rawPhone'.trParams({'rawPhone': '$rawPhone'}),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFFEF2F2),
         colorText: const Color(0xFF991B1B),

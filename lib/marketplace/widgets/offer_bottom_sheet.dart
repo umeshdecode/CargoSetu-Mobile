@@ -161,8 +161,8 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             const SizedBox(height: 20),
 
             // Offer Amount Input
-            const Text(
-              'Your Offer Amount (₹)',
+            Text(
+              'Your Offer Amount (₹)'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -218,8 +218,8 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             const SizedBox(height: 18),
 
             // Advance Percentage Selection
-            const Text(
-              'Advance Payment Required',
+            Text(
+              'Advance Payment Required'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -261,7 +261,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
 
             // Payment Terms
             AppDropdown<PaymentTermType>(
-              label: 'Payment settlement term',
+              label: 'Payment settlement term'.tr,
               icon: Icons.payments_outlined,
               value: _selectedTerms,
               items: [
@@ -275,8 +275,8 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             const SizedBox(height: 18),
 
             // Remarks / Notes
-            const Text(
-              'Notes / Conditions (Optional)',
+            Text(
+              'Notes / Conditions (Optional)'.tr,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -289,7 +289,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
               maxLines: 2,
               maxLength: 500,
               decoration: InputDecoration(
-                hintText: 'e.g., Toll included, loading by shipper',
+                hintText: 'e.g., Toll included, loading by shipper'.tr,
                 hintStyle: const TextStyle(
                   fontSize: 13,
                   color: Color(0xFF94A3B8),
@@ -319,10 +319,10 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                       double.tryParse(_amountController.text.trim()) ?? 0.0;
                   if (amount <= 0 || amount > _maxOfferAmount) {
                     Get.snackbar(
-                      'Invalid Amount',
+                      'Invalid Amount'.tr,
                       amount <= 0
-                          ? 'Please enter a valid offer amount.'
-                          : 'That amount looks too high. Please check the figure.',
+                          ? 'Please enter a valid offer amount.'.tr
+                          : 'That amount looks too high. Please check the figure.'.tr,
                       snackPosition: SnackPosition.TOP,
                       backgroundColor: const Color(0xFFFEF2F2),
                       colorText: const Color(0xFFDC2626),
@@ -347,8 +347,8 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Confirm & Submit Bid',
+                child: Text(
+                  'Confirm & Submit Bid'.tr,
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),

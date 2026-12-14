@@ -129,18 +129,18 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
     }
 
     if (_licenseExpiryDate != null && _licenseExpiryDate!.isBefore(DateTime.now())) {
-      AppSnackbar.error('License expiry date must be in the future');
+      AppSnackbar.error('License expiry date must be in the future'.tr);
       return;
     }
 
     final cleanedAlt = _altMobileController.text.trim();
     if (cleanedAlt.isNotEmpty && cleanedAlt == _mobileNumber.trim()) {
-      AppSnackbar.error('Alternate mobile number must be different from the primary mobile number');
+      AppSnackbar.error('Alternate mobile number must be different from the primary mobile number'.tr);
       return;
     }
 
     if (_selectedRoles.isEmpty) {
-      AppSnackbar.error('Select at least one role');
+      AppSnackbar.error('Select at least one role'.tr);
       return;
     }
 
@@ -193,7 +193,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
 
     if (success) {
       closeScreen(true);
-      AppSnackbar.success(isEditMode ? 'Staff member updated successfully' : 'Staff member added successfully');
+      AppSnackbar.success(isEditMode ? 'Staff member updated successfully'.tr : 'Staff member added successfully'.tr);
     }
   }
 
@@ -205,7 +205,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          isEditMode ? 'Edit Staff' : 'Add New Staff',
+          isEditMode ? 'Edit Staff'.tr : 'Add New Staff'.tr,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.white,
@@ -239,7 +239,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isEditMode ? 'Update Staff Profile' : 'Staff Registration',
+                            isEditMode ? 'Update Staff Profile'.tr : 'Staff Registration'.tr,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -247,8 +247,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          const Text(
-                            'Enter staff personal, contact and role details',
+                          Text(
+                            'Enter staff personal, contact and role details'.tr,
                             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                           ),
                         ],
@@ -260,19 +260,19 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               const SizedBox(height: 16),
 
               _buildSectionCard(
-                title: 'Personal & Contact Information',
+                title: 'Personal & Contact Information'.tr,
                 icon: Icons.person_outline,
                 children: [
                   Row(
                     children: [
                       Expanded(
                         child: _buildTextField(
-                          label: 'First Name *',
+                          label: 'First Name *'.tr,
                           controller: _firstNameController,
-                          hint: 'e.g. Ramesh',
+                          hint: 'e.g. Ramesh'.tr,
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'First name is required';
-                            if (v.trim().length < 2) return 'At least 2 characters';
+                            if (v == null || v.trim().isEmpty) return 'First name is required'.tr;
+                            if (v.trim().length < 2) return 'At least 2 characters'.tr;
                             return null;
                           },
                         ),
@@ -280,11 +280,11 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildTextField(
-                          label: 'Last Name *',
+                          label: 'Last Name *'.tr,
                           controller: _lastNameController,
-                          hint: 'e.g. Kumar',
+                          hint: 'e.g. Kumar'.tr,
                           validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Last name is required';
+                            if (v == null || v.trim().isEmpty) return 'Last name is required'.tr;
                             return null;
                           },
                         ),
@@ -294,72 +294,72 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                   const SizedBox(height: 12),
                   if (!isEditMode)
                     _buildTextField(
-                      label: 'Username *',
+                      label: 'Username *'.tr,
                       controller: _userNameController,
-                      hint: 'e.g. ramesh.kumar',
+                      hint: 'e.g. ramesh.kumar'.tr,
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'Username is required';
-                        if (v.trim().length < 3) return 'At least 3 characters';
-                        if (RegExp(r'\s').hasMatch(v.trim())) return 'No spaces allowed';
+                        if (v == null || v.trim().isEmpty) return 'Username is required'.tr;
+                        if (v.trim().length < 3) return 'At least 3 characters'.tr;
+                        if (RegExp(r'\s').hasMatch(v.trim())) return 'No spaces allowed'.tr;
                         return null;
                       },
                     )
                   else
-                    _buildReadOnlyField(label: 'Username', value: widget.staff?.userName ?? '-'),
+                    _buildReadOnlyField(label: 'Username'.tr, value: widget.staff?.userName ?? '-'),
                   const SizedBox(height: 12),
                   PhoneInputField(
-                    label: 'Mobile Number',
+                    label: 'Mobile Number'.tr,
                     isRequired: true,
                     initialCode: _mobileCode,
                     initialNumber: _mobileNumber,
                     onCodeChanged: (code) => _mobileCode = code,
                     onNumberChanged: (number) => _mobileNumber = number,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Mobile number is required';
+                      if (v == null || v.trim().isEmpty) return 'Mobile number is required'.tr;
                       final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
                       if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
-                        return 'Enter a valid 10-15 digit mobile number';
+                        return 'Enter a valid 10-15 digit mobile number'.tr;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Alternate Mobile',
+                    label: 'Alternate Mobile'.tr,
                     controller: _altMobileController,
-                    hint: 'Optional',
+                    hint: 'Optional'.tr,
                     keyboardType: TextInputType.phone,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
                       final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
                       if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
-                        return 'Enter a valid 10-15 digit mobile number';
+                        return 'Enter a valid 10-15 digit mobile number'.tr;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Email Address',
+                    label: 'Email Address'.tr,
                     controller: _emailController,
-                    hint: 'e.g. staff@cargosetu.com',
+                    hint: 'e.g. staff@cargosetu.com'.tr,
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return null;
-                      if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address';
+                      if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address'.tr;
                       return null;
                     },
                   ),
                   if (!isEditMode) ...[
                     const SizedBox(height: 12),
                     _buildTextField(
-                      label: 'Password *',
+                      label: 'Password *'.tr,
                       controller: _passwordController,
-                      hint: 'Min. 8 characters',
+                      hint: 'Min. 8 characters'.tr,
                       obscureText: true,
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Password is required';
-                        if (v.length < 8) return 'At least 8 characters';
+                        if (v == null || v.isEmpty) return 'Password is required'.tr;
+                        if (v.length < 8) return 'At least 8 characters'.tr;
                         return null;
                       },
                     ),
@@ -369,27 +369,27 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               const SizedBox(height: 16),
 
               _buildSectionCard(
-                title: 'Role & Department',
+                title: 'Role & Department'.tr,
                 icon: Icons.badge_outlined,
                 children: [
                   Obx(() {
                     final roles = controller.availableRoles.toList();
                     return RoleMultiSelect(
-                      label: 'Roles',
+                      label: 'Roles'.tr,
                       required: true,
                       options: roles,
                       selected: _selectedRoles,
                       onChanged: (roles) => setState(() => _selectedRoles = roles),
                       validator: (roles) {
-                        if (roles == null || roles.isEmpty) return 'Select at least one role';
+                        if (roles == null || roles.isEmpty) return 'Select at least one role'.tr;
                         return null;
                       },
                     );
                   }),
                   const SizedBox(height: 12),
                   Obx(() => AppDropdown<int>(
-                        label: 'Department',
-                        hint: 'Select department',
+                        label: 'Department'.tr,
+                        hint: 'Select department'.tr,
                         value: _departmentId,
                         items: [
                           for (final d in controller.availableDepartments)
@@ -400,11 +400,11 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                       )),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Designation / Staff Type',
+                    label: 'Designation / Staff Type'.tr,
                     controller: _staffTypeController,
-                    hint: 'e.g. Operations Manager',
+                    hint: 'e.g. Operations Manager'.tr,
                     validator: (v) {
-                      if (v != null && v.trim().length > 100) return 'Max 100 characters';
+                      if (v != null && v.trim().length > 100) return 'Max 100 characters'.tr;
                       return null;
                     },
                   ),
@@ -413,14 +413,14 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                     children: [
                       Expanded(
                         child: _buildTextField(
-                          label: 'Salary',
+                          label: 'Salary'.tr,
                           controller: _salaryController,
                           hint: 'e.g. 25000',
                           keyboardType: TextInputType.number,
                           validator: (v) {
                             if (v != null && v.trim().isNotEmpty) {
                               final salary = int.tryParse(v.trim());
-                              if (salary == null || salary < 0) return 'Enter a valid amount';
+                              if (salary == null || salary < 0) return 'Enter a valid amount'.tr;
                             }
                             return null;
                           },
@@ -431,8 +431,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Active',
+                            Text(
+                              'Active'.tr,
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                             ),
                             Switch(
@@ -450,18 +450,18 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               const SizedBox(height: 16),
 
               _buildSectionCard(
-                title: 'License & Professional Details',
+                title: 'License & Professional Details'.tr,
                 icon: Icons.assignment_ind_outlined,
                 children: [
                   _buildTextField(
-                    label: 'License Number',
+                    label: 'License Number'.tr,
                     controller: _licenseController,
-                    hint: 'Optional',
+                    hint: 'Optional'.tr,
                     textCapitalization: TextCapitalization.characters,
                   ),
                   const SizedBox(height: 12),
                   _buildDateTile(
-                    label: 'License Expiry Date',
+                    label: 'License Expiry Date'.tr,
                     date: _licenseExpiryDate,
                     onTap: () {
                       _pickDate(
@@ -477,13 +477,13 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               const SizedBox(height: 16),
 
               _buildSectionCard(
-                title: 'Address & Residential',
+                title: 'Address & Residential'.tr,
                 icon: Icons.home_outlined,
                 children: [
                   _buildTextField(
-                    label: 'Full Address',
+                    label: 'Full Address'.tr,
                     controller: _addressController,
-                    hint: 'Street address',
+                    hint: 'Street address'.tr,
                     maxLines: 3,
                   ),
                   const SizedBox(height: 12),
@@ -491,30 +491,30 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                     children: [
                       Expanded(
                         child: _buildTextField(
-                          label: 'City',
+                          label: 'City'.tr,
                           controller: _cityController,
-                          hint: 'e.g. Mumbai',
+                          hint: 'e.g. Mumbai'.tr,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildTextField(
-                          label: 'State',
+                          label: 'State'.tr,
                           controller: _stateController,
-                          hint: 'e.g. Maharashtra',
+                          hint: 'e.g. Maharashtra'.tr,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
-                    label: 'Pincode',
+                    label: 'Pincode'.tr,
                     controller: _pincodeController,
                     hint: 'e.g. 400001',
                     keyboardType: TextInputType.number,
                     validator: (v) {
                       if (v != null && v.trim().isNotEmpty) {
-                        if (!RegExp(r'^[0-9]{6}$').hasMatch(v.trim())) return 'Enter a valid 6-digit pincode';
+                        if (!RegExp(r'^[0-9]{6}$').hasMatch(v.trim())) return 'Enter a valid 6-digit pincode'.tr;
                       }
                       return null;
                     },
@@ -541,7 +541,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
                       : Text(
-                          isEditMode ? 'Update Staff' : 'Add Staff',
+                          isEditMode ? 'Update Staff'.tr : 'Add Staff'.tr,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                 );

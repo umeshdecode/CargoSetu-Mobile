@@ -9,6 +9,7 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Which company image is being edited. Decides the frame shapes on offer,
 /// the saved size and whether the paper background is removed.
@@ -282,7 +283,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
       });
       if (_removePaper) _runClean();
     } catch (e) {
-      _showError('Could not prepare the image. Please try again.');
+      _showError('Could not prepare the image. Please try again.'.tr);
       debugPrint('Image editor: capture failed: $e');
     }
   }
@@ -320,7 +321,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
       if (!mounted || job != _cleanJob) return;
       setState(() {
         _cleaning = false;
-        _cleanError = 'Could not remove the background from this photo.';
+        _cleanError = 'Could not remove the background from this photo.'.tr;
       });
     }
   }
@@ -359,7 +360,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
       debugPrint('Image editor: save failed: $e');
       if (!mounted) return;
       setState(() => _saving = false);
-      _showError('Could not save the image. Please try again.');
+      _showError('Could not save the image. Please try again.'.tr);
     }
   }
 
@@ -386,7 +387,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           title: Text(
-            _step == 0 ? _kind.title : 'Clean background',
+            _step == 0 ? _kind.title.tr : 'Clean background'.tr,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           actions: [
@@ -405,7 +406,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
                     : TextButton(
                         onPressed: last ? _save : _next,
                         child: Text(
-                          last ? 'Done' : 'Next',
+                          last ? 'Done'.tr : 'Next'.tr,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -571,7 +572,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
           children: [
             const Icon(Icons.straighten, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 6),
-            const Text('Straighten',
+            Text('Straighten'.tr,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             Expanded(
               child: Slider(
@@ -589,7 +590,7 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
           children: [
             const Icon(Icons.open_with, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 6),
-            const Text('Move',
+            Text('Move'.tr,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const Spacer(),
             _tool(Icons.keyboard_arrow_left, 'Move left', () => _nudge(-1, 0)),
@@ -627,11 +628,11 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
               spacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                _darkChip('Cleaned', !_showOriginal,
+                _darkChip('Cleaned'.tr, !_showOriginal,
                     () => setState(() => _showOriginal = false)),
-                _darkChip('Original photo', _showOriginal,
+                _darkChip('Original photo'.tr, _showOriginal,
                     () => setState(() => _showOriginal = true)),
-                _darkChip(_onWhite ? 'On white page' : 'See-through', true,
+                _darkChip(_onWhite ? 'On white page'.tr : 'See-through'.tr, true,
                     () => setState(() => _onWhite = !_onWhite)),
               ],
             ),
@@ -701,12 +702,12 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _removePaper,
-          title: const Text('Remove paper background',
+          title: Text('Remove paper background'.tr,
               style: TextStyle(fontWeight: FontWeight.w600)),
           subtitle: Text(
             _kind == CompanyImageKind.signature
-                ? 'Keeps only the signature ink, so it sits cleanly on your documents'
-                : 'Keeps only the stamp, so it sits cleanly on your documents',
+                ? 'Keeps only the signature ink, so it sits cleanly on your documents'.tr
+                : 'Keeps only the stamp, so it sits cleanly on your documents'.tr,
             style: const TextStyle(fontSize: 12),
           ),
           onChanged: (v) {
@@ -727,11 +728,11 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
               AppColors.warning),
         if (_removePaper) ...[
           const SizedBox(height: 4),
-          const Text('Sensitivity',
+          Text('Sensitivity'.tr,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           Row(
             children: [
-              const Text('Less ink',
+              Text('Less ink'.tr,
                   style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               Expanded(
                 child: Slider(
@@ -743,11 +744,11 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
                   },
                 ),
               ),
-              const Text('More ink',
+              Text('More ink'.tr,
                   style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ],
           ),
-          const Text('Ink colour',
+          Text('Ink colour'.tr,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Wrap(
@@ -771,9 +772,9 @@ class _CompanyImageEditorScreenState extends State<CompanyImageEditorScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _trim,
-            title: const Text('Trim empty space',
+            title: Text('Trim empty space'.tr,
                 style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Crops close around the ink',
+            subtitle: Text('Crops close around the ink'.tr,
                 style: TextStyle(fontSize: 12)),
             onChanged: (v) {
               setState(() => _trim = v);

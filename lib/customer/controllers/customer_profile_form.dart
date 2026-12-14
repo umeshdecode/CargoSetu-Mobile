@@ -82,6 +82,8 @@ class CustomerProfileForm {
   final creditLimitCtrl = TextEditingController();
   final notesCtrl = TextEditingController();
   final RxnString paymentTerm = RxnString();
+  /// APP_LANGUAGE code for messages to the customer; null = not chosen.
+  final RxnString language = RxnString();
   final RxList<String> roles = <String>[].obs;
   final RxList<String> tags = <String>[].obs;
   final RxList<CustomerAddressForm> addresses = <CustomerAddressForm>[].obs;
@@ -108,6 +110,7 @@ class CustomerProfileForm {
       creditLimitCtrl.text = c.creditLimit == null ? '' : c.creditLimit!.toStringAsFixed(0);
       notesCtrl.text = c.notes;
       paymentTerm.value = c.defaultLrPaymentTerm;
+      language.value = c.preferredLanguage;
       roles.assignAll(c.roles);
       tags.assignAll(c.tags);
       addresses.assignAll(c.addresses.map((a) => CustomerAddressForm(a)));
@@ -199,48 +202,49 @@ class CustomerProfileForm {
     String? first;
 
     if (isBusiness && legalNameCtrl.text.trim().isEmpty) {
-      legalNameError.value = 'Business name is required';
-      first ??= 'Please enter the business name';
+      legalNameError.value = 'Business name is required'.tr;
+      first ??= 'Please enter the business name'.tr;
     }
     if (!isBusiness && !hasPersonName) {
-      first ??= 'Please enter customer name';
+      first ??= 'Please enter customer name'.tr;
     }
     final gstin = gstinCtrl.text.trim().toUpperCase();
     if (gstin.isNotEmpty && !gstinPattern.hasMatch(gstin)) {
-      gstinError.value = 'GSTIN looks wrong (e.g. 24ABCDE1234F1Z5)';
+      gstinError.value = 'GSTIN looks wrong (e.g. 24ABCDE1234F1Z5)'.tr;
       first ??= gstinError.value;
     }
     final pan = panCtrl.text.trim().toUpperCase();
     if (pan.isNotEmpty && !panPattern.hasMatch(pan)) {
-      panError.value = 'PAN looks wrong (e.g. ABCDE1234F)';
+      panError.value = 'PAN looks wrong (e.g. ABCDE1234F)'.tr;
       first ??= panError.value;
     } else if (gstin.isNotEmpty && pan.isNotEmpty && gstinPattern.hasMatch(gstin) && gstin.substring(2, 12) != pan) {
-      panError.value = 'PAN must match the GSTIN (${gstin.substring(2, 12)})';
+      panError.value = 'PAN must match the GSTIN (@substring)'.trParams({'substring': '${gstin.substring(2, 12)}'});
       first ??= panError.value;
     }
     final pin = billingPincodeCtrl.text.trim();
     if (pin.isNotEmpty && !pincodePattern.hasMatch(pin)) {
-      pincodeError.value = 'Pincode must be 6 digits';
+      pincodeError.value = 'Pincode must be 6 digits'.tr;
       first ??= pincodeError.value;
     }
     var billingDefaults = 0;
     for (final a in addresses) {
       if (a.addressCtrl.text.trim().isEmpty) {
-        first ??= 'Each extra address needs the address line';
+        first ??= 'Each extra address needs the address line'.tr;
       }
       final ag = a.gstinCtrl.text.trim().toUpperCase();
       if (ag.isNotEmpty && !gstinPattern.hasMatch(ag)) {
-        first ??= 'GSTIN of address "${a.labelCtrl.text.trim()}" looks wrong';
+        first ??= 'GSTIN of address "@trim" looks wrong'.trParams({'trim': '${a.labelCtrl.text.trim()}'});
       }
       if (a.defaultBilling.value) billingDefaults++;
     }
-    if (billingDefaults > 1) first ??= 'Only one address can be the default billing address';
+    if (billingDefaults > 1) first ??= 'Only one address can be the default billing address'.tr;
     return first;
   }
 
   /// Copies the profile onto [c] before saving.
   void applyTo(CustomerModel c) {
     c.customerType = customerType.value;
+    c.preferredLanguage = language.value ?? '';
     final legal = legalNameCtrl.text.trim();
     c.legalName = isBusiness ? legal : '';
     if (isBusiness) {

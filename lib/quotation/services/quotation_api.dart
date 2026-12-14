@@ -3,6 +3,7 @@ import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
 import '../models/quotation_model.dart';
+import 'package:get/get.dart' show Trans;
 
 /// A refusal from the server (validation, wrong status, not found) with its message.
 class QuotationApiException implements Exception {
@@ -19,11 +20,11 @@ class QuotationApi {
   /// The server answers HTTP 200 with its own responseCode; anything but 200 is a refusal.
   Map<String, dynamic> _body(Response response) {
     final body = response.data;
-    if (body is! Map) throw QuotationApiException('Unexpected response from server.');
+    if (body is! Map) throw QuotationApiException('Unexpected response from server.'.tr);
     final map = Map<String, dynamic>.from(body);
     final code = map['responseCode'];
     if (code != null && code != 200) {
-      final msg = map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.';
+      final msg = map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.'.tr;
       throw QuotationApiException(msg.toString());
     }
     return map;
@@ -31,7 +32,7 @@ class QuotationApi {
 
   QuotationModel _quotation(Response response) {
     final data = _body(response)['data'];
-    if (data is! Map) throw QuotationApiException('No quotation in response.');
+    if (data is! Map) throw QuotationApiException('No quotation in response.'.tr);
     return QuotationModel.fromJson(Map<String, dynamic>.from(data));
   }
 
@@ -120,7 +121,7 @@ class QuotationApi {
     );
     final data = response.data;
     if (response.statusCode != 200 || data == null || data.isEmpty) {
-      throw QuotationApiException('Quotation PDF could not be generated. Please try again.');
+      throw QuotationApiException('Quotation PDF could not be generated. Please try again.'.tr);
     }
     return data;
   }

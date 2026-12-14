@@ -35,7 +35,7 @@ class SignUpController extends GetxController {
       final data = res.data;
       if (data is Map && data['available'] == false) {
         AppSnackbar.error(
-            (data['message'] ?? 'This mobile number is already registered.').toString());
+            (data['message'] ?? 'This mobile number is already registered.'.tr).toString());
         return false;
       }
       return true;
@@ -56,7 +56,7 @@ class SignUpController extends GetxController {
     // Last guard before the API: never register with a mismatched confirmation.
     final confirm = data['confirmPassword'];
     if ((data['password'] ?? '').isEmpty || confirm == null || confirm != data['password']) {
-      AppSnackbar.error('Password and confirm password do not match.');
+      AppSnackbar.error('Password and confirm password do not match.'.tr);
       return false;
     }
     isLoading.value = true;
@@ -84,7 +84,7 @@ class SignUpController extends GetxController {
         state: data['state']!,
         pincode: data['pincode']!,
         country: data['country'] ?? "India",
-        address: data['address'] ?? "Default Address",
+        address: data['address'] ?? "Default Address".tr,
 
         /// 🔐 SECURITY
         password: data['password']!,
@@ -107,7 +107,7 @@ class SignUpController extends GetxController {
               regMap['responseMessege'] ??
               regMap['message'] ??
               regMap['error'] ??
-              "Registration failed";
+              "Registration failed".tr;
           AppSnackbar.error(msg.toString());
           return false;
         }
@@ -131,7 +131,7 @@ class SignUpController extends GetxController {
                 ? Map<String, dynamic>.from(jsonDecode(rawLoginData.trim()) as Map)
                 : null);
         if (loginMap == null || (loginMap['accessToken'] ?? '').toString().trim().isEmpty) {
-          throw Exception(rawLoginData?.toString() ?? 'Auto-login failed');
+          throw Exception(rawLoginData?.toString() ?? 'Auto-login failed'.tr);
         }
         final loginRes = LoginResponse.fromJson(loginMap);
 
@@ -150,8 +150,8 @@ class SignUpController extends GetxController {
         // Still return true — the signup screen will handle navigation.
         log("⚠️ Auto-login failed (registration was successful): $loginError");
         AppSnackbar.success(
-          "Please login with your credentials.",
-          title: "Account Created",
+          "Please login with your credentials.".tr,
+          title: "Account Created".tr,
         );
         return true;
       }
@@ -166,8 +166,8 @@ class SignUpController extends GetxController {
               errData['responseMessege'] ??
               errData['message'] ??
               errData['error'] ??
-              "Server error")
-          : (errData?.toString() ?? "Server error");
+              "Server error".tr)
+          : (errData?.toString() ?? "Server error".tr);
 
       AppSnackbar.error(errMsg.toString());
 

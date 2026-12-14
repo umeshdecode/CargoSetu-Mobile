@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 class ChatConversationModel {
   final int? id;
   final int? listingId;
@@ -27,7 +28,7 @@ class ChatConversationModel {
     for (final n in [otherPartyName, participant2Name, participant1Name]) {
       if (n != null && n.trim().isNotEmpty) return n.trim();
     }
-    return 'Marketplace partner';
+    return 'Marketplace partner'.tr;
   }
 
   ChatConversationModel({
@@ -154,7 +155,7 @@ class ChatMessageModel {
           : ((currentUserName != null && currentUserName.trim().isNotEmpty)
                 ? currentUserName.trim()
                 : null);
-      return name != null ? 'You · $name' : 'You';
+      return name != null ? 'You · @name'.trParams({'name': '$name'}) : 'You'.tr;
     } else {
       final comp =
           (senderCompanyName != null && senderCompanyName!.trim().isNotEmpty)
@@ -170,7 +171,7 @@ class ChatMessageModel {
       if (comp != null && staff != null) {
         return '$comp · $staff';
       }
-      return comp ?? staff ?? 'Partner';
+      return comp ?? staff ?? 'Partner'.tr;
     }
   }
 

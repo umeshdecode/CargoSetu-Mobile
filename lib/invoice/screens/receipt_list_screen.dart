@@ -81,8 +81,8 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Receipts', style: TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
-          Text('$_total receipts', style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
+          Text('Receipts'.tr, style: TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
+          Text('@total receipts'.trParams({'total': '$_total'}), style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
         ]),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -94,7 +94,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
           _load();
         },
         icon: const Icon(Icons.add),
-        label: const Text('Record payment'),
+        label: Text('Record payment'.tr),
       ),
       body: Column(children: [
         SizedBox(
@@ -103,7 +103,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
-              _chip('All', ''),
+              _chip('All'.tr, ''),
               for (final s in statuses) _chip(s.label, s.code),
             ],
           ),
@@ -138,13 +138,13 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
     if (_items.isEmpty) {
-      return const Center(
-        child: Padding(padding: EdgeInsets.all(32), child: Text('No receipts yet.', textAlign: TextAlign.center)),
+      return Center(
+        child: Padding(padding: EdgeInsets.all(32), child: Text('No receipts yet.'.tr, textAlign: TextAlign.center)),
       );
     }
     return RefreshIndicator(

@@ -58,7 +58,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           onPressed: () => Get.back(),
         ),
         title: Obx(() => Text(
-              controller.trip.value?.tripNumber ?? 'Trip',
+              controller.trip.value?.tripNumber ?? 'Trip'.tr,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -68,7 +68,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: () => controller.loadTrip(),
           ),
           const SizedBox(width: 4),
@@ -84,7 +84,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
         final trip = controller.trip.value;
         if (trip == null) {
-          return const Center(child: Text('Trip not found.'));
+          return Center(child: Text('Trip not found.'.tr));
         }
 
         final isInTransit = trip.status == TripStatus.inTransit;
@@ -110,7 +110,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Current status', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        Text('Current status'.tr, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                         const SizedBox(height: 4),
                         Text(
                           trip.status.replaceAll('_', ' '),
@@ -135,7 +135,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                         return Container(
                           color: AppColors.bgCard,
                           alignment: Alignment.center,
-                          child: const Text('Waiting for location...', style: TextStyle(color: AppColors.textSecondary)),
+                          child: Text('Waiting for location...'.tr, style: TextStyle(color: AppColors.textSecondary)),
                         );
                       }
                       final position = LatLng(lat, lng);
@@ -157,7 +157,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 OutlinedButton.icon(
                   onPressed: controller.isUploadingDocument.value ? null : _capturePod,
                   icon: const Icon(Icons.camera_alt_outlined),
-                  label: Text(controller.isUploadingDocument.value ? 'Uploading...' : 'Capture proof of delivery'),
+                  label: Text(controller.isUploadingDocument.value ? 'Uploading...'.tr : 'Capture proof of delivery'.tr),
                 ),
                 const SizedBox(height: 16),
               ],

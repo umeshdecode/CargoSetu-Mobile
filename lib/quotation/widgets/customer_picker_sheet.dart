@@ -4,6 +4,7 @@ import 'package:cargo_setu/customer/models/customer_model.dart';
 import 'package:cargo_setu/customer/services/customer_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Bottom sheet to search and pick a customer. Returns the chosen [CustomerModel].
 class CustomerPickerSheet extends StatefulWidget {
@@ -55,7 +56,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
       setState(() => _items = rows);
     } catch (_) {
       if (!mounted || seq != _seq) return;
-      setState(() => _error = 'Could not load customers. Check your connection and try again.');
+      setState(() => _error = 'Could not load customers. Check your connection and try again.'.tr);
     } finally {
       if (mounted && seq == _seq) setState(() => _loading = false);
     }
@@ -72,11 +73,11 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
           children: [
             const SizedBox(height: 12),
             Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2))),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Choose customer', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                child: Text('Choose customer'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ),
             ),
             Padding(
@@ -89,7 +90,7 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
                   _debounce = Timer(const Duration(milliseconds: 400), _load);
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search name, code or phone',
+                  hintText: 'Search name, code or phone'.tr,
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: AppColors.surfaceContainerLow,
@@ -112,11 +113,11 @@ class _CustomerPickerSheetState extends State<CustomerPickerSheet> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
-    if (_items.isEmpty) return const Center(child: Text('No customers found'));
+    if (_items.isEmpty) return Center(child: Text('No customers found'.tr));
     return ListView.separated(
       itemCount: _items.length,
       separatorBuilder: (_, _) => const Divider(height: 1),

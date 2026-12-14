@@ -104,23 +104,23 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
     FocusScope.of(context).unfocus();
     final mode = _mode;
     if (_p.customerId == null && widget.invoice == null) {
-      AppSnackbar.error('Pick the customer who paid.');
+      AppSnackbar.error('Pick the customer who paid.'.tr);
       return;
     }
     if (_p.amount <= 0 && _p.tdsAmount <= 0) {
-      AppSnackbar.error('Enter the amount received.');
+      AppSnackbar.error('Enter the amount received.'.tr);
       return;
     }
     if (mode?.metaBool('needsReference') == true && (_p.referenceNo ?? '').trim().isEmpty) {
-      AppSnackbar.error('Enter the ${mode?.metaString('referenceLabel') ?? 'reference number'}.');
+      AppSnackbar.error('Enter the @metaString.'.trParams({'metaString': '${mode?.metaString('referenceLabel') ?? 'reference number'}'}));
       return;
     }
     if (mode?.metaBool('needsChequeDate') == true && _p.chequeDate == null) {
-      AppSnackbar.error('Enter the cheque date.');
+      AppSnackbar.error('Enter the cheque date.'.tr);
       return;
     }
     if (!_p.autoAllocate && _allocated > _settles + 0.001) {
-      AppSnackbar.error('The split adds up to more than was received.');
+      AppSnackbar.error('The split adds up to more than was received.'.tr);
       return;
     }
     _p.allocations = [
@@ -130,7 +130,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
     setState(() => _saving = true);
     try {
       final saved = await _api.record(_p);
-      AppSnackbar.success('Receipt ${saved.receiptNo ?? ''} saved');
+      AppSnackbar.success('Receipt @receiptNo saved'.trParams({'receiptNo': '${saved.receiptNo ?? ''}'}));
       closeScreen(saved);
       if (saved.uuid != null) Get.to(() => ReceiptDetailScreen(uuid: saved.uuid!));
     } catch (e) {
@@ -149,7 +149,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: const Text('Record payment', style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
+        title: Text('Record payment'.tr, style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -160,21 +160,21 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.check),
-            label: Text('Save receipt · ${formatInr(_p.amount)}'),
+            label: Text('Save receipt · @formatInr'.trParams({'formatInr': '${formatInr(_p.amount)}'})),
           ),
         ),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
         AppFormSection(
           icon: Icons.person_outline,
-          title: 'Received from',
-          subtitle: _partyName ?? 'Pick the customer',
-          trailing: widget.invoice == null ? TextButton(onPressed: _pickCustomer, child: Text(_p.customerId == null ? 'Pick' : 'Change')) : null,
+          title: 'Received from'.tr,
+          subtitle: _partyName ?? 'Pick the customer'.tr,
+          trailing: widget.invoice == null ? TextButton(onPressed: _pickCustomer, child: Text(_p.customerId == null ? 'Pick'.tr : 'Change'.tr)) : null,
           children: [
             Row(children: [
               Expanded(
                 child: DateBox(
-                  label: 'Date received',
+                  label: 'Date received'.tr,
                   value: _p.receiptDate,
                   last: DateTime.now(),
                   onPicked: (d) => setState(() => _p.receiptDate = d),
@@ -185,7 +185,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             Row(children: [
               Expanded(
                 child: BoundField(
-                  label: 'Amount received (₹)',
+                  label: 'Amount received (₹)'.tr,
                   initial: numText(_p.amount),
                   number: true,
                   onChanged: (s) => setState(() => _p.amount = double.tryParse(s) ?? 0),
@@ -195,7 +195,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
               SizedBox(
                 width: 120,
                 child: BoundField(
-                  label: 'TDS deducted (₹)',
+                  label: 'TDS deducted (₹)'.tr,
                   initial: numText(_p.tdsAmount),
                   number: true,
                   onChanged: (s) => setState(() => _p.tdsAmount = double.tryParse(s) ?? 0),
@@ -204,7 +204,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             ]),
             const SizedBox(height: 10),
             OptionDropdown(
-              label: 'Mode',
+              label: 'Mode'.tr,
               options: _opt.list(OptionLists.paymentMode),
               value: _p.mode,
               clearable: false,
@@ -214,21 +214,21 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
               const SizedBox(height: 10),
               BoundField(
                 key: ValueKey('ref-${_p.mode}'),
-                label: mode?.metaString('referenceLabel') ?? 'Reference',
+                label: mode?.metaString('referenceLabel') ?? 'Reference'.tr,
                 initial: _p.referenceNo ?? '',
                 onChanged: (s) => _p.referenceNo = s.trim().isEmpty ? null : s.trim(),
               ),
             ],
             if (mode?.metaBool('needsChequeDate') == true) ...[
               const SizedBox(height: 10),
-              DateBox(label: 'Cheque date', value: _p.chequeDate, onPicked: (d) => setState(() => _p.chequeDate = d)),
+              DateBox(label: 'Cheque date'.tr, value: _p.chequeDate, onPicked: (d) => setState(() => _p.chequeDate = d)),
             ],
             if (mode?.metaBool('needsBank') == true) ...[
               const SizedBox(height: 10),
-              BoundField(label: 'Bank', initial: _p.bankName ?? '', onChanged: (s) => _p.bankName = s.trim().isEmpty ? null : s.trim()),
+              BoundField(label: 'Bank'.tr, initial: _p.bankName ?? '', onChanged: (s) => _p.bankName = s.trim().isEmpty ? null : s.trim()),
             ],
             const SizedBox(height: 10),
-            BoundField(label: 'Note (optional)', initial: _p.notes ?? '', onChanged: (s) => _p.notes = s.trim().isEmpty ? null : s),
+            BoundField(label: 'Note (optional)'.tr, initial: _p.notes ?? '', onChanged: (s) => _p.notes = s.trim().isEmpty ? null : s),
           ],
         ),
         const SizedBox(height: 12),
@@ -240,16 +240,16 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
   Widget _allocationCard() {
     return AppFormSection(
       icon: Icons.call_split,
-      title: 'Against invoices',
-      subtitle: _open.isEmpty ? 'No open invoices: the whole amount is kept as an advance' : '${_open.length} open invoice(s)',
+      title: 'Against invoices'.tr,
+      subtitle: _open.isEmpty ? 'No open invoices: the whole amount is kept as an advance'.tr : '@length open invoice(s)'.trParams({'length': '${_open.length}'}),
       children: [
         if (_loading) const LinearProgressIndicator(),
         if (_open.isNotEmpty)
           Row(children: [
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Settle the oldest invoices first', style: TextStyle(fontWeight: FontWeight.w600)),
-                Text('Turn off to split the amount yourself',
+                Text('Settle the oldest invoices first'.tr, style: TextStyle(fontWeight: FontWeight.w600)),
+                Text('Turn off to split the amount yourself'.tr,
                     style: TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant)),
               ]),
             ),
@@ -262,7 +262,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(inv.displayNo, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text('${formatDay(inv.invoiceDate)} · due ${formatInr(inv.balanceDue)}',
+                  Text('@formatDay · due @formatInr'.trParams({'formatDay': '${formatDay(inv.invoiceDate)}', 'formatInr': '${formatInr(inv.balanceDue)}'}),
                       style: TextStyle(fontSize: 12, color: inv.isOverdue ? const Color(0xFFDC2626) : AppColors.onSurfaceVariant)),
                 ]),
               ),
@@ -271,7 +271,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
                   width: 120,
                   child: BoundField(
                     key: ValueKey('split-${inv.uuid}'),
-                    label: 'Amount',
+                    label: 'Amount'.tr,
                     initial: numText(_split[inv.uuid] ?? 0),
                     number: true,
                     onChanged: (s) => setState(() => _split[inv.uuid!] = double.tryParse(s) ?? 0),
@@ -280,9 +280,9 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             ]),
           ),
         const Divider(),
-        TotalRow('Settles (amount + TDS)', formatInr(_settles)),
-        TotalRow('Against invoices', formatInr(_allocated)),
-        TotalRow('Kept as advance', formatInr(_left), bold: _left > 0),
+        TotalRow('Settles (amount + TDS)'.tr, formatInr(_settles)),
+        TotalRow('Against invoices'.tr, formatInr(_allocated)),
+        TotalRow('Kept as advance'.tr, formatInr(_left), bold: _left > 0),
       ],
     );
   }

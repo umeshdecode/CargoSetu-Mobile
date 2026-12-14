@@ -29,20 +29,20 @@ Future<void> startNewInvoice(BuildContext context, {int? customerId, bool profor
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (ctx) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(16),
-          child: Text('New invoice', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          child: Text('New invoice'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         ),
         ListTile(
           leading: const Icon(Icons.local_shipping_outlined, color: AppColors.secondary),
-          title: const Text('Bill LRs'),
-          subtitle: const Text('One LR, or a monthly bill of many LRs for one party'),
+          title: Text('Bill LRs'.tr),
+          subtitle: Text('One LR, or a monthly bill of many LRs for one party'.tr),
           onTap: () => Navigator.of(ctx).pop('lrs'),
         ),
         ListTile(
           leading: const Icon(Icons.request_quote_outlined, color: AppColors.secondary),
-          title: const Text('From an accepted quotation'),
-          subtitle: const Text('Charges, GST and customer copied'),
+          title: Text('From an accepted quotation'.tr),
+          subtitle: Text('Charges, GST and customer copied'.tr),
           onTap: () => Navigator.of(ctx).pop('quotation'),
         ),
         ListTile(
@@ -53,14 +53,14 @@ Future<void> startNewInvoice(BuildContext context, {int? customerId, bool profor
         ),
         ListTile(
           leading: const Icon(Icons.inventory_2_outlined, color: AppColors.secondary),
-          title: const Text('From a shifting'),
-          subtitle: const Text('Household move: its accepted quotation, or the route'),
+          title: Text('From a shifting'.tr),
+          subtitle: Text('Household move: its accepted quotation, or the route'.tr),
           onTap: () => Navigator.of(ctx).pop('shifting'),
         ),
         ListTile(
           leading: const Icon(Icons.edit_note, color: AppColors.secondary),
-          title: const Text('Blank invoice'),
-          subtitle: const Text('Pick a customer and type the charges'),
+          title: Text('Blank invoice'.tr),
+          subtitle: Text('Pick a customer and type the charges'.tr),
           onTap: () => Navigator.of(ctx).pop('blank'),
         ),
         const SizedBox(height: 8),
@@ -109,7 +109,7 @@ Future<QuotationModel?> _pickAcceptedQuotation(BuildContext context, int? custom
     final page = await QuotationApi().list(status: QuotationStatus.accepted, customerId: customerId, size: 50);
     if (!context.mounted) return null;
     if (page.items.isEmpty) {
-      AppSnackbar.info('No accepted quotations yet. Mark a quotation accepted first.');
+      AppSnackbar.info('No accepted quotations yet. Mark a quotation accepted first.'.tr);
       return null;
     }
     return await showModalBottomSheet<QuotationModel>(
@@ -121,9 +121,9 @@ Future<QuotationModel?> _pickAcceptedQuotation(BuildContext context, int? custom
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Accepted quotations', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              child: Text('Accepted quotations'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             ),
             Flexible(
               child: ListView(shrinkWrap: true, children: [

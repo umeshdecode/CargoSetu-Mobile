@@ -1,3 +1,4 @@
+import 'package:cargo_setu/l10n/translate_in.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../models/invoice_model.dart';
 import '../services/invoice_api.dart';
 import '../widgets/invoice_widgets.dart';
+import 'package:get/get.dart' show Trans;
 
 /// One money receipt: amount, mode, which invoices it settled, PDF, and cancel or cheque bounced.
 class ReceiptDetailScreen extends StatefulWidget {
@@ -64,21 +66,21 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
       showDialog<String>(context: context, builder: (_) => _NoteDialog(title: title, message: message, required: required, ok: ok));
 
   Future<void> _cancel() async {
-    final note = await _askNote('Cancel receipt',
-        'The invoices it paid go back to unpaid. The receipt number stays used.', required: true, ok: 'Cancel receipt');
+    final note = await _askNote('Cancel receipt'.tr,
+        'The invoices it paid go back to unpaid. The receipt number stays used.'.tr, required: true, ok: 'Cancel receipt'.tr);
     if (note == null) return;
-    await _run(() => _api.cancelPayment(widget.uuid, note: note), done: 'Receipt cancelled');
+    await _run(() => _api.cancelPayment(widget.uuid, note: note), done: 'Receipt cancelled'.tr);
   }
 
   Future<void> _bounce() async {
-    final note = await _askNote('Cheque bounced', 'The invoices it paid go back to unpaid.', required: false, ok: 'Mark bounced');
+    final note = await _askNote('Cheque bounced'.tr, 'The invoices it paid go back to unpaid.'.tr, required: false, ok: 'Mark bounced'.tr);
     if (note == null) return;
-    await _run(() => _api.bounce(widget.uuid, note: note.isEmpty ? null : note), done: 'Marked as bounced');
+    await _run(() => _api.bounce(widget.uuid, note: note.isEmpty ? null : note), done: 'Marked as bounced'.tr);
   }
 
   Future<void> _share() async {
     final p = _p!;
-    final picked = await showPdfSheet(context, title: 'Receipt PDF');
+    final picked = await showPdfSheet(context, title: 'Receipt PDF'.tr);
     if (picked == null) return;
     await _run(() async {
       final bytes = await _api.receiptPdf(widget.uuid);
@@ -90,7 +92,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
           await downloadPdfBytes(bytes, name);
         case PdfAction.whatsapp:
           await sharePdfOnWhatsApp(bytes, name,
-              text: 'Receipt ${p.receiptNo ?? ''} dated ${formatDay(p.receiptDate)}: received ${formatInr(p.amount)} with thanks.');
+              text: 'Receipt @receiptNo dated @formatDay: received @formatInr with thanks.'.trParamsIn(p.customerLanguage, {'receiptNo': '${p.receiptNo ?? ''}', 'formatDay': '${formatDay(p.receiptDate)}', 'formatInr': '${formatInr(p.amount)}'}));
       }
       return null;
     });
@@ -106,7 +108,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text(p?.receiptNo ?? 'Receipt', style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
+        title: Text(p?.receiptNo ?? 'Receipt'.tr, style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: p == null
           ? null
@@ -114,8 +116,8 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
               busy: _busy,
               buttons: [('Share receipt', Icons.share_outlined, _share, true)],
               more: [
-                if (canBounce) const PopupMenuItem(value: 'bounce', child: Text('Cheque bounced')),
-                if (p.isReceived) const PopupMenuItem(value: 'cancel', child: Text('Cancel receipt')),
+                if (canBounce) PopupMenuItem(value: 'bounce', child: Text('Cheque bounced'.tr)),
+                if (p.isReceived) PopupMenuItem(value: 'cancel', child: Text('Cancel receipt'.tr)),
               ],
               onMore: (v) => v == 'bounce' ? _bounce() : _cancel(),
             ),
@@ -130,19 +132,19 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                   Expanded(child: Text(formatDay(p.receiptDate), style: const TextStyle(fontWeight: FontWeight.w600))),
                 ]),
                 const SizedBox(height: 12),
-                LrCard(title: 'Received', icon: Icons.payments_outlined, children: [
+                LrCard(title: 'Received'.tr, icon: Icons.payments_outlined, children: [
                   Text(p.partyName ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   const SizedBox(height: 6),
-                  TotalRow('Amount', formatInr(p.amount), bold: true),
-                  if (p.tdsAmount > 0) TotalRow('TDS deducted', formatInr(p.tdsAmount)),
-                  InfoLine('Mode', p.modeLabel ?? p.mode),
-                  InfoLine(_opt.find(OptionLists.paymentMode, p.mode)?.metaString('referenceLabel') ?? 'Reference', p.referenceNo),
-                  InfoLine('Cheque date', p.chequeDate == null ? null : formatDay(p.chequeDate)),
-                  InfoLine('Bank', p.bankName),
-                  InfoLine('Note', p.notes),
+                  TotalRow('Amount'.tr, formatInr(p.amount), bold: true),
+                  if (p.tdsAmount > 0) TotalRow('TDS deducted'.tr, formatInr(p.tdsAmount)),
+                  InfoLine('Mode'.tr, p.modeLabel ?? p.mode),
+                  InfoLine(_opt.find(OptionLists.paymentMode, p.mode)?.metaString('referenceLabel') ?? 'Reference'.tr, p.referenceNo),
+                  InfoLine('Cheque date'.tr, p.chequeDate == null ? null : formatDay(p.chequeDate)),
+                  InfoLine('Bank'.tr, p.bankName),
+                  InfoLine('Note'.tr, p.notes),
                 ]),
-                LrCard(title: 'Against invoices', icon: Icons.receipt_long_outlined, children: [
-                  if (p.allocations.isEmpty) const Text('Not against any invoice.'),
+                LrCard(title: 'Against invoices'.tr, icon: Icons.receipt_long_outlined, children: [
+                  if (p.allocations.isEmpty) Text('Not against any invoice.'.tr),
                   for (final a in p.allocations)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -153,7 +155,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                     ),
                   if (p.unallocated > 0 && p.isReceived) ...[
                     const Divider(),
-                    TotalRow('Kept as advance', formatInr(p.unallocated), bold: true),
+                    TotalRow('Kept as advance'.tr, formatInr(p.unallocated), bold: true),
                   ],
                 ]),
               ]),
@@ -192,11 +194,11 @@ class _NoteDialogState extends State<_NoteDialog> {
         TextField(
           controller: _c,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(labelText: widget.required ? 'Why? (required)' : 'Note (optional)'),
+          decoration: InputDecoration(labelText: widget.required ? 'Why? (required)'.tr : 'Note (optional)'.tr),
         ),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Keep')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Keep'.tr)),
         TextButton(onPressed: ready ? () => Navigator.of(context).pop(_c.text.trim()) : null, child: Text(widget.ok)),
       ],
     );

@@ -164,6 +164,9 @@ class InvoicePaymentRef {
 }
 
 class InvoiceModel {
+  /// Language (EN / HI) for messages to the customer; null when not set. Filled on detail reads.
+  String? customerLanguage;
+
   int? invoiceId;
   String? uuid;
   String? docKind;
@@ -365,7 +368,7 @@ class InvoiceModel {
         proformaNo: _s(j['proformaNo']),
         convertedInvoiceUuid: _s(j['convertedInvoiceUuid']),
         convertedInvoiceNo: _s(j['convertedInvoiceNo']),
-      );
+      )..customerLanguage = j['customerLanguage'] as String?;
 
   /// What the editor sends: the server works out totals, numbers and status itself.
   Map<String, dynamic> toJson() => {
@@ -465,6 +468,9 @@ class PaymentAllocation {
 
 /// A payment and its money receipt.
 class PaymentModel {
+  /// Language (EN / HI) for messages to the customer; null when not set. Filled on detail reads.
+  String? customerLanguage;
+
   int? paymentId;
   String? uuid;
   String? receiptNo;
@@ -532,7 +538,7 @@ class PaymentModel {
         notes: _s(j['notes']),
         allocations: _maps(j['allocations']).map(PaymentAllocation.fromJson).toList(),
         unallocated: _z(j['unallocated']),
-      );
+      )..customerLanguage = j['customerLanguage'] as String?;
 
   Map<String, dynamic> toJson() => {
         'receiptDate': _day(receiptDate),

@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 /// Mirrors the backend TripStatus enum (com.cargosetu.model.TripStatus).
 /// Kept as plain strings (not a Dart enum) so an unrecognised value from the
 /// server never throws — it just won't match any of the known constants.
@@ -45,21 +46,21 @@ class TripStatus {
   static String label(String status) {
     switch (status) {
       case started:
-        return 'Start Trip';
+        return 'Start Trip'.tr;
       case reachedPickup:
-        return 'Reached Pickup';
+        return 'Reached Pickup'.tr;
       case loading:
-        return 'Begin Loading';
+        return 'Begin Loading'.tr;
       case inTransit:
-        return 'In Transit';
+        return 'In Transit'.tr;
       case reachedDestination:
-        return 'Reached Destination';
+        return 'Reached Destination'.tr;
       case unloading:
-        return 'Begin Unloading';
+        return 'Begin Unloading'.tr;
       case completed:
-        return 'Complete';
+        return 'Complete'.tr;
       case closed:
-        return 'Close Trip';
+        return 'Close Trip'.tr;
       default:
         return status;
     }

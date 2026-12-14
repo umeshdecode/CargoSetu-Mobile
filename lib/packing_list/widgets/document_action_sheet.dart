@@ -86,7 +86,7 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
   Future<void> _handleWhatsApp() async {
     final phone = _phoneController.text.trim();
     if (phone.isEmpty) {
-      AppSnackbar.warning('Please enter a valid mobile number');
+      AppSnackbar.warning('Please enter a valid mobile number'.tr);
       return;
     }
 
@@ -112,15 +112,15 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
           if (mounted) {
             Get.back();
             AppSnackbar.info(
-              '${widget.docTitle} generated with template "${widget.templateName}". Share on WhatsApp.',
-              title: 'WhatsApp Opened',
+              '@docTitle generated with template "@templateName". Share on WhatsApp.'.trParams({'docTitle': '${widget.docTitle}', 'templateName': '${widget.templateName}'}),
+              title: 'WhatsApp Opened'.tr,
             );
           }
         } else {
-          AppSnackbar.error('Could not launch WhatsApp app');
+          AppSnackbar.error('Could not launch WhatsApp app'.tr);
         }
       } else {
-        AppSnackbar.error('${widget.docTitle} not generated. Please try again after some time.');
+        AppSnackbar.error('@docTitle not generated. Please try again after some time.'.trParams({'docTitle': '${widget.docTitle}'}));
       }
     } catch (e) {
       final errorMsg = ApiRequest.formatDocumentErrorMessage(e, docTitle: widget.docTitle);
@@ -143,11 +143,11 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
         Get.back();
         if (res['success'] == true) {
           AppSnackbar.success(
-            res['message'] ?? '${widget.docTitle} emailed to customer successfully',
+            res['message'] ?? '@docTitle emailed to customer successfully'.trParams({'docTitle': '${widget.docTitle}'}),
           );
         } else {
           AppSnackbar.error(
-            res['message'] ?? '${widget.docTitle} could not be generated or sent. Please try again after some time.',
+            res['message'] ?? '@docTitle could not be generated or sent. Please try again after some time.'.trParams({'docTitle': '${widget.docTitle}'}),
           );
         }
       }
@@ -186,12 +186,12 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
         if (savedPath != null && mounted) {
           Get.back();
           AppSnackbar.success(
-            'Saved to: $savedPath',
-            title: 'Downloaded',
+            'Saved to: @savedPath'.trParams({'savedPath': '$savedPath'}),
+            title: 'Downloaded'.tr,
           );
         }
       } else {
-        AppSnackbar.error('${widget.docTitle} not generated. Please try again after some time.');
+        AppSnackbar.error('@docTitle not generated. Please try again after some time.'.trParams({'docTitle': '${widget.docTitle}'}));
       }
     } catch (e) {
       final errorMsg = ApiRequest.formatDocumentErrorMessage(e, docTitle: widget.docTitle);
@@ -221,11 +221,11 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
           Get.back();
           final opened = await openSavedFile(savedPath);
           if (opened != OpenFileResult.opened) {
-            AppSnackbar.info(openFileProblem(opened, savedPath), title: 'Saved to device');
+            AppSnackbar.info(openFileProblem(opened, savedPath), title: 'Saved to device'.tr);
           }
         }
       } else {
-        AppSnackbar.error('${widget.docTitle} not generated. Please try again after some time.');
+        AppSnackbar.error('@docTitle not generated. Please try again after some time.'.trParams({'docTitle': '${widget.docTitle}'}));
       }
     } catch (e) {
       final errorMsg = ApiRequest.formatDocumentErrorMessage(e, docTitle: widget.docTitle);
@@ -300,8 +300,8 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                   children: [
                     const Icon(Icons.check_circle, size: 16, color: AppColors.primaryBlue),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Selected Template: ',
+                    Text(
+                      'Selected Template: '.tr,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -353,8 +353,8 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
               const SizedBox(height: 16),
 
               if (widget.actionType == 'whatsapp') ...[
-                const Text(
-                  'Customer Mobile Number',
+                Text(
+                  'Customer Mobile Number'.tr,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -366,7 +366,7 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    hintText: 'Enter mobile number',
+                    hintText: 'Enter mobile number'.tr,
                     prefixIcon: const Icon(Icons.phone_outlined, size: 18),
                     filled: true,
                     fillColor: AppColors.surfaceContainerLow,
@@ -395,7 +395,7 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
                         : const Icon(Icons.send, size: 18),
-                    label: const Text('Send on WhatsApp', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('Send on WhatsApp'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ] else if (widget.actionType == 'email') ...[
@@ -414,7 +414,7 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Send ${widget.docTitle} to Customer Email',
+                              'Send @docTitle to Customer Email'.trParams({'docTitle': '${widget.docTitle}'}),
                               style: const TextStyle(fontSize: 11, color: AppColors.onSurfaceVariant),
                             ),
                             Text(
@@ -453,12 +453,12 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
                         : const Icon(Icons.send, size: 18),
-                    label: const Text('Send Email', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('Send Email'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ] else if (widget.actionType == 'open') ...[
                 Text(
-                  'Generate and open the ${widget.docTitle} PDF document directly on your device.',
+                  'Generate and open the @docTitle PDF document directly on your device.'.trParams({'docTitle': '${widget.docTitle}'}),
                   style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
@@ -479,12 +479,12 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
                         : const Icon(Icons.open_in_new, size: 18),
-                    label: const Text('Open Document', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('Open Document'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ] else ...[
                 Text(
-                  'Download the ${widget.docTitle} PDF file to your preferred directory.',
+                  'Download the @docTitle PDF file to your preferred directory.'.trParams({'docTitle': '${widget.docTitle}'}),
                   style: const TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
@@ -505,7 +505,7 @@ class _DocumentActionSheetState extends State<DocumentActionSheet> {
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                           )
                         : const Icon(Icons.download, size: 18),
-                    label: const Text('Download PDF', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('Download PDF'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],

@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:get/get.dart' show Trans;
 
 /// Location suggestion item for city, state, country autocomplete with coordinates.
 class LocationSuggestion {
@@ -515,9 +516,9 @@ class LocationService {
   static String formatDistanceKm(double km, {bool includeMethodLabel = false}) {
     final rounded = km.round();
     if (includeMethodLabel) {
-      return 'Approx. $rounded km (straight-line distance)';
+      return 'Approx. @rounded km (straight-line distance)'.trParams({'rounded': '$rounded'});
     }
-    return 'Approx. $rounded km';
+    return 'Approx. @rounded km'.trParams({'rounded': '$rounded'});
   }
 
   static double _toRadians(double deg) => deg * (math.pi / 180.0);

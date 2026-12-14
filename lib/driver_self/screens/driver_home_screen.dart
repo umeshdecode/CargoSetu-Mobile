@@ -56,7 +56,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: const Text('My Trip', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        title: Text('My Trip'.tr, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
         actions: [
           IconButton(icon: const Icon(Icons.refresh, color: AppColors.primaryBlue), onPressed: controller.loadAll),
           IconButton(icon: const Icon(Icons.logout, color: AppColors.textSecondary), onPressed: _logout),
@@ -81,37 +81,37 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               _card(
-                title: 'My profile',
+                title: 'My profile'.tr,
                 children: [
-                  _row('Name', profile?.name ?? '-'),
-                  _row('Phone', profile?.phoneNumber ?? '-'),
-                  _row('License', profile?.licenseNumber ?? '-'),
-                  _row('Company', profile?.companyName ?? '-'),
+                  _row('Name'.tr, profile?.name ?? '-'),
+                  _row('Phone'.tr, profile?.phoneNumber ?? '-'),
+                  _row('License'.tr, profile?.licenseNumber ?? '-'),
+                  _row('Company'.tr, profile?.companyName ?? '-'),
                 ],
               ),
               const SizedBox(height: 12),
               _card(
-                title: 'Assigned vehicle',
+                title: 'Assigned vehicle'.tr,
                 children: vehicle == null
-                    ? [const Text('No vehicle currently assigned.', style: TextStyle(color: AppColors.textSecondary))]
+                    ? [Text('No vehicle currently assigned.'.tr, style: TextStyle(color: AppColors.textSecondary))]
                     : [
-                        _row('Registration', vehicle.registrationNumber ?? '-'),
-                        _row('Type', '${vehicle.manufacturer ?? ''} ${vehicle.model ?? ''}'.trim()),
-                        _row('Capacity', vehicle.capacityKg != null ? '${vehicle.capacityKg} Kg' : '-'),
-                        _row('Status', vehicle.status ?? '-'),
+                        _row('Registration'.tr, vehicle.registrationNumber ?? '-'),
+                        _row('Type'.tr, '${vehicle.manufacturer ?? ''} ${vehicle.model ?? ''}'.trim()),
+                        _row('Capacity'.tr, vehicle.capacityKg != null ? '${vehicle.capacityKg} Kg' : '-'),
+                        _row('Status'.tr, vehicle.status ?? '-'),
                       ],
               ),
               const SizedBox(height: 12),
               _card(
-                title: 'Current trip',
+                title: 'Current trip'.tr,
                 children: trip == null
-                    ? [const Text('No active trip right now.', style: TextStyle(color: AppColors.textSecondary))]
+                    ? [Text('No active trip right now.'.tr, style: TextStyle(color: AppColors.textSecondary))]
                     : [
-                        _row('Trip', trip.tripNumber ?? 'Trip #${trip.tripId}'),
-                        _row('Status', trip.status.replaceAll('_', ' ')),
-                        _row('From', '${trip.fromCity ?? ''}${trip.fromAddress != null ? ' — ${trip.fromAddress}' : ''}'),
-                        _row('To', '${trip.toCity ?? ''}${trip.toAddress != null ? ' — ${trip.toAddress}' : ''}'),
-                        if (trip.customerName != null) _row('Customer', trip.customerName!),
+                        _row('Trip'.tr, trip.tripNumber ?? 'Trip #@tripId'.trParams({'tripId': '${trip.tripId}'})),
+                        _row('Status'.tr, trip.status.replaceAll('_', ' ')),
+                        _row('From'.tr, '${trip.fromCity ?? ''}${trip.fromAddress != null ? ' — ${trip.fromAddress}' : ''}'),
+                        _row('To'.tr, '${trip.toCity ?? ''}${trip.toAddress != null ? ' — ${trip.toAddress}' : ''}'),
+                        if (trip.customerName != null) _row('Customer'.tr, trip.customerName!),
                       ],
               ),
 
@@ -128,7 +128,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
                         return Container(
                           color: AppColors.bgCard,
                           alignment: Alignment.center,
-                          child: const Text('Waiting for location...', style: TextStyle(color: AppColors.textSecondary)),
+                          child: Text('Waiting for location...'.tr, style: TextStyle(color: AppColors.textSecondary)),
                         );
                       }
                       final position = LatLng(lat, lng);
@@ -148,7 +148,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
                 OutlinedButton.icon(
                   onPressed: controller.isUploadingPod.value ? null : () => _capturePod(trip),
                   icon: const Icon(Icons.camera_alt_outlined),
-                  label: Text(controller.isUploadingPod.value ? 'Uploading...' : 'Capture proof of delivery'),
+                  label: Text(controller.isUploadingPod.value ? 'Uploading...'.tr : 'Capture proof of delivery'.tr),
                 ),
               ],
 

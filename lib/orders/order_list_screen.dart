@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'order_detail_screen.dart';
+import 'package:get/get.dart' show Trans;
 
 class OrdersListScreen extends StatelessWidget {
   const OrdersListScreen({super.key});
@@ -10,7 +11,7 @@ class OrdersListScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("My Orders"),
+        title: Text("My Orders".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
@@ -80,7 +81,7 @@ class _OrderCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Order #CS${1000 + index}",
+                    "Order #CS@index".trParams({'index': "${1000 + index}"}),
                     style: TextStyle(
                       fontSize: AppTheme.medium,
                       fontWeight: FontWeight.w600,
@@ -100,7 +101,7 @@ class _OrderCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      "Ahmedabad → Mumbai",
+                      "Ahmedabad → Mumbai".tr,
                       style: TextStyle(
                         fontSize: AppTheme.small + 1,
                         color: AppTheme.colorGrey,
@@ -117,7 +118,7 @@ class _OrderCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "12 Jan 2026",
+                    "12 Jan 2026".tr,
                     style: TextStyle(
                       fontSize: AppTheme.small,
                       color: AppTheme.colorGrey,
@@ -187,6 +188,6 @@ class _StatusBadge extends StatelessWidget {
 
 String _getStatus(int index) {
   if (index % 3 == 0) return "Pending";
-  if (index % 3 == 1) return "In Transit";
+  if (index % 3 == 1) return "In Transit".tr;
   return "Delivered";
 }

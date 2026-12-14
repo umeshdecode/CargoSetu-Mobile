@@ -52,7 +52,7 @@ class TripController extends GetxController {
         await _loadLastKnownLocation(trip.value!.vehicleId!);
       }
     } catch (e) {
-      error.value = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to load trip.');
+      error.value = ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to load trip.'.tr);
     } finally {
       isLoading.value = false;
     }
@@ -72,12 +72,12 @@ class TripController extends GetxController {
       if (updated != null) {
         trip.value = updated;
         _syncLocationTimer();
-        AppSnackbar.success('Trip is now ${TripStatus.label(next)}');
+        AppSnackbar.success('Trip is now @label'.trParams({'label': '${TripStatus.label(next)}'}));
       } else {
-        AppSnackbar.error('Unable to update trip status.');
+        AppSnackbar.error('Unable to update trip status.'.tr);
       }
     } catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to update trip status.'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to update trip status.'.tr));
     } finally {
       isAdvancing.value = false;
     }
@@ -96,12 +96,12 @@ class TripController extends GetxController {
         documentType: 'POD',
       );
       if (ok) {
-        AppSnackbar.success('Proof of delivery uploaded.');
+        AppSnackbar.success('Proof of delivery uploaded.'.tr);
       } else {
-        AppSnackbar.error('Unable to upload proof of delivery.');
+        AppSnackbar.error('Unable to upload proof of delivery.'.tr);
       }
     } catch (e) {
-      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to upload proof of delivery.'));
+      AppSnackbar.error(ApiRequest.formatErrorMessage(e, defaultMessage: 'Unable to upload proof of delivery.'.tr));
     } finally {
       isUploadingDocument.value = false;
     }

@@ -1,6 +1,7 @@
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Country dial codes for every phone field (login, signup, company, customer).
 /// The list is the server table COUNTRY_DIAL_CODE, so a new country needs only a
@@ -90,7 +91,7 @@ class _DialCodeSheetState extends State<_DialCodeSheet> {
                 autofocus: false,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: 'Search country',
+                  hintText: 'Search country'.tr,
                   prefixIcon: Icon(Icons.search, color: Colors.grey.shade600),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
@@ -98,7 +99,7 @@ class _DialCodeSheetState extends State<_DialCodeSheet> {
             ),
             Expanded(
               child: widget.items.isEmpty
-                  ? const Center(child: Text('Could not load country codes. Check your connection.'))
+                  ? Center(child: Text('Could not load country codes. Check your connection.'.tr))
                   : ListView.builder(
                       itemCount: shown.length,
                       itemBuilder: (_, i) {

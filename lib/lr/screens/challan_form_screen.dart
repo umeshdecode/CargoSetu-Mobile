@@ -142,13 +142,13 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
     if (_saving) return;
     final pan = _ownerPan.text.trim().toUpperCase();
     if (_hired && pan.isNotEmpty && !RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(pan)) {
-      AppSnackbar.error('Owner PAN should look like ABCDE1234F.');
+      AppSnackbar.error('Owner PAN should look like ABCDE1234F.'.tr);
       return;
     }
     final hire = _num(_hire);
     final advance = _num(_advance);
     if (_hired && hire != null && advance != null && advance > hire) {
-      AppSnackbar.error('The advance can\'t be more than the hire amount.');
+      AppSnackbar.error('The advance can\'t be more than the hire amount.'.tr);
       return;
     }
     final base = _challan ?? ChallanModel();
@@ -179,7 +179,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
     try {
       final saved = await _api.saveChallan(c);
       closeScreen(saved);
-      AppSnackbar.success('Challan saved');
+      AppSnackbar.success('Challan saved'.tr);
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
     } finally {
@@ -222,7 +222,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: Text(editing ? 'Edit ${_challan!.displayNo}' : 'New challan',
+        title: Text(editing ? 'Edit @displayNo'.trParams({'displayNo': '${_challan!.displayNo}'}) : 'New challan'.tr,
             style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
       ),
       bottomNavigationBar: _loading || _error != null
@@ -233,10 +233,10 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${_selected.length} LRs loaded',
+                      Text('@length LRs loaded'.trParams({'length': '${_selected.length}'}),
                           style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
                       if (_hired)
-                        Text('Balance ${formatInr(hire - advance)}',
+                        Text('Balance @formatInr'.trParams({'formatInr': '${formatInr(hire - advance)}'}),
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     ]),
                   ),
@@ -246,7 +246,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
                     icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Save'),
+                    label: Text('Save'.tr),
                   ),
                 ]),
               ),
@@ -267,8 +267,8 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
                     _gap(),
                     AppFormSection(
                       icon: Icons.notes_outlined,
-                      title: 'Remarks',
-                      children: [AppTextField(label: 'Remarks', controller: _remarks, optional: true, maxLines: 3)],
+                      title: 'Remarks'.tr,
+                      children: [AppTextField(label: 'Remarks'.tr, controller: _remarks, optional: true, maxLines: 3)],
                     ),
                   ],
                 ),
@@ -277,14 +277,14 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
 
   Widget _lrSection() => AppFormSection(
         icon: Icons.receipt_long_outlined,
-        title: 'LRs on this truck',
-        subtitle: 'Booked LRs that are not on another challan',
+        title: 'LRs on this truck'.tr,
+        subtitle: 'Booked LRs that are not on another challan'.tr,
         step: 1,
         children: [
           if (_available.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('No booked LRs are waiting. Book an LR first; you can still save this challan and add LRs later.',
+              child: Text('No booked LRs are waiting. Book an LR first; you can still save this challan and add LRs later.'.tr,
                   style: TextStyle(color: AppColors.onSurfaceVariant)),
             ),
           for (final lr in _available)
@@ -309,11 +309,11 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
 
   Widget _truckSection() => AppFormSection(
         icon: Icons.local_shipping_outlined,
-        title: 'Truck',
+        title: 'Truck'.tr,
         step: 2,
         children: [
           AppTapField(
-            label: 'Challan date',
+            label: 'Challan date'.tr,
             value: formatDay(_date),
             icon: Icons.event_outlined,
             onTap: () async {
@@ -328,7 +328,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
           ),
           _gap(),
           AppDropdown<String>(
-            label: 'Vehicle',
+            label: 'Vehicle'.tr,
             items: [for (final o in _opt.list(OptionLists.vehicleSource)) AppDropdownItem(value: o.code, label: o.label)],
             value: _source,
             required: true,
@@ -342,17 +342,17 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
           ),
           _gap(),
           AppTextField(
-            label: 'Vehicle number',
+            label: 'Vehicle number'.tr,
             controller: _vehicleNo,
             optional: true,
             upperCase: true,
             hintText: 'MH12AB1234',
             enabled: _vehicleId == null,
-            helperText: _vehicleId != null ? 'From your fleet' : (_hired ? 'The hired truck\'s number' : 'Pick from your fleet'),
+            helperText: _vehicleId != null ? 'From your fleet'.tr : (_hired ? 'The hired truck\'s number'.tr : 'Pick from your fleet'.tr),
             suffix: _hired
                 ? null
                 : IconButton(
-                    tooltip: _vehicleId != null ? 'Clear' : 'Pick from fleet',
+                    tooltip: _vehicleId != null ? 'Clear'.tr : 'Pick from fleet'.tr,
                     icon: Icon(_vehicleId != null ? Icons.close : Icons.local_shipping_outlined),
                     onPressed: _vehicleId != null
                         ? () => setState(() {
@@ -364,25 +364,25 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
           ),
           _gap(),
           Row(children: [
-            Expanded(child: AppTextField(label: 'From city', controller: _fromCity, optional: true)),
+            Expanded(child: AppTextField(label: 'From city'.tr, controller: _fromCity, optional: true)),
             const SizedBox(width: 10),
-            Expanded(child: AppTextField(label: 'To city', controller: _toCity, optional: true)),
+            Expanded(child: AppTextField(label: 'To city'.tr, controller: _toCity, optional: true)),
           ]),
         ],
       );
 
   Widget _driverSection() => AppFormSection(
         icon: Icons.person_outline,
-        title: 'Driver',
+        title: 'Driver'.tr,
         step: 3,
         children: [
           AppTextField(
-            label: 'Driver name',
+            label: 'Driver name'.tr,
             controller: _driverName,
             optional: true,
             enabled: _driverId == null,
             suffix: IconButton(
-              tooltip: _driverId != null ? 'Clear' : 'Pick a driver',
+              tooltip: _driverId != null ? 'Clear'.tr : 'Pick a driver'.tr,
               icon: Icon(_driverId != null ? Icons.close : Icons.person_search_outlined),
               onPressed: _driverId != null
                   ? () => setState(() {
@@ -397,7 +397,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
           Row(children: [
             Expanded(
               child: AppTextField(
-                label: 'Driver phone',
+                label: 'Driver phone'.tr,
                 controller: _driverPhone,
                 optional: true,
                 enabled: _driverId == null,
@@ -405,25 +405,25 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            Expanded(child: AppTextField(label: 'Licence no.', controller: _driverLicense, optional: true, upperCase: true)),
+            Expanded(child: AppTextField(label: 'Licence no.'.tr, controller: _driverLicense, optional: true, upperCase: true)),
           ]),
         ],
       );
 
   Widget _hireSection() => AppFormSection(
         icon: Icons.handshake_outlined,
-        title: 'Truck owner and hire',
-        subtitle: 'Printed on the challan; balance is paid on arrival',
+        title: 'Truck owner and hire'.tr,
+        subtitle: 'Printed on the challan; balance is paid on arrival'.tr,
         step: 4,
         children: [
           AppTextField(label: 'Owner name'.tr, controller: _ownerName, optional: true, icon: Icons.badge_outlined),
           _gap(),
           Row(children: [
             Expanded(
-              child: AppTextField(label: 'Owner phone', controller: _ownerPhone, optional: true, keyboardType: TextInputType.phone),
+              child: AppTextField(label: 'Owner phone'.tr, controller: _ownerPhone, optional: true, keyboardType: TextInputType.phone),
             ),
             const SizedBox(width: 10),
-            Expanded(child: AppTextField(label: 'Owner PAN', controller: _ownerPan, optional: true, upperCase: true, maxLength: 10)),
+            Expanded(child: AppTextField(label: 'Owner PAN'.tr, controller: _ownerPan, optional: true, upperCase: true, maxLength: 10)),
           ]),
           _gap(),
           Row(children: [
@@ -437,7 +437,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
           Row(children: [
             Expanded(
               child: AppTextField(
-                label: 'Hire amount',
+                label: 'Hire amount'.tr,
                 controller: _hire,
                 optional: true,
                 decimal: true,
@@ -449,7 +449,7 @@ class _ChallanFormScreenState extends State<ChallanFormScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: AppTextField(
-                label: 'Advance paid',
+                label: 'Advance paid'.tr,
                 controller: _advance,
                 optional: true,
                 decimal: true,

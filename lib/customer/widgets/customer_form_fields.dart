@@ -133,7 +133,7 @@ class OptionDropdown extends StatelessWidget {
       helperText: helperText,
       icon: icon,
       clearable: clearable && !required,
-      searchHint: 'Search ${text.toLowerCase()}',
+      searchHint: 'Search @toLowerCase'.trParams({'toLowerCase': '${text.toLowerCase()}'}),
       onChanged: onChanged,
     );
   }
@@ -224,11 +224,11 @@ class PhoneInput extends StatelessWidget {
                     FocusScope.of(context).unfocus();
                     final picked = await showAppSelectSheet<String>(
                       context,
-                      title: 'Country code',
+                      title: 'Country code'.tr,
                       selected: code.value,
                       searchable: true,
-                      searchHint: 'Search country or code',
-                      emptyText: 'Could not load country codes. Check your connection.',
+                      searchHint: 'Search country or code'.tr,
+                      emptyText: 'Could not load country codes. Check your connection.'.tr,
                       items: [
                         for (final o in codes)
                           AppDropdownItem(
@@ -254,7 +254,7 @@ class PhoneInput extends StatelessWidget {
                       children: [
                         Text(flagOf(current?.metaString('iso')), style: const TextStyle(fontSize: 18)),
                         const SizedBox(width: 6),
-                        Text(code.value.isEmpty ? 'Code' : code.value,
+                        Text(code.value.isEmpty ? 'Code'.tr : code.value,
                             style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
                         const Icon(Icons.expand_more_rounded, size: 20, color: AppColors.textSecondary),
                       ],
@@ -273,7 +273,7 @@ class PhoneInput extends StatelessWidget {
                   ],
                   style: const TextStyle(fontSize: 14.5, letterSpacing: 0.4),
                   decoration: AppFormStyle.decoration(
-                    hint: hintText ?? (digits != null ? '$digits-digit mobile number' : 'Mobile number'),
+                    hint: hintText ?? (digits != null ? '$digits-digit mobile number' : 'Mobile number'.tr),
                     hasError: hasError,
                   ),
                 ),

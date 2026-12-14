@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Controller for [SignaturePad]: holds the strokes and exports them as a PNG.
 class SignatureController extends ChangeNotifier {
@@ -70,7 +71,7 @@ class SignaturePad extends StatelessWidget {
               animation: controller,
               builder: (_, _) => Stack(children: [
                 if (controller.isEmpty)
-                  const Center(child: Text('Receiver signs here', style: TextStyle(color: Color(0xFF94A3B8)))),
+                  Center(child: Text('Receiver signs here'.tr, style: TextStyle(color: Color(0xFF94A3B8)))),
                 Positioned.fill(child: CustomPaint(painter: SignaturePainter(controller.strokes))),
               ]),
             ),

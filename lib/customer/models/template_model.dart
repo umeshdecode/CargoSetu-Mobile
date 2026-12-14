@@ -1,3 +1,4 @@
+import 'package:get/get.dart' show Trans;
 class TemplateModel {
   final int id;
   final String name;
@@ -22,7 +23,7 @@ class TemplateModel {
   factory TemplateModel.fromJson(Map<String, dynamic> json) {
     return TemplateModel(
       id: json['id'] is int ? json['id'] : int.tryParse(json['id'].toString()) ?? 0,
-      name: json['name']?.toString() ?? 'Template',
+      name: json['name']?.toString() ?? 'Template'.tr,
       type: json['type']?.toString() ?? '',
       htmlContent: json['htmlContent']?.toString(),
       isActive: json['isActive'] == true || json['active'] == true,

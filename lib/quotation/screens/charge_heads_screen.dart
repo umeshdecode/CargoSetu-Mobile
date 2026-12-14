@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../models/quotation_model.dart';
 import '../services/quotation_api.dart';
 import '../widgets/quotation_widgets.dart';
+import 'package:get/get.dart' show Trans;
 
 /// The company's charge heads: the name, SAC, GST rate and default rate each new
 /// quotation line starts with. The list of heads comes from CHARGE_HEAD.
@@ -77,7 +78,7 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
       final m = _fields[h.code]!;
       final sac = m['sac']!.text.trim();
       if (sac.isNotEmpty && !RegExp(r'^\d{4,8}$').hasMatch(sac)) {
-        AppSnackbar.warning('SAC for ${h.label} must be 4 to 8 digits.');
+        AppSnackbar.warning('SAC for @label must be 4 to 8 digits.'.trParams({'label': '${h.label}'}));
         return;
       }
       h.label = m['label']!.text.trim().isEmpty ? h.label : m['label']!.text.trim();
@@ -88,7 +89,7 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
     try {
       final saved = await _api.updateChargeHeads(_heads);
       setState(() => _bind(saved));
-      AppSnackbar.success('Charge heads saved');
+      AppSnackbar.success('Charge heads saved'.tr);
     } catch (e) {
       AppSnackbar.error(QuotationApi.messageOf(e));
     } finally {
@@ -105,14 +106,14 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        title: const Text('Charge heads and GST',
+        title: Text('Charge heads and GST'.tr,
             style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
           TextButton(
             onPressed: _saving || _loading ? null : _save,
             child: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Save'),
+                : Text('Save'.tr),
           ),
         ],
       ),
@@ -122,16 +123,16 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Padding(padding: const EdgeInsets.all(16), child: Text(_error!, textAlign: TextAlign.center)),
-                    TextButton(onPressed: _load, child: const Text('Try again')),
+                    TextButton(onPressed: _load, child: Text('Try again'.tr)),
                   ]),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 12),
                       child: Text(
-                        'New quotation lines start with these values. Changing them does not change quotations already made.',
+                        'New quotation lines start with these values. Changing them does not change quotations already made.'.tr,
                         style: TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant),
                       ),
                     ),
@@ -163,7 +164,7 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
               style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
             ),
           ),
-        CustomerInput(label: 'Name on quotation', controller: m['label']!),
+        CustomerInput(label: 'Name on quotation'.tr, controller: m['label']!),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: CustomerInput(label: 'SAC', controller: m['sac']!, digitsOnly: true, maxLength: 8)),
@@ -182,7 +183,7 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
         Row(children: [
           Expanded(
             child: OptionDropdown(
-              label: 'Rate basis',
+              label: 'Rate basis'.tr,
               options: options.list(OptionLists.rateBasis),
               value: h.rateBasis,
               onChanged: (v) => setState(() => h.rateBasis = v),
@@ -191,7 +192,7 @@ class _ChargeHeadsScreenState extends State<ChargeHeadsScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: CustomerInput(
-              label: h.percentOfDeclared ? 'Default %' : 'Default rate (₹)',
+              label: h.percentOfDeclared ? 'Default %'.tr : 'Default rate (₹)'.tr,
               controller: m['rate']!,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),

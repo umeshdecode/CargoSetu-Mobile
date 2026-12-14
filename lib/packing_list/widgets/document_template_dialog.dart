@@ -5,6 +5,7 @@ import 'package:cargo_setu/quotation/models/shifting_list_model.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 class DocumentTemplateDialog extends StatefulWidget {
   final String docType;
@@ -84,17 +85,17 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
     try {
       final success = await _templateService.setDefaultTemplate(template.id);
       if (success) {
-        AppSnackbar.success('"${template.name}" set as default for ${widget.docTitle}');
+        AppSnackbar.success('"@name" set as default for @docTitle'.trParams({'name': '${template.name}', 'docTitle': '${widget.docTitle}'}));
         _fetchTemplates();
       }
     } catch (e) {
-      AppSnackbar.error('Failed to set default template');
+      AppSnackbar.error('Failed to set default template'.tr);
     }
   }
 
   void _triggerAction(String actionType) {
     final templateId = _selectedTemplate?.id ?? 0;
-    final templateName = _selectedTemplate?.name ?? 'Standard ${widget.docTitle}';
+    final templateName = _selectedTemplate?.name ?? 'Standard @docTitle'.trParams({'docTitle': '${widget.docTitle}'});
 
     Navigator.of(context).pop();
 
@@ -147,7 +148,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Download / Send ${widget.docTitle}',
+                        'Download / Send @docTitle'.trParams({'docTitle': '${widget.docTitle}'}),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -175,8 +176,8 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
               const Divider(height: 1),
               const SizedBox(height: 16),
 
-              const Text(
-                'Select Document Template',
+              Text(
+                'Select Document Template'.tr,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -209,7 +210,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Standard ${widget.docTitle} Template',
+                              'Standard @docTitle Template'.trParams({'docTitle': '${widget.docTitle}'}),
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -217,8 +218,8 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
-                              'Default system layout with company header & logo',
+                            Text(
+                              'Default system layout with company header & logo'.tr,
                               style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                             ),
                           ],
@@ -278,8 +279,8 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                                             color: const Color(0xFFFEF3C7),
                                             borderRadius: BorderRadius.circular(6),
                                           ),
-                                          child: const Text(
-                                            'Default',
+                                          child: Text(
+                                            'Default'.tr,
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
@@ -292,8 +293,8 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                                   const SizedBox(height: 2),
                                    Text(
                                      (tmpl.filePath != null && tmpl.filePath!.isNotEmpty)
-                                         ? 'Custom HTML Template'
-                                         : 'System Template',
+                                         ? 'Custom HTML Template'.tr
+                                         : 'System Template'.tr,
                                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                                    ),
                                 ],
@@ -302,7 +303,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                             if (!tmpl.isFavoriteTemplate)
                               IconButton(
                                 icon: const Icon(Icons.star_outline, size: 18, color: Color(0xFF94A3B8)),
-                                tooltip: 'Set as Default',
+                                tooltip: 'Set as Default'.tr,
                                 onPressed: () => _setDefault(tmpl),
                               ),
                           ],
@@ -313,8 +314,8 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                 ),
 
               const SizedBox(height: 20),
-              const Text(
-                'Select Export / Delivery Option',
+              Text(
+                'Select Export / Delivery Option'.tr,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -328,7 +329,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.download_outlined,
-                      label: 'Download PDF',
+                      label: 'Download PDF'.tr,
                       color: AppColors.primary,
                       onTap: () => _triggerAction('download'),
                     ),
@@ -337,7 +338,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.chat,
-                      label: 'WhatsApp',
+                      label: 'WhatsApp'.tr,
                       color: const Color(0xFF16A34A),
                       onTap: () => _triggerAction('whatsapp'),
                     ),
@@ -350,7 +351,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.email_outlined,
-                      label: 'Email PDF',
+                      label: 'Email PDF'.tr,
                       color: AppColors.primaryBlue,
                       onTap: () => _triggerAction('email'),
                     ),
@@ -359,7 +360,7 @@ class _DocumentTemplateDialogState extends State<DocumentTemplateDialog> {
                   Expanded(
                     child: _ActionButton(
                       icon: Icons.open_in_new,
-                      label: 'Open / Preview',
+                      label: 'Open / Preview'.tr,
                       color: const Color(0xFF9333EA),
                       onTap: () => _triggerAction('open'),
                     ),

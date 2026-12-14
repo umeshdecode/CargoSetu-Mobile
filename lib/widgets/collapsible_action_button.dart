@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// A FAB that tucks itself away so it never covers list content below it.
 ///
@@ -35,7 +36,7 @@ class CollapsibleActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: collapsed ? 'Show $label button' : label,
+      label: collapsed ? 'Show @label button'.trParams({'label': '$label'}) : label,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,

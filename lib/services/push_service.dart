@@ -9,6 +9,7 @@ import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Multi-device FCM registration for the currently authenticated account —
 /// the mobile counterpart of code-setu-app-ui's PushNotificationService.
@@ -71,7 +72,7 @@ class PushService {
   Future<void> requestPermissionAndRegister() async {
     await _ensureInitialized();
     if (!_available || _messaging == null) {
-      AppSnackbar.info('Push notifications are not available on this build.');
+      AppSnackbar.info('Push notifications are not available on this build.'.tr);
       return;
     }
     try {
@@ -83,7 +84,7 @@ class PushService {
       if (_isAuthorized(settings)) {
         await registerCurrentDevice();
       } else {
-        AppSnackbar.info('Notification permission was not granted.');
+        AppSnackbar.info('Notification permission was not granted.'.tr);
       }
     } catch (e) {
       log('⚠️ Push permission request failed: $e');

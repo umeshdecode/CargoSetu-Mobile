@@ -1,6 +1,7 @@
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Chip-based multi-select for assigning one or more [StaffRole]s to a staff
 /// member. [AppDropdown] only supports a single selection, so roles get their
@@ -65,8 +66,8 @@ class RoleMultiSelect extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (options.isEmpty)
-              const Text(
-                'No roles available',
+              Text(
+                'No roles available'.tr,
                 style: TextStyle(fontSize: 12, color: AppColors.textHint),
               )
             else

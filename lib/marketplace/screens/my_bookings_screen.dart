@@ -109,8 +109,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Booking Requests & Trips',
+        title: Text(
+          'Booking Requests & Trips'.tr,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
@@ -134,12 +134,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           indicatorColor: AppColors.primary,
           indicatorWeight: 3,
           tabs: [
-            const Tab(text: 'My Requests'),
+            Tab(text: 'My Requests'.tr),
             Tab(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Incoming'),
+                  Text('Incoming'.tr),
                   if (pendingIncoming > 0) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -164,8 +164,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 ],
               ),
             ),
-            const Tab(text: 'Confirmed'),
-            const Tab(text: 'History'),
+            Tab(text: 'Confirmed'.tr),
+            Tab(text: 'History'.tr),
           ],
         ),
       ),
@@ -177,30 +177,30 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 _buildBookingList(
                   _outgoingBookings,
                   isIncoming: false,
-                  emptyTitle: 'No Outgoing Booking Requests',
+                  emptyTitle: 'No Outgoing Booking Requests'.tr,
                   emptySubtitle:
-                      'Requests you send on truck or load listings will appear here.',
+                      'Requests you send on truck or load listings will appear here.'.tr,
                 ),
                 _buildBookingList(
                   _incomingBookings,
                   isIncoming: true,
-                  emptyTitle: 'No Incoming Booking Requests',
+                  emptyTitle: 'No Incoming Booking Requests'.tr,
                   emptySubtitle:
-                      'Booking requests sent by shippers or transporters on your listings will appear here.',
+                      'Booking requests sent by shippers or transporters on your listings will appear here.'.tr,
                 ),
                 _buildBookingList(
                   _activeBookings,
                   isIncoming: false,
-                  emptyTitle: 'No Active Confirmed Bookings',
+                  emptyTitle: 'No Active Confirmed Bookings'.tr,
                   emptySubtitle:
-                      'Bookings confirmed by listing owners will appear here for live execution.',
+                      'Bookings confirmed by listing owners will appear here for live execution.'.tr,
                 ),
                 _buildBookingList(
                   _historyBookings,
                   isIncoming: false,
-                  emptyTitle: 'No Past Bookings',
+                  emptyTitle: 'No Past Bookings'.tr,
                   emptySubtitle:
-                      'Completed, rejected, and cancelled bookings will appear here.',
+                      'Completed, rejected, and cancelled bookings will appear here.'.tr,
                 ),
               ],
             ),
@@ -276,7 +276,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       symbol: '₹',
       decimalDigits: 0,
     );
-    final bookingRef = booking.bookingNumber ?? 'Booking Request';
+    final bookingRef = booking.bookingNumber ?? 'Booking Request'.tr;
     final hasRoute =
         (booking.originCity != null && booking.originCity!.isNotEmpty) ||
         (booking.destinationCity != null &&
@@ -415,8 +415,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                       Expanded(
                         child: Text(
                           isIncoming
-                              ? 'From: ${booking.requestedByCompanyName ?? booking.shipperCompanyName ?? "Verified Partner"}'
-                              : 'Owner: ${booking.listingOwnerCompanyName ?? booking.transporterCompanyName ?? "Verified Partner"}',
+                              ? 'From: @Partner'.trParams({'Partner': '${booking.requestedByCompanyName ?? booking.shipperCompanyName ?? "Verified Partner"}'})
+                              : 'Owner: @Partner'.trParams({'Partner': '${booking.listingOwnerCompanyName ?? booking.transporterCompanyName ?? "Verified Partner"}'}),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -487,7 +487,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                     booking.rejectionReason!.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Reason: ${booking.rejectionReason}',
+                    'Reason: @rejectionReason'.trParams({'rejectionReason': '${booking.rejectionReason}'}),
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF991B1B),
@@ -508,8 +508,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                         Text(
                           booking.status == BookingStatus.PENDING_APPROVAL ||
                                   booking.status == BookingStatus.REQUESTED
-                              ? 'Proposed Freight'
-                              : 'Agreed Freight',
+                              ? 'Proposed Freight'.tr
+                              : 'Agreed Freight'.tr,
                           style: const TextStyle(
                             fontSize: 11,
                             color: Color(0xFF64748B),
@@ -543,7 +543,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              '${booking.advancePercentage}% Adv',
+                              '@advancePercentage% Adv'.trParams({'advancePercentage': '${booking.advancePercentage}'}),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -575,8 +575,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                         icon: const Icon(Icons.check, size: 15),
                         label: Text(
                           canRequesterActOnCounter
-                              ? 'Accept Counter'
-                              : 'Accept',
+                              ? 'Accept Counter'.tr
+                              : 'Accept'.tr,
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF059669),
@@ -593,7 +593,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                         OutlinedButton.icon(
                           onPressed: () => _showCounterDialog(booking),
                           icon: const Icon(Icons.swap_horiz, size: 15),
-                          label: const Text('Counter'),
+                          label: Text('Counter'.tr),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primaryBlue,
                             side: const BorderSide(
@@ -609,7 +609,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                       OutlinedButton.icon(
                         onPressed: () => _showRejectDialog(booking),
                         icon: const Icon(Icons.close, size: 15),
-                        label: const Text('Reject'),
+                        label: Text('Reject'.tr),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFDC2626),
                           side: const BorderSide(color: Color(0xFFFECACA)),
@@ -624,7 +624,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                         onPressed: () =>
                             _openChat(booking, isIncoming: isIncoming),
                         icon: const Icon(Icons.chat_bubble_outline, size: 15),
-                        label: const Text('Chat'),
+                        label: Text('Chat'.tr),
                         style: TextButton.styleFrom(
                           foregroundColor: const Color(0xFF475569),
                           visualDensity: VisualDensity.compact,
@@ -646,16 +646,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     final res = await _service.acceptBooking(booking.id!);
     if (res != null) {
       Get.snackbar(
-        'Booking Confirmed',
-        'Booking ${res.bookingNumber ?? ""} is now CONFIRMED.',
+        'Booking Confirmed'.tr,
+        'Booking @bookingNumber is now CONFIRMED.'.trParams({'bookingNumber': '${res.bookingNumber ?? ""}'}),
         backgroundColor: const Color(0xFF059669),
         colorText: Colors.white,
       );
       _loadBookings();
     } else {
       Get.snackbar(
-        'Could Not Accept',
-        _service.lastError ?? 'Could not accept this booking. Please try again.',
+        'Could Not Accept'.tr,
+        _service.lastError ?? 'Could not accept this booking. Please try again.'.tr,
         backgroundColor: const Color(0xFF991B1B),
         colorText: Colors.white,
       );
@@ -671,7 +671,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     final remarksCtrl = TextEditingController();
 
     Get.defaultDialog(
-      title: 'Propose Counter Freight',
+      title: 'Propose Counter Freight'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: Column(
@@ -680,8 +680,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           TextField(
             controller: freightCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Counter Freight Amount (₹)',
+            decoration: InputDecoration(
+              labelText: 'Counter Freight Amount (₹)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
@@ -689,15 +689,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           TextField(
             controller: remarksCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Remarks (Optional)',
+            decoration: InputDecoration(
+              labelText: 'Remarks (Optional)'.tr,
               border: OutlineInputBorder(),
             ),
           ),
         ],
       ),
-      textConfirm: 'Send Counter-Offer',
-      textCancel: 'Cancel',
+      textConfirm: 'Send Counter-Offer'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: AppColors.primaryBlue,
       onConfirm: () async {
@@ -713,16 +713,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         );
         if (res != null) {
           Get.snackbar(
-            'Counter-Offer Sent',
-            'Counter freight of ₹${counterVal.toStringAsFixed(0)} has been sent.',
+            'Counter-Offer Sent'.tr,
+            'Counter freight of ₹@toStringAsFixed has been sent.'.trParams({'toStringAsFixed': '${counterVal.toStringAsFixed(0)}'}),
             backgroundColor: AppColors.primaryBlue,
             colorText: Colors.white,
           );
           _loadBookings();
         } else {
           Get.snackbar(
-            'Counter Not Sent',
-            _service.lastError ?? 'Could not send the counter. Please try again.',
+            'Counter Not Sent'.tr,
+            _service.lastError ?? 'Could not send the counter. Please try again.'.tr,
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
@@ -735,20 +735,20 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     final reasonCtrl = TextEditingController();
 
     Get.defaultDialog(
-      title: 'Reject Booking Request',
+      title: 'Reject Booking Request'.tr,
       titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       contentPadding: const EdgeInsets.all(16),
       content: TextField(
         controller: reasonCtrl,
         maxLines: 2,
-        decoration: const InputDecoration(
-          labelText: 'Reason for rejection',
-          hintText: 'e.g. Rate too low or truck already committed',
+        decoration: InputDecoration(
+          labelText: 'Reason for rejection'.tr,
+          hintText: 'e.g. Rate too low or truck already committed'.tr,
           border: OutlineInputBorder(),
         ),
       ),
-      textConfirm: 'Reject Request',
-      textCancel: 'Cancel',
+      textConfirm: 'Reject Request'.tr,
+      textCancel: 'Cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: const Color(0xFFDC2626),
       onConfirm: () async {
@@ -762,8 +762,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         );
         if (res != null) {
           Get.snackbar(
-            'Booking Rejected',
-            'The booking request has been rejected and reserved capacity restored.',
+            'Booking Rejected'.tr,
+            'The booking request has been rejected and reserved capacity restored.'.tr,
             backgroundColor: const Color(0xFF991B1B),
             colorText: Colors.white,
           );
@@ -788,7 +788,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       bookingId: booking.id,
       listingId: booking.listingId,
       participantCompanyId: targetCompanyId,
-      initialMessage: 'Regarding booking ${booking.bookingNumber ?? ""}',
+      initialMessage: 'Regarding booking @bookingNumber'.trParams({'bookingNumber': '${booking.bookingNumber ?? ""}'}),
     );
     if (convo != null && convo.id != null) {
       Get.to(
@@ -798,7 +798,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
               (isIncoming
                   ? booking.requestedByCompanyName
                   : booking.listingOwnerCompanyName) ??
-              'Booking Chat',
+              'Booking Chat'.tr,
         ),
       );
     }

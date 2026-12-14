@@ -93,7 +93,7 @@ class OptionController extends GetxController {
       return true;
     } catch (e) {
       log('Failed to load options $missing: $e');
-      error.value = 'Could not load options. Check your connection and try again.';
+      error.value = 'Could not load options. Check your connection and try again.'.tr;
       return false;
     } finally {
       isLoading.value = false;

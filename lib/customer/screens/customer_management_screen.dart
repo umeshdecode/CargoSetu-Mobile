@@ -33,8 +33,8 @@ class CustomerManagementScreen extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Customer Management',
+            Text(
+              'Customer Management'.tr,
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 19,
@@ -42,7 +42,7 @@ class CustomerManagementScreen extends StatelessWidget {
               ),
             ),
             Obx(() => Text(
-                  '${ctrl.totalCount} registered customers',
+                  '@totalCount registered customers'.trParams({'totalCount': '${ctrl.totalCount}'}),
                   style: const TextStyle(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 12,
@@ -55,7 +55,7 @@ class CustomerManagementScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
             onPressed: () => ctrl.fetchCustomers(refresh: true),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12.0),
@@ -72,8 +72,8 @@ class CustomerManagementScreen extends StatelessWidget {
         foregroundColor: AppColors.onPrimary,
         elevation: 4,
         icon: const Icon(Icons.person_add_alt_1),
-        label: const Text(
-          'Create Customer',
+        label: Text(
+          'Create Customer'.tr,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         onPressed: () async {
@@ -137,7 +137,7 @@ class CustomerManagementScreen extends StatelessWidget {
                         ElevatedButton.icon(
                           onPressed: () => ctrl.fetchCustomers(refresh: true),
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Retry'),
+                          label: Text('Retry'.tr),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
@@ -173,8 +173,8 @@ class CustomerManagementScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'No Customers Found',
+                          Text(
+                            'No Customers Found'.tr,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -184,8 +184,8 @@ class CustomerManagementScreen extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             ctrl.searchQuery.isNotEmpty
-                                ? 'No results match "${ctrl.searchQuery.value}"'
-                                : 'Get started by creating your first customer.',
+                                ? 'No results match "@value"'.trParams({'value': '${ctrl.searchQuery.value}'})
+                                : 'Get started by creating your first customer.'.tr,
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
                           ),
@@ -196,7 +196,7 @@ class CustomerManagementScreen extends StatelessWidget {
                               ctrl.fetchCustomers(refresh: true);
                             },
                             icon: const Icon(Icons.add),
-                            label: const Text('Create Customer'),
+                            label: Text('Create Customer'.tr),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
@@ -235,7 +235,7 @@ class CustomerManagementScreen extends StatelessWidget {
           children: [
             Expanded(
               child: _buildKpiCard(
-                title: 'Total',
+                title: 'Total'.tr,
                 count: '${ctrl.totalCount}',
                 color: AppColors.primary,
                 bgColor: AppColors.surfaceContainerLowest,
@@ -245,7 +245,7 @@ class CustomerManagementScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _buildKpiCard(
-                title: 'In Progress',
+                title: 'In Progress'.tr,
                 count: '${ctrl.activeShiftCount}',
                 color: const Color(0xFFC67C3E),
                 bgColor: const Color(0xFFFFF7ED),
@@ -255,7 +255,7 @@ class CustomerManagementScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _buildKpiCard(
-                title: 'Completed',
+                title: 'Completed'.tr,
                 count: '${ctrl.completedShiftCount}',
                 color: const Color(0xFF16A34A),
                 bgColor: const Color(0xFFF0FDF4),
@@ -330,7 +330,7 @@ class CustomerManagementScreen extends StatelessWidget {
       child: TextField(
         onChanged: (val) => ctrl.searchQuery.value = val,
         decoration: InputDecoration(
-          hintText: 'Search by name, phone, city or ID...',
+          hintText: 'Search by name, phone, city or ID...'.tr,
           hintStyle: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 13),
           prefixIcon: const Icon(Icons.search, color: AppColors.secondary, size: 20),
           suffixIcon: Obx(() => ctrl.searchQuery.isNotEmpty
@@ -379,7 +379,7 @@ class CustomerManagementScreen extends StatelessWidget {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(children: [
-          chip('All types', null),
+          chip('All types'.tr, null),
           for (final t in types) chip(t.label, t.code),
         ]),
       );
@@ -394,7 +394,7 @@ class CustomerManagementScreen extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(right: 8.0),
               child: ChoiceChip(
-                label: Text(f),
+                label: Text(f.tr),
                 selected: isSelected,
                 labelStyle: TextStyle(
                   color: isSelected ? AppColors.onPrimary : AppColors.onSurfaceVariant,
@@ -515,7 +515,7 @@ class CustomerManagementScreen extends StatelessWidget {
                             if (customer.customerType != null)
                               _badge(OptionController.to.labelOf(OptionLists.customerType, customer.customerType),
                                   AppColors.secondary),
-                            if (customer.gstin.isNotEmpty) _badge('GST ${customer.gstin}', AppColors.onSurfaceVariant),
+                            if (customer.gstin.isNotEmpty) _badge('GST @gstin'.trParams({'gstin': '${customer.gstin}'}), AppColors.onSurfaceVariant),
                           ],
                         ),
                       ],
@@ -542,7 +542,7 @@ class CustomerManagementScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isCompleted ? 'Completed' : 'In Progress',
+                          isCompleted ? 'Completed'.tr : 'In Progress'.tr,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -666,7 +666,7 @@ class CustomerManagementScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Total Quote', style: TextStyle(fontSize: 10, color: AppColors.onSurfaceVariant)),
+                              Text('Total Quote'.tr, style: TextStyle(fontSize: 10, color: AppColors.onSurfaceVariant)),
                               Text('₹${total > 0 ? total.toStringAsFixed(0) : "—"}',
                                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primary)),
                             ],
@@ -674,7 +674,7 @@ class CustomerManagementScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              const Text('Paid (Adv)', style: TextStyle(fontSize: 10, color: AppColors.onSurfaceVariant)),
+                              Text('Paid (Adv)'.tr, style: TextStyle(fontSize: 10, color: AppColors.onSurfaceVariant)),
                               Text('₹${adv > 0 ? adv.toStringAsFixed(0) : "0"}',
                                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.secondary)),
                             ],
@@ -682,7 +682,7 @@ class CustomerManagementScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text('Balance Due', style: TextStyle(fontSize: 10, color: Color(0xFFDC2626))),
+                              Text('Balance Due'.tr, style: TextStyle(fontSize: 10, color: Color(0xFFDC2626))),
                               Text('₹${due > 0 ? due.toStringAsFixed(0) : "0"}',
                                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFFDC2626))),
                             ],
@@ -708,8 +708,8 @@ class CustomerManagementScreen extends StatelessWidget {
                         }
                       },
                       icon: const Icon(Icons.edit_note, size: 18),
-                      label: const Text(
-                        'Manage / Update',
+                      label: Text(
+                        'Manage / Update'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -730,11 +730,11 @@ class CustomerManagementScreen extends StatelessWidget {
                         backgroundColor: const Color(0xFFF0FDF4),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      tooltip: 'Copy Phone',
+                      tooltip: 'Copy Phone'.tr,
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: customer.fullMobile.replaceAll(' ', '')));
                         AppSnackbar.show(
-                          'Phone number ${customer.fullMobile} copied to clipboard',
+                          'Phone number @fullMobile copied to clipboard'.trParams({'fullMobile': '${customer.fullMobile}'}),
                           icon: Icons.copy,
                           duration: const Duration(seconds: 2),
                         );
@@ -751,56 +751,56 @@ class CustomerManagementScreen extends StatelessWidget {
                       } else if (action == 'quotation') {
                         Get.to(() => QuotationListScreen(
                               customerId: customer.customerId,
-                              title: 'Quotations · ${customer.displayName.isNotEmpty ? customer.displayName : customer.fullName}',
+                              title: 'Quotations · @fullName'.trParams({'fullName': '${customer.displayName.isNotEmpty ? customer.displayName : customer.fullName}'}),
                             ));
                       } else if (action == 'invoice') {
                         startNewInvoice(context, customerId: customer.customerId);
                       } else if (action == 'invoices') {
                         Get.to(() => InvoiceListScreen(
                               customerId: customer.customerId,
-                              title: 'Invoices · ${customer.fullName}',
+                              title: 'Invoices · @fullName'.trParams({'fullName': '${customer.fullName}'}),
                             ));
                       }
                     },
                     itemBuilder: (ctx) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'quotation',
                         child: Row(
                           children: [
                             Icon(Icons.receipt_long, size: 18, color: AppColors.secondary),
                             SizedBox(width: 8),
-                            Text('Quotations'),
+                            Text('Quotations'.tr),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'invoice',
                         child: Row(
                           children: [
                             Icon(Icons.request_quote, size: 18, color: AppColors.secondary),
                             SizedBox(width: 8),
-                            Text('Generate Invoice'),
+                            Text('Generate Invoice'.tr),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'invoices',
                         child: Row(
                           children: [
                             Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.secondary),
                             SizedBox(width: 8),
-                            Text('Invoices & payments'),
+                            Text('Invoices & payments'.tr),
                           ],
                         ),
                       ),
                       const PopupMenuDivider(height: 1),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Row(
                           children: [
                             Icon(Icons.delete_outline, size: 18, color: Color(0xFFDC2626)),
                             SizedBox(width: 8),
-                            Text('Delete Customer', style: TextStyle(color: Color(0xFFDC2626))),
+                            Text('Delete Customer'.tr, style: TextStyle(color: Color(0xFFDC2626))),
                           ],
                         ),
                       ),

@@ -37,7 +37,7 @@ class VehicleManagementController extends GetxController {
       allAssignments.value = assignments;
       activeAssignmentCount.value = assignments.where((a) => a.active).length;
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicle assignments');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to load vehicle assignments'.tr);
       error.value = msg;
       AppSnackbar.error(msg);
     } finally {
@@ -69,13 +69,13 @@ class VehicleManagementController extends GetxController {
     try {
       final success = await _service.unassignDriver(assignmentId);
       if (success) {
-        AppSnackbar.success('Driver unassigned successfully');
+        AppSnackbar.success('Driver unassigned successfully'.tr);
         await loadAssignments();
       } else {
-        AppSnackbar.error('Failed to unassign driver');
+        AppSnackbar.error('Failed to unassign driver'.tr);
       }
     } catch (e) {
-      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to unassign driver');
+      final msg = ApiRequest.formatErrorMessage(e, defaultMessage: 'Failed to unassign driver'.tr);
       AppSnackbar.error(msg);
     } finally {
       isUnassigning.value = false;

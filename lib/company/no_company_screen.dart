@@ -39,10 +39,10 @@ class NoCompanyScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Text(
-                                  "Cargo",
+                                  "Cargo".tr,
                                   style: TextStyle(
                                     color: Color(0xFF0F172A),
                                     fontSize: 18,
@@ -50,7 +50,7 @@ class NoCompanyScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  "Setu",
+                                  "Setu".tr,
                                   style: TextStyle(
                                     color: AppColors.accentOrange,
                                     fontSize: 18,
@@ -62,7 +62,7 @@ class NoCompanyScreen extends StatelessWidget {
                             IconButton(
                               icon: const Icon(Icons.logout,
                                   color: Color(0xFF64748B), size: 20),
-                              tooltip: "Logout",
+                              tooltip: "Logout".tr,
                               onPressed: () {
                                 session?.clearSession();
                                 Get.offAllNamed(AppRoutes.login);
@@ -124,7 +124,7 @@ class NoCompanyScreen extends StatelessWidget {
 
                       // Greeting & Heading
                       Text(
-                        'Welcome, $userName!',
+                        'Welcome, @userName!'.trParams({'userName': '$userName'}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 14,
@@ -134,8 +134,8 @@ class NoCompanyScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Create Your First Company',
+                      Text(
+                        'Create Your First Company'.tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 22,
@@ -148,8 +148,8 @@ class NoCompanyScreen extends StatelessWidget {
                       const SizedBox(height: 12),
 
                       // Description
-                      const Text(
-                        'Your account is active. Register your transport organization to begin generating Bilties (LR), managing fleet vehicles, adding customers, and issuing digital invoices.',
+                      Text(
+                        'Your account is active. Register your transport organization to begin generating Bilties (LR), managing fleet vehicles, adding customers, and issuing digital invoices.'.tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,
@@ -184,8 +184,8 @@ class NoCompanyScreen extends StatelessWidget {
                           onPressed: () => Get.toNamed(AppRoutes.companyCreate),
                           icon: const Icon(Icons.add_business_outlined,
                                   color: Colors.white, size: 20),
-                          label: const Text(
-                            'Setup Company Profile',
+                          label: Text(
+                            'Setup Company Profile'.tr,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -214,7 +214,7 @@ class NoCompanyScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -225,7 +225,7 @@ class NoCompanyScreen extends StatelessWidget {
                             SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'GST & PAN verified multi-tenant workspace',
+                                'GST & PAN verified multi-tenant workspace'.tr,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF64748B),

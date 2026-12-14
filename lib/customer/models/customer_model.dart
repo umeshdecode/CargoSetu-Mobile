@@ -382,6 +382,8 @@ class CustomerModel {
   int? creditDays;
   double? creditLimit;
   String? defaultLrPaymentTerm;
+  /// Language (APP_LANGUAGE code EN / HI) for WhatsApp, SMS and email to this customer.
+  String? preferredLanguage;
   String notes;
   List<String> roles;
   List<String> tags;
@@ -423,6 +425,7 @@ class CustomerModel {
     this.creditDays,
     this.creditLimit,
     this.defaultLrPaymentTerm,
+    this.preferredLanguage,
     this.notes = '',
     List<String>? roles,
     List<String>? tags,
@@ -456,7 +459,7 @@ class CustomerModel {
     if (shiftFromCity.isNotEmpty && shiftToCity.isNotEmpty) {
       return '$shiftFromCity → $shiftToCity';
     }
-    return 'Location not specified';
+    return 'Location not specified'.tr;
   }
 
   bool get isCustomerCompleted {
@@ -528,6 +531,7 @@ class CustomerModel {
       creditDays: (json['creditDays'] as num?)?.toInt(),
       creditLimit: (json['creditLimit'] as num?)?.toDouble(),
       defaultLrPaymentTerm: json['defaultLrPaymentTerm']?.toString(),
+      preferredLanguage: json['preferredLanguage']?.toString(),
       notes: json['notes']?.toString() ?? '',
       roles: _strings(json['roles']),
       tags: _strings(json['tags']),
@@ -568,6 +572,7 @@ class CustomerModel {
         if (creditDays != null) 'creditDays': creditDays,
         if (creditLimit != null) 'creditLimit': creditLimit,
         if (defaultLrPaymentTerm != null) 'defaultLrPaymentTerm': defaultLrPaymentTerm,
+        if (preferredLanguage != null) 'preferredLanguage': preferredLanguage,
         'notes': notes,
         'roles': roles,
         'tags': tags,

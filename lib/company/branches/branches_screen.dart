@@ -17,11 +17,11 @@ class BranchesScreen extends StatelessWidget {
     final ctrl = Get.put(BranchController());
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
-      appBar: AppBar(title: const Text('Branches')),
+      appBar: AppBar(title: Text('Branches'.tr)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context, ctrl, null),
         icon: const Icon(Icons.add),
-        label: const Text('Add branch'),
+        label: Text('Add branch'.tr),
       ),
       body: Obx(() {
         if (ctrl.isLoading.value && ctrl.branches.isEmpty) {
@@ -31,18 +31,18 @@ class BranchesScreen extends StatelessWidget {
           return RefreshIndicator(
             onRefresh: ctrl.fetchBranches,
             child: ListView(
-              children: const [
+              children: [
                 SizedBox(height: 120),
                 Icon(Icons.store_mall_directory_outlined,
                     size: 56, color: AppColors.textSecondary),
                 SizedBox(height: 12),
                 Center(
-                  child: Text('No branches yet',
+                  child: Text('No branches yet'.tr,
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
                 SizedBox(height: 6),
                 Center(
-                  child: Text('Add your head office and other branch offices.',
+                  child: Text('Add your head office and other branch offices.'.tr,
                       style: TextStyle(color: AppColors.textSecondary)),
                 ),
               ],
@@ -71,13 +71,13 @@ class BranchesScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove branch?'),
-        content: Text('${branch.branchName} will be removed from your branches.'),
+        title: Text('Remove branch?'.tr),
+        content: Text('@branchName will be removed from your branches.'.trParams({'branchName': '${branch.branchName}'})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel'.tr)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove', style: TextStyle(color: AppColors.error)),
+            child: Text('Remove'.tr, style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -145,7 +145,7 @@ class _BranchCard extends StatelessWidget {
                           color: AppColors.primaryBlue.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text('Main branch',
+                        child: Text('Main branch'.tr,
                             style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -166,7 +166,7 @@ class _BranchCard extends StatelessWidget {
                 ],
                 if ((branch.gstNumber ?? '').isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text('GSTIN ${branch.gstNumber}',
+                  Text('GSTIN @gstNumber'.trParams({'gstNumber': '${branch.gstNumber}'}),
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ],
@@ -174,9 +174,9 @@ class _BranchCard extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'edit', child: Text('Edit')),
-              PopupMenuItem(value: 'delete', child: Text('Remove')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'edit', child: Text('Edit'.tr)),
+              PopupMenuItem(value: 'delete', child: Text('Remove'.tr)),
             ],
           ),
         ],
@@ -293,21 +293,21 @@ class _BranchFormState extends State<_BranchForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.branch == null ? 'Add branch' : 'Edit branch',
+                Text(widget.branch == null ? 'Add branch'.tr : 'Edit branch'.tr,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 _field(_name, 'Branch name *',
                     maxLength: 100,
                     validator: (v) =>
-                        (v ?? '').trim().isEmpty ? 'Branch name is required' : null),
+                        (v ?? '').trim().isEmpty ? 'Branch name is required'.tr : null),
                 _field(_mobile, 'Branch mobile *',
                     keyboard: TextInputType.phone,
                     maxLength: 15,
                     formatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (v) {
                       final t = (v ?? '').trim();
-                      if (t.isEmpty) return 'Mobile number is required';
-                      if (t.length < 7) return 'Enter a valid number';
+                      if (t.isEmpty) return 'Mobile number is required'.tr;
+                      if (t.length < 7) return 'Enter a valid number'.tr;
                       return null;
                     }),
                 _field(_contact, 'Contact person', maxLength: 100),
@@ -316,10 +316,10 @@ class _BranchFormState extends State<_BranchForm> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: LocationSearchField(
-                    label: 'City',
+                    label: 'City'.tr,
                     controller: _city,
                     kind: PlaceKind.city,
-                    hintText: 'Search city, e.g. Jaipur',
+                    hintText: 'Search city, e.g. Jaipur'.tr,
                     onSelected: (s) {
                       if (s.state.isNotEmpty) _state.text = s.state;
                     },
@@ -341,8 +341,8 @@ class _BranchFormState extends State<_BranchForm> {
                   contentPadding: EdgeInsets.zero,
                   value: _headOffice,
                   onChanged: (v) => setState(() => _headOffice = v),
-                  title: const Text('Main branch (head office)'),
-                  subtitle: const Text('Only one branch can be the main branch'),
+                  title: Text('Main branch (head office)'.tr),
+                  subtitle: Text('Only one branch can be the main branch'.tr),
                 ),
                 const SizedBox(height: 8),
                 Obx(() => ElevatedButton(
@@ -354,7 +354,7 @@ class _BranchFormState extends State<_BranchForm> {
                       child: widget.controller.isSaving.value
                           ? const SizedBox(
                               width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Save branch'),
+                          : Text('Save branch'.tr),
                     )),
               ],
             ),

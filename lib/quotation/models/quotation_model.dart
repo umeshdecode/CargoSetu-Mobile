@@ -145,6 +145,9 @@ class QuotationRevision {
 }
 
 class QuotationModel {
+  /// Language (EN / HI) for messages to the customer; null when not set. Filled on detail reads.
+  String? customerLanguage;
+
   String? uuid;
   String? quotationNo;
   String displayNo;
@@ -365,7 +368,7 @@ class QuotationModel {
             .whereType<Map>()
             .map((e) => QuotationRevision.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
-      );
+      )..customerLanguage = j['customerLanguage'] as String?;
 
   /// The editable fields, as the server expects them on calculate/create/update.
   Map<String, dynamic> toJson() => {

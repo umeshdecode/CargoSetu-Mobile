@@ -7,6 +7,7 @@ import 'package:cargo_setu/util/url_const.dart';
 import 'package:dio/dio.dart';
 
 import 'move_docs_model.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Goods declaration, vehicle condition report and survey link endpoints (Phase G4c).
 class MoveDocsApi {
@@ -16,18 +17,18 @@ class MoveDocsApi {
 
   dynamic _data(Response response) {
     final body = response.data;
-    if (body is! Map) throw LrApiException('Unexpected response from server.');
+    if (body is! Map) throw LrApiException('Unexpected response from server.'.tr);
     final map = Map<String, dynamic>.from(body);
     final code = map['responseCode'];
     if (code != null && code != 200) {
-      throw LrApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.').toString());
+      throw LrApiException((map['responseMessege'] ?? map['responseMessage'] ?? 'Request failed.'.tr).toString());
     }
     return map['data'];
   }
 
   Map<String, dynamic> _map(Response r) {
     final d = _data(r);
-    if (d is! Map) throw LrApiException('Unexpected response from server.');
+    if (d is! Map) throw LrApiException('Unexpected response from server.'.tr);
     return Map<String, dynamic>.from(d);
   }
 
@@ -104,7 +105,7 @@ class MoveDocsApi {
   Future<Uint8List> vehicleImage(String uuid, String which) async {
     final r = await _api.get<List<int>>(url: vehicleImageUrl(uuid, which), responseType: ResponseType.bytes);
     final data = r.data;
-    if (r.statusCode != 200 || data == null || data.isEmpty) throw LrApiException('Image not found.');
+    if (r.statusCode != 200 || data == null || data.isEmpty) throw LrApiException('Image not found.'.tr);
     return Uint8List.fromList(data);
   }
 
@@ -129,7 +130,7 @@ class MoveDocsApi {
     );
     final data = response.data;
     if (response.statusCode != 200 || data == null || data.length < 5 || data[0] != 0x25) {
-      throw LrApiException('$what PDF could not be generated. Please try again.');
+      throw LrApiException('@what PDF could not be generated. Please try again.'.trParams({'what': '$what'}));
     }
     return data;
   }

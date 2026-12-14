@@ -1,5 +1,6 @@
 import 'package:cargo_setu/util/textfield.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 
 class StepSecurity extends StatefulWidget {
   final Map<String, String> data;
@@ -64,7 +65,7 @@ class _StepSecurityState extends State<StepSecurity> {
         children: [
           /// 🔹 PASSWORD
           CoustomTextField(
-            labelText: "Password",
+            labelText: "Password".tr,
             isRequired: true,
             obscureText: !_passwordVisible,
             maxLength: 128,
@@ -78,10 +79,10 @@ class _StepSecurityState extends State<StepSecurity> {
             },
             onTextValidator: (v) {
               if (v == null || v.isEmpty) {
-                return "Password is required";
+                return "Password is required".tr;
               }
               if (v.length < 6) {
-                return "Minimum 6 characters";
+                return "Minimum 6 characters".tr;
               }
               return null;
             },
@@ -105,7 +106,7 @@ class _StepSecurityState extends State<StepSecurity> {
 
           /// 🔹 CONFIRM PASSWORD
           CoustomTextField(
-            labelText: "Confirm Password",
+            labelText: "Confirm Password".tr,
             isRequired: true,
             obscureText: !_confirmPasswordVisible,
             maxLength: 128,
@@ -119,10 +120,10 @@ class _StepSecurityState extends State<StepSecurity> {
             },
             onTextValidator: (v) {
               if (v == null || v.isEmpty) {
-                return "Confirm password is required";
+                return "Confirm password is required".tr;
               }
               if (v != password) {
-                return "Passwords do not match";
+                return "Passwords do not match".tr;
               }
               return null;
             },
@@ -154,7 +155,7 @@ class _StepSecurityState extends State<StepSecurity> {
           /// 🔹 MATCH TEXT
           if (confirmPassword.isNotEmpty)
             Text(
-              isMatch ? "Passwords match" : "Passwords do not match",
+              isMatch ? "Passwords match".tr : "Passwords do not match".tr,
               style: TextStyle(
                 color: isMatch ? Colors.green : Colors.red,
                 fontSize: 12,

@@ -168,13 +168,13 @@ class CompanyController extends GetxController {
 
           return true;
         } else {
-          final msg = data['responseMessege'] ?? 'Failed to create company';
+          final msg = data['responseMessege'] ?? 'Failed to create company'.tr;
           AppSnackbar.error(msg);
           return false;
         }
       }
 
-      AppSnackbar.error('Failed to create company');
+      AppSnackbar.error('Failed to create company'.tr);
       return false;
     } on DioException catch (e) {
       log('❌ Create company error: ${e.response?.statusCode} ${e.response?.data}');
@@ -238,14 +238,14 @@ class CompanyController extends GetxController {
         }
       }
 
-      final msg = data?['responseMessege'] ?? 'Failed to update company';
+      final msg = data?['responseMessege'] ?? 'Failed to update company'.tr;
       AppSnackbar.error(msg);
       return false;
     } on DioException catch (e) {
       log('❌ Update company error: ${e.response?.data}');
       final data = e.response?.data;
       final msg = (data is Map)
-          ? (data['responseMessege'] ?? data['message'] ?? 'Failed to update')
+          ? (data['responseMessege'] ?? data['message'] ?? 'Failed to update'.tr)
           : 'Failed to update company';
       AppSnackbar.error(msg);
       return false;
@@ -290,7 +290,7 @@ class CompanyController extends GetxController {
       return false;
     } on DioException catch (e) {
       log('❌ Delete company error: ${e.response?.data}');
-      AppSnackbar.error('Failed to delete company');
+      AppSnackbar.error('Failed to delete company'.tr);
       return false;
     } finally {
       isSubmitting.value = false;

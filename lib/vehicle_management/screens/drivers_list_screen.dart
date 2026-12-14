@@ -19,8 +19,8 @@ class DriversListScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Fleet Drivers',
+        title: Text(
+          'Fleet Drivers'.tr,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -30,7 +30,7 @@ class DriversListScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: () => Get.find<DriverController>().loadDrivers(),
           ),
           const SizedBox(width: 4),
@@ -41,8 +41,8 @@ class DriversListScreen extends StatelessWidget {
         onPressed: () => Get.to(() => const DriverFormScreen()),
         backgroundColor: const Color(0xFFF97316),
         icon: const Icon(Icons.person_add_outlined, color: Colors.white),
-        label: const Text(
-          'Add Driver',
+        label: Text(
+          'Add Driver'.tr,
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/truck_post_model.dart';
+import 'package:get/get.dart' show Trans;
 
 /// Professional available truck capacity card.
 /// Displays vehicle passing specs, available tonnage, target route,
@@ -73,7 +74,7 @@ class TruckCardWidget extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              truck.listingNumber ?? 'TRUCK POST',
+                              truck.listingNumber ?? 'TRUCK POST'.tr,
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -90,8 +91,8 @@ class TruckCardWidget extends StatelessWidget {
                                 color: const Color(0xFFFEF3C7),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'YOUR POST',
+                              child: Text(
+                                'YOUR POST'.tr,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -178,7 +179,7 @@ class TruckCardWidget extends StatelessWidget {
                         children: [
                           Text(
                             truck.vehicleNumber ??
-                                (truck.truckType ?? 'Truck Available'),
+                                (truck.truckType ?? 'Truck Available'.tr),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -198,8 +199,8 @@ class TruckCardWidget extends StatelessWidget {
                                 child: Text(
                                   truck.currentState != null &&
                                           truck.currentState!.isNotEmpty
-                                      ? 'At ${truck.currentCity}, ${truck.currentState}'
-                                      : 'At ${truck.currentCity}',
+                                      ? 'At @currentCity, @currentState'.trParams({'currentCity': '${truck.currentCity}', 'currentState': '${truck.currentState}'})
+                                      : 'At @currentCity'.trParams({'currentCity': '${truck.currentCity}'}),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -224,7 +225,7 @@ class TruckCardWidget extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    'Route: ${truck.currentCity} → ${truck.routeTo!}',
+                                    'Route: @currentCity → @routeTo'.trParams({'currentCity': '${truck.currentCity}', 'routeTo': '${truck.routeTo!}'}),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -254,8 +255,8 @@ class TruckCardWidget extends StatelessWidget {
                               color: AppColors.primaryBlue,
                             ),
                           ),
-                          const Text(
-                            'Available',
+                          Text(
+                            'Available'.tr,
                             style: TextStyle(
                               fontSize: 11,
                               color: Color(0xFF64748B),
@@ -331,8 +332,8 @@ class TruckCardWidget extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           truck.availableFrom != null
-                              ? 'Ready: ${_formatDate(truck.availableFrom!)}'
-                              : 'Ready for loading',
+                              ? 'Ready: @formatDate'.trParams({'formatDate': '${_formatDate(truck.availableFrom!)}'})
+                              : 'Ready for loading'.tr,
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: Color(0xFF64748B),
@@ -349,8 +350,8 @@ class TruckCardWidget extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             truck.createdAt != null
-                                ? 'Posted ${_formatPosted(truck.createdAt!)}'
-                                : 'Posted by you',
+                                ? 'Posted @formatPosted'.trParams({'formatPosted': '${_formatPosted(truck.createdAt!)}'})
+                                : 'Posted by you'.tr,
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -365,7 +366,7 @@ class TruckCardWidget extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: onBookTap,
                         icon: const Icon(Icons.send_outlined, size: 14),
-                        label: const Text('Request Truck'),
+                        label: Text('Request Truck'.tr),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryBlue,
                           foregroundColor: Colors.white,

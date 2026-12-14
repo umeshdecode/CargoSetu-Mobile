@@ -131,7 +131,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         iconTheme: const IconThemeData(color: AppColors.primary),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.proforma ? 'Proforma invoices'.tr : widget.title, style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
-          Text('$_total invoices', style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
+          Text('@total invoices'.trParams({'total': '$_total'}), style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
         ]),
         actions: [
           if (!widget.proforma)
@@ -146,7 +146,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
           if (!widget.proforma)
           TextButton.icon(
             icon: const Icon(Icons.payments_outlined, size: 18),
-            label: const Text('Receipts'),
+            label: Text('Receipts'.tr),
             onPressed: () async {
               await Get.to(() => ReceiptListScreen(customerId: widget.customerId));
               _load();
@@ -160,7 +160,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         foregroundColor: Colors.white,
         onPressed: _new,
         icon: const Icon(Icons.add),
-        label: Text(widget.proforma ? 'New proforma'.tr : 'New invoice'),
+        label: Text(widget.proforma ? 'New proforma'.tr : 'New invoice'.tr),
       ),
       body: Column(children: [
         if (_summary != null) _summaryStrip(_summary!),
@@ -169,7 +169,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
           child: TextField(
             onChanged: _search,
             decoration: InputDecoration(
-              hintText: 'Search invoice no. or party',
+              hintText: 'Search invoice no. or party'.tr,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppColors.surfaceContainerLow,
@@ -184,8 +184,8 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
-              _chip('All', ''),
-              if (!widget.proforma) _chip(overdueLabel.isEmpty ? 'Overdue' : overdueLabel, InvoiceStatus.overdue),
+              _chip('All'.tr, ''),
+              if (!widget.proforma) _chip(overdueLabel.isEmpty ? 'Overdue'.tr : overdueLabel, InvoiceStatus.overdue),
               for (final s in statuses) _chip(s.label, s.code),
             ],
           ),
@@ -221,10 +221,10 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(children: [
-        cell('Customers owe', formatInr(s.outstanding, whole: true), onTap: () => _setFilter('')),
-        cell('Overdue (${s.overdueCount})', formatInr(s.overdue, whole: true),
+        cell('Customers owe'.tr, formatInr(s.outstanding, whole: true), onTap: () => _setFilter('')),
+        cell('Overdue (@overdueCount)'.trParams({'overdueCount': '${s.overdueCount}'}), formatInr(s.overdue, whole: true),
             color: s.overdue > 0 ? const Color(0xFFDC2626) : null, onTap: () => _setFilter(InvoiceStatus.overdue)),
-        cell('Received this month', formatInr(s.receivedThisMonth, whole: true), color: const Color(0xFF16A34A)),
+        cell('Received this month'.tr, formatInr(s.receivedThisMonth, whole: true), color: const Color(0xFF16A34A)),
       ]),
     );
   }
@@ -256,7 +256,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
@@ -267,7 +267,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
           child: Text(
               widget.proforma
                   ? 'No proforma invoices yet. Tap New proforma to make one from an accepted quotation.'.tr
-                  : 'No invoices here. Tap New invoice to bill LRs, a quotation or a shifting.',
+                  : 'No invoices here. Tap New invoice to bill LRs, a quotation or a shifting.'.tr,
               textAlign: TextAlign.center),
         ),
       );

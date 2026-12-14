@@ -23,8 +23,8 @@ class StaffListScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Staff Management',
+        title: Text(
+          'Staff Management'.tr,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -34,7 +34,7 @@ class StaffListScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: () => Get.find<StaffController>().loadStaff(),
           ),
           const SizedBox(width: 4),
@@ -46,8 +46,8 @@ class StaffListScreen extends StatelessWidget {
               onPressed: () => Get.to(() => const StaffFormScreen()),
               backgroundColor: AppColors.primaryBlue,
               icon: const Icon(Icons.person_add_alt_1_outlined, color: Colors.white),
-              label: const Text(
-                'Add Staff',
+              label: Text(
+                'Add Staff'.tr,
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
             )

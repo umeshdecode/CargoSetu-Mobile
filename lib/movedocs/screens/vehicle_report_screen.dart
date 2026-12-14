@@ -69,7 +69,7 @@ class _VehicleReportScreenState extends State<VehicleReportScreen> {
         case PdfAction.whatsapp:
           await sharePdfOnWhatsApp(bytes, name,
               phone: r.customerPhone,
-              text: 'Vehicle condition report @no for @vehicle'
+              text: 'Vehicle condition report @no for @vehicle'.tr
                   .trParams({'no': r.displayNo, 'vehicle': r.registrationNo ?? r.makeModel ?? (r.vehicleTypeLabel ?? '')}));
       }
     } catch (e) {

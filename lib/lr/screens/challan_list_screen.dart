@@ -108,7 +108,7 @@ class _ChallanListScreenState extends State<ChallanListScreen> {
         iconTheme: const IconThemeData(color: AppColors.primary),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(widget.title, style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w700)),
-          Text('$_total challans', style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
+          Text('@total challans'.trParams({'total': '$_total'}), style: const TextStyle(color: AppColors.onSurfaceVariant, fontSize: 12)),
         ]),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -117,7 +117,7 @@ class _ChallanListScreenState extends State<ChallanListScreen> {
         foregroundColor: Colors.white,
         onPressed: _new,
         icon: const Icon(Icons.add),
-        label: const Text('New challan'),
+        label: Text('New challan'.tr),
       ),
       body: Column(children: [
         Padding(
@@ -125,7 +125,7 @@ class _ChallanListScreenState extends State<ChallanListScreen> {
           child: TextField(
             onChanged: _search,
             decoration: InputDecoration(
-              hintText: 'Search challan no., vehicle or owner',
+              hintText: 'Search challan no., vehicle or owner'.tr,
               prefixIcon: const Icon(Icons.search),
               filled: true,
               fillColor: AppColors.surfaceContainerLow,
@@ -140,7 +140,7 @@ class _ChallanListScreenState extends State<ChallanListScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
-              _chip('All', _status.isEmpty, ''),
+              _chip('All'.tr, _status.isEmpty, ''),
               for (final s in statuses) _chip(s.label, _status == s.code, s.code),
             ],
           ),
@@ -172,15 +172,15 @@ class _ChallanListScreenState extends State<ChallanListScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center),
-          TextButton(onPressed: _load, child: const Text('Try again')),
+          TextButton(onPressed: _load, child: Text('Try again'.tr)),
         ]),
       );
     }
     if (_items.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text('No challans yet. Book LRs first, then put them on a truck with New challan.',
+          child: Text('No challans yet. Book LRs first, then put them on a truck with New challan.'.tr,
               textAlign: TextAlign.center),
         ),
       );
@@ -229,7 +229,7 @@ class _ChallanTile extends StatelessWidget {
             Row(children: [
               const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.secondary),
               const SizedBox(width: 6),
-              Text(c.vehicleNo ?? 'No vehicle yet', style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(c.vehicleNo ?? 'No vehicle yet'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (hired && c.ownerName != null)
                 Expanded(
                   child: Text('  ·  ${c.ownerName}',
@@ -243,11 +243,11 @@ class _ChallanTile extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Row(children: [
-              Text('${c.lrUuids.length} LRs · ${c.totalPackages ?? 0} pkgs · ${numText(c.totalWeight)} kg',
+              Text('@length LRs · @v pkgs · @numText kg'.trParams({'length': '${c.lrUuids.length}', 'v': '${c.totalPackages ?? 0}', 'numText': '${numText(c.totalWeight)}'}),
                   style: const TextStyle(fontSize: 12.5)),
               const Spacer(),
               if (hired)
-                Text('Hire ${formatInr(c.hireAmount, whole: true)}',
+                Text('Hire @formatInr'.trParams({'formatInr': '${formatInr(c.hireAmount, whole: true)}'}),
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             ]),
           ]),

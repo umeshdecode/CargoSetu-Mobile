@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'package:get/get.dart' show Trans;
 
 class PriceEstimationScreen extends StatelessWidget {
   const PriceEstimationScreen({super.key});
@@ -9,7 +10,7 @@ class PriceEstimationScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.colorBG,
       appBar: AppBar(
-        title: const Text("Price Estimation"),
+        title: Text("Price Estimation".tr),
         backgroundColor: AppTheme.colorPrimaryTheme,
         foregroundColor: AppTheme.colorWhite,
       ),
@@ -19,19 +20,19 @@ class PriceEstimationScreen extends StatelessWidget {
           children: [
             /// 🔹 ROUTE CARD
             _infoCard(
-              title: "Route",
+              title: "Route".tr,
               value: "Ahmedabad → Mumbai",
               icon: Icons.location_on,
             ),
 
             _infoCard(
-              title: "Vehicle Type",
+              title: "Vehicle Type".tr,
               value: "Truck (14 ft)",
               icon: Icons.local_shipping_outlined,
             ),
 
             _infoCard(
-              title: "Weight",
+              title: "Weight".tr,
               value: "1200 kg",
               icon: Icons.scale_outlined,
             ),
@@ -53,12 +54,12 @@ class PriceEstimationScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _priceRow("Base Fare", "₹ 3,800"),
-                  _priceRow("Fuel Charges", "₹ 400"),
+                  _priceRow("Base Fare".tr, "₹ 3,800"),
+                  _priceRow("Fuel Charges".tr, "₹ 400"),
                   _priceRow("GST", "₹ 300"),
                   const Divider(height: 24),
                   _priceRow(
-                    "Total Amount",
+                    "Total Amount".tr,
                     "₹ 4,500",
                     isTotal: true,
                   ),
@@ -82,8 +83,8 @@ class PriceEstimationScreen extends StatelessWidget {
                 onPressed: () {
                   Navigator.pop(context); // go back to review for now
                 },
-                child: const Text(
-                  "PROCEED TO CONFIRM",
+                child: Text(
+                  "PROCEED TO CONFIRM".tr,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.white,

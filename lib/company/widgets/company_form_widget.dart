@@ -370,7 +370,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                     Expanded(
                       child: _logoPickerOption(
                         icon: Icons.camera_alt_outlined,
-                        label: 'Take Photo',
+                        label: 'Take Photo'.tr,
                         onTap: () {
                           Navigator.pop(ctx);
                           _pickImage(kind, ImageSource.camera);
@@ -381,7 +381,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                     Expanded(
                       child: _logoPickerOption(
                         icon: Icons.photo_library_outlined,
-                        label: 'Choose Gallery',
+                        label: 'Choose Gallery'.tr,
                         onTap: () {
                           Navigator.pop(ctx);
                           _pickImage(kind, ImageSource.gallery);
@@ -400,7 +400,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                       },
                       icon: const Icon(Icons.crop_rotate,
                           color: AppColors.primaryBlue, size: 18),
-                      label: const Text('Adjust current image'),
+                      label: Text('Adjust current image'.tr),
                     ),
                   ),
                 ],
@@ -419,8 +419,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                       },
                       icon: const Icon(Icons.delete_outline,
                           color: AppColors.error, size: 18),
-                      label: const Text(
-                        'Remove Logo',
+                      label: Text(
+                        'Remove Logo'.tr,
                         style: TextStyle(color: AppColors.error),
                       ),
                     ),
@@ -549,7 +549,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     setState(() => _autoValidateMode = AutovalidateMode.onUserInteraction);
     if (_businessType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose what your business does to continue')),
+        SnackBar(content: Text('Choose what your business does to continue'.tr)),
       );
       return false;
     }
@@ -722,21 +722,21 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           // ─── SECTION 1: BASIC INFO ────────────────────────
           _buildCardContainer(
             icon: Icons.business,
-            title: 'Basic Information',
+            title: 'Basic Information'.tr,
             children: [
               _buildField(
                 controller: _nameCtrl,
-                label: 'Company Name',
-                hint: 'e.g. Setu Logistics Pvt Ltd',
+                label: 'Company Name'.tr,
+                hint: 'e.g. Setu Logistics Pvt Ltd'.tr,
                 icon: Icons.business_center_outlined,
                 isRequired: true,
                 maxLength: 150,
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'Company name is required';
+                    return 'Company name is required'.tr;
                   }
                   if (v.trim().length < 3) {
-                    return 'Must be at least 3 characters';
+                    return 'Must be at least 3 characters'.tr;
                   }
                   return null;
                 },
@@ -744,19 +744,19 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               const SizedBox(height: 16),
               _buildField(
                 controller: _emailCtrl,
-                label: 'Company Email',
-                hint: 'official@company.com',
+                label: 'Company Email'.tr,
+                hint: 'official@company.com'.tr,
                 icon: Icons.email_outlined,
                 isRequired: true,
                 maxLength: 150,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'Company email is required';
+                    return 'Company email is required'.tr;
                   }
                   if (!RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
                       .hasMatch(v.trim())) {
-                    return 'Enter a valid email address';
+                    return 'Enter a valid email address'.tr;
                   }
                   return null;
                 },
@@ -772,11 +772,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           // ─── SECTION 2: CONTACT DETAILS ───────────────────
           _buildCardContainer(
             icon: Icons.phone_in_talk,
-            title: 'Contact Details',
+            title: 'Contact Details'.tr,
             children: [
               _buildPhoneField(
                 controller: _whatsappCtrl,
-                label: 'WhatsApp Number',
+                label: 'WhatsApp Number'.tr,
                 hint: '9876543210',
                 countryCode: _whatsappCode,
                 isRequired: true,
@@ -793,10 +793,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 },
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'WhatsApp number is required';
+                    return 'WhatsApp number is required'.tr;
                   }
                   if (v.trim().length < 7 || v.trim().length > 15) {
-                    return 'Enter 7-15 digits';
+                    return 'Enter 7-15 digits'.tr;
                   }
                   return null;
                 },
@@ -806,7 +806,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               // Same as WhatsApp Checkbox 1
               _buildSameAsCheckbox(
-                label: 'Primary contact same as WhatsApp',
+                label: 'Primary contact same as WhatsApp'.tr,
                 value: _sameAsWhatsappContact1,
                 onChanged: (val) {
                   setState(() {
@@ -823,7 +823,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildPhoneField(
                 controller: _contact1Ctrl,
-                label: 'Primary Contact (Contact No. 1)',
+                label: 'Primary Contact (Contact No. 1)'.tr,
                 hint: '9876543210',
                 countryCode: _contact1Code,
                 isRequired: true,
@@ -831,10 +831,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 onCodeTap: () => _openCountryPicker((c) => _contact1Code = c),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'Primary contact number is required';
+                    return 'Primary contact number is required'.tr;
                   }
                   if (v.trim().length < 7 || v.trim().length > 15) {
-                    return 'Enter 7-15 digits';
+                    return 'Enter 7-15 digits'.tr;
                   }
                   return null;
                 },
@@ -844,7 +844,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               // Same as WhatsApp Checkbox 2
               _buildSameAsCheckbox(
-                label: 'Alternate contact same as WhatsApp',
+                label: 'Alternate contact same as WhatsApp'.tr,
                 value: _sameAsWhatsappContact2,
                 onChanged: (val) {
                   setState(() {
@@ -861,8 +861,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildPhoneField(
                 controller: _contact2Ctrl,
-                label: 'Alternate Contact (Contact No. 2)',
-                hint: 'Optional',
+                label: 'Alternate Contact (Contact No. 2)'.tr,
+                hint: 'Optional'.tr,
                 countryCode: _contact2Code,
                 readOnly: _sameAsWhatsappContact2,
                 onCodeTap: () => _openCountryPicker((c) => _contact2Code = c),
@@ -872,7 +872,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildField(
                 controller: _landlineCtrl,
-                label: 'Landline Number',
+                label: 'Landline Number'.tr,
                 hint: 'e.g. 079-12345678',
                 icon: Icons.phone_callback_outlined,
                 maxLength: 20,
@@ -886,7 +886,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildField(
                 controller: _tollFreeCtrl,
-                label: 'Toll-Free Number',
+                label: 'Toll-Free Number'.tr,
                 hint: 'e.g. 1800-123-4567',
                 icon: Icons.support_agent_outlined,
                 maxLength: 20,
@@ -906,18 +906,18 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           // ─── SECTION 4: ADDRESS (WITH CITY AUTOCOMPLETE) ──
           _buildCardContainer(
             icon: Icons.location_on,
-            title: 'Registered Address',
+            title: 'Registered Address'.tr,
             children: [
               _buildField(
                 controller: _addressCtrl,
-                label: 'Street Address',
-                hint: 'Full physical address (Shop / Office / Plot / Area)',
+                label: 'Street Address'.tr,
+                hint: 'Full physical address (Shop / Office / Plot / Area)'.tr,
                 icon: Icons.location_on_outlined,
                 isRequired: true,
                 maxLength: 300,
                 maxLines: 2,
                 validator: (v) => v == null || v.trim().isEmpty
-                    ? 'Address is required'
+                    ? 'Address is required'.tr
                     : null,
               ),
 
@@ -926,8 +926,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               // City field with Autocomplete trigger
               _buildField(
                 controller: _cityCtrl,
-                label: 'City (Search or Type)',
-                hint: 'e.g. Ahmedabad, Mumbai, Delhi',
+                label: 'City (Search or Type)'.tr,
+                hint: 'e.g. Ahmedabad, Mumbai, Delhi'.tr,
                 icon: Icons.location_city_outlined,
                 isRequired: true,
                 maxLength: 100,
@@ -941,7 +941,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               // Location Search Indicator
               if (_isSearchingLocation)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
@@ -952,7 +952,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Searching places...',
+                        'Searching places...'.tr,
                         style: TextStyle(
                             fontSize: 12, color: AppColors.textSecondary),
                       ),
@@ -1036,13 +1036,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   Expanded(
                     child: _buildField(
                       controller: _stateCtrl,
-                      label: 'State',
-                      hint: 'State',
+                      label: 'State'.tr,
+                      hint: 'State'.tr,
                       icon: Icons.map_outlined,
                       isRequired: true,
                       maxLength: 100,
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'State is required'
+                          ? 'State is required'.tr
                           : null,
                     ),
                   ),
@@ -1050,13 +1050,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   Expanded(
                     child: _buildField(
                       controller: _countryCtrl,
-                      label: 'Country',
+                      label: 'Country'.tr,
                       hint: 'India',
                       icon: Icons.public_outlined,
                       isRequired: true,
                       maxLength: 100,
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'Country is required'
+                          ? 'Country is required'.tr
                           : null,
                     ),
                   ),
@@ -1067,14 +1067,14 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildField(
                 controller: _mainBranchCtrl,
-                label: 'Main branch name',
-                hint: 'e.g. Head Office, Ahmedabad',
+                label: 'Main branch name'.tr,
+                hint: 'e.g. Head Office, Ahmedabad'.tr,
                 icon: Icons.hub_outlined,
                 maxLength: 100,
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Add more branches later from Company profile > Branches.',
+              Text(
+                'Add more branches later from Company profile > Branches.'.tr,
                 style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
 
@@ -1082,7 +1082,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
 
               _buildField(
                 controller: _pincodeCtrl,
-                label: 'Pincode',
+                label: 'Pincode'.tr,
                 hint: 'e.g. 380015',
                 icon: Icons.pin_drop_outlined,
                 isRequired: true,
@@ -1091,9 +1091,9 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (v) {
                   final t = v?.trim() ?? '';
-                  if (t.isEmpty) return 'Pincode is required';
+                  if (t.isEmpty) return 'Pincode is required'.tr;
                   if (!RegExp(r'^[1-9][0-9]{5}$').hasMatch(t)) {
-                    return 'Enter a valid 6-digit pincode';
+                    return 'Enter a valid 6-digit pincode'.tr;
                   }
                   return null;
                 },
@@ -1109,11 +1109,11 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           // ─── SECTION 5: ONLINE PRESENCE ───────────────────
           _buildCardContainer(
             icon: Icons.language,
-            title: 'Online Presence',
+            title: 'Online Presence'.tr,
             children: [
               _buildField(
                 controller: _websiteCtrl,
-                label: 'Website URL',
+                label: 'Website URL'.tr,
                 hint: 'https://www.cargosetu.com',
                 icon: Icons.link_outlined,
                 maxLength: 255,
@@ -1179,7 +1179,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text('Back'),
+                child: Text('Back'.tr),
               ),
             ),
           ),
@@ -1220,7 +1220,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                     )
                   : Text(
                       isLast
-                          ? (_isEditMode ? 'Update Company' : 'Create Company')
+                          ? (_isEditMode ? 'Update Company'.tr : 'Create Company'.tr)
                           : 'Continue',
                       style: const TextStyle(
                         fontSize: 16,
@@ -1240,13 +1240,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     return [
       _buildCardContainer(
         icon: Icons.category_outlined,
-        title: 'What does your business do?',
+        title: 'What does your business do?'.tr,
         children: [
           if (_isEditMode)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
-                'Changing this only adds or hides modules. Your existing customers and documents stay.',
+                'Changing this only adds or hides modules. Your existing customers and documents stay.'.tr,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ),
@@ -1277,12 +1277,12 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
       return Column(
         children: [
           Text(
-            _options.error.value ?? 'Options are not available.',
+            _options.error.value ?? 'Options are not available.'.tr,
             style: const TextStyle(fontSize: 12.5, color: AppColors.error),
           ),
           TextButton(
             onPressed: () => _loadOptions(force: true),
-            child: const Text('Try again'),
+            child: Text('Try again'.tr),
           ),
         ],
       );
@@ -1377,10 +1377,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     return [
       _buildCardContainer(
         icon: Icons.receipt_long,
-        title: 'Legal & GST details',
+        title: 'Legal & GST details'.tr,
         children: [
           _buildSameAsCheckbox(
-            label: 'Legal name is the same as company name',
+            label: 'Legal name is the same as company name'.tr,
             value: _legalSameAsCompany,
             onChanged: (val) {
               setState(() {
@@ -1392,8 +1392,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 10),
           _buildField(
             controller: _legalNameCtrl,
-            label: 'Legal name (as on PAN/GST)',
-            hint: 'Name exactly as on PAN / GST certificate',
+            label: 'Legal name (as on PAN/GST)'.tr,
+            hint: 'Name exactly as on PAN / GST certificate'.tr,
             icon: Icons.gavel_outlined,
             maxLength: 200,
             readOnly: _legalSameAsCompany,
@@ -1401,13 +1401,13 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 16),
           _buildField(
             controller: _tradeNameCtrl,
-            label: 'Trade name',
-            hint: 'Optional',
+            label: 'Trade name'.tr,
+            hint: 'Optional'.tr,
             icon: Icons.storefront_outlined,
             maxLength: 200,
           ),
           const SizedBox(height: 16),
-          _label('GST registration'),
+          _label('GST registration'.tr),
           _choiceChips(
             options: [
               for (final o in _options.list(OptionLists.gstRegType)) (o.code, o.label),
@@ -1420,7 +1420,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             _buildField(
               controller: _gstCtrl,
               label: 'GSTIN',
-              hint: 'e.g. 24ABCDE1234F1Z5',
+              hint: 'e.g. 24ABCDE1234F1Z5'.tr,
               icon: Icons.account_balance_outlined,
               isRequired: true,
               maxLength: 15,
@@ -1443,8 +1443,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   : null,
               validator: (v) {
                 final g = v?.trim().toUpperCase() ?? '';
-                if (g.isEmpty) return 'GSTIN is required when GST registered';
-                if (!_gstinRegex.hasMatch(g)) return 'Invalid GSTIN (15 characters)';
+                if (g.isEmpty) return 'GSTIN is required when GST registered'.tr;
+                if (!_gstinRegex.hasMatch(g)) return 'Invalid GSTIN (15 characters)'.tr;
                 return null;
               },
             ),
@@ -1453,7 +1453,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           _buildField(
             controller: _panCtrl,
             label: 'PAN',
-            hint: registered ? 'Filled from GSTIN' : 'Optional, e.g. ABCDE1234F',
+            hint: registered ? 'Filled from GSTIN'.tr : 'Optional, e.g. ABCDE1234F'.tr,
             icon: Icons.badge_outlined,
             maxLength: 10,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -1465,10 +1465,10 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             validator: (v) {
               final p = v?.trim().toUpperCase() ?? '';
               if (p.isEmpty) return null;
-              if (!_panRegex.hasMatch(p)) return 'Invalid PAN (e.g. ABCDE1234F)';
+              if (!_panRegex.hasMatch(p)) return 'Invalid PAN (e.g. ABCDE1234F)'.tr;
               final g = _gstCtrl.text.trim().toUpperCase();
               if (registered && _gstinRegex.hasMatch(g) && g.substring(2, 12) != p) {
-                return "PAN doesn't match the GSTIN";
+                return "PAN doesn't match the GSTIN".tr;
               }
               return null;
             },
@@ -1476,15 +1476,15 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 16),
           _buildField(
             controller: _udyamCtrl,
-            label: 'Udyam / MSME number',
-            hint: 'Optional, e.g. UDYAM-GJ-01-0012345',
+            label: 'Udyam / MSME number'.tr,
+            hint: 'Optional, e.g. UDYAM-GJ-01-0012345'.tr,
             icon: Icons.workspace_premium_outlined,
             maxLength: 30,
             textCapitalization: TextCapitalization.characters,
           ),
           if (showGta) ...[
             const SizedBox(height: 16),
-            _label('GST on freight (GTA)'),
+            _label('GST on freight (GTA)'.tr),
             _choiceChips(
               options: [
                 for (final o in _options.list(OptionLists.gtaTaxMode)) (o.code, o.label),
@@ -1555,19 +1555,19 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     return [
       _buildCardContainer(
         icon: Icons.draw_outlined,
-        title: 'Seal, signature & brand colour',
+        title: 'Seal, signature & brand colour'.tr,
         children: [
-          const Text(
-            'These appear on your quotations, LRs and invoices. A photo of your stamp or signature on white paper is cleaned up so only the ink shows. You can skip them now and add them later.',
+          Text(
+            'These appear on your quotations, LRs and invoices. A photo of your stamp or signature on white paper is cleaned up so only the ink shows. You can skip them now and add them later.'.tr,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              _assetTile('Seal / stamp', _sealFile, _existingAsset('SEAL'),
+              _assetTile('Seal / stamp'.tr, _sealFile, _existingAsset('SEAL'),
                   () => _showImageSourceSheet(CompanyImageKind.seal)),
               const SizedBox(width: 12),
-              _assetTile('Signature', _signatureFile, _existingAsset('SIGNATURE'),
+              _assetTile('Signature'.tr, _signatureFile, _existingAsset('SIGNATURE'),
                   () => _showImageSourceSheet(CompanyImageKind.signature)),
             ],
           ),
@@ -1577,8 +1577,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               Expanded(
                 child: _buildField(
                   controller: _signatoryNameCtrl,
-                  label: 'Authorised signatory',
-                  hint: 'Full name',
+                  label: 'Authorised signatory'.tr,
+                  hint: 'Full name'.tr,
                   icon: Icons.person_outline,
                   maxLength: 150,
                 ),
@@ -1587,8 +1587,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               Expanded(
                 child: _buildField(
                   controller: _signatoryDesignationCtrl,
-                  label: 'Designation',
-                  hint: 'e.g. Proprietor',
+                  label: 'Designation'.tr,
+                  hint: 'e.g. Proprietor'.tr,
                   icon: Icons.work_outline,
                   maxLength: 100,
                 ),
@@ -1596,7 +1596,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             ],
           ),
           const SizedBox(height: 16),
-          _label('Brand colour'),
+          _label('Brand colour'.tr),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -1636,8 +1636,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           ..._badgePicker(),
           _buildField(
             controller: _termsCtrl,
-            label: 'Default terms & conditions',
-            hint: 'Printed at the bottom of quotations and invoices',
+            label: 'Default terms & conditions'.tr,
+            hint: 'Printed at the bottom of quotations and invoices'.tr,
             icon: Icons.notes_outlined,
             maxLength: 2000,
             maxLines: 4,
@@ -1783,20 +1783,20 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
     return [
       _buildCardContainer(
         icon: Icons.account_balance,
-        title: 'Bank & UPI (for invoices)',
+        title: 'Bank & UPI (for invoices)'.tr,
         children: [
           _buildField(
             controller: _bankNameCtrl,
-            label: 'Bank name',
-            hint: 'e.g. State Bank of India',
+            label: 'Bank name'.tr,
+            hint: 'e.g. State Bank of India'.tr,
             icon: Icons.account_balance_outlined,
             maxLength: 150,
           ),
           const SizedBox(height: 16),
           _buildField(
             controller: _accountHolderCtrl,
-            label: 'Account holder name',
-            hint: 'As per bank records',
+            label: 'Account holder name'.tr,
+            hint: 'As per bank records'.tr,
             icon: Icons.person_outline,
             maxLength: 150,
           ),
@@ -1806,7 +1806,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
               Expanded(
                 child: _buildField(
                   controller: _accountNoCtrl,
-                  label: 'Account number',
+                  label: 'Account number'.tr,
                   hint: 'e.g. 123456789012',
                   icon: Icons.numbers,
                   maxLength: 34,
@@ -1817,7 +1817,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   validator: (v) {
                     final t = v?.trim() ?? '';
                     if (t.isEmpty) return null;
-                    if (t.length < 6) return 'Too short';
+                    if (t.length < 6) return 'Too short'.tr;
                     return null;
                   },
                 ),
@@ -1827,7 +1827,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                 child: _buildField(
                   controller: _ifscCtrl,
                   label: 'IFSC',
-                  hint: 'e.g. SBIN0001234',
+                  hint: 'e.g. SBIN0001234'.tr,
                   icon: Icons.qr_code_2,
                   maxLength: 11,
                   textCapitalization: TextCapitalization.characters,
@@ -1839,7 +1839,7 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                     final t = v?.trim().toUpperCase() ?? '';
                     if (t.isEmpty) return null;
                     if (!RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(t)) {
-                      return 'Invalid IFSC';
+                      return 'Invalid IFSC'.tr;
                     }
                     return null;
                   },
@@ -1850,23 +1850,23 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
           const SizedBox(height: 16),
           _buildField(
             controller: _bankBranchCtrl,
-            label: 'Bank branch',
-            hint: 'Optional',
+            label: 'Bank branch'.tr,
+            hint: 'Optional'.tr,
             icon: Icons.location_city_outlined,
             maxLength: 150,
           ),
           const SizedBox(height: 16),
           _buildField(
             controller: _upiCtrl,
-            label: 'UPI ID',
-            hint: 'e.g. setumovers@okaxis (shown as a QR on invoices)',
+            label: 'UPI ID'.tr,
+            hint: 'e.g. setumovers@okaxis (shown as a QR on invoices)'.tr,
             icon: Icons.qr_code,
             maxLength: 100,
             validator: (v) {
               final t = v?.trim() ?? '';
               if (t.isEmpty) return null;
               if (!RegExp(r'^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$').hasMatch(t)) {
-                return 'Invalid UPI ID';
+                return 'Invalid UPI ID'.tr;
               }
               return null;
             },
@@ -1921,12 +1921,12 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                             ? _buildImageFromUrlOrBase64(existingLogo)
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children: const [
+                                children: [
                                   Icon(Icons.add_a_photo_outlined,
                                       size: 28, color: AppColors.primaryBlue),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Logo',
+                                    'Logo'.tr,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -1958,8 +1958,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Company Brand Logo',
+                Text(
+                  'Company Brand Logo'.tr,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -1967,8 +1967,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Upload a JPG or PNG, then crop, move, zoom or rotate it to fit. It will appear on your LR, Invoices & Quotations.',
+                Text(
+                  'Upload a JPG or PNG, then crop, move, zoom or rotate it to fit. It will appear on your LR, Invoices & Quotations.'.tr,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -1980,8 +1980,8 @@ class _CompanyFormWidgetState extends State<CompanyFormWidget> {
                   onTap: _showLogoPickerSheet,
                   child: Text(
                     _logoFile != null || existingLogo != null
-                        ? 'Change Brand Logo'
-                        : 'Upload Logo',
+                        ? 'Change Brand Logo'.tr
+                        : 'Upload Logo'.tr,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
