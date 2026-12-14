@@ -11,6 +11,10 @@ const List<(String code, IconData icon)> kCardFieldOrder = [
   ('WEBSITE', Icons.language),
 ];
 
+/// Size the card is designed at; it is scaled to fit wherever it is shown.
+const double kCardDesignWidth = 340;
+const double kCardDesignHeight = 212.5;
+
 /// Display name for a template code, for the picker UI.
 String cardTemplateLabel(String template) {
   switch (template) {
@@ -53,9 +57,7 @@ class DynamicBusinessCard extends StatelessWidget {
       case 'PHONE':
         return config.phone == null ? null : _formatPhone(config.phone!);
       case 'CITY':
-        return config.city == null
-            ? null
-            : '${config.city}${config.state != null ? ", ${config.state}" : ""}';
+        return config.city == null ? null : '${config.city}${config.state != null ? ", ${config.state}" : ""}';
       case 'WEBSITE':
         return config.website;
       default:
@@ -64,10 +66,9 @@ class DynamicBusinessCard extends StatelessWidget {
   }
 
   List<(IconData, String)> get _fields => [
-        for (final field in kCardFieldOrder)
-          if (config.visibleFields.contains(field.$1) && _hasValue(_valueFor(field.$1)))
-            (field.$2, _valueFor(field.$1)!),
-      ];
+    for (final field in kCardFieldOrder)
+      if (config.visibleFields.contains(field.$1) && _hasValue(_valueFor(field.$1))) (field.$2, _valueFor(field.$1)!),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -98,41 +99,42 @@ class DynamicBusinessCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            right: -60,
-            top: -70,
-            child: Transform.rotate(
-              angle: -0.45,
-              child: Container(width: 260, height: 170, color: accent),
-            ),
+            right: -115,
+            top: -95,
+            child: Transform.rotate(angle: -0.45, child: Container(width: 260, height: 170, color: accent)),
           ),
           Positioned(
-            right: -90,
-            top: 18,
+            right: -145,
+            top: -4,
             child: Transform.rotate(
               angle: -0.45,
               child: Container(width: 260, height: 46, color: accent.withValues(alpha: 0.45)),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [_logoBadge(accent, logo, name, size: 50), const Spacer()],
+                  children: [_logoBadge(accent, logo, name, size: 40), const Spacer()],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  name.toUpperCase(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.3,
-                    color: Color(0xFF0F172A),
-                    height: 1.1,
+                const SizedBox(height: 8),
+                // Keep the name clear of the accent band on the right.
+                Padding(
+                  padding: const EdgeInsets.only(right: 70),
+                  child: Text(
+                    name.toUpperCase(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.3,
+                      color: Color(0xFF0F172A),
+                      height: 1.1,
+                    ),
                   ),
                 ),
                 if (_hasValue(config.subtitle)) ...[
@@ -141,20 +143,15 @@ class DynamicBusinessCard extends StatelessWidget {
                     config.subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: accent,
-                      letterSpacing: 0.6,
-                    ),
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: accent, letterSpacing: 0.6),
                   ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Container(height: 2.5, width: 36, color: accent),
                 const Spacer(),
                 Wrap(
                   spacing: 14,
-                  runSpacing: 6,
+                  runSpacing: 5,
                   children: [for (final f in _fields) _chip(accent, f.$1, f.$2, light: false)],
                 ),
               ],
@@ -193,11 +190,7 @@ class DynamicBusinessCard extends StatelessWidget {
                         name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
-                        ),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                       ),
                       if (_hasValue(config.subtitle)) ...[
                         const SizedBox(height: 2),
@@ -205,11 +198,7 @@ class DynamicBusinessCard extends StatelessWidget {
                           config.subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
                         ),
                       ],
                     ],
@@ -254,11 +243,7 @@ class DynamicBusinessCard extends StatelessWidget {
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                   ),
                   if (_hasValue(config.subtitle)) ...[
                     const SizedBox(height: 2),
@@ -301,7 +286,7 @@ class DynamicBusinessCard extends StatelessWidget {
           Positioned.fill(
             child: FractionallySizedBox(
               alignment: Alignment.bottomCenter,
-              heightFactor: 0.56,
+              heightFactor: 0.62,
               child: ClipPath(
                 clipper: const _WaveClipper(),
                 child: Container(color: accent),
@@ -326,22 +311,14 @@ class DynamicBusinessCard extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                           ),
                           if (_hasValue(config.subtitle))
                             Text(
                               config.subtitle!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: accent,
-                              ),
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: accent),
                             ),
                         ],
                       ),
@@ -399,11 +376,7 @@ class DynamicBusinessCard extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                  ),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white),
                 ),
                 if (_hasValue(config.subtitle))
                   Text(
@@ -431,32 +404,43 @@ class DynamicBusinessCard extends StatelessWidget {
 
   // ── Shared pieces ───────────────────────────────────────────────────────
 
+  /// The card is always laid out at [kCardDesignWidth] x [kCardDesignHeight]
+  /// and then scaled to whatever space it gets, so a small template thumbnail
+  /// looks like a shrunk copy of the full card instead of overflowing. System
+  /// font scaling is ignored inside the card: it is a fixed printed design.
   Widget _cardShell({required Color background, Border? border, required Widget child}) {
     return AspectRatio(
-      aspectRatio: 1.6,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: BoxDecoration(
-            color: background,
-            border: border,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+      aspectRatio: kCardDesignWidth / kCardDesignHeight,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: kCardDesignWidth,
+          height: kCardDesignHeight,
+          child: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  decoration: BoxDecoration(color: background, border: border, borderRadius: BorderRadius.circular(18)),
+                  child: child,
+                ),
               ),
-            ],
+            ),
           ),
-          child: child,
         ),
       ),
     );
   }
 
-  Widget _logoBadge(Color accent, String? logo, String name,
-      {required double size, bool square = false, bool whiteBg = false}) {
+  Widget _logoBadge(
+    Color accent,
+    String? logo,
+    String name, {
+    required double size,
+    bool square = false,
+    bool whiteBg = false,
+  }) {
     return Container(
       width: size,
       height: size,
@@ -465,9 +449,7 @@ class DynamicBusinessCard extends StatelessWidget {
         shape: square ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: square ? BorderRadius.circular(size * 0.26) : null,
         border: Border.all(color: whiteBg ? Colors.white : accent, width: 2),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: ClipRRect(
         borderRadius: square ? BorderRadius.circular(size * 0.22) : BorderRadius.circular(size),
@@ -493,7 +475,8 @@ class DynamicBusinessCard extends StatelessWidget {
 
   Widget _chip(Color accent, IconData icon, String text, {required bool light}) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 150),
+      // Two chips (plus the 14px Wrap spacing) must fit on one 304px row.
+      constraints: const BoxConstraints(maxWidth: 145),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -548,8 +531,8 @@ class _WaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path()
-      ..lineTo(0, size.height * 0.35)
-      ..quadraticBezierTo(size.width * 0.5, -size.height * 0.3, size.width, size.height * 0.35)
+      ..lineTo(0, size.height * 0.25)
+      ..quadraticBezierTo(size.width * 0.5, -size.height * 0.3, size.width, size.height * 0.25)
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -568,7 +551,7 @@ class _SplitClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path()
-      ..lineTo(0, size.height * 0.7)
+      ..lineTo(0, size.height * 0.85)
       ..lineTo(size.width, size.height)
       ..lineTo(size.width, 0)
       ..close();

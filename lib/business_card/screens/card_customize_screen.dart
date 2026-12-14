@@ -94,7 +94,7 @@ class _CardCustomizeScreenState extends State<CardCustomizeScreen> {
               const Text('Layout', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               SizedBox(
-                height: 92,
+                height: 104,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: kCardTemplates.length,
