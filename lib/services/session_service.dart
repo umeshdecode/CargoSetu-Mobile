@@ -26,6 +26,12 @@ class SessionService extends GetxService {
   final RxString currentUserName = ''.obs;
   final RxString currentEmail = ''.obs;
   final RxInt currentStaffId = 0.obs;
+
+  /// The company this account belongs to, straight from the JWT/login response —
+  /// unlike [hasCompany] (derived from a `COMPANY_READ`-gated fetch), this is set
+  /// for every staff account regardless of role/permissions. Null means the
+  /// account genuinely has no company yet (e.g. a brand-new signup).
+  final RxnInt currentCompanyId = RxnInt();
   final RxList<String> roles = <String>[].obs;
   final RxList<String> permissions = <String>[].obs;
 
@@ -68,6 +74,7 @@ class SessionService extends GetxService {
     currentUserName.value = _storage.read(Constant.userName) ?? '';
     currentEmail.value = _storage.read(Constant.userEmail) ?? '';
     currentStaffId.value = _storage.read(Constant.staffId) ?? 0;
+    currentCompanyId.value = _storage.read(Constant.currentCompanyId);
 
     // Load roles and permissions
     final storedRoles = _storage.read(Constant.userRoles);
@@ -107,6 +114,16 @@ class SessionService extends GetxService {
       final id = staffIdVal is int ? staffIdVal : int.tryParse('$staffIdVal') ?? 0;
       _storage.write(Constant.staffId, id);
       currentStaffId.value = id;
+    }
+
+    final companyIdVal = tokenResponse['companyId'];
+    if (companyIdVal != null) {
+      final id = companyIdVal is int ? companyIdVal : int.tryParse('$companyIdVal');
+      currentCompanyId.value = id;
+      if (id != null) _storage.write(Constant.currentCompanyId, id);
+    } else {
+      currentCompanyId.value = null;
+      _storage.remove(Constant.currentCompanyId);
     }
 
     final userName = tokenResponse['userName'] as String? ?? '';
@@ -197,6 +214,7 @@ class SessionService extends GetxService {
     _storage.remove(Constant.userRoles);
     _storage.remove(Constant.userPermissions);
     _storage.remove(Constant.staffId);
+    _storage.remove(Constant.currentCompanyId);
     _storage.remove(Constant.userName);
     _storage.remove(Constant.userEmail);
 
@@ -205,6 +223,7 @@ class SessionService extends GetxService {
     currentUserName.value = '';
     currentEmail.value = '';
     currentStaffId.value = 0;
+    currentCompanyId.value = null;
     currentProfileImage.value = '';
     roles.clear();
     permissions.clear();

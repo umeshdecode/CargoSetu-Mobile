@@ -89,7 +89,8 @@ class CompanyController extends GetxController {
         }
       }
 
-      // No company found on server
+      // Server explicitly says no company for this account (responseCode 404) —
+      // the one case that should actually flip hasCompany to false.
       hasCompany.value = false;
       _storage.write(Constant.companyStatus, false);
       _storage.remove(Constant.companyData);
@@ -100,18 +101,14 @@ class CompanyController extends GetxController {
       return false;
     } on DioException catch (e) {
       log('❌ Fetch company error: ${e.response?.statusCode} ${e.response?.data}');
-      // If we already have a cached company, keep it rather than blanking out
-      if (currentCompany.value == null) {
-        hasCompany.value = false;
-        _storage.write(Constant.companyStatus, false);
-      }
+      // A 403 here means this role lacks COMPANY_READ (e.g. DRIVER) — it says
+      // nothing about whether the account actually has a company, so don't
+      // touch hasCompany; session.currentCompanyId (from the JWT) is the real
+      // signal for that. Only genuinely unexpected failures with no cached
+      // company fall back to "unknown", left as-is (not forced to false).
       return false;
     } catch (e) {
       log('❌ Fetch company unknown error: $e');
-      if (currentCompany.value == null) {
-        hasCompany.value = false;
-        _storage.write(Constant.companyStatus, false);
-      }
       return false;
     } finally {
       isLoading.value = false;

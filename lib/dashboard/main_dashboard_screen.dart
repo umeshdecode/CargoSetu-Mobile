@@ -4,6 +4,7 @@ import 'package:cargo_setu/dashboard/dashboard.dart';
 import 'package:cargo_setu/profile/profile_screen.dart';
 import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 import 'package:cargo_setu/marketplace/screens/marketplace_hub_screen.dart';
+import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -55,8 +56,13 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
       init: Get.find<CompanyController>(),
       builder: (companyCtrl) {
         return Obx(() {
-          // Company check gate: show create company screen if no company
-          if (!companyCtrl.hasCompany.value && !companyCtrl.isLoading.value) {
+          // Company check gate: the session's companyId (set for every staff
+          // account at login, regardless of role/permissions) is the source of
+          // truth for "does this account belong to a company" — not
+          // companyCtrl.hasCompany, which depends on a COMPANY_READ-gated fetch
+          // that 403s for roles like DRIVER even when they do belong to one.
+          final session = Get.find<SessionService>();
+          if (session.currentCompanyId.value == null && !companyCtrl.isLoading.value) {
             return const NoCompanyScreen();
           }
 

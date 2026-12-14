@@ -251,6 +251,7 @@ class Constant {
   static const String userRoles = "USER_ROLES";
   static const String userPermissions = "USER_PERMISSIONS";
   static const String staffId = "STAFF_ID";
+  static const String currentCompanyId = "CURRENT_COMPANY_ID";
   static const String userName = "USER_NAME_KEY";
   static const String userEmail = "USER_EMAIL";
 

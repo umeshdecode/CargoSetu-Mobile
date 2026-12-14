@@ -8,6 +8,7 @@ class LoginResponse {
   final int? expiresIn;
   final int? expirationTime;
   final int? staffId;
+  final int? companyId;
   final String? userName;
   final String? email;
   final List<String> roles;
@@ -21,6 +22,7 @@ class LoginResponse {
     this.expiresIn,
     this.expirationTime,
     this.staffId,
+    this.companyId,
     this.userName,
     this.email,
     this.roles = const [],
@@ -35,6 +37,7 @@ class LoginResponse {
       expiresIn: json['expiresIn'] as int?,
       expirationTime: json['expirationTime'] as int?,
       staffId: json['staffId'] as int?,
+      companyId: json['companyId'] as int?,
       userName: json['userName'] as String?,
       email: json['email'] as String?,
       roles: json['roles'] != null
@@ -55,6 +58,7 @@ class LoginResponse {
       if (expiresIn != null) 'expiresIn': expiresIn,
       if (expirationTime != null) 'expirationTime': expirationTime,
       if (staffId != null) 'staffId': staffId,
+      if (companyId != null) 'companyId': companyId,
       if (userName != null) 'userName': userName,
       if (email != null) 'email': email,
       'roles': roles,

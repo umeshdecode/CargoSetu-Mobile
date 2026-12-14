@@ -183,5 +183,9 @@ class AppPages {
       name: AppRoutes.marketplaceChat,
       page: () => const MarketplaceChatScreen(),
     ),
+    GetPage(
+      name: AppRoutes.staffManagement,
+      page: () => const StaffListScreen(),
+    ),
   ];
 }
