@@ -1,6 +1,8 @@
+import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
+import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,8 +11,10 @@ import '../models/lr_model.dart';
 import '../services/lr_api.dart';
 import '../widgets/lr_widgets.dart';
 import 'challan_form_screen.dart';
+import 'hire_slip_screen.dart';
 import 'lr_detail_screen.dart';
 import 'pod_screen.dart';
+import 'trip_sheet_screen.dart';
 
 /// One truck hire challan: the truck, driver, hire, its LRs with their POD state, and the
 /// actions its status allows (edit, dispatch, arrive, PDF).
@@ -196,6 +200,14 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
             onPressed: _busy ? null : () => _pdf(whatsapp: true),
             icon: const Icon(Icons.share_outlined),
           ),
+          if (!c.isDraft) ...[
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Payment vouchers'.tr,
+              onPressed: _busy ? null : () => _vouchers(c),
+              icon: const Icon(Icons.currency_rupee),
+            ),
+          ],
           const SizedBox(width: 10),
           if (primary != null) Expanded(child: primary),
           if (_busy && primary == null) const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()),
@@ -230,9 +242,27 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
             InfoLine('Owner', c.ownerName),
             InfoLine('Phone', c.ownerPhone),
             InfoLine('PAN', c.ownerPan),
+            InfoLine('Broker'.tr, [c.brokerName, c.brokerPhone].whereType<String>().join(' · ')),
             InfoLine('Hire', c.hireAmount == null ? null : formatInr(c.hireAmount)),
             InfoLine('Advance', c.advanceAmount == null ? null : formatInr(c.advanceAmount)),
             InfoLine('Balance', c.balanceAmount == null ? null : formatInr(c.balanceAmount), bold: true),
+            if (c.settled) InfoLine('Hire'.tr, 'Settled'.tr, bold: true),
+          ]),
+        if (!c.isDraft && c.uuid != null)
+          LrCard(title: 'Trip documents'.tr, icon: Icons.folder_open_outlined, children: [
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(
+                onPressed: () => _open(TripSheetScreen(challanUuid: c.uuid!)),
+                icon: const Icon(Icons.route_outlined, size: 18),
+                label: Text('Trip sheet'.tr),
+              ),
+              if (hired)
+                OutlinedButton.icon(
+                  onPressed: () => _open(HireSlipScreen(challanUuid: c.uuid!)),
+                  icon: const Icon(Icons.handshake_outlined, size: 18),
+                  label: Text('Hire slip'.tr),
+                ),
+            ]),
           ]),
         LrCard(
           title: 'LRs (${c.lrs.length})',
@@ -246,8 +276,20 @@ class _ChallanDetailScreenState extends State<ChallanDetailScreen> {
           ],
         ),
         if ((c.remarks ?? '').isNotEmpty) LrCard(title: 'Remarks', icon: Icons.notes_outlined, children: [Text(c.remarks!)]),
+        if (c.uuid != null) LinkedDocumentsCard(type: DocType.challan, uuid: c.uuid!, refreshKey: c),
       ],
     );
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Get.to(() => screen);
+    _load();
+  }
+
+  /// Driver advance, diesel, toll and broker payments for this trip.
+  Future<void> _vouchers(ChallanModel c) async {
+    await Get.to(() => VoucherListScreen(challanUuid: c.uuid, challanNo: c.displayNo, vehicleNo: c.vehicleNo));
+    _load();
   }
 
   Widget _lrRow(ChallanModel c, LrModel lr) {

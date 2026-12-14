@@ -90,6 +90,17 @@ class OptionLists {
   static const chargeTreatment = 'CHARGE_TREATMENT';
   static const companyBadge = 'COMPANY_BADGE';
   static const watermarkMode = 'WATERMARK_MODE';
+  // Phase G4: delivery receipts and payment vouchers
+  static const damageType = 'DAMAGE_TYPE';
+  static const voucherType = 'VOUCHER_TYPE';
+  static const hireDeduction = 'HIRE_DEDUCTION';
+  // Phase G4c: move documents
+  static const movedVehicleType = 'MOVED_VEHICLE_TYPE';
+  static const vehicleReportStage = 'VEHICLE_REPORT_STAGE';
+  static const fuelLevel = 'FUEL_LEVEL';
+  static const vehicleChecklistItem = 'VEHICLE_CHECKLIST_ITEM';
+  static const vehicleCheckResult = 'VEHICLE_CHECK_RESULT';
+  static const vehicleDamageType = 'VEHICLE_DAMAGE_TYPE';
 
   /// Every list the customer forms use.
   static const customerForm = [
@@ -105,12 +116,21 @@ class OptionLists {
   /// Every list the LR, challan and POD screens use.
   static const lr = [
     lrStatus, packingType, gstPayer, riskType, lrCopy, podCondition, lrCancelReason, lrBillingParty,
-    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState,
+    lrCharge, challanStatus, vehicleSource, lrPaymentTerm, rateBasis, indianState, damageType, hireDeduction, paymentMode,
   ];
+
+  /// Every list the goods declaration and vehicle condition screens use.
+  static const moveDocs = [
+    riskType, packingCondition, movedVehicleType, vehicleReportStage, fuelLevel, vehicleChecklistItem,
+    vehicleCheckResult, vehicleDamageType,
+  ];
+
+  /// Every list the payment voucher screens use.
+  static const voucher = [voucherType, paymentMode, documentType];
 
   /// Every list the invoice, payment and receipt screens use.
   static const invoice = [
     invoiceKind, invoiceStatus, invoiceSource, invoiceCopy, invoiceCancelReason, paymentMode, paymentStatus,
-    receiptStatus, chargeHead, rateBasis, gstRate, indianState, gstPayer,
+    receiptStatus, chargeHead, rateBasis, gstRate, indianState, gstPayer, documentType,
   ];
 }

@@ -16,7 +16,13 @@ import 'lr_bill_picker_screen.dart';
 
 /// "New invoice": asks where it comes from (blank, accepted quotation, LRs, shifting), opens
 /// the editor and, once saved, the invoice. [customerId] limits the choices to that customer.
-Future<void> startNewInvoice(BuildContext context, {int? customerId}) async {
+Future<void> startNewInvoice(BuildContext context, {int? customerId, bool proformaOnly = false}) async {
+  if (proformaOnly) {
+    final q = await _pickAcceptedQuotation(context, customerId);
+    if (q == null) return;
+    await openNewInvoiceEditor(InvoiceEditorScreen(quotationUuid: q.uuid, proforma: true));
+    return;
+  }
   final choice = await showModalBottomSheet<String>(
     context: context,
     backgroundColor: Colors.white,
@@ -38,6 +44,12 @@ Future<void> startNewInvoice(BuildContext context, {int? customerId}) async {
           title: const Text('From an accepted quotation'),
           subtitle: const Text('Charges, GST and customer copied'),
           onTap: () => Navigator.of(ctx).pop('quotation'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.description_outlined, color: AppColors.secondary),
+          title: Text('Proforma invoice'.tr),
+          subtitle: Text('From an accepted quotation, before the job; turns into a tax invoice later'.tr),
+          onTap: () => Navigator.of(ctx).pop('proforma'),
         ),
         ListTile(
           leading: const Icon(Icons.inventory_2_outlined, color: AppColors.secondary),
@@ -66,6 +78,10 @@ Future<void> startNewInvoice(BuildContext context, {int? customerId}) async {
       final q = await _pickAcceptedQuotation(context, customerId);
       if (q == null) return;
       editor = InvoiceEditorScreen(quotationUuid: q.uuid);
+    case 'proforma':
+      final q = await _pickAcceptedQuotation(context, customerId);
+      if (q == null) return;
+      editor = InvoiceEditorScreen(quotationUuid: q.uuid, proforma: true);
     case 'shifting':
       final s = await Get.to<ShiftingListItem>(() => const ShiftingPickerScreen());
       if (s == null) return;

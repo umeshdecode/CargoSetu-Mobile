@@ -8,13 +8,17 @@ import 'package:cargo_setu/widgets/app_dropdown.dart';
 import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../models/delivery_receipt_model.dart';
 import '../models/lr_model.dart';
 import '../services/lr_api.dart';
+import '../widgets/lr_widgets.dart' show statusColor;
 import '../widgets/signature_pad.dart';
 
-/// Proof of delivery: who received the goods, their condition, a photo and the receiver's signature.
+/// Proof of delivery: who received the goods, their condition, shortage / damage per item, a photo
+/// and the receiver's signature. Saving records the POD and makes the numbered delivery receipt.
 /// Returns the delivered LR.
 class PodScreen extends StatefulWidget {
   final LrModel lr;
@@ -32,6 +36,9 @@ class _PodScreenState extends State<PodScreen> {
   final _signature = SignatureController();
   String? _condition;
   File? _photo;
+
+  /// Shortage / damage lines (DAMAGE_TYPE). Empty when everything arrived fine.
+  final List<DeliveryItem> _items = [];
   bool _saving = false;
 
   OptionController get _opt => OptionController.to;
@@ -41,7 +48,7 @@ class _PodScreenState extends State<PodScreen> {
     super.initState();
     _receivedBy.text = widget.lr.consignee.name ?? '';
     _phone.text = widget.lr.consignee.phone ?? '';
-    _opt.load([OptionLists.podCondition]).then((_) {
+    _opt.load([OptionLists.podCondition, OptionLists.damageType]).then((_) {
       if (mounted) setState(() => _condition ??= _opt.defaultCode(OptionLists.podCondition));
     });
   }
@@ -55,7 +62,39 @@ class _PodScreenState extends State<PodScreen> {
     super.dispose();
   }
 
-  bool get _needsRemarks => _opt.find(OptionLists.podCondition, _condition ?? '')?.metaBool('needsRemarks') ?? false;
+  /// Damage lines explain the damage themselves, so remarks are only required without them.
+  bool get _needsRemarks =>
+      _items.isEmpty && (_opt.find(OptionLists.podCondition, _condition ?? '')?.metaBool('needsRemarks') ?? false);
+
+  /// With damage lines, picks the most serious POD condition that matches an item's damage type
+  /// (e.g. DAMAGED), else the first condition that needs remarks.
+  void _conditionForItems() {
+    if (_items.isEmpty) return;
+    final needing = _opt.list(OptionLists.podCondition).where((o) => o.metaBool('needsRemarks')).toList();
+    if (needing.isEmpty) return;
+    final damage = _items.map((i) => i.damageType).whereType<String>().toSet();
+    final match = needing.reversed.where((o) => damage.contains(o.code)).firstOrNull;
+    _condition = (match ?? needing.first).code;
+  }
+
+  Future<void> _editItem([int? index]) async {
+    final item = await showModalBottomSheet<DeliveryItem>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => _DamageItemSheet(item: index == null ? null : _items[index]),
+    );
+    if (item == null) return;
+    setState(() {
+      if (index == null) {
+        _items.add(item);
+      } else {
+        _items[index] = item;
+      }
+      _conditionForItems();
+    });
+  }
 
   Future<void> _takePhoto(ImageSource source) async {
     try {
@@ -79,23 +118,25 @@ class _PodScreenState extends State<PodScreen> {
       return;
     }
     if (_needsRemarks && remarks.isEmpty) {
-      AppSnackbar.error('Describe the damage or shortage in the remarks.');
+      AppSnackbar.error('Describe the damage or shortage in the remarks, or add the damaged items.'.tr);
       return;
     }
     setState(() => _saving = true);
     try {
       final png = await _signature.toPng();
-      final lr = await _api.recordPod(
+      final receipt = await _api.createDeliveryReceipt(
         widget.lr.uuid!,
         receivedBy: receivedBy,
         receiverPhone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
         condition: _condition!,
         remarks: remarks.isEmpty ? null : remarks,
+        items: _items,
         photoPath: _photo?.path,
         signaturePng: png,
       );
+      final lr = await _api.get(widget.lr.uuid!).catchError((_) => widget.lr);
       closeScreen(lr);
-      AppSnackbar.success('Delivery recorded');
+      AppSnackbar.success('Delivery receipt @no saved'.trParams({'no': receipt.displayNo}));
     } catch (e) {
       AppSnackbar.error(LrApi.messageOf(e));
     } finally {
@@ -170,6 +211,22 @@ class _PodScreenState extends State<PodScreen> {
           ),
           const SizedBox(height: 12),
           AppFormSection(
+            icon: Icons.report_gmailerrorred_outlined,
+            title: 'Shortage / damage'.tr,
+            subtitle: _items.isEmpty
+                ? 'Leave empty when everything arrived fine'.tr
+                : '@n item(s) noted'.trParams({'n': '${_items.length}'}),
+            children: [
+              for (var i = 0; i < _items.length; i++) _itemTile(i),
+              OutlinedButton.icon(
+                onPressed: () => _editItem(),
+                icon: const Icon(Icons.add),
+                label: Text('Add damaged or short item'.tr),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppFormSection(
             icon: Icons.photo_camera_outlined,
             title: 'Photo',
             subtitle: 'Signed LR copy or the delivered goods',
@@ -221,6 +278,122 @@ class _PodScreenState extends State<PodScreen> {
             children: [SignaturePad(controller: _signature)],
           ),
         ],
+      ),
+    );
+  }
+
+
+  Widget _itemTile(int i) {
+    final item = _items[i];
+    final opt = _opt.find(OptionLists.damageType, item.damageType ?? '');
+    final color = statusColor(opt?.metaString('color'));
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      elevation: 0,
+      color: color.withValues(alpha: 0.06),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: color.withValues(alpha: 0.3))),
+      child: ListTile(
+        dense: true,
+        onTap: () => _editItem(i),
+        title: Text(item.description, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text([
+          opt?.label ?? item.damageType ?? '',
+          if (item.quantity != null) 'Qty @n'.trParams({'n': '${item.quantity}'}),
+          if ((item.remark ?? '').isNotEmpty) item.remark!,
+        ].join(' · ')),
+        trailing: IconButton(
+          tooltip: 'Remove'.tr,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => setState(() => _items.removeAt(i)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Adds or edits one shortage / damage line: what, damage type (DAMAGE_TYPE), how many, remark.
+class _DamageItemSheet extends StatefulWidget {
+  final DeliveryItem? item;
+  const _DamageItemSheet({this.item});
+
+  @override
+  State<_DamageItemSheet> createState() => _DamageItemSheetState();
+}
+
+class _DamageItemSheetState extends State<_DamageItemSheet> {
+  late final _description = TextEditingController(text: widget.item?.description ?? '');
+  late final _quantity = TextEditingController(text: widget.item?.quantity?.toString() ?? '');
+  late final _remark = TextEditingController(text: widget.item?.remark ?? '');
+  late String? _type = widget.item?.damageType ?? OptionController.to.defaultCode(OptionLists.damageType);
+
+  @override
+  void dispose() {
+    _description.dispose();
+    _quantity.dispose();
+    _remark.dispose();
+    super.dispose();
+  }
+
+  bool get _needsRemark => OptionController.to.find(OptionLists.damageType, _type ?? '')?.metaBool('needsRemark') ?? false;
+
+  void _done() {
+    if (_description.text.trim().isEmpty) {
+      AppSnackbar.error('Enter the item.'.tr);
+      return;
+    }
+    if (_type == null) {
+      AppSnackbar.error('Pick what is wrong with it.'.tr);
+      return;
+    }
+    if (_needsRemark && _remark.text.trim().isEmpty) {
+      AppSnackbar.error('Describe the problem in the remark.'.tr);
+      return;
+    }
+    Navigator.of(context).pop(DeliveryItem(
+      description: _description.text.trim(),
+      damageType: _type,
+      quantity: int.tryParse(_quantity.text.trim()),
+      remark: _remark.text.trim(),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final types = OptionController.to.list(OptionLists.damageType);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(widget.item == null ? 'Add damaged or short item'.tr : 'Edit item'.tr,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          AppTextField(label: 'Item'.tr, controller: _description, required: true, icon: Icons.inventory_2_outlined),
+          const SizedBox(height: 12),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final t in types)
+              ChoiceChip(
+                label: Text(t.label),
+                selected: _type == t.code,
+                onSelected: (_) => setState(() => _type = t.code),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          AppTextField(label: 'Quantity'.tr, controller: _quantity, optional: true, keyboardType: TextInputType.number),
+          const SizedBox(height: 12),
+          AppTextField(
+            label: _needsRemark ? 'Remark (required)'.tr : 'Remark'.tr,
+            controller: _remark,
+            required: _needsRemark,
+            optional: !_needsRemark,
+            maxLines: 2,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+            onPressed: _done,
+            child: Text('Done'.tr),
+          ),
+        ]),
       ),
     );
   }

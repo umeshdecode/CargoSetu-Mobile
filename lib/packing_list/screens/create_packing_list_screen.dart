@@ -1,5 +1,6 @@
 import 'package:cargo_setu/customer/services/template_service.dart';
 import 'package:cargo_setu/customer/widgets/customer_form_fields.dart';
+import 'package:cargo_setu/movedocs/screens/move_documents_screen.dart';
 import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/util/open_file.dart';
 import 'package:cargo_setu/options/option_controller.dart';
@@ -70,6 +71,20 @@ class CreatePackingListScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          if (shifting != null)
+            IconButton(
+              icon: const Icon(Icons.assignment_outlined, color: AppColors.primaryBlue),
+              tooltip: 'Move documents'.tr,
+              onPressed: () async {
+                final submitted = await Get.to<bool>(() => MoveDocumentsScreen(
+                      shiftingId: shifting.shiftingId,
+                      customerName: shifting.customerName,
+                      customerPhone: shifting.customerMobileNo,
+                      route: shifting.routeSummary,
+                    ));
+                if (submitted == true) controller.fetchPackingItems(shifting.shiftingId);
+              },
+            ),
           if (shifting != null)
             IconButton(
               icon: const Icon(Icons.sell_outlined, color: AppColors.primaryBlue),

@@ -449,6 +449,11 @@ class ChallanModel {
   String? ownerName;
   String? ownerPhone;
   String? ownerPan;
+  String? brokerName;
+  String? brokerPhone;
+
+  /// True once the hire of a hired truck is fully paid (hire slip settled).
+  bool settled;
   int? driverId;
   String? driverName;
   String? driverPhone;
@@ -480,6 +485,9 @@ class ChallanModel {
     this.ownerName,
     this.ownerPhone,
     this.ownerPan,
+    this.brokerName,
+    this.brokerPhone,
+    this.settled = false,
     this.driverId,
     this.driverName,
     this.driverPhone,
@@ -513,6 +521,9 @@ class ChallanModel {
         ownerName: _s(j['ownerName']),
         ownerPhone: _s(j['ownerPhone']),
         ownerPan: _s(j['ownerPan']),
+        brokerName: _s(j['brokerName']),
+        brokerPhone: _s(j['brokerPhone']),
+        settled: j['settled'] == true,
         driverId: _i(j['driverId']),
         driverName: _s(j['driverName']),
         driverPhone: _s(j['driverPhone']),
@@ -542,6 +553,8 @@ class ChallanModel {
         'ownerName': ownerName,
         'ownerPhone': ownerPhone,
         'ownerPan': ownerPan,
+        'brokerName': brokerName,
+        'brokerPhone': brokerPhone,
         'driverId': driverId,
         'driverName': driverName,
         'driverPhone': driverPhone,

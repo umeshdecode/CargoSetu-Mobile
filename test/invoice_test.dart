@@ -103,6 +103,7 @@ class FakeInvoiceApi extends InvoiceApi {
     int? customerId,
     int? quotationId,
     int? lrId,
+    bool proforma = false,
     int page = 0,
     int size = 20,
   }) async {

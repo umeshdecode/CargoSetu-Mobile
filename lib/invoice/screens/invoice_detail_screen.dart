@@ -1,3 +1,4 @@
+import 'package:cargo_setu/documents/linked_documents.dart';
 import 'package:cargo_setu/options/option_controller.dart';
 import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -81,8 +82,13 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   }
 
   Future<void> _issue() async {
-    final ok = await confirmDialog(context, 'Issue invoice',
-        'The invoice gets its number now and can no longer be edited. Any advance from the customer is adjusted.',
+    final proforma = _inv?.proforma ?? false;
+    final ok = await confirmDialog(
+        context,
+        proforma ? 'Issue proforma'.tr : 'Issue invoice',
+        proforma
+            ? 'The proforma gets its number now and can no longer be edited. It is not a tax invoice: convert it when you bill.'.tr
+            : 'The invoice gets its number now and can no longer be edited. Any advance from the customer is adjusted.',
         okLabel: 'Issue');
     if (!ok) return;
     final first = await _run(() => _api.issue(widget.uuid), reload: false);
@@ -118,6 +124,23 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     }
     AppSnackbar.success('Invoice ${first.displayNo} issued');
     await _load();
+  }
+
+  /// Turns the issued proforma into a draft tax invoice and opens that draft.
+  Future<void> _convert() async {
+    final ok = await confirmDialog(context, 'Convert to tax invoice'.tr,
+        'A draft tax invoice is made with the same party and charges. Check it and issue it. This proforma is marked converted.'.tr,
+        okLabel: 'Convert'.tr);
+    if (!ok) return;
+    final draft = await _run(() => _api.convert(widget.uuid), reload: false);
+    if (draft?.uuid == null) return;
+    AppSnackbar.success('Draft tax invoice made'.tr);
+    await Get.off(() => InvoiceDetailScreen(uuid: draft!.uuid!), preventDuplicates: false);
+  }
+
+  Future<void> _openInvoice(String uuid) async {
+    await Get.to(() => InvoiceDetailScreen(uuid: uuid), preventDuplicates: false);
+    _load();
   }
 
   Future<void> _delete() async {
@@ -157,6 +180,29 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           await downloadPdfBytes(bytes, name);
         case PdfAction.whatsapp:
           await sharePdfOnWhatsApp(bytes, name, phone: inv.billTo.phone, text: _shareText(inv));
+      }
+      return true;
+    }, reload: false);
+  }
+
+  /// Freight bill: the same invoice laid out LR by LR, for transport customers who check each LR.
+  Future<void> _freightBill() async {
+    final inv = _inv!;
+    final picked = await showPdfSheet(context, title: 'Freight bill PDF'.tr);
+    if (picked == null) return;
+    await _run(() async {
+      final bytes = await _api.freightBillPdf(widget.uuid);
+      final name = 'Freight_bill_${safeFileName(inv.displayNo)}.pdf';
+      switch (picked.$1) {
+        case PdfAction.preview:
+          await openPdfBytes(bytes, name);
+        case PdfAction.download:
+          await downloadPdfBytes(bytes, name);
+        case PdfAction.whatsapp:
+          await sharePdfOnWhatsApp(bytes, name,
+              phone: inv.billTo.phone,
+              text: 'Freight bill @no for @n LRs, @amount'.trParams(
+                  {'no': inv.displayNo, 'n': '${inv.lrs.length}', 'amount': formatInr(inv.grandTotal)}));
       }
       return true;
     }, reload: false);
@@ -227,6 +273,17 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           padding: EdgeInsets.only(bottom: 12),
           child: Text('Draft: no number yet. Check it, then tap Issue.', style: TextStyle(color: AppColors.onSurfaceVariant)),
         ),
+      if (inv.proforma) _proformaNote(inv),
+      if (!inv.proforma && inv.proformaUuid != null)
+        LrCard(title: 'Made from proforma'.tr, icon: Icons.description_outlined, children: [
+          InkWell(
+            onTap: () => _openInvoice(inv.proformaUuid!),
+            child: Row(children: [
+              Expanded(child: Text(inv.proformaNo ?? '-', style: const TextStyle(fontWeight: FontWeight.w700))),
+              const Icon(Icons.chevron_right, size: 18),
+            ]),
+          ),
+        ]),
       LrCard(title: 'Bill to', icon: Icons.person_outline, children: [
         Text(p.name ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
         if ((p.address ?? '').isNotEmpty) Text(p.address!),
@@ -243,7 +300,17 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         InfoLine('Quotation', inv.quotationNo),
       ]),
       if (inv.lrs.isNotEmpty)
-        LrCard(title: 'LRs billed', icon: Icons.description_outlined, children: [
+        LrCard(
+          title: 'LRs billed',
+          icon: Icons.description_outlined,
+          trailing: inv.proforma
+              ? null
+              : TextButton.icon(
+                  onPressed: _busy ? null : _freightBill,
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: Text('Freight bill'.tr),
+                ),
+          children: [
           for (final lr in inv.lrs)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
@@ -305,7 +372,40 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ]),
       if ((inv.terms ?? '').isNotEmpty) LrCard(title: 'Terms', icon: Icons.gavel_outlined, children: [Text(inv.terms!)]),
       if ((inv.notes ?? '').isNotEmpty) LrCard(title: 'Note', icon: Icons.notes_outlined, children: [Text(inv.notes!)]),
+      if (inv.uuid != null)
+        LinkedDocumentsCard(type: inv.proforma ? DocType.proforma : DocType.invoice, uuid: inv.uuid!, refreshKey: inv),
     ];
+  }
+
+  /// "Not a tax invoice" note on a proforma, with the tax invoice it was turned into.
+  Widget _proformaNote(InvoiceModel inv) {
+    const color = Color(0xFF7C3AED);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Proforma invoice: not a tax invoice. Convert it to a tax invoice when you bill.'.tr,
+            style: const TextStyle(color: color, fontWeight: FontWeight.w600)),
+        if (inv.convertedInvoiceUuid != null) ...[
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () => _openInvoice(inv.convertedInvoiceUuid!),
+            child: Row(children: [
+              Expanded(
+                child: Text('Tax invoice: @no'.trParams({'no': inv.convertedInvoiceNo ?? 'Draft'.tr}),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+              const Icon(Icons.chevron_right, size: 18),
+            ]),
+          ),
+        ],
+      ]),
+    );
   }
 
   Widget _balanceCard(InvoiceModel inv) {
@@ -346,6 +446,17 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ],
         more: const [PopupMenuItem(value: 'delete', child: Text('Delete draft'))],
         onMore: (_) => _delete(),
+      );
+    }
+    if (inv.canConvert) {
+      return actionBar(
+        busy: _busy,
+        buttons: [
+          ('Share', Icons.share_outlined, _share, false),
+          ('Convert'.tr, Icons.transform, _convert, true),
+        ],
+        more: [if (inv.canCancel) PopupMenuItem(value: 'cancel', child: Text('Cancel proforma'.tr))],
+        onMore: (_) => _cancel(),
       );
     }
     if (inv.isOpen) {
