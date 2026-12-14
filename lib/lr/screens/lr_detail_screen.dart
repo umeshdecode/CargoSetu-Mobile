@@ -23,6 +23,7 @@ import '../models/lr_model.dart';
 import '../services/lr_api.dart';
 import '../widgets/lr_widgets.dart';
 import 'challan_detail_screen.dart';
+import 'package:cargo_setu/g6docs/screens/damage_claim_screens.dart';
 import 'delivery_receipt_screen.dart';
 import 'lr_form_screen.dart';
 import 'pod_screen.dart';
@@ -497,6 +498,11 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     );
   }
 
+  Future<void> _claims() async {
+    final lr = _lr!;
+    await Get.to(() => DamageClaimListScreen(lrUuid: lr.uuid, subtitle: 'LR ${lr.displayNo}'));
+  }
+
   Future<void> _vouchers() async {
     final lr = _lr!;
     await Get.to(() => VoucherListScreen(lrUuid: lr.uuid, lrNo: lr.displayNo, vehicleNo: lr.vehicleNo));
@@ -584,6 +590,8 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
         PopupMenuItem(value: 'invoice', child: Text('Create invoice'.tr)),
       if (!lr.isDraft && lr.status != LrStatus.cancelled)
         PopupMenuItem(value: 'vouchers', child: Text('Payment vouchers'.tr)),
+      if (lr.status == LrStatus.delivered || lr.status == LrStatus.inTransit)
+        PopupMenuItem(value: 'claims', child: Text('Damage claims'.tr)),
       if (lr.canCancel) PopupMenuItem(value: 'cancel', child: Text('Cancel LR'.tr)),
     ];
     return SafeArea(
@@ -599,6 +607,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
                 'dispatch' => _dispatch(),
                 'invoice' => _createInvoice(),
                 'vouchers' => _vouchers(),
+                'claims' => _claims(),
                 _ => _cancel(),
               },
             ),

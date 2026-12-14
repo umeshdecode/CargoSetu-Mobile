@@ -7,6 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:cargo_setu/g6docs/g6_api.dart';
+import 'package:cargo_setu/g6docs/g6_models.dart';
+import 'package:cargo_setu/g6docs/screens/agreement_screens.dart';
+import 'package:cargo_setu/g6docs/screens/claim_pack_screen.dart';
+import 'package:cargo_setu/g6docs/screens/damage_claim_screens.dart';
+import 'package:cargo_setu/g6docs/screens/transit_insurance_screens.dart';
+
 import '../move_docs_api.dart';
 import '../move_docs_model.dart';
 import 'goods_declaration_form_screen.dart';
@@ -32,6 +39,9 @@ class _MoveDocumentsScreenState extends State<MoveDocumentsScreen> {
   List<SurveyLink>? _links;
   List<GoodsDeclaration>? _declarations;
   List<VehicleReport>? _vehicles;
+  List<ServiceAgreement> _agreements = const [];
+  List<TransitInsurance> _insurances = const [];
+  List<DamageClaim> _claims = const [];
   String? _error;
   bool _busy = false;
   int _submittedAtStart = -1;
@@ -59,9 +69,28 @@ class _MoveDocumentsScreenState extends State<MoveDocumentsScreen> {
         _error = null;
         if (_submittedAtStart < 0) _submittedAtStart = _submitted;
       });
+      _loadG6();
     } catch (e) {
       if (mounted) setState(() => _error = MoveDocsApi.messageOf(e));
     }
+  }
+
+  /// Agreements, insurance and claims (Phase G6). A failure here (e.g. no permission) leaves
+  /// those cards empty instead of hiding the move's other documents.
+  Future<void> _loadG6() async {
+    final g6 = G6Api();
+    final id = widget.shiftingId;
+    final results = await Future.wait<Object?>([
+      g6.agreements(shiftingId: id).then<Object?>((p) => p.items).catchError((_) => null),
+      g6.insurances(id).then<Object?>((l) => l).catchError((_) => null),
+      g6.claims(shiftingId: id).then<Object?>((p) => p.items).catchError((_) => null),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _agreements = (results[0] as List<ServiceAgreement>?) ?? const [];
+      _insurances = (results[1] as List<TransitInsurance>?) ?? const [];
+      _claims = (results[2] as List<DamageClaim>?) ?? const [];
+    });
   }
 
   Future<void> _newSurveyLink() async {
@@ -165,6 +194,10 @@ class _MoveDocumentsScreenState extends State<MoveDocumentsScreen> {
                   _surveyCard(),
                   _declarationCard(),
                   _vehicleCard(),
+                  _agreementCard(),
+                  _insuranceCard(),
+                  _claimCard(),
+                  _packCard(),
                 ]),
               ),
       ),
@@ -274,6 +307,77 @@ class _MoveDocumentsScreenState extends State<MoveDocumentsScreen> {
       ],
     );
   }
+
+  Widget _agreementCard() => LrCard(
+        title: 'Service agreements'.tr,
+        icon: Icons.handshake_outlined,
+        trailing: _addButton('New'.tr, () => _open(AgreementFormScreen(shiftingId: widget.shiftingId))),
+        children: [
+          if (_agreements.isEmpty)
+            Text('Scope, price and terms the customer signs on this phone or on a link.'.tr,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+          for (final a in _agreements)
+            _row(
+              title: a.displayNo,
+              subtitle: [formatDay(a.agreementDate), a.statusLabel].whereType<String>().join(' · '),
+              amount: a.totalAmount == null ? null : formatInr(a.totalAmount),
+              cancelled: a.status == 'CANCELLED',
+              onTap: () => _open(ServiceAgreementScreen(uuid: a.uuid!)),
+            ),
+        ],
+      );
+
+  Widget _insuranceCard() => LrCard(
+        title: 'Transit insurance'.tr,
+        icon: Icons.verified_user_outlined,
+        trailing: _addButton('New'.tr, () => _open(TransitInsuranceFormScreen(shiftingId: widget.shiftingId))),
+        children: [
+          if (_insurances.isEmpty)
+            Text('Certificate for the goods in transit, with the declared value and premium.'.tr,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+          for (final t in _insurances)
+            _row(
+              title: t.displayNo,
+              subtitle: [t.insurerName, formatDay(t.validTill)].whereType<String>().join(' · '),
+              amount: formatInr(t.declaredValue),
+              cancelled: t.isCancelled,
+              onTap: () => _open(TransitInsuranceScreen(uuid: t.uuid!)),
+            ),
+        ],
+      );
+
+  Widget _claimCard() => LrCard(
+        title: 'Damage claims'.tr,
+        icon: Icons.report_outlined,
+        trailing: _addButton('New'.tr, () => _open(DamageClaimFormScreen(shiftingId: widget.shiftingId))),
+        children: [
+          if (_claims.isEmpty)
+            Text('If goods were damaged or lost: the claim, its settlement and a letter for the customer.'.tr,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+          for (final c in _claims)
+            _row(
+              title: c.displayNo,
+              subtitle: [formatDay(c.claimDate), c.statusLabel].whereType<String>().join(' · '),
+              amount: formatInr(c.settledAmount ?? c.claimedTotal),
+              cancelled: c.status == 'CANCELLED',
+              onTap: () => _open(DamageClaimScreen(uuid: c.uuid!)),
+            ),
+        ],
+      );
+
+  Widget _packCard() => LrCard(
+        title: 'Bill-for-claim pack'.tr,
+        icon: Icons.folder_copy_outlined,
+        trailing: TextButton.icon(
+          onPressed: () => _open(ClaimPackScreen(shiftingId: widget.shiftingId, customerPhone: widget.customerPhone)),
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: Text('Open'.tr),
+        ),
+        children: [
+          Text('Agreement, quotation, packing list, LR, insurance, invoices and receipts in one PDF for the customer\'s employer.'.tr,
+              style: const TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
+        ],
+      );
 
   Widget _row({required String title, required String subtitle, String? amount, bool cancelled = false, required VoidCallback onTap}) {
     return InkWell(

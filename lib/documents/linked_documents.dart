@@ -10,6 +10,10 @@ import 'package:cargo_setu/util/url_const.dart';
 import 'package:cargo_setu/voucher/screens/voucher_detail_screen.dart';
 import 'package:cargo_setu/movedocs/screens/goods_declaration_screen.dart';
 import 'package:cargo_setu/movedocs/screens/vehicle_report_screen.dart';
+import 'package:cargo_setu/g6docs/screens/agreement_screens.dart';
+import 'package:cargo_setu/g6docs/screens/damage_claim_screens.dart';
+import 'package:cargo_setu/g6docs/screens/run_sheet_screens.dart';
+import 'package:cargo_setu/g6docs/screens/transit_insurance_screens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,6 +29,10 @@ class DocType {
   static const voucher = 'VOUCHER';
   static const goodsDeclaration = 'GOODS_DECLARATION';
   static const vehicleCondition = 'VEHICLE_CONDITION';
+  static const runSheet = 'RUN_SHEET';
+  static const damageClaim = 'DAMAGE_CLAIM';
+  static const transitInsurance = 'TRANSIT_INSURANCE';
+  static const serviceAgreement = 'SERVICE_AGREEMENT';
 }
 
 /// A short view of a linked document: enough to show it and open it.
@@ -89,6 +97,14 @@ Future<bool> openLinkedDocument(DocRef d) async {
       await Get.to(() => GoodsDeclarationScreen(uuid: uuid), preventDuplicates: false);
     case DocType.vehicleCondition:
       await Get.to(() => VehicleReportScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.runSheet:
+      await Get.to(() => RunSheetScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.damageClaim:
+      await Get.to(() => DamageClaimScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.transitInsurance:
+      await Get.to(() => TransitInsuranceScreen(uuid: uuid), preventDuplicates: false);
+    case DocType.serviceAgreement:
+      await Get.to(() => ServiceAgreementScreen(uuid: uuid), preventDuplicates: false);
     default:
       return false;
   }

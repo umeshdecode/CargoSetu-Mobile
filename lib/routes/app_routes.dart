@@ -22,6 +22,9 @@ class AppRoutes {
   static const receipts = '/receipts';
   static const proformas = '/proformas';
   static const vouchers = '/vouchers';
+  static const runSheets = '/run-sheets';
+  static const fleetDocuments = '/fleet-documents';
+  static const damageClaims = '/damage-claims';
   static const packingList = '/packing-list';
   static const createPackingList = '/create-packing-list';
   static const vehicleManagement = '/vehicle-management';

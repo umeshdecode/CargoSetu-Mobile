@@ -183,6 +183,22 @@ class DashboardScreen extends StatelessWidget {
                   label: 'Payment Vouchers'.tr,
                   onTap: () { Get.toNamed(AppRoutes.vouchers); },
                 ),
+                if (has('LR'))
+                  _buildDocCard(
+                    icon: Icons.route_outlined,
+                    label: 'Delivery Run Sheets'.tr,
+                    onTap: () { Get.toNamed(AppRoutes.runSheets); },
+                  ),
+                _buildDocCard(
+                  icon: Icons.event_busy_outlined,
+                  label: 'Fleet Documents'.tr,
+                  onTap: () { Get.toNamed(AppRoutes.fleetDocuments); },
+                ),
+                _buildDocCard(
+                  icon: Icons.report_outlined,
+                  label: 'Damage Claims'.tr,
+                  onTap: () { Get.toNamed(AppRoutes.damageClaims); },
+                ),
               ];
               return Column(
                 children: [

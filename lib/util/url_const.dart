@@ -100,6 +100,12 @@ class Urls {
   static const String goodsDeclarations = "$baseUrl/api/v2/cargosetu/goods-declaration";
   static const String vehicleReports = "$baseUrl/api/v2/cargosetu/vehicle-condition";
   static String surveyLinkRevoke(String token) => "$baseUrl/api/v2/cargosetu/survey-link/$token/revoke";
+  // G6: run sheets, fleet documents, damage claims, transit insurance, service agreements
+  static const String runSheets = "$baseUrl/api/v2/cargosetu/run-sheet";
+  static const String fleetDocuments = "$baseUrl/api/v2/cargosetu/fleet-document";
+  static const String damageClaims = "$baseUrl/api/v2/cargosetu/damage-claim";
+  static const String transitInsurance = "$baseUrl/api/v2/cargosetu/transit-insurance";
+  static const String serviceAgreements = "$baseUrl/api/v2/cargosetu/service-agreement";
 
   // ─── TEMPLATES ──────────────────────────────────────────
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";

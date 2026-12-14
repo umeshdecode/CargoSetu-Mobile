@@ -12,6 +12,9 @@ import 'package:cargo_setu/staff_management/screens/staff_list_screen.dart';
 import 'package:cargo_setu/invoice/screens/invoice_list_screen.dart';
 import 'package:cargo_setu/invoice/screens/receipt_list_screen.dart';
 import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
+import 'package:cargo_setu/g6docs/screens/damage_claim_screens.dart';
+import 'package:cargo_setu/g6docs/screens/fleet_document_screens.dart';
+import 'package:cargo_setu/g6docs/screens/run_sheet_screens.dart';
 import 'package:cargo_setu/lr/screens/challan_list_screen.dart';
 import 'package:cargo_setu/lr/screens/lr_list_screen.dart';
 import 'package:cargo_setu/quotation/screens/quotation_list_screen.dart';
@@ -115,6 +118,18 @@ class AppPages {
     GetPage(
       name: AppRoutes.vouchers,
       page: () => const VoucherListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.runSheets,
+      page: () => const RunSheetListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.fleetDocuments,
+      page: () => const FleetExpiryScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.damageClaims,
+      page: () => const DamageClaimListScreen(),
     ),
     GetPage(
       name: AppRoutes.proformas,

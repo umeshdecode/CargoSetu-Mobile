@@ -20,6 +20,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/quotation_model.dart';
+import 'package:cargo_setu/g6docs/screens/agreement_screens.dart';
 import '../services/quotation_api.dart';
 import '../widgets/quotation_widgets.dart';
 import 'quotation_builder_screen.dart';
@@ -326,6 +327,11 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
         actions: [
           if (q != null && q.status == QuotationStatus.draft)
             IconButton(tooltip: 'Delete draft'.tr, icon: const Icon(Icons.delete_outline), onPressed: _busy ? null : _delete),
+          if (q != null && (q.status == QuotationStatus.sent || q.status == QuotationStatus.accepted))
+            IconButton(
+                tooltip: 'Service agreement'.tr,
+                icon: const Icon(Icons.handshake_outlined),
+                onPressed: _busy ? null : () => openAgreementForQuotation(_uuid)),
           if (q != null)
             IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _openPdf),
         ],
