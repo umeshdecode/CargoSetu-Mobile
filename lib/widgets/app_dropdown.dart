@@ -75,6 +75,36 @@ IconData? iconFromName(String? name) {
       return Icons.inventory_2_outlined;
     case 'payments':
       return Icons.payments_outlined;
+    case 'request_quote':
+      return Icons.request_quote_outlined;
+    case 'inventory_2':
+      return Icons.inventory_2_outlined;
+    case 'label':
+      return Icons.label_outline;
+    case 'receipt_long':
+      return Icons.receipt_long_outlined;
+    case 'description':
+      return Icons.description_outlined;
+    case 'task_alt':
+      return Icons.task_alt;
+    case 'route':
+      return Icons.route_outlined;
+    case 'fact_check':
+      return Icons.fact_check_outlined;
+    case 'directions_car':
+      return Icons.directions_car_outlined;
+    case 'handshake':
+      return Icons.handshake_outlined;
+    case 'verified_user':
+      return Icons.verified_user_outlined;
+    case 'report':
+      return Icons.report_outlined;
+    case 'mail':
+      return Icons.mail_outline;
+    case 'folder':
+      return Icons.folder_outlined;
+    case 'event_busy':
+      return Icons.event_busy_outlined;
     default:
       return null;
   }

@@ -1,11 +1,11 @@
 import 'package:cargo_setu/company/company_controller.dart';
 import 'package:cargo_setu/company/no_company_screen.dart';
 import 'package:cargo_setu/dashboard/dashboard.dart';
+import 'package:cargo_setu/document_designs/documents_home_screen.dart';
 import 'package:cargo_setu/profile/profile_screen.dart';
 import 'package:cargo_setu/profile/widgets/mobile_needs_update.dart';
 import 'package:cargo_setu/marketplace/screens/marketplace_hub_screen.dart';
 import 'package:cargo_setu/services/session_service.dart';
-import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,12 +25,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
 
   final List<Widget> _pages = [
     const DashboardScreen(),
-    const _ComingSoonPlaceholder(
-      icon: Icons.description_outlined,
-      // English keys; translated when built so a language change shows at once.
-      title: 'Documents',
-      subtitle: 'Generate LR copies, invoices,\nquotations and packing lists.',
-    ),
+    const DocumentsHomeScreen(),
     const MarketplaceHubScreen(),
     const ProfileScreen(),
   ];
@@ -147,116 +142,6 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
           );
         });
       },
-    );
-  }
-}
-
-// ──────────────────────────────────────────────────────────
-//  Coming Soon Placeholder for unimplemented tabs
-// ──────────────────────────────────────────────────────────
-class _ComingSoonPlaceholder extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _ComingSoonPlaceholder({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.white,
-        automaticallyImplyLeading: false,
-        title: Text(
-          title.tr,
-          style: const TextStyle(
-            color: Color(0xFF0F172A),
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0xFFE2E8F0), height: 0.5),
-        ),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Icon circle
-              Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
-                ),
-                child: Icon(
-                  icon,
-                  size: 40,
-                  color: AppColors.primaryBlue.withValues(alpha: 0.5),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Coming Soon'.tr,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                subtitle.tr,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF94A3B8),
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.construction_outlined,
-                        size: 14, color: Color(0xFF64748B)),
-                    SizedBox(width: 6),
-                    Text(
-                      'This module is under development'.tr,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF64748B),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

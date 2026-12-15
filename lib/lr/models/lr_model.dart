@@ -205,6 +205,8 @@ class LrModel {
   double? advanceReceived;
   double? balanceDue;
   String? remarks;
+  /// The design (template) this LR's PDFs use; null = the company's default design.
+  int? templateId;
   String? terms;
 
   DateTime? bookedAt;
@@ -279,6 +281,7 @@ class LrModel {
     this.advanceReceived,
     this.balanceDue,
     this.remarks,
+    this.templateId,
     this.terms,
     this.bookedAt,
     this.dispatchedAt,
@@ -360,6 +363,7 @@ class LrModel {
       advanceReceived: _d(j['advanceReceived']),
       balanceDue: _d(j['balanceDue']),
       remarks: _s(j['remarks']),
+      templateId: _i(j['templateId']),
       terms: _s(j['terms']),
       bookedAt: _date(j['bookedAt']),
       dispatchedAt: _date(j['dispatchedAt']),
@@ -416,6 +420,7 @@ class LrModel {
         'charges': charges.map((c) => c.toJson()).toList(),
         'advanceReceived': advanceReceived,
         'remarks': remarks,
+        'templateId': templateId,
         'terms': terms,
       };
 

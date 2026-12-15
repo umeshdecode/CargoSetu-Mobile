@@ -82,6 +82,10 @@ class LrApi {
 
   Future<void> delete(String uuid) async => _body(await _api.delete(url: Urls.lr(uuid)));
 
+  /// Saves the design (template) of this LR's PDFs; null = the company's default design.
+  Future<LrModel> setTemplate(String uuid, int? templateId) async =>
+      _lr(await _api.put(url: Urls.lrAction(uuid, 'template'), data: {'templateId': templateId}));
+
   Future<LrModel> book(String uuid) async => _lr(await _api.post(url: Urls.lrAction(uuid, 'book')));
 
   Future<LrModel> dispatch(String uuid) async => _lr(await _api.post(url: Urls.lrAction(uuid, 'dispatch')));
@@ -184,8 +188,11 @@ class LrApi {
   static String podImageUrl(LrModel lr, String kind) =>
       '${Urls.lrAction(lr.uuid!, 'pod')}/$kind/content?v=${lr.deliveredAt?.millisecondsSinceEpoch ?? 0}';
 
-  Future<List<int>> pdf(String uuid, {List<String>? copies}) => _pdf(Urls.lrAction(uuid, 'pdf'),
-      copies == null || copies.isEmpty ? null : {'copies': copies.join(',')}, 'LR');
+  /// [templateId] renders in that design instead of the LR's own (for previews).
+  Future<List<int>> pdf(String uuid, {List<String>? copies, int? templateId}) => _pdf(Urls.lrAction(uuid, 'pdf'), {
+        if (copies != null && copies.isNotEmpty) 'copies': copies.join(','),
+        if (templateId != null) 'templateId': templateId,
+      }, 'LR');
 
   // ── Challans ────────────────────────────────────────────────────
 
