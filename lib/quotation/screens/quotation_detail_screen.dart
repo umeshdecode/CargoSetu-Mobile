@@ -1,5 +1,6 @@
 import 'package:cargo_setu/l10n/translate_in.dart';
 import 'package:cargo_setu/documents/linked_documents.dart';
+import 'package:cargo_setu/document_designs/design_picker.dart';
 import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
 import 'package:cargo_setu/invoice/screens/new_invoice.dart';
 import 'dart:io';
@@ -41,6 +42,8 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
   String? _error;
   bool _loading = true;
   bool _busy = false;
+  /// "Modern" or "Company default (Modern)" for the Design line; null until loaded.
+  String? _designLabel;
 
   @override
   void initState() {
@@ -57,11 +60,39 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
     try {
       final q = await _api.get(_uuid);
       if (mounted) setState(() => _q = q);
+      await _loadDesignLabel(q.templateId);
     } catch (e) {
       if (mounted) setState(() => _error = QuotationApi.messageOf(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Fills the "Design:" line of the PDF sheet. A failure only leaves the line out.
+  Future<void> _loadDesignLabel(int? templateId) async {
+    try {
+      final label = await designLabelFor('QUOTATION', templateId);
+      if (mounted) setState(() => _designLabel = label);
+    } catch (_) {}
+  }
+
+  /// "Choose design": the eye previews this quotation in a design; a pick is saved on the quotation,
+  /// so PDFs, WhatsApp and email all use it.
+  Future<void> _chooseDesign() async {
+    final q = _q;
+    if (q == null) return;
+    await _run(() async {
+      QuotationModel? saved;
+      await chooseDocumentDesign(
+        context,
+        docType: 'QUOTATION',
+        currentId: q.templateId,
+        fileName: 'Quotation_${q.displayNo.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '-')}.pdf',
+        pdfIn: (id) => _api.pdf(_uuid, templateId: id),
+        save: (id) async => saved = await _api.setTemplate(_uuid, id),
+      );
+      return saved;
+    });
   }
 
   /// Runs an action with a busy indicator, then shows the refreshed quotation.
@@ -260,6 +291,11 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                 child: Text('Sending locks the quotation. Changes after that need a revision.'.tr,
                     style: TextStyle(fontSize: 12.5, color: AppColors.onSurfaceVariant)),
               ),
+            DesignLine(
+              name: _designLabel ?? '...',
+              onChange: () => Navigator.of(ctx).pop('design'),
+            ),
+            const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.chat_outlined, color: Color(0xFF16A34A)),
               title: Text('WhatsApp'.tr),
@@ -287,6 +323,9 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
       ),
     );
     switch (choice) {
+      case 'design':
+        await _chooseDesign();
+        if (mounted) await _share(); // back to the sheet, now showing the new design
       case 'whatsapp':
         await _sendWhatsApp();
       case 'email':
@@ -332,6 +371,11 @@ class _QuotationDetailScreenState extends State<QuotationDetailScreen> {
                 tooltip: 'Service agreement'.tr,
                 icon: const Icon(Icons.handshake_outlined),
                 onPressed: _busy ? null : () => openAgreementForQuotation(_uuid)),
+          if (q != null)
+            IconButton(
+                tooltip: 'Choose design'.tr,
+                icon: const Icon(Icons.palette_outlined),
+                onPressed: _busy ? null : _chooseDesign),
           if (q != null)
             IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _openPdf),
         ],

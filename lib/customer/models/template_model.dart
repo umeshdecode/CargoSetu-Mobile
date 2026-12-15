@@ -7,6 +7,8 @@ class TemplateModel {
   final bool isActive;
   final String? filePath;
   final int? companyId;
+  /// TEMPLATE_STYLE code of a built-in design (CLASSIC, MODERN, LETTERHEAD...); null for uploaded ones.
+  final String? styleCode;
   bool isFavoriteTemplate;
 
   TemplateModel({
@@ -17,6 +19,7 @@ class TemplateModel {
     this.isActive = true,
     this.filePath,
     this.companyId,
+    this.styleCode,
     this.isFavoriteTemplate = false,
   });
 
@@ -31,6 +34,7 @@ class TemplateModel {
       companyId: json['companyId'] is int
           ? json['companyId']
           : int.tryParse(json['companyId']?.toString() ?? ''),
+      styleCode: json['styleCode']?.toString(),
       isFavoriteTemplate: json['isFavoriteTemplate'] == true || json['favoriteTemplate'] == true,
     );
   }
@@ -44,6 +48,7 @@ class TemplateModel {
       'isActive': isActive,
       'filePath': filePath,
       'companyId': companyId,
+      'styleCode': styleCode,
       'isFavoriteTemplate': isFavoriteTemplate,
     };
   }

@@ -115,6 +115,7 @@ class Urls {
   static const String templates = "$baseUrl/api/v2/cargosetu/templates";
   static const String templatesByType = "$templates/by-type";
   static String templateDefault(int id) => "$templates/$id/default";
+  static const String templateDefaults = "$templates/defaults";
   static String templatePreviewHtml(int id) => "$templates/$id/preview-html";
   static String quotationPdf(int shiftingId, {int? templateId}) =>
       "$templates/quotation/$shiftingId/pdf${templateId != null ? '?templateId=$templateId' : ''}";

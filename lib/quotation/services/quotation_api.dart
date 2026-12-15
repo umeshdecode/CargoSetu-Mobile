@@ -111,6 +111,10 @@ class QuotationApi {
   Future<QuotationModel> reject(String uuid, {required String reason, String? note}) async => _quotation(
       await _api.post(url: Urls.quotationAction(uuid, 'reject'), data: {'reason': reason, 'note': note}));
 
+  /// Saves the design (template) of this quotation's PDFs; null = the company's default design.
+  Future<QuotationModel> setTemplate(String uuid, int? templateId) async =>
+      _quotation(await _api.put(url: Urls.quotationAction(uuid, 'template'), data: {'templateId': templateId}));
+
   Future<List<int>> pdf(String uuid, {int? templateId}) async {
     final response = await _api.get<List<int>>(
       url: Urls.quotationAction(uuid, 'pdf'),

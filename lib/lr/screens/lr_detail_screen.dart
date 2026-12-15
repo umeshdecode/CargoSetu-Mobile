@@ -1,5 +1,6 @@
 import 'package:cargo_setu/l10n/translate_in.dart';
 import 'package:cargo_setu/documents/linked_documents.dart';
+import 'package:cargo_setu/document_designs/design_picker.dart';
 import 'package:cargo_setu/invoice/screens/invoice_editor_screen.dart';
 import 'package:cargo_setu/invoice/screens/lr_bill_picker_screen.dart';
 import 'package:cargo_setu/invoice/screens/new_invoice.dart';
@@ -48,6 +49,8 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
   String? _error;
   bool _loading = true;
   bool _busy = false;
+  /// "Landscape" or "Company default (Modern)" for the Design line; null until loaded.
+  String? _designLabel;
 
   OptionController get _opt => OptionController.to;
 
@@ -67,6 +70,7 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     });
     try {
       final lr = await _api.get(widget.uuid);
+      await _loadDesignLabel(lr.templateId);
       if (mounted) {
         setState(() {
           _lr = lr;
@@ -86,6 +90,29 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Fills the "Design:" line of the PDF sheet. A failure only leaves the line out.
+  Future<void> _loadDesignLabel(int? templateId) async {
+    try {
+      final label = await designLabelFor('LR', templateId);
+      if (mounted) setState(() => _designLabel = label);
+    } catch (_) {}
+  }
+
+  /// "Choose design": the eye previews this LR in a design; a pick is saved on the LR, so every
+  /// later PDF and WhatsApp share uses it.
+  Future<void> _chooseDesign() async {
+    final lr = _lr;
+    if (lr == null) return;
+    await _run(() => chooseDocumentDesign(
+          context,
+          docType: 'LR',
+          currentId: lr.templateId,
+          fileName: 'LR_${safeFileName(lr.displayNo)}.pdf',
+          pdfIn: (id) => _api.pdf(widget.uuid, templateId: id),
+          save: (id) => _api.setTemplate(widget.uuid, id),
+        ));
   }
 
   Future<void> _run(Future<Object?> Function() action, {String? done}) async {
@@ -230,6 +257,10 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
               padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Text('LR PDF'.tr, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             ),
+            DesignLine(
+              name: _designLabel ?? '...',
+              onChange: () => Navigator.of(ctx).pop((_PdfAction.design, selected)),
+            ),
             Text('Copies to include'.tr, style: TextStyle(color: AppColors.onSurfaceVariant)),
             for (final c in copies)
               CheckboxListTile(
@@ -251,6 +282,11 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
     );
     if (picked == null) return;
     final (what, chosen) = picked;
+    if (what == _PdfAction.design) {
+      await _chooseDesign();
+      if (mounted) await _share(); // back to the sheet, now showing the new design
+      return;
+    }
     await _run(() async {
       final lr = _lr!;
       final bytes = await _api.pdf(widget.uuid, copies: chosen.toList());
@@ -260,6 +296,8 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
           await openPdfBytes(bytes, name);
         case _PdfAction.download:
           await downloadPdfBytes(bytes, name);
+        case _PdfAction.design:
+          break;
         case _PdfAction.whatsapp:
           final payer = lr.billingParty == 'CONSIGNEE' ? lr.consignee : (lr.billingParty == 'OTHER' ? lr.billing : lr.consignor);
           await sharePdfOnWhatsApp(bytes, name,
@@ -293,6 +331,11 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
         actions: [
           if (lr != null && lr.isDraft)
             IconButton(tooltip: 'Delete draft'.tr, icon: const Icon(Icons.delete_outline), onPressed: _busy ? null : _delete),
+          if (lr != null)
+            IconButton(
+                tooltip: 'Choose design'.tr,
+                icon: const Icon(Icons.palette_outlined),
+                onPressed: _busy ? null : _chooseDesign),
           if (lr != null)
             IconButton(tooltip: 'PDF', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _busy ? null : _share),
         ],
@@ -617,4 +660,4 @@ class _LrDetailScreenState extends State<LrDetailScreen> {
   }
 }
 
-enum _PdfAction { preview, download, whatsapp }
+enum _PdfAction { preview, download, whatsapp, design }

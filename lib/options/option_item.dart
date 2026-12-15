@@ -74,6 +74,10 @@ class OptionLists {
   static const challanStatus = 'CHALLAN_STATUS';
   static const vehicleSource = 'VEHICLE_SOURCE';
   static const packingCondition = 'PACKING_CONDITION';
+  /// Looks of the built-in document designs (Classic, Modern, Letterhead...).
+  static const templateStyle = 'TEMPLATE_STYLE';
+  /// Documents on the Document designs page; code = template type, meta.for = business types.
+  static const templateDoc = 'TEMPLATE_DOC';
   // Phase E1: invoices, payments and receipts
   static const invoiceKind = 'INVOICE_KIND';
   static const invoiceStatus = 'INVOICE_STATUS';

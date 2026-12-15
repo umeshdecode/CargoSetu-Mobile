@@ -2386,4 +2386,28 @@ const Map<String, String> hi = {
   'Delivery Run Sheets': 'डिलीवरी रन शीट',
   'Fleet Documents': 'गाड़ियों के दस्तावेज़',
   'Damage Claims': 'नुकसान क्लेम',
+
+  // Document designs (choose a design per document, company default per document type)
+  'Choose design': 'डिज़ाइन चुनें',
+  'Tap a design to use it. Tap the eye to see it first.': 'डिज़ाइन इस्तेमाल करने के लिए उस पर टैप करें। पहले देखने के लिए आँख पर टैप करें।',
+  'Tap a design to use it.': 'डिज़ाइन इस्तेमाल करने के लिए उस पर टैप करें।',
+  'No designs yet for this document.': 'इस दस्तावेज़ के लिए अभी कोई डिज़ाइन नहीं है।',
+  'Company default': 'कंपनी का डिफ़ॉल्ट',
+  'Now: @name': 'अभी: @name',
+  'Design': 'डिज़ाइन',
+  'Company default (@name)': 'कंपनी का डिफ़ॉल्ट (@name)',
+  'Design saved': 'डिज़ाइन सेव हो गया',
+  'Document designs': 'दस्तावेज़ डिज़ाइन',
+  'Make a quotation first to see designs on it.': 'डिज़ाइन देखने के लिए पहले एक कोटेशन बनाएँ।',
+  'Make an LR first to see designs on it.': 'डिज़ाइन देखने के लिए पहले एक एलआर बनाएँ।',
+  'Make an invoice first to see designs on it.': 'डिज़ाइन देखने के लिए पहले एक इनवॉइस बनाएँ।',
+  'Only the company owner or an admin can change default designs.': 'डिफ़ॉल्ट डिज़ाइन सिर्फ़ कंपनी मालिक या एडमिन बदल सकते हैं।',
+  '@doc now uses the @design design': '@doc अब @design डिज़ाइन में बनेगा',
+  'Pick the design each document uses. A single quotation or LR can still use another design from its PDF button.': 'हर दस्तावेज़ का डिज़ाइन चुनें। किसी एक कोटेशन या एलआर के लिए उसके PDF बटन से दूसरा डिज़ाइन भी चुन सकते हैं।',
+  'Standard design': 'स्टैंडर्ड डिज़ाइन',
+  'Something went wrong, please try again later.': 'कुछ गड़बड़ हुई, कृपया थोड़ी देर बाद फिर कोशिश करें।',
+  // Business card
+  'My Business Card': 'मेरा बिज़नेस कार्ड',
+  'Your personal digital card': 'आपका डिजिटल विज़िटिंग कार्ड',
+  'Customize Card': 'कार्ड बदलें',
 };
