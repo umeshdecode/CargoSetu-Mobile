@@ -12,6 +12,9 @@ import 'package:cargo_setu/widgets/phone_input_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:cargo_setu/attendance/models/attendance_models.dart';
+import 'package:cargo_setu/attendance/services/attendance_service.dart';
+
 import '../controllers/staff_controller.dart';
 import '../widgets/role_multi_select.dart';
 
@@ -50,6 +53,8 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
   DateTime? _confirmationDate;
   int? _managerId;
   int? _branchId;
+  int? _shiftId;
+  List<ShiftInfo> _shifts = const [];
   int? _departmentId;
   List<StaffRole> _roles = [];
   late final TextEditingController _salary;
@@ -87,9 +92,20 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
   bool get _privateHidden => widget.staff?.privateHidden == true;
   bool get _salaryHidden => widget.staff?.salaryHidden == true;
 
+  /// Shifts for the shift picker; the picker stays empty when they cannot be loaded.
+  Future<void> _loadShifts() async {
+    try {
+      final setup = await AttendanceService().setup();
+      if (mounted) setState(() => _shifts = setup.shifts);
+    } catch (_) {
+      // optional field
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadShifts();
     final s = widget.staff;
     TextEditingController c(String? v) => TextEditingController(text: v ?? '');
     _first = c(s?.firstName);
@@ -107,6 +123,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
     _confirmationDate = s?.confirmationDate;
     _managerId = s?.reportingManagerId;
     _branchId = s?.branchId;
+    _shiftId = s?.shiftId;
     _departmentId = s?.department?.departmentId;
     _roles = List<StaffRole>.from(s?.roles ?? const []);
     _salary = c(s?.salary?.toString());
@@ -279,6 +296,7 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
       'confirmationDate': _day(_confirmationDate),
       'reportingManagerId': _managerId ?? 0,
       'branchId': _branchId ?? 0,
+      'shiftId': _shiftId ?? 0,
       'dateOfBirth': _day(_dob),
       'gender': _gender ?? '',
       'bloodGroup': _bloodGroup ?? '',
@@ -603,6 +621,21 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
               ),
             ),
           ],
+        ),
+        _gap(),
+        AppDropdown<int>(
+          label: 'Shift'.tr,
+          optional: true,
+          clearable: true,
+          icon: Icons.schedule,
+          helperText: 'Empty = company default shift'.tr,
+          items: [
+            for (final sh in _shifts)
+              if (sh.shiftId != null)
+                AppDropdownItem(value: sh.shiftId!, label: sh.name, subtitle: sh.hours),
+          ],
+          value: _shifts.any((sh) => sh.shiftId == _shiftId) ? _shiftId : null,
+          onChanged: (v) => setState(() => _shiftId = v),
         ),
         _gap(),
         RoleMultiSelect(

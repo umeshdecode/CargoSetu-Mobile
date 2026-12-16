@@ -75,6 +75,17 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
+            // ─── Attendance (everyone) ─────────────────
+            _buildMenuTile(
+              icon: Icons.fingerprint,
+              title: 'Attendance'.tr,
+              subtitle: 'Punch in / out, holidays'.tr,
+              onTap: () {
+                Get.toNamed(AppRoutes.attendance);
+              },
+            ),
+            const SizedBox(height: 10),
+
             // ─── Staff Management ──────────────────────
             _buildMenuTile(
               icon: Icons.admin_panel_settings_outlined,

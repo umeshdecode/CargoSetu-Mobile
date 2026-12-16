@@ -57,6 +57,8 @@ class StaffModel {
   final int? reportingManagerId;
   final String? reportingManagerName;
   final int? branchId;
+  /// Work shift (attendance); null = company default shift.
+  final int? shiftId;
   final DateTime? dateOfBirth;
   final String? gender;
   final String? bloodGroup;
@@ -122,6 +124,7 @@ class StaffModel {
     this.reportingManagerId,
     this.reportingManagerName,
     this.branchId,
+    this.shiftId,
     this.dateOfBirth,
     this.gender,
     this.bloodGroup,
@@ -261,6 +264,7 @@ class StaffModel {
       reportingManagerId: _asInt(json['reportingManagerId']),
       reportingManagerName: _asString(json['reportingManagerName']),
       branchId: _asInt(json['branchId']),
+      shiftId: _asInt(json['shiftId']),
       dateOfBirth: _asDate(json['dateOfBirth']),
       gender: _asString(json['gender']),
       bloodGroup: _asString(json['bloodGroup']),
@@ -342,6 +346,7 @@ class StaffModel {
       'confirmationDate': _dateOnly(confirmationDate),
       'reportingManagerId': reportingManagerId,
       'branchId': branchId,
+      'shiftId': shiftId,
       'dateOfBirth': _dateOnly(dateOfBirth),
       'gender': gender,
       'bloodGroup': bloodGroup,
@@ -429,6 +434,7 @@ class StaffModel {
       reportingManagerId: this.reportingManagerId,
       reportingManagerName: this.reportingManagerName,
       branchId: this.branchId,
+      shiftId: this.shiftId,
       dateOfBirth: this.dateOfBirth,
       gender: this.gender,
       bloodGroup: this.bloodGroup,

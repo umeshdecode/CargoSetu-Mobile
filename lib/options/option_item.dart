@@ -126,6 +126,14 @@ class OptionLists {
   static const staffDocumentType = 'STAFF_DOCUMENT_TYPE';
   static const permissionScope = 'PERMISSION_SCOPE';
 
+  // Attendance and holidays (HR phase S2)
+  static const attendanceStatus = 'ATTENDANCE_STATUS';
+  static const holidayType = 'HOLIDAY_TYPE';
+  static const weekDay = 'WEEK_DAY';
+
+  /// Every list the attendance screens use.
+  static const attendance = [attendanceStatus, holidayType, weekDay];
+
   /// Every list the staff and role screens use.
   static const staff = [
     designation, employmentType, payType, employmentStatus, exitReason, gender, bloodGroup, staffDocumentType,
