@@ -43,6 +43,46 @@ class StaffModel {
   /// the user must save a new mobile number before it can be used to log in.
   final bool mobileNeedsUpdate;
 
+  // ─── HR (phase S1) ───────────────────────────────────
+  final String? employeeCode;
+  final String? designationCode;
+  final String? employmentType;
+  final String? payType;
+  final DateTime? joiningDate;
+  final DateTime? confirmationDate;
+  final DateTime? exitDate;
+  final String? exitReason;
+  final String? exitNote;
+  final String? employmentStatus;
+  final int? reportingManagerId;
+  final String? reportingManagerName;
+  final int? branchId;
+  final DateTime? dateOfBirth;
+  final String? gender;
+  final String? bloodGroup;
+  final String? emergencyContactName;
+  final String? emergencyContactPhone;
+  final String? permanentAddress;
+  final String? bankAccountHolder;
+  final String? bankAccountNumber;
+  final String? bankIfsc;
+  final String? bankName;
+  final String? upiId;
+  final String? panNumber;
+  final String? aadhaarLast4;
+  final String? uanNumber;
+  final String? esicNumber;
+
+  /// Company owner / company admin (read-only, from the server).
+  final bool owner;
+  final bool companyAdmin;
+
+  /// True when the server hid bank, ID and birth details from this viewer.
+  final bool privateHidden;
+
+  /// True when the server hid the salary from this viewer.
+  final bool salaryHidden;
+
   const StaffModel({
     this.staffId,
     this.uuid,
@@ -69,6 +109,38 @@ class StaffModel {
     this.department,
     this.roles = const [],
     this.mobileNeedsUpdate = false,
+    this.employeeCode,
+    this.designationCode,
+    this.employmentType,
+    this.payType,
+    this.joiningDate,
+    this.confirmationDate,
+    this.exitDate,
+    this.exitReason,
+    this.exitNote,
+    this.employmentStatus,
+    this.reportingManagerId,
+    this.reportingManagerName,
+    this.branchId,
+    this.dateOfBirth,
+    this.gender,
+    this.bloodGroup,
+    this.emergencyContactName,
+    this.emergencyContactPhone,
+    this.permanentAddress,
+    this.bankAccountHolder,
+    this.bankAccountNumber,
+    this.bankIfsc,
+    this.bankName,
+    this.upiId,
+    this.panNumber,
+    this.aadhaarLast4,
+    this.uanNumber,
+    this.esicNumber,
+    this.owner = false,
+    this.companyAdmin = false,
+    this.privateHidden = false,
+    this.salaryHidden = false,
   });
 
   // ─── DERIVED DISPLAY HELPERS ────────────────────────────
@@ -120,6 +192,9 @@ class StaffModel {
     if (label != null && label.isNotEmpty) return label;
     return role.code?.replaceAll('_', ' ');
   }
+
+  /// Has left the company (login blocked).
+  bool get hasLeft => employmentStatus == 'EXITED';
 
   bool get hasProfileImage =>
       profileImageUrl != null && profileImageUrl!.trim().isNotEmpty;
@@ -173,6 +248,38 @@ class StaffModel {
               .toList() ??
           const [],
       mobileNeedsUpdate: json['mobileNeedsUpdate'] == true,
+      employeeCode: _asString(json['employeeCode']),
+      designationCode: _asString(json['designationCode']),
+      employmentType: _asString(json['employmentType']),
+      payType: _asString(json['payType']),
+      joiningDate: _asDate(json['joiningDate']),
+      confirmationDate: _asDate(json['confirmationDate']),
+      exitDate: _asDate(json['exitDate']),
+      exitReason: _asString(json['exitReason']),
+      exitNote: _asString(json['exitNote']),
+      employmentStatus: _asString(json['employmentStatus']),
+      reportingManagerId: _asInt(json['reportingManagerId']),
+      reportingManagerName: _asString(json['reportingManagerName']),
+      branchId: _asInt(json['branchId']),
+      dateOfBirth: _asDate(json['dateOfBirth']),
+      gender: _asString(json['gender']),
+      bloodGroup: _asString(json['bloodGroup']),
+      emergencyContactName: _asString(json['emergencyContactName']),
+      emergencyContactPhone: _asString(json['emergencyContactPhone']),
+      permanentAddress: _asString(json['permanentAddress']),
+      bankAccountHolder: _asString(json['bankAccountHolder']),
+      bankAccountNumber: _asString(json['bankAccountNumber']),
+      bankIfsc: _asString(json['bankIfsc']),
+      bankName: _asString(json['bankName']),
+      upiId: _asString(json['upiId']),
+      panNumber: _asString(json['panNumber']),
+      aadhaarLast4: _asString(json['aadhaarLast4']),
+      uanNumber: _asString(json['uanNumber']),
+      esicNumber: _asString(json['esicNumber']),
+      owner: json['owner'] == true,
+      companyAdmin: json['companyAdmin'] == true,
+      privateHidden: json['privateHidden'] == true,
+      salaryHidden: json['salaryHidden'] == true,
     );
   }
 
@@ -228,6 +335,28 @@ class StaffModel {
       'salary': salary,
       'department': department?.toJson(),
       'roleIds': roles.map((r) => r.roleId).whereType<int>().toList(),
+      'designationCode': designationCode,
+      'employmentType': employmentType,
+      'payType': payType,
+      'joiningDate': _dateOnly(joiningDate),
+      'confirmationDate': _dateOnly(confirmationDate),
+      'reportingManagerId': reportingManagerId,
+      'branchId': branchId,
+      'dateOfBirth': _dateOnly(dateOfBirth),
+      'gender': gender,
+      'bloodGroup': bloodGroup,
+      'emergencyContactName': emergencyContactName,
+      'emergencyContactPhone': emergencyContactPhone,
+      'permanentAddress': permanentAddress,
+      'bankAccountHolder': bankAccountHolder,
+      'bankAccountNumber': bankAccountNumber,
+      'bankIfsc': bankIfsc,
+      'bankName': bankName,
+      'upiId': upiId,
+      'panNumber': panNumber,
+      'aadhaarLast4': aadhaarLast4,
+      'uanNumber': uanNumber,
+      'esicNumber': esicNumber,
     };
   }
 
@@ -287,6 +416,38 @@ class StaffModel {
       department: department ?? this.department,
       roles: roles ?? this.roles,
       mobileNeedsUpdate: mobileNeedsUpdate ?? this.mobileNeedsUpdate,
+      employeeCode: this.employeeCode,
+      designationCode: this.designationCode,
+      employmentType: this.employmentType,
+      payType: this.payType,
+      joiningDate: this.joiningDate,
+      confirmationDate: this.confirmationDate,
+      exitDate: this.exitDate,
+      exitReason: this.exitReason,
+      exitNote: this.exitNote,
+      employmentStatus: this.employmentStatus,
+      reportingManagerId: this.reportingManagerId,
+      reportingManagerName: this.reportingManagerName,
+      branchId: this.branchId,
+      dateOfBirth: this.dateOfBirth,
+      gender: this.gender,
+      bloodGroup: this.bloodGroup,
+      emergencyContactName: this.emergencyContactName,
+      emergencyContactPhone: this.emergencyContactPhone,
+      permanentAddress: this.permanentAddress,
+      bankAccountHolder: this.bankAccountHolder,
+      bankAccountNumber: this.bankAccountNumber,
+      bankIfsc: this.bankIfsc,
+      bankName: this.bankName,
+      upiId: this.upiId,
+      panNumber: this.panNumber,
+      aadhaarLast4: this.aadhaarLast4,
+      uanNumber: this.uanNumber,
+      esicNumber: this.esicNumber,
+      owner: owner,
+      companyAdmin: companyAdmin,
+      privateHidden: privateHidden,
+      salaryHidden: salaryHidden,
     );
   }
 

@@ -2,6 +2,8 @@ import 'package:cargo_setu/network/api_request.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import '../services/staff_service.dart';
 
 class StaffController extends GetxController {
@@ -18,7 +20,7 @@ class StaffController extends GetxController {
   final RxString error = ''.obs;
 
   final RxString searchText = ''.obs;
-  final RxString statusFilter = 'ALL'.obs; // ALL, ACTIVE, INACTIVE
+  final RxString statusFilter = 'ACTIVE'.obs; // ALL, ACTIVE (working), LEFT
 
   /// The staff member returned by the most recent successful [saveStaff] call.
   StaffModel? lastSaved;
@@ -28,6 +30,7 @@ class StaffController extends GetxController {
     super.onInit();
     loadStaff();
     loadLookups();
+    OptionController.to.load(OptionLists.staff);
   }
 
   Future<void> loadStaff() async {
@@ -50,10 +53,7 @@ class StaffController extends GetxController {
   Future<void> loadLookups() async {
     isLoadingLookups.value = true;
     try {
-      final results = await Future.wait([
-        _service.getRoles(),
-        _service.getDepartments(),
-      ]);
+      final results = await Future.wait([_service.getRoles(), _service.getDepartments()]);
       availableRoles.value = results[0] as List<StaffRole>;
       availableDepartments.value = results[1] as List<StaffDepartment>;
     } finally {
@@ -66,24 +66,31 @@ class StaffController extends GetxController {
     final filter = statusFilter.value;
 
     return staffList.where((s) {
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           s.fullName.toLowerCase().contains(query) ||
           (s.userName ?? '').toLowerCase().contains(query) ||
           (s.email ?? '').toLowerCase().contains(query) ||
-          (s.mobileNumber ?? '').toLowerCase().contains(query);
+          (s.mobileNumber ?? '').toLowerCase().contains(query) ||
+          (s.employeeCode ?? '').toLowerCase().contains(query);
 
-      final matchesStatus = filter == 'ALL' ||
-          (filter == 'ACTIVE' && s.isActive) ||
-          (filter == 'INACTIVE' && !s.isActive);
+      final matchesStatus = filter == 'ALL' || (filter == 'ACTIVE' && !s.hasLeft) || (filter == 'LEFT' && s.hasLeft);
 
       return matchesSearch && matchesStatus;
     }).toList();
   }
 
-  Future<bool> saveStaff(StaffModel staff, {required bool isEdit, String? password}) async {
+  /// [extra] overrides fields of the payload (HR fields, and empty values that clear a field).
+  Future<bool> saveStaff(
+    StaffModel staff, {
+    required bool isEdit,
+    String? password,
+    Map<String, dynamic>? extra,
+  }) async {
     isSaving.value = true;
     try {
       final payload = staff.toJson();
+      if (extra != null) payload.addAll(extra);
       if (!isEdit && password != null && password.isNotEmpty) {
         payload['password'] = password;
       }

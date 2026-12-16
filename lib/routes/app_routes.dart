@@ -14,6 +14,8 @@ class AppRoutes {
   static const createCustomer = '/create-customer';
   static const customerManagement = '/customer-management';
   static const staffManagement = '/staff-management';
+  /// Company roles and what each may do (HR phase S1).
+  static const roles = '/roles';
   static const cardCustomize = '/card-customize';
   static const myBusinessCard = '/my-business-card';
   static const quotations = '/quotations';

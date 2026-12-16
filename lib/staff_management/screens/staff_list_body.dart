@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/staff_controller.dart';
 import 'staff_form_screen.dart';
+import 'staff_detail_screen.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 
 /// Search bar, status filters and the staff list.
 class StaffListBody extends StatelessWidget {
@@ -29,12 +32,14 @@ class StaffListBody extends StatelessWidget {
                   hintText: 'Search staff by name, email, mobile...'.tr,
                   hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
                   prefixIcon: const Icon(Icons.search, color: AppColors.textHint, size: 20),
-                  suffixIcon: Obx(() => controller.searchText.value.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () => controller.searchText.value = '',
-                        )
-                      : const SizedBox.shrink()),
+                  suffixIcon: Obx(
+                    () => controller.searchText.value.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () => controller.searchText.value = '',
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   filled: true,
                   fillColor: AppColors.bgLight,
                   contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
@@ -53,38 +58,39 @@ class StaffListBody extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Obx(() => SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: ['ALL', 'ACTIVE', 'INACTIVE'].map((filter) {
-                        final isSelected = controller.statusFilter.value == filter;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(filter),
-                            labelStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? Colors.white : AppColors.textPrimary,
-                            ),
-                            selected: isSelected,
-                            selectedColor: AppColors.primaryBlue,
-                            backgroundColor: AppColors.bgLight,
-                            side: BorderSide(
-                              color: isSelected ? AppColors.primaryBlue : AppColors.border,
-                            ),
-                            onSelected: (_) => controller.statusFilter.value = filter,
+              Obx(
+                () => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: ['ALL', 'ACTIVE', 'LEFT'].map((filter) {
+                      final isSelected = controller.statusFilter.value == filter;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text({'ALL': 'All'.tr, 'ACTIVE': 'Working'.tr, 'LEFT': 'Left'.tr}[filter] ?? filter),
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected ? Colors.white : AppColors.textPrimary,
                           ),
-                        );
-                      }).toList(),
-                    ),
-                  )),
+                          selected: isSelected,
+                          selectedColor: AppColors.primaryBlue,
+                          backgroundColor: AppColors.bgLight,
+                          side: BorderSide(color: isSelected ? AppColors.primaryBlue : AppColors.border),
+                          onSelected: (_) => controller.statusFilter.value = filter,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
         const Divider(height: 1, color: AppColors.border),
         Expanded(
           child: Obx(() {
+            OptionController.to.lists.length; // relabel when the option lists arrive
             if (controller.isLoading.value && controller.staffList.isEmpty) {
               return const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue));
             }
@@ -99,11 +105,7 @@ class StaffListBody extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       'No staff found'.tr,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -133,7 +135,12 @@ class StaffListBody extends StatelessWidget {
   Widget _buildStaffCard(StaffModel staff, StaffController controller, SessionService session) {
     final canUpdate = session.hasPermission('STAFF', 'UPDATE');
     final canDelete = session.hasPermission('STAFF', 'DELETE') && staff.staffId != session.currentStaffId.value;
-    final statusColor = staff.isActive ? const Color(0xFF16A34A) : const Color(0xFF64748B);
+    final statusColor = staff.hasLeft
+        ? const Color(0xFFDC2626)
+        : (staff.employmentStatus == 'ON_NOTICE' ? const Color(0xFFF59E0B) : const Color(0xFF16A34A));
+    final designation = staff.designationCode == null
+        ? null
+        : OptionController.to.labelOf(OptionLists.designation, staff.designationCode);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -141,19 +148,15 @@ class StaffListBody extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: canUpdate ? () => Get.to(() => StaffFormScreen(staff: staff)) : null,
+          onTap: staff.staffId == null
+              ? null
+              : () => Get.to(() => StaffDetailScreen(staffId: staff.staffId!, preview: staff)),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -166,11 +169,7 @@ class StaffListBody extends StatelessWidget {
                             child: SizedBox(
                               width: 40,
                               height: 40,
-                              child: ApiImage(
-                                staff.photoUrl!,
-                                fit: BoxFit.cover,
-                                fallback: _initialsAvatar(staff),
-                              ),
+                              child: ApiImage(staff.photoUrl!, fit: BoxFit.cover, fallback: _initialsAvatar(staff)),
                             ),
                           )
                         : _initialsAvatar(staff),
@@ -197,19 +196,21 @@ class StaffListBody extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  staff.isActive ? 'ACTIVE' : 'INACTIVE',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: statusColor,
+                                  OptionController.to.labelOf(
+                                    OptionLists.employmentStatus,
+                                    staff.employmentStatus ?? 'ACTIVE',
                                   ),
+                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
                                 ),
                               ),
-                              if (staff.primaryRoleName != null) ...[
+                              if ((designation ?? staff.primaryRoleName) != null) ...[
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    staff.primaryRoleName!,
+                                    [
+                                      designation ?? staff.primaryRoleName!,
+                                      if (staff.employeeCode != null) staff.employeeCode!,
+                                    ].join(' · '),
                                     style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -261,10 +262,7 @@ class StaffListBody extends StatelessWidget {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.bgLight,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.bgLight, borderRadius: BorderRadius.circular(10)),
                   child: Column(
                     children: [
                       Row(
@@ -273,7 +271,11 @@ class StaffListBody extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             staff.fullMobile.isNotEmpty ? staff.fullMobile : '-',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const Spacer(),
                           if (staff.department != null) ...[
@@ -281,7 +283,11 @@ class StaffListBody extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(
                               staff.department!.label,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ],
                         ],
@@ -320,11 +326,7 @@ class StaffListBody extends StatelessWidget {
       backgroundColor: const Color(0xFFEFF6FF),
       child: Text(
         staff.initials,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: AppColors.primaryBlue,
-        ),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
       ),
     );
   }
@@ -341,7 +343,9 @@ class StaffListBody extends StatelessWidget {
           ],
         ),
         content: Text(
-          'Are you sure you want to delete staff member "@displayName"? This action cannot be undone.'.trParams({'displayName': '${staff.displayName}'}),
+          'Are you sure you want to delete staff member "@displayName"? This action cannot be undone.'.trParams({
+            'displayName': '${staff.displayName}',
+          }),
           style: const TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [

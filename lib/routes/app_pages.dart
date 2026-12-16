@@ -12,6 +12,7 @@ import 'package:cargo_setu/profile/edit_profile_screen.dart';
 import 'package:cargo_setu/customer/screens/create_customer_screen.dart';
 import 'package:cargo_setu/customer/screens/customer_management_screen.dart';
 import 'package:cargo_setu/staff_management/screens/staff_list_screen.dart';
+import 'package:cargo_setu/staff_management/screens/roles_screen.dart';
 import 'package:cargo_setu/invoice/screens/invoice_list_screen.dart';
 import 'package:cargo_setu/invoice/screens/receipt_list_screen.dart';
 import 'package:cargo_setu/voucher/screens/voucher_list_screen.dart';
@@ -189,6 +190,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.staffManagement,
       page: () => const StaffListScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.roles,
+      page: () => const RolesScreen(),
     ),
     GetPage(
       name: AppRoutes.cardCustomize,

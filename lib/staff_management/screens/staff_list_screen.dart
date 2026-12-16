@@ -1,3 +1,4 @@
+import 'package:cargo_setu/routes/app_routes.dart';
 import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -25,13 +26,15 @@ class StaffListScreen extends StatelessWidget {
         ),
         title: Text(
           'Staff Management'.tr,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         actions: [
+          if (session.hasPermission('ROLE', 'READ'))
+            IconButton(
+              icon: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.primaryBlue),
+              tooltip: 'Roles and permissions'.tr,
+              onPressed: () => Get.toNamed(AppRoutes.roles),
+            ),
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryBlue),
             tooltip: 'Refresh'.tr,
