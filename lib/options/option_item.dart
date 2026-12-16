@@ -115,6 +115,23 @@ class OptionLists {
   static const agreementStatus = 'AGREEMENT_STATUS';
   static const claimPackPart = 'CLAIM_PACK_PART';
 
+  // Staff and roles (HR phase S1)
+  static const designation = 'DESIGNATION';
+  static const employmentType = 'EMPLOYMENT_TYPE';
+  static const payType = 'PAY_TYPE';
+  static const employmentStatus = 'EMPLOYMENT_STATUS';
+  static const exitReason = 'EXIT_REASON';
+  static const gender = 'GENDER';
+  static const bloodGroup = 'BLOOD_GROUP';
+  static const staffDocumentType = 'STAFF_DOCUMENT_TYPE';
+  static const permissionScope = 'PERMISSION_SCOPE';
+
+  /// Every list the staff and role screens use.
+  static const staff = [
+    designation, employmentType, payType, employmentStatus, exitReason, gender, bloodGroup, staffDocumentType,
+    permissionScope, countryDialCode,
+  ];
+
   /// Every list the customer forms use.
   static const customerForm = [
     customerType, customerTag, partyRole, lrPaymentTerm, shiftingType, indianState, countryDialCode, appLanguage,

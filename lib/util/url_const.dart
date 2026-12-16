@@ -56,6 +56,22 @@ class Urls {
   // ─── ROLES & PERMISSIONS ────────────────────────────────
   static const String roles = "$baseUrl/api/v2/cargosetu/role";
   static const String permissions = "$baseUrl/api/v2/cargosetu/permission";
+  /// Permissions grouped for the role editor, with Hindi labels and the widest scope you may give.
+  static const String permissionCatalog = "$roles/permission-catalog";
+  static const String roleTemplates = "$roles/templates";
+  static String applyRoleTemplate(String code) => "$roles/templates/$code/apply";
+  static String roleById(int roleId) => "$roles/$roleId";
+
+  // ─── STAFF HR (phase S1) ────────────────────────────────
+  /// Who am I: owner / admin flags and the scope of each permission I hold.
+  static const String myAccess = "$staff/me/access";
+  static String staffExit(int staffId) => "$staff/$staffId/exit";
+  static String staffRejoin(int staffId) => "$staff/$staffId/rejoin";
+  static String staffMakeOwner(int staffId) => "$staff/$staffId/make-owner";
+  static String staffDocuments(int staffId) => "$staff/$staffId/documents";
+  static const String myDocuments = "$staff/myprofile/documents";
+  static String staffDocumentContent(int documentId) => "$staff/documents/$documentId/content";
+  static String staffDocument(int documentId) => "$staff/documents/$documentId";
 
   // ─── BUSINESS CARD ──────────────────────────────────────
   static const String businessCardCompany = "$baseUrl/api/v2/cargosetu/business-card/company";

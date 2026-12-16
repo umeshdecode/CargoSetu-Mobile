@@ -1,15 +1,22 @@
+import 'package:cargo_setu/company/branches/branch_controller.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/profile/model/staff_model.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/util/close_screen.dart';
 import 'package:cargo_setu/widgets/app_dropdown.dart';
+import 'package:cargo_setu/widgets/app_form.dart';
 import 'package:cargo_setu/widgets/app_snackbar.dart';
 import 'package:cargo_setu/widgets/dial_code_picker.dart';
 import 'package:cargo_setu/widgets/phone_input_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/staff_controller.dart';
 import '../widgets/role_multi_select.dart';
 
+/// Add or edit a staff member: basic details, job, personal, bank and IDs, driving licence.
+/// Every staff member can log in (mobile OTP, or the password set here).
 class StaffFormScreen extends StatefulWidget {
   final StaffModel? staff;
 
@@ -21,518 +28,344 @@ class StaffFormScreen extends StatefulWidget {
 
 class _StaffFormScreenState extends State<StaffFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  final OptionController _options = OptionController.to;
+  final BranchController _branches = Get.isRegistered<BranchController>()
+      ? Get.find<BranchController>()
+      : Get.put(BranchController());
 
-  late TextEditingController _firstNameController;
-  late TextEditingController _lastNameController;
-  late TextEditingController _userNameController;
-  late TextEditingController _passwordController;
-  late TextEditingController _emailController;
-  late TextEditingController _staffTypeController;
-  late TextEditingController _salaryController;
-  late TextEditingController _licenseController;
-  late TextEditingController _addressController;
-  late TextEditingController _cityController;
-  late TextEditingController _stateController;
-  late TextEditingController _pincodeController;
-  late TextEditingController _altMobileController;
-
+  // Basic
+  late final TextEditingController _first;
+  late final TextEditingController _last;
+  late final TextEditingController _email;
+  late final TextEditingController _password;
+  late final TextEditingController _altMobile;
   late String _mobileCode;
   late String _mobileNumber;
 
-  DateTime? _licenseExpiryDate;
+  // Job
+  String? _designation;
+  String? _employmentType;
+  String? _payType;
+  DateTime? _joiningDate;
+  DateTime? _confirmationDate;
+  int? _managerId;
+  int? _branchId;
   int? _departmentId;
-  List<StaffRole> _selectedRoles = [];
-  bool _isActive = true;
+  List<StaffRole> _roles = [];
+  late final TextEditingController _salary;
 
-  bool get isEditMode => widget.staff != null;
+  // Personal
+  DateTime? _dob;
+  String? _gender;
+  String? _bloodGroup;
+  late final TextEditingController _emergencyName;
+  late final TextEditingController _emergencyPhone;
+  late final TextEditingController _address;
+  late final TextEditingController _city;
+  late final TextEditingController _state;
+  late final TextEditingController _pincode;
+  late final TextEditingController _permanentAddress;
+
+  // Bank and IDs
+  late final TextEditingController _bankHolder;
+  late final TextEditingController _bankAccount;
+  late final TextEditingController _ifsc;
+  late final TextEditingController _bankName;
+  late final TextEditingController _upi;
+  late final TextEditingController _pan;
+  late final TextEditingController _aadhaar;
+  late final TextEditingController _uan;
+  late final TextEditingController _esic;
+
+  // Licence
+  late final TextEditingController _license;
+  DateTime? _licenseExpiry;
+
+  final Map<String, String> _errors = {};
+
+  bool get _isEdit => widget.staff != null;
+  bool get _privateHidden => widget.staff?.privateHidden == true;
+  bool get _salaryHidden => widget.staff?.salaryHidden == true;
 
   @override
   void initState() {
     super.initState();
     final s = widget.staff;
-
-    _firstNameController = TextEditingController(text: s?.firstName ?? '');
-    _lastNameController = TextEditingController(text: s?.lastName ?? '');
-    _userNameController = TextEditingController(text: s?.userName ?? '');
-    _passwordController = TextEditingController();
-    _emailController = TextEditingController(text: s?.email ?? '');
-    _staffTypeController = TextEditingController(text: s?.staffType ?? '');
-    _salaryController = TextEditingController(text: s?.salary != null ? s!.salary.toString() : '');
-    _licenseController = TextEditingController(text: s?.licenseNumber ?? '');
-    _addressController = TextEditingController(text: s?.address ?? '');
-    _cityController = TextEditingController(text: s?.city ?? '');
-    _stateController = TextEditingController(text: s?.state ?? '');
-    _pincodeController = TextEditingController(text: s?.pincode ?? '');
-    _altMobileController = TextEditingController(text: s?.alternateMobile ?? '');
-
+    TextEditingController c(String? v) => TextEditingController(text: v ?? '');
+    _first = c(s?.firstName);
+    _last = c(s?.lastName);
+    _email = c(s?.email);
+    _password = c(null);
+    _altMobile = c(s?.alternateMobile);
     _mobileCode = (s?.mobileCode?.trim().isNotEmpty ?? false) ? s!.mobileCode!.trim() : fallbackDialCode;
     _mobileNumber = s?.mobileNumber ?? '';
 
-    _licenseExpiryDate = s?.licenseExpiryDate;
+    _designation = s?.designationCode;
+    _employmentType = s?.employmentType;
+    _payType = s?.payType;
+    _joiningDate = s?.joiningDate ?? (s == null ? DateTime.now() : null);
+    _confirmationDate = s?.confirmationDate;
+    _managerId = s?.reportingManagerId;
+    _branchId = s?.branchId;
     _departmentId = s?.department?.departmentId;
-    _selectedRoles = List<StaffRole>.from(s?.roles ?? const []);
-    _isActive = s?.isActive ?? true;
+    _roles = List<StaffRole>.from(s?.roles ?? const []);
+    _salary = c(s?.salary?.toString());
+
+    _dob = s?.dateOfBirth;
+    _gender = s?.gender;
+    _bloodGroup = s?.bloodGroup;
+    _emergencyName = c(s?.emergencyContactName);
+    _emergencyPhone = c(s?.emergencyContactPhone);
+    _address = c(s?.address);
+    _city = c(s?.city);
+    _state = c(s?.state);
+    _pincode = c(s?.pincode);
+    _permanentAddress = c(s?.permanentAddress);
+
+    _bankHolder = c(s?.bankAccountHolder);
+    _bankAccount = c(s?.bankAccountNumber);
+    _ifsc = c(s?.bankIfsc);
+    _bankName = c(s?.bankName);
+    _upi = c(s?.upiId);
+    _pan = c(s?.panNumber);
+    _aadhaar = c(s?.aadhaarLast4);
+    _uan = c(s?.uanNumber);
+    _esic = c(s?.esicNumber);
+
+    _license = c(s?.licenseNumber);
+    _licenseExpiry = s?.licenseExpiryDate;
+
+    _options.load(OptionLists.staff).then((_) {
+      if (!mounted) return;
+      setState(() {
+        _employmentType ??= _options.defaultCode(OptionLists.employmentType);
+        _payType ??= _options.defaultCode(OptionLists.payType);
+      });
+    });
   }
 
   @override
   void dispose() {
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    _userNameController.dispose();
-    _passwordController.dispose();
-    _emailController.dispose();
-    _staffTypeController.dispose();
-    _salaryController.dispose();
-    _licenseController.dispose();
-    _addressController.dispose();
-    _cityController.dispose();
-    _stateController.dispose();
-    _pincodeController.dispose();
-    _altMobileController.dispose();
+    for (final c in [
+      _first,
+      _last,
+      _email,
+      _password,
+      _altMobile,
+      _salary,
+      _emergencyName,
+      _emergencyPhone,
+      _address,
+      _city,
+      _state,
+      _pincode,
+      _permanentAddress,
+      _bankHolder,
+      _bankAccount,
+      _ifsc,
+      _bankName,
+      _upi,
+      _pan,
+      _aadhaar,
+      _uan,
+      _esic,
+      _license,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _pickDate({
-    required DateTime initialDate,
-    required DateTime firstDate,
-    required DateTime lastDate,
-    required ValueChanged<DateTime> onSelected,
-  }) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primaryBlue,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
+  bool get _isDriver =>
+      _options.find(OptionLists.designation, _designation)?.metaBool('driver') == true ||
+      _license.text.trim().isNotEmpty;
 
-    if (picked != null) {
-      setState(() => onSelected(picked));
+  List<AppDropdownItem<String>> _items(String list) => [
+    for (final o in _options.list(list)) AppDropdownItem(value: o.code, label: o.label, subtitle: o.description),
+  ];
+
+  String _fmt(DateTime? d) =>
+      d == null ? '' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  Future<void> _pickDate(DateTime? current, DateTime first, DateTime last, ValueChanged<DateTime> onPicked) async {
+    final now = DateTime.now();
+    var initial = current ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
+    final picked = await showDatePicker(context: context, initialDate: initial, firstDate: first, lastDate: last);
+    if (picked != null) setState(() => onPicked(picked));
+  }
+
+  /// Checks the fields that are not inside a FormField. Answers true when all is fine.
+  bool _check() {
+    _errors.clear();
+    String t(TextEditingController c) => c.text.trim();
+    if (t(_first).isEmpty) _errors['first'] = 'First name is required'.tr;
+    if (t(_email).isNotEmpty && !GetUtils.isEmail(t(_email))) _errors['email'] = 'Enter a valid email address'.tr;
+    if (!_isEdit && t(_password).isNotEmpty && t(_password).length < 8) {
+      _errors['password'] = 'At least 8 characters'.tr;
     }
+    final alt = t(_altMobile).replaceAll(RegExp(r'[\s-]'), '');
+    if (alt.isNotEmpty && !RegExp(r'^[0-9]{10,15}$').hasMatch(alt)) {
+      _errors['alt'] = 'Enter a valid 10-15 digit mobile number'.tr;
+    } else if (alt.isNotEmpty && alt == _mobileNumber.trim()) {
+      _errors['alt'] = 'Alternate mobile number must be different from the primary mobile number'.tr;
+    }
+    if (t(_salary).isNotEmpty && (int.tryParse(t(_salary)) ?? -1) < 0) _errors['salary'] = 'Enter a valid amount'.tr;
+    if (t(_pincode).isNotEmpty && !RegExp(r'^[0-9]{6}$').hasMatch(t(_pincode))) {
+      _errors['pincode'] = 'Enter a valid 6-digit pincode'.tr;
+    }
+    if (t(_emergencyPhone).isNotEmpty && !RegExp(r'^[0-9+ -]{10,16}$').hasMatch(t(_emergencyPhone))) {
+      _errors['emergencyPhone'] = 'Enter a valid 10-15 digit mobile number'.tr;
+    }
+    if (!_privateHidden) {
+      if (t(_ifsc).isNotEmpty && !RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(t(_ifsc).toUpperCase())) {
+        _errors['ifsc'] = 'IFSC code looks wrong'.tr;
+      }
+      if (t(_pan).isNotEmpty && !RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(t(_pan).toUpperCase())) {
+        _errors['pan'] = 'PAN looks wrong'.tr;
+      }
+      if (t(_aadhaar).isNotEmpty && !RegExp(r'^[0-9]{4}$').hasMatch(t(_aadhaar))) {
+        _errors['aadhaar'] = 'Enter only the last 4 digits of Aadhaar'.tr;
+      }
+    }
+    setState(() {});
+    return _errors.isEmpty;
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
+    final formOk = _formKey.currentState!.validate();
+    final fieldsOk = _check();
+    if (!formOk || !fieldsOk) {
+      AppSnackbar.error('Please fix the highlighted fields'.tr);
       return;
     }
-
-    if (_licenseExpiryDate != null && _licenseExpiryDate!.isBefore(DateTime.now())) {
-      AppSnackbar.error('License expiry date must be in the future'.tr);
-      return;
-    }
-
-    final cleanedAlt = _altMobileController.text.trim();
-    if (cleanedAlt.isNotEmpty && cleanedAlt == _mobileNumber.trim()) {
-      AppSnackbar.error('Alternate mobile number must be different from the primary mobile number'.tr);
-      return;
-    }
-
-    if (_selectedRoles.isEmpty) {
-      AppSnackbar.error('Select at least one role'.tr);
-      return;
-    }
-
     final controller = Get.find<StaffController>();
-
-    StaffDepartment? resolvedDepartment;
-    if (_departmentId != null) {
-      for (final d in controller.availableDepartments) {
-        if (d.departmentId == _departmentId) {
-          resolvedDepartment = d;
-          break;
-        }
-      }
-      // Lookups may not have finished loading yet (e.g. opened the form
-      // quickly after the list screen) — fall back to the value already on
-      // the staff record if it is the one still selected.
-      resolvedDepartment ??= widget.staff?.department?.departmentId == _departmentId ? widget.staff?.department : null;
+    StaffDepartment? department;
+    for (final d in controller.availableDepartments) {
+      if (d.departmentId == _departmentId) department = d;
     }
+    department ??= widget.staff?.department?.departmentId == _departmentId ? widget.staff?.department : null;
 
-    final model = StaffModel(
-      staffId: widget.staff?.staffId,
-      uuid: widget.staff?.uuid,
-      userName: isEditMode ? widget.staff?.userName : _userNameController.text.trim(),
-      firstName: _firstNameController.text.trim(),
-      lastName: _lastNameController.text.trim(),
+    String? v(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    final model = (widget.staff ?? const StaffModel()).copyWith(
+      firstName: _first.text.trim(),
+      lastName: _last.text.trim(),
       mobileCode: _mobileCode,
       mobileNumber: _mobileNumber.trim(),
-      email: _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
-      staffType: _staffTypeController.text.trim().isNotEmpty ? _staffTypeController.text.trim() : null,
-      isActive: _isActive,
-      profileImageKey: widget.staff?.profileImageKey,
-      alternateMobile: cleanedAlt.isNotEmpty ? cleanedAlt : null,
-      address: _addressController.text.trim().isNotEmpty ? _addressController.text.trim() : null,
-      city: _cityController.text.trim().isNotEmpty ? _cityController.text.trim() : null,
-      state: _stateController.text.trim().isNotEmpty ? _stateController.text.trim() : null,
-      pincode: _pincodeController.text.trim().isNotEmpty ? _pincodeController.text.trim() : null,
-      licenseNumber: _licenseController.text.trim().isNotEmpty ? _licenseController.text.trim().toUpperCase() : null,
-      licenseExpiryDate: _licenseExpiryDate,
-      companyId: widget.staff?.companyId,
-      salary: int.tryParse(_salaryController.text.trim()),
-      department: resolvedDepartment,
-      roles: _selectedRoles,
+      email: v(_email),
+      isActive: widget.staff?.isActive ?? true,
+      alternateMobile: v(_altMobile),
+      address: v(_address),
+      city: v(_city),
+      state: v(_state),
+      pincode: v(_pincode),
+      licenseNumber: v(_license)?.toUpperCase(),
+      licenseExpiryDate: _licenseExpiry,
+      salary: int.tryParse(_salary.text.trim()),
+      department: department,
+      roles: _roles,
     );
 
-    final success = await controller.saveStaff(
-      model,
-      isEdit: isEditMode,
-      password: isEditMode ? null : _passwordController.text,
-    );
+    // Empty text clears a field on the server; 0 clears the manager / branch.
+    final hr = <String, dynamic>{
+      'lastName': _last.text.trim(),
+      'email': _email.text.trim(),
+      'alternateMobile': _altMobile.text.trim(),
+      'designationCode': _designation ?? '',
+      'employmentType': _employmentType ?? '',
+      'payType': _payType ?? '',
+      'joiningDate': _day(_joiningDate),
+      'confirmationDate': _day(_confirmationDate),
+      'reportingManagerId': _managerId ?? 0,
+      'branchId': _branchId ?? 0,
+      'dateOfBirth': _day(_dob),
+      'gender': _gender ?? '',
+      'bloodGroup': _bloodGroup ?? '',
+      'emergencyContactName': _emergencyName.text.trim(),
+      'emergencyContactPhone': _emergencyPhone.text.trim(),
+      'permanentAddress': _permanentAddress.text.trim(),
+      if (!_privateHidden) ...{
+        'bankAccountHolder': _bankHolder.text.trim(),
+        'bankAccountNumber': _bankAccount.text.trim(),
+        'bankIfsc': _ifsc.text.trim().toUpperCase(),
+        'bankName': _bankName.text.trim(),
+        'upiId': _upi.text.trim(),
+        'panNumber': _pan.text.trim().toUpperCase(),
+        'aadhaarLast4': _aadhaar.text.trim(),
+        'uanNumber': _uan.text.trim(),
+        'esicNumber': _esic.text.trim(),
+      } else ...{
+        for (final k in [
+          'bankAccountHolder',
+          'bankAccountNumber',
+          'bankIfsc',
+          'bankName',
+          'upiId',
+          'panNumber',
+          'aadhaarLast4',
+          'uanNumber',
+          'esicNumber',
+          'dateOfBirth',
+          'permanentAddress',
+        ])
+          k: null,
+      },
+      if (_salaryHidden) 'salary': null,
+    };
 
-    if (success) {
+    final ok = await controller.saveStaff(model, isEdit: _isEdit, password: _isEdit ? null : _password.text, extra: hr);
+    if (ok) {
       closeScreen(true);
-      AppSnackbar.success(isEditMode ? 'Staff member updated successfully'.tr : 'Staff member added successfully'.tr);
+      AppSnackbar.success(_isEdit ? 'Staff member updated successfully'.tr : 'Staff member added successfully'.tr);
     }
   }
+
+  static String? _day(DateTime? d) =>
+      d == null ? null : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<StaffController>();
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         title: Text(
-          isEditMode ? 'Edit Staff'.tr : 'Add New Staff'.tr,
+          _isEdit ? 'Edit Staff'.tr : 'Add New Staff'.tr,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.white,
         foregroundColor: AppColors.textPrimary,
         elevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Get.back(),
-        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
+      body: Obx(() {
+        // Rebuild when option lists, branches or roles arrive.
+        _options.lists.length;
+        _branches.branches.length;
+        controller.availableRoles.length;
+        controller.staffList.length;
+        return Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.2)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.admin_panel_settings_outlined, color: AppColors.primaryBlue, size: 28),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isEditMode ? 'Update Staff Profile'.tr : 'Staff Registration'.tr,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Enter staff personal, contact and role details'.tr,
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              _buildSectionCard(
-                title: 'Personal & Contact Information'.tr,
-                icon: Icons.person_outline,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'First Name *'.tr,
-                          controller: _firstNameController,
-                          hint: 'e.g. Ramesh'.tr,
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'First name is required'.tr;
-                            if (v.trim().length < 2) return 'At least 2 characters'.tr;
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'Last Name *'.tr,
-                          controller: _lastNameController,
-                          hint: 'e.g. Kumar'.tr,
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Last name is required'.tr;
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  if (!isEditMode)
-                    _buildTextField(
-                      label: 'Username *'.tr,
-                      controller: _userNameController,
-                      hint: 'e.g. ramesh.kumar'.tr,
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'Username is required'.tr;
-                        if (v.trim().length < 3) return 'At least 3 characters'.tr;
-                        if (RegExp(r'\s').hasMatch(v.trim())) return 'No spaces allowed'.tr;
-                        return null;
-                      },
-                    )
-                  else
-                    _buildReadOnlyField(label: 'Username'.tr, value: widget.staff?.userName ?? '-'),
-                  const SizedBox(height: 12),
-                  PhoneInputField(
-                    label: 'Mobile Number'.tr,
-                    isRequired: true,
-                    initialCode: _mobileCode,
-                    initialNumber: _mobileNumber,
-                    onCodeChanged: (code) => _mobileCode = code,
-                    onNumberChanged: (number) => _mobileNumber = number,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Mobile number is required'.tr;
-                      final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
-                      if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
-                        return 'Enter a valid 10-15 digit mobile number'.tr;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  _buildTextField(
-                    label: 'Alternate Mobile'.tr,
-                    controller: _altMobileController,
-                    hint: 'Optional'.tr,
-                    keyboardType: TextInputType.phone,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return null;
-                      final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
-                      if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) {
-                        return 'Enter a valid 10-15 digit mobile number'.tr;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  _buildTextField(
-                    label: 'Email Address'.tr,
-                    controller: _emailController,
-                    hint: 'e.g. staff@cargosetu.com'.tr,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return null;
-                      if (!GetUtils.isEmail(v.trim())) return 'Enter a valid email address'.tr;
-                      return null;
-                    },
-                  ),
-                  if (!isEditMode) ...[
-                    const SizedBox(height: 12),
-                    _buildTextField(
-                      label: 'Password *'.tr,
-                      controller: _passwordController,
-                      hint: 'Min. 8 characters'.tr,
-                      obscureText: true,
-                      validator: (v) {
-                        if (v == null || v.isEmpty) return 'Password is required'.tr;
-                        if (v.length < 8) return 'At least 8 characters'.tr;
-                        return null;
-                      },
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              _buildSectionCard(
-                title: 'Role & Department'.tr,
-                icon: Icons.badge_outlined,
-                children: [
-                  Obx(() {
-                    final roles = controller.availableRoles.toList();
-                    return RoleMultiSelect(
-                      label: 'Roles'.tr,
-                      required: true,
-                      options: roles,
-                      selected: _selectedRoles,
-                      onChanged: (roles) => setState(() => _selectedRoles = roles),
-                      validator: (roles) {
-                        if (roles == null || roles.isEmpty) return 'Select at least one role'.tr;
-                        return null;
-                      },
-                    );
-                  }),
-                  const SizedBox(height: 12),
-                  Obx(() => AppDropdown<int>(
-                        label: 'Department'.tr,
-                        hint: 'Select department'.tr,
-                        value: _departmentId,
-                        items: [
-                          for (final d in controller.availableDepartments)
-                            if (d.departmentId != null) AppDropdownItem(value: d.departmentId!, label: d.label),
-                        ],
-                        clearable: true,
-                        onChanged: (val) => setState(() => _departmentId = val),
-                      )),
-                  const SizedBox(height: 12),
-                  _buildTextField(
-                    label: 'Designation / Staff Type'.tr,
-                    controller: _staffTypeController,
-                    hint: 'e.g. Operations Manager'.tr,
-                    validator: (v) {
-                      if (v != null && v.trim().length > 100) return 'Max 100 characters'.tr;
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'Salary'.tr,
-                          controller: _salaryController,
-                          hint: 'e.g. 25000',
-                          keyboardType: TextInputType.number,
-                          validator: (v) {
-                            if (v != null && v.trim().isNotEmpty) {
-                              final salary = int.tryParse(v.trim());
-                              if (salary == null || salary < 0) return 'Enter a valid amount'.tr;
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Active'.tr,
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                            ),
-                            Switch(
-                              value: _isActive,
-                              activeThumbColor: AppColors.primaryBlue,
-                              onChanged: (val) => setState(() => _isActive = val),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              _buildSectionCard(
-                title: 'License & Professional Details'.tr,
-                icon: Icons.assignment_ind_outlined,
-                children: [
-                  _buildTextField(
-                    label: 'License Number'.tr,
-                    controller: _licenseController,
-                    hint: 'Optional'.tr,
-                    textCapitalization: TextCapitalization.characters,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildDateTile(
-                    label: 'License Expiry Date'.tr,
-                    date: _licenseExpiryDate,
-                    onTap: () {
-                      _pickDate(
-                        initialDate: _licenseExpiryDate ?? DateTime.now().add(const Duration(days: 365)),
-                        firstDate: DateTime.now().add(const Duration(days: 1)),
-                        lastDate: DateTime(2045),
-                        onSelected: (d) => _licenseExpiryDate = d,
-                      );
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              _buildSectionCard(
-                title: 'Address & Residential'.tr,
-                icon: Icons.home_outlined,
-                children: [
-                  _buildTextField(
-                    label: 'Full Address'.tr,
-                    controller: _addressController,
-                    hint: 'Street address'.tr,
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'City'.tr,
-                          controller: _cityController,
-                          hint: 'e.g. Mumbai'.tr,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildTextField(
-                          label: 'State'.tr,
-                          controller: _stateController,
-                          hint: 'e.g. Maharashtra'.tr,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _buildTextField(
-                    label: 'Pincode'.tr,
-                    controller: _pincodeController,
-                    hint: 'e.g. 400001',
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      if (v != null && v.trim().isNotEmpty) {
-                        if (!RegExp(r'^[0-9]{6}$').hasMatch(v.trim())) return 'Enter a valid 6-digit pincode'.tr;
-                      }
-                      return null;
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
+              _basicSection(),
+              const SizedBox(height: 14),
+              _jobSection(controller),
+              const SizedBox(height: 14),
+              _personalSection(),
+              const SizedBox(height: 14),
+              _bankSection(),
+              if (_isDriver) ...[const SizedBox(height: 14), _licenseSection()],
+              const SizedBox(height: 22),
               Obx(() {
                 final saving = controller.isSaving.value;
-                return ElevatedButton(
+                return FilledButton(
                   onPressed: saving ? null : _submit,
-                  style: ElevatedButton.styleFrom(
+                  style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 1,
                   ),
                   child: saving
                       ? const SizedBox(
@@ -541,184 +374,483 @@ class _StaffFormScreenState extends State<StaffFormScreen> {
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
                       : Text(
-                          isEditMode ? 'Update Staff'.tr : 'Add Staff'.tr,
+                          _isEdit ? 'Update Staff'.tr : 'Add Staff'.tr,
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                 );
               }),
-              const SizedBox(height: 32),
             ],
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 
-  Widget _buildSectionCard({
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.primaryBlue),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 20, thickness: 0.8),
-          ...children,
-        ],
-      ),
-    );
+  Widget _gap() => const SizedBox(height: 12);
+
+  /// Picking a designation fills in its usual role (e.g. Packer -> Field worker) when no role is chosen yet.
+  void _suggestRole(StaffController controller, String? designation) {
+    if (_roles.isNotEmpty || designation == null) return;
+    final template = _options.find(OptionLists.designation, designation)?.metaString('template');
+    if (template == null) return;
+    for (final r in controller.availableRoles) {
+      if (r.code == template) {
+        _roles = [r];
+        return;
+      }
+    }
   }
 
-  Widget _buildTextField({
-    required String label,
-    required TextEditingController controller,
-    String? hint,
-    TextInputType? keyboardType,
-    TextCapitalization textCapitalization = TextCapitalization.none,
-    int maxLines = 1,
-    bool obscureText = false,
-    ValueChanged<String>? onChanged,
-    String? Function(String?)? validator,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _basicSection() {
+    return AppFormSection(
+      step: 1,
+      icon: Icons.person_outline_rounded,
+      title: 'Basic details'.tr,
+      subtitle: 'Every staff member can log in with their mobile number'.tr,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textCapitalization: textCapitalization,
-          maxLines: maxLines,
-          obscureText: obscureText,
-          onChanged: onChanged,
-          validator: validator,
-          style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(fontSize: 13, color: AppColors.textHint),
-            filled: true,
-            fillColor: AppColors.bgLight,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFDC2626)),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildReadOnlyField({required String label, required String value}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Text(value, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDateTile({
-    required String label,
-    required DateTime? date,
-    required VoidCallback onTap,
-  }) {
-    final formatted = date != null
-        ? '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'
-        : 'Select date';
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+            Expanded(
+              child: AppTextField(
+                label: 'First name'.tr,
+                controller: _first,
+                required: true,
+                errorText: _errors['first'],
+                hintText: 'e.g. Ramesh'.tr,
               ),
             ),
-            Row(
-              children: [
-                Text(
-                  formatted,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: date != null ? AppColors.primaryBlue : AppColors.textHint,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.primaryBlue),
-              ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppTextField(label: 'Last name'.tr, controller: _last, optional: true, hintText: 'e.g. Kumar'.tr),
             ),
           ],
         ),
-      ),
+        _gap(),
+        PhoneInputField(
+          label: 'Mobile Number'.tr,
+          isRequired: true,
+          initialCode: _mobileCode,
+          initialNumber: _mobileNumber,
+          onCodeChanged: (code) => _mobileCode = code,
+          onNumberChanged: (number) => _mobileNumber = number,
+          validator: (v) {
+            if (v == null || v.trim().isEmpty) return 'Mobile number is required'.tr;
+            final cleaned = v.trim().replaceAll(RegExp(r'[\s-]'), '');
+            if (!RegExp(r'^[0-9]{10,15}$').hasMatch(cleaned)) return 'Enter a valid 10-15 digit mobile number'.tr;
+            return null;
+          },
+        ),
+        _gap(),
+        AppTextField(
+          label: 'Alternate Mobile'.tr,
+          controller: _altMobile,
+          optional: true,
+          digitsOnly: true,
+          maxLength: 15,
+          errorText: _errors['alt'],
+        ),
+        _gap(),
+        AppTextField(
+          label: 'Email Address'.tr,
+          controller: _email,
+          optional: true,
+          keyboardType: TextInputType.emailAddress,
+          textCapitalization: TextCapitalization.none,
+          errorText: _errors['email'],
+        ),
+        if (!_isEdit) ...[
+          _gap(),
+          AppTextField(
+            label: 'Password'.tr,
+            controller: _password,
+            optional: true,
+            textCapitalization: TextCapitalization.none,
+            helperText: 'Leave empty to log in with a mobile OTP only'.tr,
+            errorText: _errors['password'],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _jobSection(StaffController controller) {
+    final managers = controller.staffList
+        .where((s) => s.staffId != null && s.staffId != widget.staff?.staffId && !s.hasLeft)
+        .toList();
+    return AppFormSection(
+      step: 2,
+      icon: Icons.work_outline_rounded,
+      title: 'Job and access'.tr,
+      subtitle: 'Designation, manager and roles decide what they see'.tr,
+      children: [
+        AppDropdown<String>(
+          label: 'Designation'.tr,
+          required: true,
+          items: _items(OptionLists.designation),
+          value: _designation,
+          hint: 'Select designation'.tr,
+          onChanged: (v) => setState(() {
+            _designation = v;
+            _suggestRole(controller, v);
+          }),
+          validator: (v) => v == null ? 'Choose a designation from the list'.tr : null,
+        ),
+        _gap(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppDropdown<String>(
+                label: 'Employment type'.tr,
+                items: _items(OptionLists.employmentType),
+                value: _employmentType,
+                onChanged: (v) => setState(() => _employmentType = v),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppDropdown<String>(
+                label: 'Pay type'.tr,
+                items: _items(OptionLists.payType),
+                value: _payType,
+                onChanged: (v) => setState(() => _payType = v),
+              ),
+            ),
+          ],
+        ),
+        _gap(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppTapField(
+                label: 'Joining date'.tr,
+                value: _fmt(_joiningDate),
+                icon: Icons.event_outlined,
+                onTap: () => _pickDate(
+                  _joiningDate,
+                  DateTime(1980),
+                  DateTime.now().add(const Duration(days: 365)),
+                  (d) => _joiningDate = d,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppTapField(
+                label: 'Confirmation date'.tr,
+                value: _fmt(_confirmationDate),
+                optional: true,
+                icon: Icons.verified_outlined,
+                onTap: () => _pickDate(
+                  _confirmationDate,
+                  DateTime(1980),
+                  DateTime.now().add(const Duration(days: 730)),
+                  (d) => _confirmationDate = d,
+                ),
+                onClear: _confirmationDate == null ? null : () => setState(() => _confirmationDate = null),
+              ),
+            ),
+          ],
+        ),
+        _gap(),
+        AppDropdown<int>(
+          label: 'Reports to'.tr,
+          optional: true,
+          clearable: true,
+          hint: 'Select manager'.tr,
+          items: [
+            for (final s in managers)
+              AppDropdownItem(
+                value: s.staffId!,
+                label: s.displayName,
+                subtitle: _options.labelOf(OptionLists.designation, s.designationCode),
+              ),
+          ],
+          value: managers.any((s) => s.staffId == _managerId) ? _managerId : null,
+          onChanged: (v) => setState(() => _managerId = v),
+        ),
+        _gap(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppDropdown<int>(
+                label: 'Branch'.tr,
+                optional: true,
+                clearable: true,
+                items: [
+                  for (final b in _branches.branches)
+                    if (b.branchId != null) AppDropdownItem(value: b.branchId!, label: b.branchName),
+                ],
+                value: _branches.branches.any((b) => b.branchId == _branchId) ? _branchId : null,
+                onChanged: (v) => setState(() => _branchId = v),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppDropdown<int>(
+                label: 'Department'.tr,
+                optional: true,
+                clearable: true,
+                items: [
+                  for (final d in controller.availableDepartments)
+                    if (d.departmentId != null) AppDropdownItem(value: d.departmentId!, label: d.label),
+                ],
+                value: _departmentId,
+                onChanged: (v) => setState(() => _departmentId = v),
+              ),
+            ),
+          ],
+        ),
+        _gap(),
+        RoleMultiSelect(
+          label: 'Roles'.tr,
+          required: true,
+          options: controller.availableRoles.toList(),
+          selected: _roles,
+          onChanged: (r) => setState(() => _roles = r),
+          validator: (r) => (r == null || r.isEmpty) ? 'Select at least one role'.tr : null,
+        ),
+        if (!_salaryHidden) ...[
+          _gap(),
+          AppTextField(
+            label: _payType == 'DAILY' ? 'Daily wage'.tr : 'Monthly salary'.tr,
+            controller: _salary,
+            optional: true,
+            digitsOnly: true,
+            prefixText: '₹ ',
+            errorText: _errors['salary'],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _personalSection() {
+    return AppFormSection(
+      step: 3,
+      icon: Icons.badge_outlined,
+      title: 'Personal details'.tr,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!_privateHidden) ...[
+              Expanded(
+                child: AppTapField(
+                  label: 'Date of birth'.tr,
+                  value: _fmt(_dob),
+                  optional: true,
+                  icon: Icons.cake_outlined,
+                  onTap: () => _pickDate(
+                    _dob ?? DateTime(DateTime.now().year - 25),
+                    DateTime(1940),
+                    DateTime(DateTime.now().year - 14),
+                    (d) => _dob = d,
+                  ),
+                  onClear: _dob == null ? null : () => setState(() => _dob = null),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: AppDropdown<String>(
+                label: 'Gender'.tr,
+                optional: true,
+                clearable: true,
+                items: _items(OptionLists.gender),
+                value: _gender,
+                onChanged: (v) => setState(() => _gender = v),
+              ),
+            ),
+          ],
+        ),
+        _gap(),
+        AppDropdown<String>(
+          label: 'Blood group'.tr,
+          optional: true,
+          clearable: true,
+          items: _items(OptionLists.bloodGroup),
+          value: _bloodGroup,
+          onChanged: (v) => setState(() => _bloodGroup = v),
+        ),
+        _gap(),
+        AppSubheading('Emergency contact'.tr, icon: Icons.contact_phone_outlined),
+        const SizedBox(height: 8),
+        AppTextField(label: 'Name'.tr, controller: _emergencyName, optional: true),
+        _gap(),
+        AppTextField(
+          label: 'Phone'.tr,
+          controller: _emergencyPhone,
+          optional: true,
+          keyboardType: TextInputType.phone,
+          errorText: _errors['emergencyPhone'],
+        ),
+        _gap(),
+        AppSubheading('Address'.tr, icon: Icons.home_outlined),
+        const SizedBox(height: 8),
+        AppTextField(label: 'Current address'.tr, controller: _address, optional: true, maxLines: 3),
+        _gap(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppTextField(label: 'City'.tr, controller: _city, optional: true),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppTextField(label: 'State'.tr, controller: _state, optional: true),
+            ),
+          ],
+        ),
+        _gap(),
+        AppTextField(
+          label: 'Pincode'.tr,
+          controller: _pincode,
+          optional: true,
+          digitsOnly: true,
+          maxLength: 6,
+          errorText: _errors['pincode'],
+        ),
+        if (!_privateHidden) ...[
+          _gap(),
+          AppTextField(
+            label: 'Permanent address'.tr,
+            controller: _permanentAddress,
+            optional: true,
+            maxLines: 3,
+            helperText: 'Leave empty if same as current address'.tr,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _bankSection() {
+    return AppFormSection(
+      step: 4,
+      icon: Icons.account_balance_outlined,
+      title: 'Bank and IDs'.tr,
+      subtitle: 'Used for salary payments'.tr,
+      children: _privateHidden
+          ? [AppInfoNote('Only people allowed to see private staff details can view or change these.'.tr)]
+          : [
+              AppTextField(label: 'Account holder name'.tr, controller: _bankHolder, optional: true),
+              _gap(),
+              AppTextField(
+                label: 'Account number'.tr,
+                controller: _bankAccount,
+                optional: true,
+                digitsOnly: true,
+                maxLength: 20,
+              ),
+              _gap(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      label: 'IFSC'.tr,
+                      controller: _ifsc,
+                      optional: true,
+                      upperCase: true,
+                      maxLength: 11,
+                      errorText: _errors['ifsc'],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(label: 'Bank name'.tr, controller: _bankName, optional: true),
+                  ),
+                ],
+              ),
+              _gap(),
+              AppTextField(
+                label: 'UPI ID'.tr,
+                controller: _upi,
+                optional: true,
+                textCapitalization: TextCapitalization.none,
+              ),
+              _gap(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      label: 'PAN'.tr,
+                      controller: _pan,
+                      optional: true,
+                      upperCase: true,
+                      maxLength: 10,
+                      errorText: _errors['pan'],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(
+                      label: 'Aadhaar (last 4)'.tr,
+                      controller: _aadhaar,
+                      optional: true,
+                      digitsOnly: true,
+                      maxLength: 4,
+                      errorText: _errors['aadhaar'],
+                    ),
+                  ),
+                ],
+              ),
+              _gap(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      label: 'UAN (PF)'.tr,
+                      controller: _uan,
+                      optional: true,
+                      digitsOnly: true,
+                      maxLength: 12,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(
+                      label: 'ESIC number'.tr,
+                      controller: _esic,
+                      optional: true,
+                      digitsOnly: true,
+                      maxLength: 17,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+    );
+  }
+
+  Widget _licenseSection() {
+    return AppFormSection(
+      step: 5,
+      icon: Icons.drive_eta_outlined,
+      title: 'Driving licence'.tr,
+      children: [
+        AppTextField(label: 'License Number'.tr, controller: _license, optional: true, upperCase: true),
+        _gap(),
+        AppTapField(
+          label: 'License Expiry Date'.tr,
+          value: _fmt(_licenseExpiry),
+          optional: true,
+          icon: Icons.event_busy_outlined,
+          onTap: () => _pickDate(
+            _licenseExpiry ?? DateTime.now().add(const Duration(days: 365)),
+            DateTime.now().subtract(const Duration(days: 3650)),
+            DateTime(2060),
+            (d) => _licenseExpiry = d,
+          ),
+          onClear: _licenseExpiry == null ? null : () => setState(() => _licenseExpiry = null),
+        ),
+      ],
     );
   }
 }
