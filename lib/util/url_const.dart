@@ -73,6 +73,26 @@ class Urls {
   static String staffDocumentContent(int documentId) => "$staff/documents/$documentId/content";
   static String staffDocument(int documentId) => "$staff/documents/$documentId";
 
+  // Attendance and holidays (HR phase S2)
+  static const String attendance = "$baseUrl/api/v2/cargosetu/attendance";
+  static const String attendancePunch = "$attendance/punch";
+  static const String attendanceToday = "$attendance/me/today";
+  static const String attendanceMonth = "$attendance/month";
+  static const String attendanceDay = "$attendance/day";
+  static const String attendanceBoard = "$attendance/today-board";
+  static const String attendanceMark = "$attendance/mark";
+  static const String attendanceRequests = "$attendance/requests";
+  static String attendanceRequestAction(int id, String action) => "$attendance/requests/$id/$action";
+  static String attendanceSelfie(int punchId) => "$attendance/punches/$punchId/selfie";
+  static const String attendanceSettings = "$attendance/settings";
+  static const String attendanceShifts = "$attendance/shifts";
+  static String attendanceShift(int id) => "$attendance/shifts/$id";
+  static const String attendanceSites = "$attendance/sites";
+  static String attendanceSite(int id) => "$attendance/sites/$id";
+  static const String holidays = "$baseUrl/api/v2/cargosetu/holidays";
+  static String holiday(int id) => "$holidays/$id";
+  static const String holidaysCopy = "$holidays/copy";
+
   // ─── BUSINESS CARD ──────────────────────────────────────
   static const String businessCardCompany = "$baseUrl/api/v2/cargosetu/business-card/company";
   static const String businessCardMe = "$baseUrl/api/v2/cargosetu/business-card/me";
