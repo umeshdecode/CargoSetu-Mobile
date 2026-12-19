@@ -14,6 +14,8 @@ class PriceBreakupModel {
   final double shipperPays;
   final double? askingPrice;
   final bool instantBook;
+  /// False when the poster fixed the price: no -/+ on the bid bar.
+  final bool priceNegotiable;
   final int bidStep;
   final double? minBid;
   final double? maxBid;
@@ -32,6 +34,7 @@ class PriceBreakupModel {
     this.shipperPays = 0,
     this.askingPrice,
     this.instantBook = false,
+    this.priceNegotiable = true,
     this.bidStep = 100,
     this.minBid,
     this.maxBid,
@@ -56,6 +59,7 @@ class PriceBreakupModel {
         shipperPays: _d(json['shipperPays']),
         askingPrice: _dn(json['askingPrice']),
         instantBook: json['instantBook'] == true,
+        priceNegotiable: json['priceNegotiable'] != false,
         bidStep: (json['bidStep'] as num?)?.toInt() ?? 100,
         minBid: _dn(json['minBid']),
         maxBid: _dn(json['maxBid']),

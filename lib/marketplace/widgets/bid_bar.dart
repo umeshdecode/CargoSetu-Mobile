@@ -11,6 +11,8 @@ class BidBar extends StatefulWidget {
   final double initialAmount;
   final double? askingPrice;
   final bool instantBook;
+  /// The poster fixed the price: no -/+ and no typing, only "Book at ₹X".
+  final bool fixedPrice;
   final int step;
   final double? minBid;
   final double? maxBid;
@@ -25,6 +27,7 @@ class BidBar extends StatefulWidget {
     required this.onConfirm,
     this.askingPrice,
     this.instantBook = false,
+    this.fixedPrice = false,
     this.step = 100,
     this.minBid,
     this.maxBid,
@@ -46,8 +49,11 @@ class _BidBarState extends State<BidBar> {
     _amount = widget.initialAmount;
   }
 
-  bool get _booksNow =>
-      widget.instantBook && widget.askingPrice != null && _amount >= widget.askingPrice!;
+  /// Only the exact asking price books at once. Any other amount is an offer the poster
+  /// accepts, counters or rejects.
+  bool get _atAsking => widget.askingPrice != null && _amount == widget.askingPrice!;
+  bool get _booksNow => widget.instantBook && _atAsking;
+  bool get _locked => widget.fixedPrice && widget.askingPrice != null;
 
   void _set(double v) {
     final min = widget.minBid ?? 1;
@@ -137,10 +143,11 @@ class _BidBarState extends State<BidBar> {
                       children: [
                         Row(
                           children: [
-                            _stepButton(Icons.remove, canDown ? () => _set(_amount - widget.step) : null, 'bid-minus'),
+                            if (!_locked)
+                              _stepButton(Icons.remove, canDown ? () => _set(_amount - widget.step) : null, 'bid-minus'),
                             Expanded(
                               child: InkWell(
-                                onTap: _typeAmount,
+                                onTap: _locked ? null : _typeAmount,
                                 borderRadius: BorderRadius.circular(8),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -153,7 +160,8 @@ class _BidBarState extends State<BidBar> {
                                 ),
                               ),
                             ),
-                            _stepButton(Icons.add, canUp ? () => _set(_amount + widget.step) : null, 'bid-plus'),
+                            if (!_locked)
+                              _stepButton(Icons.add, canUp ? () => _set(_amount + widget.step) : null, 'bid-plus'),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -166,10 +174,12 @@ class _BidBarState extends State<BidBar> {
                             Flexible(
                               child: Text(
                                 _booksNow
-                                    ? 'Book instantly at this rate'.tr
-                                    : (widget.instantBook && widget.askingPrice != null
-                                        ? 'Below the asking rate: the poster will review it'.tr
-                                        : 'The poster will review your offer'.tr),
+                                    ? (_locked ? 'Fixed price: book instantly at this rate'.tr : 'Book instantly at this rate'.tr)
+                                    : _locked
+                                        ? 'Fixed price: the poster will confirm your booking'.tr
+                                        : (widget.askingPrice != null && !_atAsking
+                                            ? 'Not the posted rate: the poster will accept, counter or reject'.tr
+                                            : 'The poster will review your offer'.tr),
                                 key: const ValueKey('bid-hint'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -187,7 +197,9 @@ class _BidBarState extends State<BidBar> {
                   const SizedBox(height: 12),
                   SwipeToConfirm(
                     key: const ValueKey('bid-swipe'),
-                    label: _booksNow ? 'Swipe to book'.tr : 'Swipe to send offer'.tr,
+                    label: _booksNow || (_locked && _atAsking)
+                        ? (_booksNow ? 'Book at @amount' : 'Request booking at @amount').trParams({'amount': inr(_amount)})
+                        : 'Send offer @amount'.trParams({'amount': inr(_amount)}),
                     color: _booksNow ? const Color(0xFF16A34A) : AppColors.primaryBlue,
                     busy: widget.busy,
                     onConfirmed: () => widget.onConfirm(_amount),

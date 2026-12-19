@@ -183,6 +183,7 @@ class _LoadDetailScreenState extends State<LoadDetailScreen> {
               initialAmount: load.askingPrice ?? 0,
               askingPrice: (load.askingPrice ?? 0) > 0 ? load.askingPrice : null,
               instantBook: b?.instantBook ?? load.instantBook,
+              fixedPrice: !(b?.priceNegotiable ?? load.priceNegotiable),
               step: b?.bidStep ?? 100,
               minBid: b?.minBid,
               maxBid: b?.maxBid,

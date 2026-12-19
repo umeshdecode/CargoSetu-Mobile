@@ -37,6 +37,8 @@ class LoadPostModel {
   final String? requiredLengthCode;
   /// A bid at the asking price books the load at once.
   final bool instantBook;
+  /// False = fixed price, no bids: carriers can only book at the asking price.
+  final bool priceNegotiable;
   final String? priceType;
   final double? askingPrice;
   final PaymentTermType paymentTerms;
@@ -84,6 +86,7 @@ class LoadPostModel {
     this.requiredBodyType,
     this.requiredLengthCode,
     this.instantBook = true,
+    this.priceNegotiable = true,
     this.priceType,
     this.askingPrice,
     this.paymentTerms = PaymentTermType.ADVANCE_PERCENT,
@@ -131,6 +134,7 @@ class LoadPostModel {
       requiredBodyType: json['requiredBodyType']?.toString(),
       requiredLengthCode: json['requiredLengthCode']?.toString(),
       instantBook: json['instantBook'] != false,
+      priceNegotiable: json['priceNegotiable'] != false,
       priceType: json['priceType']?.toString(),
       askingPrice: (json['askingPrice'] as num?)?.toDouble(),
       paymentTerms: PaymentTermType.fromString(
@@ -177,6 +181,7 @@ class LoadPostModel {
       if (requiredBodyType != null) 'requiredBodyType': requiredBodyType,
       if (requiredLengthCode != null) 'requiredLengthCode': requiredLengthCode,
       'instantBook': instantBook,
+      'priceNegotiable': priceNegotiable,
       if (priceType != null) 'priceType': priceType,
       if (askingPrice != null) 'askingPrice': askingPrice,
       'paymentTerms': paymentTerms.name,
