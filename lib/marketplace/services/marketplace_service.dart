@@ -16,6 +16,7 @@ import '../models/marketplace_payment_model.dart';
 import '../models/marketplace_chat_model.dart';
 import '../models/dispute_rating_model.dart';
 import '../models/marketplace_enums.dart';
+import '../tracking/trip_tracking_model.dart';
 
 class MarketplaceService {
   final ApiRequest? _injectedApi;
@@ -813,6 +814,68 @@ class MarketplaceService {
     } catch (e) {
       _recordError(e, 'getTripTimeline');
       return [];
+    }
+  }
+
+  // ─── M2: trip tracking ───
+
+  /// Six steps, truck location, driver and vehicle of a booking's trip; null when there is no trip yet.
+  Future<TripTrackingModel?> getTracking(int bookingId) async {
+    try {
+      final response = await _api.get(url: Urls.marketplaceBookingTracking(bookingId));
+      final data = (response.data as Map?)?['data'];
+      if (!_isOk(response) || data is! Map) return null;
+      return TripTrackingModel.fromJson(Map<String, dynamic>.from(data));
+    } catch (e) {
+      _recordError(e, 'getTracking');
+      return null;
+    }
+  }
+
+  /// Driver login: marketplace trips assigned to me that are not finished.
+  Future<List<TripTrackingModel>> getDriverMarketplaceTrips() async {
+    try {
+      final response = await _api.get(url: Urls.driverMarketplaceTrips);
+      final list = (response.data as Map?)?['dataList'];
+      if (!_isOk(response) || list is! List) return [];
+      return list.whereType<Map>().map((e) => TripTrackingModel.fromJson(Map<String, dynamic>.from(e))).toList();
+    } catch (e) {
+      _recordError(e, 'getDriverMarketplaceTrips');
+      return [];
+    }
+  }
+
+  /// Driver login: marks the next step (REACHED_LOADING, LOADING_COMPLETED, IN_TRANSIT, REACHED_UNLOADING, DELIVERED).
+  Future<TripTrackingModel?> markDriverStep(int tripId, String step, {double? lat, double? lng}) async {
+    try {
+      final response = await _api.post(
+        url: Urls.driverMarketplaceTripStep(tripId),
+        data: {'step': step, if (lat != null) 'lat': lat, if (lng != null) 'lng': lng},
+      );
+      final data = (response.data as Map?)?['data'];
+      if (!_isOk(response)) return null;
+      return data is Map ? TripTrackingModel.fromJson(Map<String, dynamic>.from(data)) : const TripTrackingModel();
+    } catch (e) {
+      _recordError(e, 'markDriverStep');
+      return null;
+    }
+  }
+
+  /// Driver login: sends points the phone collected. Returns false in `track` when the trip no longer
+  /// needs tracking, or null when sending failed (keep the points and try again later).
+  Future<({bool track, int step})?> sendDriverLocations(int tripId, List<TrackPoint> points) async {
+    try {
+      final response = await _api.post(
+        url: Urls.driverMarketplaceTripLocations(tripId),
+        data: {'points': points.map((p) => p.toJson()).toList()},
+      );
+      if (!_isOk(response)) return null;
+      final data = (response.data as Map?)?['data'];
+      final map = data is Map ? data : const {};
+      return (track: map['track'] != false, step: (map['step'] as num?)?.toInt() ?? 0);
+    } catch (e) {
+      _recordError(e, 'sendDriverLocations');
+      return null;
     }
   }
 

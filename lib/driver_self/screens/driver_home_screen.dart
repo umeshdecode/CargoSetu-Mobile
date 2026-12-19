@@ -3,6 +3,7 @@ import 'package:cargo_setu/services/session_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:cargo_setu/marketplace/tracking/driver_marketplace_trips.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import '../controllers/driver_self_controller.dart';
@@ -80,6 +81,8 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // Marketplace orders: steps + truck location from this phone.
+              const DriverMarketplaceTrips(),
               _card(
                 title: 'My profile'.tr,
                 children: [

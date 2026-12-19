@@ -12,7 +12,7 @@ import '../widgets/price_breakup_card.dart';
 import '../../vehicle_management/models/driver_model.dart';
 import '../../vehicle_management/models/vehicle_model.dart';
 import '../../vehicle_management/services/vehicle_service.dart';
-import 'live_trip_screen.dart';
+import '../tracking/trip_tracking_screen.dart';
 import 'marketplace_chat_screen.dart';
 
 /// Detailed view of a marketplace booking or booking request.
@@ -703,7 +703,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
               onPressed: () {
                 if (_booking.id != null) {
-                  Get.to(() => LiveTripScreen(bookingId: _booking.id!));
+                  Get.to(() => TripTrackingScreen(bookingId: _booking.id!));
                 }
               },
               child: Row(
@@ -716,7 +716,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    'Track Trip Execution & Milestones'.tr,
+                    'Track truck'.tr,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,

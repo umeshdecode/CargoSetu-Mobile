@@ -48,6 +48,10 @@ class MarketplaceBookingModel {
   final double? platformFee;
   final String? platformFeeStatus;
   final bool instantBooked;
+  /// The booking's trip (once a truck and driver are assigned) and how far it has got: step 1..6.
+  final int? tripId;
+  final String? tripState;
+  final int tripStep;
   /// Advance, balance, fee and net amounts for the agreed freight.
   final PriceBreakupModel? priceBreakup;
 
@@ -100,6 +104,9 @@ class MarketplaceBookingModel {
     this.platformFee,
     this.platformFeeStatus,
     this.instantBooked = false,
+    this.tripId,
+    this.tripState,
+    this.tripStep = 0,
     this.priceBreakup,
   }) : status = status ?? bookingStatus ?? BookingStatus.PENDING_APPROVAL;
 
@@ -168,6 +175,9 @@ class MarketplaceBookingModel {
       platformFee: (json['platformFee'] as num?)?.toDouble(),
       platformFeeStatus: json['platformFeeStatus']?.toString(),
       instantBooked: json['instantBooked'] == true,
+      tripId: (json['tripId'] as num?)?.toInt(),
+      tripState: json['tripState']?.toString(),
+      tripStep: (json['tripStep'] as num?)?.toInt() ?? 0,
       priceBreakup: json['priceBreakup'] is Map
           ? PriceBreakupModel.fromJson(Map<String, dynamic>.from(json['priceBreakup'] as Map))
           : null,
