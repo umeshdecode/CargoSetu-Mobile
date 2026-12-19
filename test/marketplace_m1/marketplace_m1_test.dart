@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:cargo_setu/marketplace/controllers/marketplace_hub_controller.dart';
 import 'package:cargo_setu/marketplace/models/load_post_model.dart';
+import 'package:cargo_setu/marketplace/models/marketplace_booking_model.dart';
+import 'package:cargo_setu/marketplace/screens/marketplace_hub_screen.dart';
 import 'package:cargo_setu/marketplace/models/marketplace_enums.dart';
 import 'package:cargo_setu/marketplace/models/marketplace_offer_model.dart';
 import 'package:cargo_setu/marketplace/models/price_breakup_model.dart';
@@ -69,6 +72,33 @@ class _FakeService extends MarketplaceService {
       bookingId: 9,
       instantBooked: bookInstantly && offer.offeredAmount >= 42000,
     );
+  }
+}
+
+class _ActivityService extends MarketplaceService {
+  _ActivityService() : super(api: _NoApi());
+
+  @override
+  Future<List<MarketplaceBookingModel>> getMyBookings({String? role, String? status}) async {
+    if (role == 'INCOMING') {
+      return [
+        MarketplaceBookingModel(
+          id: 1, bookingNumber: 'BK-0001', originCity: 'Surat', destinationCity: 'Jaipur',
+          requestedByCompanyName: 'Gujarat Textiles', agreedFreight: 45000, bookingStatus: BookingStatus.IN_PROGRESS,
+          vehicleNumber: 'GJ05AB1234', driverName: 'Ramesh',
+        ),
+        MarketplaceBookingModel(
+          id: 2, bookingNumber: 'BK-0002', originCity: 'Nagpur', destinationCity: 'Raipur',
+          requestedByCompanyName: 'Vidarbha Steels', agreedFreight: 22000, bookingStatus: BookingStatus.PENDING_APPROVAL,
+        ),
+      ];
+    }
+    return [
+      MarketplaceBookingModel(
+        id: 3, bookingNumber: 'BK-0003', originCity: 'Pune', destinationCity: 'Ahmedabad',
+        listingOwnerCompanyName: 'Shree Ganesh Traders', agreedFreight: 42000, bookingStatus: BookingStatus.CONFIRMED,
+      ),
+    ];
   }
 }
 
@@ -236,5 +266,25 @@ void main() {
     );
     expect(find.byKey(const ValueKey('body-CONTAINER')), findsOneWidget);
     expect(find.byKey(const ValueKey('length-L_19_22')), findsOneWidget);
+  });
+
+  testWidgets('My Activity opens on Ongoing orders and swipes to Received', (tester) async {
+    final hub = MarketplaceHubController(service: _ActivityService());
+    hub.setTab(2);
+    await pump(tester, MarketplaceHubScreen(hubController: hub), shot: 'activity_ongoing');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('activity-tab-ongoing')), findsOneWidget);
+    // Ongoing shows booked orders from both sides; the pending request stays under Received.
+    expect(find.text('Surat → Jaipur'), findsOneWidget);
+    expect(find.text('Pune → Ahmedabad'), findsOneWidget);
+    expect(find.text('Nagpur → Raipur'), findsNothing);
+
+    await tester.drag(find.text('Surat → Jaipur'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(hub.activitySubTabIndex.value, 1);
+    expect(find.text('Nagpur → Raipur'), findsOneWidget);
+    if (shots) {
+      await expectLater(find.byKey(const ValueKey('shot')), matchesGoldenFile('../../build/m1_shots/activity_received.png'));
+    }
   });
 }

@@ -185,6 +185,31 @@ class MarketplaceHubController extends GetxController {
     activitySubTabIndex.value = subIndex;
   }
 
+  /// Booked and not finished yet: confirmed, waiting for payment, on the road or under dispute.
+  bool isOngoing(MarketplaceBookingModel b) =>
+      b.status == BookingStatus.ACCEPTED ||
+      b.status == BookingStatus.CONFIRMED ||
+      b.status == BookingStatus.PENDING_PAYMENT ||
+      b.status == BookingStatus.IN_PROGRESS ||
+      b.status == BookingStatus.DISPUTED;
+
+  /// The booking was made on one of my company's posts.
+  bool isIncomingBooking(MarketplaceBookingModel b) => incomingBookings.any((x) => identical(x, b) || (x.id != null && x.id == b.id));
+
+  /// Ongoing orders from both sides (my requests and requests on my posts), on the road first.
+  List<MarketplaceBookingModel> get ongoingBookings {
+    final seen = <int>{};
+    final list = <MarketplaceBookingModel>[];
+    for (final b in [...incomingBookings, ...myOutgoingBookings]) {
+      if (!isOngoing(b)) continue;
+      if (b.id != null && !seen.add(b.id!)) continue;
+      list.add(b);
+    }
+    int rank(BookingStatus s) => s == BookingStatus.IN_PROGRESS ? 0 : (s == BookingStatus.DISPUTED ? 2 : 1);
+    list.sort((a, b) => rank(a.status).compareTo(rank(b.status)));
+    return list;
+  }
+
   /// Called when the screen becomes visible again: refreshes whatever is out of date.
   void refreshIfStale() {
     setTab(currentTabIndex.value);

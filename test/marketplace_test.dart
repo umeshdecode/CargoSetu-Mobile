@@ -948,19 +948,21 @@ void main() {
           await tester.tap(find.text('My Activity'));
           await tester.pumpAndSettle();
 
-          // 1. My Bids sub-tab is active by default
+          // 1. Ongoing is first; open Bids sent
+          await tester.tap(find.byKey(const ValueKey('activity-tab-bids')));
+          await tester.pumpAndSettle();
           expect(find.text('Mumbai → Bangalore'), findsOneWidget);
           expect(find.textContaining('Latest Counter-Offer:'), findsOneWidget);
           expect(find.text('Accept Counter'), findsOneWidget);
 
-          // 2. Switch to My Booking Requests sub-tab
-          await tester.tap(find.textContaining('My Booking Requests'));
+          // 2. Switch to Requests sent
+          await tester.tap(find.byKey(const ValueKey('activity-tab-requests')));
           await tester.pumpAndSettle();
           expect(find.text('Pune → Delhi'), findsOneWidget);
           expect(find.text('PENDING APPROVAL'), findsOneWidget);
 
-          // 3. Switch to Incoming Requests sub-tab
-          await tester.tap(find.textContaining('Incoming Requests'));
+          // 3. Switch to Received
+          await tester.tap(find.byKey(const ValueKey('activity-tab-received')));
           await tester.pumpAndSettle();
           expect(find.text('Surat → Jaipur'), findsOneWidget);
           expect(find.text('Gujarat Textiles'), findsOneWidget);
