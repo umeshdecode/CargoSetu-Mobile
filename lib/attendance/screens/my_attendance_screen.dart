@@ -322,6 +322,11 @@ class _DaySheetState extends State<DaySheet> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(d.holidayName!, style: const TextStyle(color: Color(0xFF8B5CF6), fontWeight: FontWeight.w600)),
                           ),
+                        if (d.leaveName != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(d.leaveName!, style: const TextStyle(color: Color(0xFF0D9488), fontWeight: FontWeight.w600)),
+                          ),
                         Row(children: [
                           _kv('In'.tr, clock(d.firstIn)),
                           _kv('Out'.tr, d.openIn ? '-' : clock(d.lastOut)),

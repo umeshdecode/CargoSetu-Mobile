@@ -131,6 +131,12 @@ class OptionLists {
   static const holidayType = 'HOLIDAY_TYPE';
   static const weekDay = 'WEEK_DAY';
 
+  // Leave and comp off (HR phase S3)
+  static const leaveAccrual = 'LEAVE_ACCRUAL';
+
+  /// Every list the leave settings screen uses.
+  static const leave = [leaveAccrual, gender, employmentType];
+
   /// Every list the attendance screens use.
   static const attendance = [attendanceStatus, holidayType, weekDay];
 
