@@ -212,7 +212,28 @@ class TruckCardWidget extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (truck.routeTo != null &&
+                          if (truck.allIndia) ...[
+                            const SizedBox(height: 3),
+                            Row(
+                              key: const ValueKey('truck-all-india'),
+                              children: [
+                                const Icon(Icons.public, size: 13, color: Color(0xFF059669)),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Goes anywhere in India'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF059669),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ] else if (truck.routeTo != null &&
                               truck.routeTo!.isNotEmpty) ...[
                             const SizedBox(height: 3),
                             Row(

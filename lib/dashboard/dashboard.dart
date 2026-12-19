@@ -22,7 +22,7 @@ import 'package:get/get.dart';
 /// 1. AppBar: CargoSetu logo + notification bell
 /// 2. Business Profile Card (dark navy)
 /// 3. Stats Row (Active Trips + Pending Invoices)
-/// 4. Find Loads Near Me CTA
+/// 4. Find Loads Near Me CTA, then Post truck availability
 /// 5. Customer Management tile
 /// 6. Staff Management tile
 /// 7. FLEET CONTROL section (Vehicles, Trip Tracking, Driver Mgmt)
@@ -62,6 +62,10 @@ class DashboardScreen extends StatelessWidget {
 
             // ─── Find Loads Near Me ────────────────────
             const _FindLoadsCard(),
+            const SizedBox(height: 12),
+
+            // ─── Post truck availability ───────────────
+            const PostTruckCard(),
             const SizedBox(height: 14),
 
             // ─── Customer Management ───────────────────
@@ -870,6 +874,75 @@ class _FindLoadsCard extends StatelessWidget {
                   Icons.arrow_forward,
                   color: Colors.white,
                   size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  POST TRUCK AVAILABILITY — mark an empty truck available
+// ══════════════════════════════════════════════════════════
+class PostTruckCard extends StatelessWidget {
+  const PostTruckCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey('home-post-truck'),
+        onTap: () => Get.toNamed(AppRoutes.createTruckPost),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFECFDF5),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFA7F3D0)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD1FAE5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.local_shipping_outlined, color: Color(0xFF047857), size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Truck empty? Post it'.tr,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Mark your truck available for one route or all of India.'.tr,
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF059669),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Post truck'.tr,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
                 ),
               ),
             ],
