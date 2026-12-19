@@ -1,7 +1,7 @@
 /// All API endpoint URLs for the CargoSetu backend.
 class Urls {
   /// Base API URL configurable via --dart-define=API_BASE_URL=<url>
-  /// Defaults to deployed production backend: https://code-setu-app.onrender.com
+  /// Defaults to a local dev server; release builds must pass the production URL.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://192.168.1.14:31201',
