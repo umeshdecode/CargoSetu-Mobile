@@ -94,12 +94,17 @@ class CollapsibleActionButton extends StatelessWidget {
                           children: [
                             Icon(icon, color: Colors.white, size: 20),
                             const SizedBox(width: 8),
-                            Text(
-                              label,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
+                            // Long labels (e.g. in Hindi or with large system fonts) shrink instead of overflowing.
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],

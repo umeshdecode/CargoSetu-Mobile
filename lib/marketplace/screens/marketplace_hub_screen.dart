@@ -740,161 +740,93 @@ class _MarketplaceHubView extends StatelessWidget {
     BuildContext context,
     MarketplaceHubController controller,
   ) {
-    return Column(
-      children: [
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-          child: Obx(() {
-            final subTab = controller.activitySubTabIndex.value;
-            final incomingCount = controller.pendingIncomingCount;
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _activitySubChip(
-                    label:
-                        'My Bids (@where)'.trParams({'where': '${controller.myBids.where((o) => o.status != OfferStatus.COUNTERED).length}'}),
-                    icon: Icons.gavel_outlined,
-                    isSelected: subTab == 0,
-                    badgeCount: controller.bidsAwaitingMeCount,
-                    onTap: () => controller.setActivitySubTab(0),
-                  ),
-                  const SizedBox(width: 8),
-                  _activitySubChip(
-                    label:
-                        'My Booking Requests (@length)'.trParams({'length': '${controller.myOutgoingBookings.length}'}),
-                    icon: Icons.outbox_outlined,
-                    isSelected: subTab == 1,
-                    onTap: () => controller.setActivitySubTab(1),
-                  ),
-                  const SizedBox(width: 8),
-                  _activitySubChip(
-                    label:
-                        'Incoming Requests (@where)'.trParams({'where': '${controller.incomingBookings.length + controller.incomingOffers.where((o) => o.status != OfferStatus.COUNTERED).length}'}),
-                    icon: Icons.move_to_inbox_outlined,
-                    isSelected: subTab == 2,
-                    badgeCount: incomingCount,
-                    onTap: () => controller.setActivitySubTab(2),
-                  ),
-                  const SizedBox(width: 8),
-                  _activitySubChip(
-                    label:
-                        'My Listings (@length)'.trParams({'length': '${controller.myLoads.length + controller.myTrucks.length}'}),
-                    icon: Icons.list_alt_outlined,
-                    isSelected: subTab == 3,
-                    onTap: () => controller.setActivitySubTab(3),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ),
-        const Divider(height: 1, color: Color(0xFFE2E8F0)),
-        Expanded(
-          child: Obx(() {
-            final nothingLoaded = controller.myBids.isEmpty &&
-                controller.myOutgoingBookings.isEmpty &&
-                controller.incomingBookings.isEmpty &&
-                controller.incomingOffers.isEmpty &&
-                controller.myLoads.isEmpty &&
-                controller.myTrucks.isEmpty;
-            // Only block the screen on the first load; later refreshes keep the lists visible.
-            if (controller.isActivityLoading.value && nothingLoaded) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (controller.activityError.value.isNotEmpty && nothingLoaded) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.cloud_off, size: 44, color: Color(0xFFEF4444)),
-                      const SizedBox(height: 10),
-                      Text(controller.activityError.value, textAlign: TextAlign.center),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: controller.fetchMyActivity,
-                        child: Text('Try Again'.tr),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-            final subTab = controller.activitySubTabIndex.value;
-            if (subTab == 0) {
-              return _buildMyBidsTab(context, controller);
-            } else if (subTab == 1) {
-              return _buildMyOutgoingBookingsTab(context, controller);
-            } else if (subTab == 2) {
-              return _buildIncomingRequestsTab(context, controller);
-            } else {
-              return _buildMyListingsTab(context, controller);
-            }
-          }),
-        ),
-      ],
+    return _MyActivityTabs(
+      controller: controller,
+      pageBuilder: (ctx, index) => _activityPage(ctx, controller, index),
     );
   }
 
-  Widget _activitySubChip({
-    required String label,
-    required IconData icon,
-    required bool isSelected,
-    int badgeCount = 0,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryBlue : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primaryBlue : const Color(0xFFCBD5E1),
+  /// One page of My Activity. Pages: 0 Ongoing, 1 Received, 2 Bids sent, 3 Requests sent, 4 My posts.
+  Widget _activityPage(BuildContext context, MarketplaceHubController controller, int index) {
+    return Obx(() {
+      final nothingLoaded = controller.myBids.isEmpty &&
+          controller.myOutgoingBookings.isEmpty &&
+          controller.incomingBookings.isEmpty &&
+          controller.incomingOffers.isEmpty &&
+          controller.myLoads.isEmpty &&
+          controller.myTrucks.isEmpty;
+      // Only block the screen on the first load; later refreshes keep the lists visible.
+      if (controller.isActivityLoading.value && nothingLoaded) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (controller.activityError.value.isNotEmpty && nothingLoaded) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.cloud_off, size: 44, color: Color(0xFFEF4444)),
+                const SizedBox(height: 10),
+                Text(controller.activityError.value, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: controller.fetchMyActivity,
+                  child: Text('Try Again'.tr),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      switch (index) {
+        case 0:
+          return _buildOngoingTab(context, controller);
+        case 1:
+          return _buildIncomingRequestsTab(context, controller);
+        case 2:
+          return _buildMyBidsTab(context, controller);
+        case 3:
+          return _buildMyOutgoingBookingsTab(context, controller);
+        default:
+          return _buildMyListingsTab(context, controller);
+      }
+    });
+  }
+
+  // ─── 0. ONGOING ORDERS (confirmed / in transit, both sides) ───
+  Widget _buildOngoingTab(BuildContext context, MarketplaceHubController controller) {
+    final orders = controller.ongoingBookings;
+    if (orders.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: controller.fetchMyActivity,
+        child: _scrollableEmpty(
+          _buildEmptyState(
+            title: 'No ongoing orders'.tr,
+            subtitle: 'Confirmed bookings and trips on the road show here until they are delivered.'.tr,
+            buttonLabel: 'Find Loads'.tr,
+            onButtonTap: () => controller.setTab(0),
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isSelected ? Colors.white : const Color(0xFF475569),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : const Color(0xFF334155),
-              ),
-            ),
-            if (badgeCount > 0) ...[
-              const SizedBox(width: 5),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : const Color(0xFFEF4444),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$badgeCount',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: isSelected ? AppColors.primaryBlue : Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+      );
+    }
+    final currencyFormatter = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+    return RefreshIndicator(
+      onRefresh: controller.fetchMyActivity,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: orders.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          final booking = orders[index];
+          return _buildBookingActivityCard(
+            context: context,
+            controller: controller,
+            booking: booking,
+            isIncoming: controller.isIncomingBooking(booking),
+            currencyFormatter: currencyFormatter,
+          );
+        },
       ),
     );
   }
@@ -954,7 +886,8 @@ class _MarketplaceHubView extends StatelessWidget {
     BuildContext context,
     MarketplaceHubController controller,
   ) {
-    if (controller.myOutgoingBookings.isEmpty) {
+    final requests = controller.myOutgoingBookings.where((b) => !controller.isOngoing(b)).toList();
+    if (requests.isEmpty) {
       return RefreshIndicator(
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
@@ -979,10 +912,10 @@ class _MarketplaceHubView extends StatelessWidget {
       onRefresh: controller.fetchMyActivity,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: controller.myOutgoingBookings.length,
+        itemCount: requests.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final booking = controller.myOutgoingBookings[index];
+          final booking = requests[index];
           return _buildBookingActivityCard(
             context: context,
             controller: controller,
@@ -1003,7 +936,8 @@ class _MarketplaceHubView extends StatelessWidget {
     final offers = controller.incomingOffers
         .where((o) => o.status != OfferStatus.COUNTERED)
         .toList();
-    if (controller.incomingBookings.isEmpty && offers.isEmpty) {
+    final incoming = controller.incomingBookings.where((b) => !controller.isOngoing(b)).toList();
+    if (incoming.isEmpty && offers.isEmpty) {
       return RefreshIndicator(
         onRefresh: controller.fetchMyActivity,
         child: _scrollableEmpty(
@@ -1029,7 +963,7 @@ class _MarketplaceHubView extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (controller.incomingBookings.isNotEmpty) ...[
+          if (incoming.isNotEmpty) ...[
             Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: Text(
@@ -1041,7 +975,7 @@ class _MarketplaceHubView extends StatelessWidget {
                 ),
               ),
             ),
-            ...controller.incomingBookings.map(
+            ...incoming.map(
               (b) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _buildBookingActivityCard(
@@ -2438,5 +2372,120 @@ class _MarketplaceHubView extends StatelessWidget {
     if (controller.filterCargoType.value != null)
       parts.add(controller.filterCargoType.value!.displayName);
     return parts.join(', ');
+  }
+}
+
+/// My Activity: tabs with counts that the user can tap or swipe between.
+class _MyActivityTabs extends StatefulWidget {
+  final MarketplaceHubController controller;
+  final Widget Function(BuildContext context, int index) pageBuilder;
+
+  const _MyActivityTabs({required this.controller, required this.pageBuilder});
+
+  @override
+  State<_MyActivityTabs> createState() => _MyActivityTabsState();
+}
+
+class _MyActivityTabsState extends State<_MyActivityTabs> with SingleTickerProviderStateMixin {
+  static const _count = 5;
+  late final TabController _tabs;
+  Worker? _sync;
+
+  MarketplaceHubController get c => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: _count, vsync: this, initialIndex: c.activitySubTabIndex.value.clamp(0, _count - 1));
+    _tabs.addListener(() {
+      if (!_tabs.indexIsChanging && c.activitySubTabIndex.value != _tabs.index) {
+        c.setActivitySubTab(_tabs.index);
+      }
+    });
+    // Another screen (or a notification) may pick the tab through the controller.
+    _sync = ever<int>(c.activitySubTabIndex, (i) {
+      if (mounted && i != _tabs.index && i >= 0 && i < _count) _tabs.animateTo(i);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sync?.dispose();
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  Tab _tab(String key, String label, IconData icon, int count, {int alert = 0}) {
+    return Tab(
+      key: ValueKey('activity-tab-$key'),
+      height: 44,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17),
+          const SizedBox(width: 6),
+          Text(label),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: alert > 0 ? const Color(0xFFEF4444) : const Color(0xFFE2E8F0),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '${alert > 0 ? alert : count}',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: alert > 0 ? Colors.white : const Color(0xFF475569),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Material(
+          color: Colors.white,
+          child: Obx(() {
+            final received = c.incomingBookings.where((b) => !c.isOngoing(b)).length +
+                c.incomingOffers.where((o) => o.status != OfferStatus.COUNTERED).length;
+            final sent = c.myOutgoingBookings.where((b) => !c.isOngoing(b)).length;
+            final bids = c.myBids.where((o) => o.status != OfferStatus.COUNTERED).length;
+            return TabBar(
+              controller: _tabs,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              labelColor: AppColors.primaryBlue,
+              unselectedLabelColor: const Color(0xFF64748B),
+              labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              indicatorColor: AppColors.primaryBlue,
+              indicatorWeight: 3,
+              dividerColor: const Color(0xFFE2E8F0),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              tabs: [
+                _tab('ongoing', 'Ongoing'.tr, Icons.local_shipping_outlined, c.ongoingBookings.length),
+                _tab('received', 'Received'.tr, Icons.move_to_inbox_outlined, received, alert: c.pendingIncomingCount),
+                _tab('bids', 'Bids sent'.tr, Icons.gavel_outlined, bids, alert: c.bidsAwaitingMeCount),
+                _tab('requests', 'Requests sent'.tr, Icons.outbox_outlined, sent),
+                _tab('posts', 'My posts'.tr, Icons.list_alt_outlined, c.myLoads.length + c.myTrucks.length),
+              ],
+            );
+          }),
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [for (var i = 0; i < _count; i++) Builder(builder: (ctx) => widget.pageBuilder(ctx, i))],
+          ),
+        ),
+      ],
+    );
   }
 }

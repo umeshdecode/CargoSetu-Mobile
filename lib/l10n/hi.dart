@@ -2893,4 +2893,11 @@ const Map<String, String> hi = {
   'Balance now @before, after this @after': 'अभी बैलेंस @before, इसके बाद @after',
   'Not counted (holiday or week off): @dates': 'नहीं गिने गए (छुट्टी या साप्ताहिक छुट्टी): @dates',
   'Worked on a holiday or week off? Ask for a comp off. Once approved it can be used within @n days.': 'छुट्टी या साप्ताहिक छुट्टी पर काम किया? कॉम्प ऑफ़ माँगें। मंज़ूर होने के बाद @n दिनों में इस्तेमाल कर सकते हैं।',
+  // Marketplace My Activity tabs
+  'Bids sent': 'भेजी गई बोलियाँ',
+  'Confirmed bookings and trips on the road show here until they are delivered.': 'पक्की बुकिंग और रास्ते में चल रही ट्रिप डिलीवरी तक यहाँ दिखती हैं।',
+  'My posts': 'मेरी पोस्ट',
+  'No ongoing orders': 'कोई चालू ऑर्डर नहीं',
+  'Ongoing': 'चालू',
+  'Requests sent': 'भेजी गई रिक्वेस्ट',
 };
