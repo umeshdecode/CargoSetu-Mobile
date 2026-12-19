@@ -8,6 +8,7 @@ import '../models/dispute_rating_model.dart';
 import '../models/marketplace_booking_model.dart';
 import '../models/marketplace_enums.dart';
 import '../services/marketplace_service.dart';
+import '../widgets/price_breakup_card.dart';
 import '../../vehicle_management/models/driver_model.dart';
 import '../../vehicle_management/models/vehicle_model.dart';
 import '../../vehicle_management/services/vehicle_service.dart';
@@ -105,6 +106,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             const SizedBox(height: 16),
             _buildCommercialsCard(currencyFormatter),
             const SizedBox(height: 16),
+            if (_booking.priceBreakup != null) ...[
+              PriceBreakupCard(breakup: _booking.priceBreakup, asTransporter: _iAmTransporter),
+              const SizedBox(height: 16),
+            ],
             _buildTruckDriverCard(),
             const SizedBox(height: 16),
             _buildPartiesCard(),
@@ -115,6 +120,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         ),
       ),
     );
+  }
+
+  /// My company is the truck side of this booking.
+  bool get _iAmTransporter {
+    final myCompanyId = widget.isIncomingRequest ? _booking.listingOwnerCompanyId : _booking.requestedByCompanyId;
+    return myCompanyId != null && myCompanyId == _booking.transporterCompanyId;
   }
 
   Widget _buildStatusHeader() {

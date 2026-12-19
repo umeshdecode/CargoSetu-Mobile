@@ -34,6 +34,11 @@ class TruckPostModel {
   /// Lump-sum price for the whole route (instead of, or as well as, a per-km rate).
   final double? fixedFreight;
   final bool priceNegotiable;
+  /// A shipper offering the fixed freight books the truck at once.
+  final bool instantBook;
+  /// VEHICLE_BODY_TYPE / VEHICLE_LENGTH codes of the truck, worked out by the server.
+  final String? bodyTypeCode;
+  final String? lengthCode;
   final String? companyName;
   final String? vehicleNumber;
   final String? vehicleType;
@@ -89,6 +94,9 @@ class TruckPostModel {
     this.minimumPrice,
     this.fixedFreight,
     this.priceNegotiable = true,
+    this.instantBook = true,
+    this.bodyTypeCode,
+    this.lengthCode,
     this.companyName,
     this.vehicleNumber,
     this.vehicleType,
@@ -144,6 +152,9 @@ class TruckPostModel {
       minimumPrice: (json['minimumPrice'] as num?)?.toDouble(),
       fixedFreight: (json['fixedFreight'] as num?)?.toDouble(),
       priceNegotiable: json['priceNegotiable'] != false,
+      instantBook: json['instantBook'] != false,
+      bodyTypeCode: json['bodyTypeCode']?.toString(),
+      lengthCode: json['lengthCode']?.toString(),
       companyName: json['companyName']?.toString(),
       vehicleNumber: json['vehicleNumber']?.toString(),
       vehicleType: json['vehicleType']?.toString(),
@@ -212,6 +223,7 @@ class TruckPostModel {
       if (minimumPrice != null) 'minimumPrice': minimumPrice,
       if (fixedFreight != null) 'fixedFreight': fixedFreight,
       'priceNegotiable': priceNegotiable,
+      'instantBook': instantBook,
     };
   }
 }

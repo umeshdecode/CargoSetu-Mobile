@@ -9,6 +9,7 @@ import '../models/marketplace_booking_model.dart';
 import '../models/marketplace_enums.dart';
 import '../models/marketplace_offer_model.dart';
 import '../widgets/load_card_widget.dart';
+import '../widgets/vehicle_filter_bar.dart';
 import '../widgets/truck_card_widget.dart';
 import '../widgets/marketplace_filter_sheet.dart';
 import '../widgets/offer_bottom_sheet.dart';
@@ -574,40 +575,24 @@ class _MarketplaceHubView extends StatelessWidget {
                   return _listFooter(controller, controller.loadsHasMore.value);
                 }
                 final load = controller.loads[index];
-                return LoadCardWidget(
-                  load: load,
-                  onTap: () async {
-                    final changed = await Get.to(
-                      () => LoadDetailScreen(load: load, service: controller.service),
-                    );
-                    if (changed == true) controller.fetchLoads();
-                  },
-                  onBidTap: () {
-                    OfferBottomSheet.show(
-                      context: context,
-                      title: 'Submit Offer'.tr,
-                      routeSubtitle: '${load.originCity} → ${load.destinationCity}',
-                      targetPrice: load.askingPrice,
-                      initialTerms: load.paymentTerms,
-                      initialAdvancePct: load.advancePercentage,
-                      onSubmit: (amount, advancePct, terms, remarks) {
-                        controller.submitBidOnLoad(
-                          load: load,
-                          amount: amount,
-                          advancePct: advancePct,
-                          terms: terms,
-                          remarks: remarks,
-                        );
-                      },
-                    );
-                  },
-                );
+                Future<void> open() async {
+                  final changed = await Get.to(
+                    () => LoadDetailScreen(load: load, service: controller.service),
+                  );
+                  if (changed == true) controller.fetchLoads();
+                }
+                // Bidding and instant booking happen on the detail screen's bid bar.
+                return LoadCardWidget(load: load, onTap: open, onBidTap: open);
               },
             ),
           );
 
     return Column(
       children: [
+        Obx(() => VehicleFilterBar(
+              filter: controller.vehicleFilter.value,
+              onChanged: controller.setVehicleFilter,
+            )),
         _sortBar<LoadSort>(
           values: LoadSort.values,
           selected: controller.loadSort.value,

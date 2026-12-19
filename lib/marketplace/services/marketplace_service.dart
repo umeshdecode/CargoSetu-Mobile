@@ -9,6 +9,7 @@ import 'package:get_storage/get_storage.dart';
 import '../models/load_post_model.dart';
 import '../models/truck_post_model.dart';
 import '../models/marketplace_offer_model.dart';
+import '../models/price_breakup_model.dart';
 import '../models/marketplace_booking_model.dart';
 import '../models/marketplace_trip_model.dart';
 import '../models/marketplace_payment_model.dart';
@@ -440,6 +441,53 @@ class MarketplaceService {
     } catch (e) {
       _recordError(e, 'getOffersForListing');
       return [];
+    }
+  }
+
+  /// Payment breakup of [amount] (or the listing's asking rate when [amount] is null), with the
+  /// listing's bid limits and instant-book flag when [listingId] is given. Null on failure.
+  Future<PriceBreakupModel?> getPriceBreakup({
+    double? amount,
+    int? listingId,
+    String? paymentTerms,
+    int? advancePercentage,
+  }) async {
+    try {
+      final response = await _api.get(url: Urls.marketplacePriceBreakup, queryParams: {
+        if (amount != null) 'amount': amount.round(),
+        if (listingId != null) 'listingId': listingId,
+        if (paymentTerms != null) 'paymentTerms': paymentTerms,
+        if (advancePercentage != null) 'advancePercentage': advancePercentage,
+      });
+      final data = (response.data as Map?)?['data'];
+      if (!_isOk(response) || data is! Map) return null;
+      return PriceBreakupModel.fromJson(Map<String, dynamic>.from(data));
+    } catch (e) {
+      _recordError(e, 'getPriceBreakup');
+      return null;
+    }
+  }
+
+  /// Sends an offer and returns the saved offer (with bookingId and instantBooked when it met the
+  /// asking rate and booked the listing at once), or null on failure (see [lastError]).
+  Future<MarketplaceOfferModel?> placeOffer(MarketplaceOfferModel offer) async {
+    final listingId = offer.listingId;
+    if (listingId == null || listingId <= 0) {
+      lastError = 'This post could not be found.'.tr;
+      return null;
+    }
+    try {
+      final response = await _api.post(
+        url: Urls.marketplaceOffersForListing(listingId),
+        data: offer.toJson(),
+      );
+      if (!_isOk(response)) return null;
+      final data = (response.data as Map?)?['data'];
+      if (data is Map) return MarketplaceOfferModel.fromJson(Map<String, dynamic>.from(data));
+      return offer;
+    } catch (e) {
+      _recordError(e, 'placeOffer');
+      return null;
     }
   }
 
@@ -1011,10 +1059,14 @@ class MarketplaceService {
     String? sortDir,
     int page = 0,
     int size = 20,
+    List<String> bodyTypes = const [],
+    List<String> lengthCodes = const [],
   }) async {
     final query = <String, dynamic>{
       'page': page,
       'size': size,
+      if (bodyTypes.isNotEmpty) 'bodyTypes': bodyTypes.join(','),
+      if (lengthCodes.isNotEmpty) 'lengthCodes': lengthCodes.join(','),
       if (originCity != null && originCity.trim().isNotEmpty) 'originCity': originCity.trim(),
       if (destinationCity != null && destinationCity.trim().isNotEmpty)
         'destinationCity': destinationCity.trim(),

@@ -265,6 +265,7 @@ class Urls {
   static String marketplaceTruckClose(int id) => "$marketplaceTrucks/$id/close";
   static String marketplaceTruckRenew(int id) => "$marketplaceTrucks/$id/renew";
 
+  static const String marketplacePriceBreakup = "$marketplace/price-breakup";
   static const String marketplaceOffers = "$marketplace/offers";
   static const String marketplaceMyOffers = "$marketplaceOffers/my";
   static String marketplaceOffersForListing(int listingId) =>

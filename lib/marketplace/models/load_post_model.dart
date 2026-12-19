@@ -31,7 +31,12 @@ class LoadPostModel {
   final int? packageCount;
   final String? requiredTruckType;
   final double? requiredTruckLength;
+  /// VEHICLE_BODY_TYPE code (older posts may hold free text).
   final String? requiredBodyType;
+  /// VEHICLE_LENGTH code, e.g. L_19_22.
+  final String? requiredLengthCode;
+  /// A bid at the asking price books the load at once.
+  final bool instantBook;
   final String? priceType;
   final double? askingPrice;
   final PaymentTermType paymentTerms;
@@ -77,6 +82,8 @@ class LoadPostModel {
     this.requiredTruckType,
     this.requiredTruckLength,
     this.requiredBodyType,
+    this.requiredLengthCode,
+    this.instantBook = true,
     this.priceType,
     this.askingPrice,
     this.paymentTerms = PaymentTermType.ADVANCE_PERCENT,
@@ -122,6 +129,8 @@ class LoadPostModel {
       requiredTruckType: json['requiredTruckType']?.toString(),
       requiredTruckLength: (json['requiredTruckLength'] as num?)?.toDouble(),
       requiredBodyType: json['requiredBodyType']?.toString(),
+      requiredLengthCode: json['requiredLengthCode']?.toString(),
+      instantBook: json['instantBook'] != false,
       priceType: json['priceType']?.toString(),
       askingPrice: (json['askingPrice'] as num?)?.toDouble(),
       paymentTerms: PaymentTermType.fromString(
@@ -166,6 +175,8 @@ class LoadPostModel {
       if (requiredTruckLength != null)
         'requiredTruckLength': requiredTruckLength,
       if (requiredBodyType != null) 'requiredBodyType': requiredBodyType,
+      if (requiredLengthCode != null) 'requiredLengthCode': requiredLengthCode,
+      'instantBook': instantBook,
       if (priceType != null) 'priceType': priceType,
       if (askingPrice != null) 'askingPrice': askingPrice,
       'paymentTerms': paymentTerms.name,

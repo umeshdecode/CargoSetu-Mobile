@@ -1,4 +1,5 @@
 import 'marketplace_enums.dart';
+import 'price_breakup_model.dart';
 
 class MarketplaceBookingModel {
   final int? id;
@@ -43,6 +44,12 @@ class MarketplaceBookingModel {
   final String? bookedAt;
   final String? createdAt;
   final String? updatedAt;
+  /// CargoSetu's fee recorded when the booking was confirmed.
+  final double? platformFee;
+  final String? platformFeeStatus;
+  final bool instantBooked;
+  /// Advance, balance, fee and net amounts for the agreed freight.
+  final PriceBreakupModel? priceBreakup;
 
   BookingStatus get bookingStatus => status;
 
@@ -90,6 +97,10 @@ class MarketplaceBookingModel {
     this.bookedAt,
     this.createdAt,
     this.updatedAt,
+    this.platformFee,
+    this.platformFeeStatus,
+    this.instantBooked = false,
+    this.priceBreakup,
   }) : status = status ?? bookingStatus ?? BookingStatus.PENDING_APPROVAL;
 
   factory MarketplaceBookingModel.fromJson(Map<String, dynamic> json) {
@@ -154,6 +165,12 @@ class MarketplaceBookingModel {
       bookedAt: json['bookedAt']?.toString(),
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
+      platformFee: (json['platformFee'] as num?)?.toDouble(),
+      platformFeeStatus: json['platformFeeStatus']?.toString(),
+      instantBooked: json['instantBooked'] == true,
+      priceBreakup: json['priceBreakup'] is Map
+          ? PriceBreakupModel.fromJson(Map<String, dynamic>.from(json['priceBreakup'] as Map))
+          : null,
     );
   }
 

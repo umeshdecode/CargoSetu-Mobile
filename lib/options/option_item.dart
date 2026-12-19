@@ -78,6 +78,12 @@ class OptionLists {
   static const templateStyle = 'TEMPLATE_STYLE';
   /// Documents on the Document designs page; code = template type, meta.for = business types.
   static const templateDoc = 'TEMPLATE_DOC';
+  // Marketplace M1: truck body types (meta.shape), length buckets (meta.minFt/maxFt/bodies),
+  // cargo types and payment terms (meta.advancePercent).
+  static const vehicleBodyType = 'VEHICLE_BODY_TYPE';
+  static const vehicleLength = 'VEHICLE_LENGTH';
+  static const mktCargoType = 'MKT_CARGO_TYPE';
+  static const mktPaymentTerm = 'MKT_PAYMENT_TERM';
   // Phase E1: invoices, payments and receipts
   static const invoiceKind = 'INVOICE_KIND';
   static const invoiceStatus = 'INVOICE_STATUS';
