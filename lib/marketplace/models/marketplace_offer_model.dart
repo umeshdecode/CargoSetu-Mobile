@@ -44,6 +44,8 @@ class MarketplaceOfferModel {
 
   /// Booking created when this offer was accepted.
   final int? bookingId;
+  /// True when the offer met the asking rate and booked the listing at once.
+  final bool instantBooked;
 
   /// True when this offer is the live one and [myCompanyId] is the party being waited on.
   bool isAwaiting(int? myCompanyId) =>
@@ -98,6 +100,7 @@ class MarketplaceOfferModel {
     this.createdByCompanyId,
     this.awaitingCompanyId,
     this.bookingId,
+    this.instantBooked = false,
   });
 
   factory MarketplaceOfferModel.fromJson(Map<String, dynamic> json) {
@@ -154,6 +157,7 @@ class MarketplaceOfferModel {
       createdByCompanyId: (json['createdByCompanyId'] as num?)?.toInt(),
       awaitingCompanyId: (json['awaitingCompanyId'] as num?)?.toInt(),
       bookingId: (json['bookingId'] as num?)?.toInt(),
+      instantBooked: json['instantBooked'] == true,
     );
   }
 

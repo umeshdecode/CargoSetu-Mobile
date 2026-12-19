@@ -9,6 +9,7 @@ import '../models/marketplace_offer_model.dart';
 import '../models/marketplace_booking_model.dart';
 import '../models/marketplace_enums.dart';
 import '../services/marketplace_service.dart';
+import '../widgets/vehicle_type_picker.dart' show VehicleFilter;
 
 /// Sort orders offered on the Find Loads tab (mapped to backend sortBy/sortDir).
 enum LoadSort {
@@ -120,11 +121,20 @@ class MarketplaceHubController extends GetxController {
   final Rx<double?> filterDestLng = Rx<double?>(null);
   final RxDouble filterRadiusKm = 200.0.obs;
   final Rx<CargoType?> filterCargoType = Rx<CargoType?>(null);
+  /// Truck body types and lengths picked on the load board (empty = any truck).
+  final Rx<VehicleFilter> vehicleFilter = const VehicleFilter().obs;
 
   bool get hasActiveFilters =>
       filterOrigin.value != null ||
       filterDestination.value != null ||
-      filterCargoType.value != null;
+      filterCargoType.value != null ||
+      !vehicleFilter.value.isEmpty;
+
+  /// Sets the truck body/length filter of the load board and reloads it.
+  void setVehicleFilter(VehicleFilter filter) {
+    vehicleFilter.value = filter;
+    _refreshFeedsForNewFilters();
+  }
 
   double? get filterRouteDistanceKm => LocationService.estimateCityDistanceKm(
     originLat: filterOriginLat.value,
@@ -255,6 +265,8 @@ class MarketplaceHubController extends GetxController {
       sortDir: loadSort.value.sortDir,
       page: page,
       size: _pageSize,
+      bodyTypes: vehicleFilter.value.bodies.toList(),
+      lengthCodes: vehicleFilter.value.lengths.toList(),
     );
   }
 
@@ -412,6 +424,7 @@ class MarketplaceHubController extends GetxController {
     filterOrigin.value = null;
     filterDestination.value = null;
     filterCargoType.value = null;
+    vehicleFilter.value = const VehicleFilter();
     filterOriginLat.value = null;
     filterOriginLng.value = null;
     filterDestLat.value = null;

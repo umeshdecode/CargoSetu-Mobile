@@ -1,33 +1,144 @@
+import 'dart:async';
+
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:cargo_setu/util/close_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import '../models/load_post_model.dart';
-import '../models/marketplace_offer_model.dart';
-import '../widgets/offer_bottom_sheet.dart';
-import '../services/marketplace_service.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'marketplace_chat_screen.dart';
-import 'create_load_post_screen.dart';
 
-/// Comprehensive specification and bidding screen for a freight load.
-/// Displays route, distance, commodity characteristics, truck requirements, and commercial terms
-/// without ever exposing internal database IDs.
-class LoadDetailScreen extends StatelessWidget {
+import '../models/load_post_model.dart';
+import '../models/marketplace_enums.dart';
+import '../models/marketplace_offer_model.dart';
+import '../models/price_breakup_model.dart';
+import '../services/marketplace_service.dart';
+import '../widgets/bid_bar.dart';
+import '../widgets/load_card_widget.dart'
+    show advancePercentOf, cargoLabel, loadingWhen, paymentTermLabel, truckLabelOf;
+import '../widgets/price_breakup_card.dart';
+import '../widgets/truck_body_icon.dart';
+import '../widgets/vehicle_type_picker.dart';
+import 'create_load_post_screen.dart';
+import 'marketplace_chat_screen.dart';
+
+/// One load: route, truck needed, payment breakup and a sticky bid bar.
+/// The bid bar books at once when the offer meets the asking rate and the poster allows instant booking.
+/// Never shows internal database ids.
+class LoadDetailScreen extends StatefulWidget {
   final LoadPostModel load;
   final MarketplaceService? service;
 
   const LoadDetailScreen({super.key, required this.load, this.service});
 
   @override
-  Widget build(BuildContext context) {
-    final currencyFormatter = NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: 0,
+  State<LoadDetailScreen> createState() => _LoadDetailScreenState();
+}
+
+class _LoadDetailScreenState extends State<LoadDetailScreen> {
+  late final MarketplaceService _service = widget.service ?? MarketplaceService();
+  PriceBreakupModel? _breakup;
+  bool _loadingBreakup = true;
+  bool _sending = false;
+  bool _done = false;
+  Timer? _debounce;
+
+  LoadPostModel get load => widget.load;
+
+  bool get _open =>
+      load.status == ListingStatus.PUBLISHED ||
+      load.status == ListingStatus.NEGOTIATING ||
+      load.status == ListingStatus.MATCHED;
+
+  @override
+  void initState() {
+    super.initState();
+    VehicleCatalog.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    _fetchBreakup(load.askingPrice);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _fetchBreakup(double? amount) async {
+    if (load.listingId == null) {
+      setState(() => _loadingBreakup = false);
+      return;
+    }
+    setState(() => _loadingBreakup = true);
+    final b = await _service.getPriceBreakup(
+      amount: (amount != null && amount > 0) ? amount : null,
+      listingId: load.listingId,
     );
+    if (!mounted) return;
+    setState(() {
+      _breakup = b ?? _breakup;
+      _loadingBreakup = false;
+    });
+  }
+
+  void _onAmountChanged(double amount) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () => _fetchBreakup(amount));
+  }
+
+  Future<void> _send(double amount) async {
+    if (amount <= 0) {
+      _toast('Enter your rate'.tr, error: true);
+      return;
+    }
+    setState(() => _sending = true);
+    final saved = await _service.placeOffer(
+      MarketplaceOfferModel(
+        listingId: load.listingId,
+        offeredAmount: amount,
+        advancePercentage: advancePercentOf(load),
+        paymentTerms: load.paymentTerms,
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (saved == null) {
+      _toast(_service.lastError ?? 'Could not submit your bid. Please try again.'.tr, error: true);
+      return;
+    }
+    setState(() => _done = true);
+    if (saved.instantBooked) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 48),
+          title: Text('Load booked'.tr),
+          content: Text(
+            'You booked this load at @amount. Assign a truck and driver from My Activity.'.trParams({
+              'amount': inr(amount),
+            }),
+          ),
+          actions: [FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('OK'.tr))],
+        ),
+      );
+    } else {
+      _toast(
+        'Your offer of @amount was sent. You will be told when the poster replies.'.trParams({'amount': inr(amount)}),
+      );
+    }
+  }
+
+  void _toast(String message, {bool error = false}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: error ? const Color(0xFF991B1B) : const Color(0xFF065F46)),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final distKm =
         load.routeDistanceKm ??
         LocationService.estimateCityDistanceKm(
@@ -38,657 +149,445 @@ class LoadDetailScreen extends StatelessWidget {
           destLng: load.destinationLng,
           destCity: load.destinationCity,
         );
+    final showBidBar = !load.isOwn && _open && !_done;
+    final b = _breakup;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.bgLight,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-          onPressed: () => Get.back(),
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text(
-          load.listingNumber ?? 'Load Details'.tr,
-          style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
-          ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Load details'.tr,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+            ),
+            if (load.listingNumber != null)
+              Text(load.listingNumber!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ],
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: const Color(0xFFE2E8F0), height: 1),
+          child: Container(color: AppColors.border, height: 1),
         ),
       ),
+      bottomNavigationBar: showBidBar
+          ? BidBar(
+              initialAmount: load.askingPrice ?? 0,
+              askingPrice: (load.askingPrice ?? 0) > 0 ? load.askingPrice : null,
+              instantBook: b?.instantBook ?? load.instantBook,
+              step: b?.bidStep ?? 100,
+              minBid: b?.minBid,
+              maxBid: b?.maxBid,
+              platformFee: b?.platformFee,
+              busy: _sending,
+              onAmountChanged: _onAmountChanged,
+              onConfirm: _send,
+            )
+          : null,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ─── Route Card ───
-            _buildCard(
-              title: 'Route Details'.tr,
-              icon: Icons.navigation_outlined,
-              child: Column(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        children: [
-                          const Icon(
-                            Icons.circle,
-                            size: 12,
-                            color: Color(0xFF10B981),
-                          ),
-                          Container(
-                            width: 2,
-                            height: 38,
-                            color: const Color(0xFFCBD5E1),
-                            margin: const EdgeInsets.symmetric(vertical: 2),
-                          ),
-                          const Icon(
-                            Icons.location_on,
-                            size: 14,
-                            color: Color(0xFFEF4444),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              load.originState != null &&
-                                      load.originState!.isNotEmpty
-                                  ? '${load.originCity}, ${load.originState}'
-                                  : load.originCity,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            if (load.originAddress != null &&
-                                load.originAddress!.isNotEmpty)
-                              Text(
-                                load.originAddress!,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: Color(0xFF64748B),
-                                ),
-                              ),
-                            const SizedBox(height: 18),
-                            Text(
-                              load.destinationState != null &&
-                                      load.destinationState!.isNotEmpty
-                                  ? '${load.destinationCity}, ${load.destinationState}'
-                                  : load.destinationCity,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF0F172A),
-                              ),
-                            ),
-                            if (load.destinationAddress != null &&
-                                load.destinationAddress!.isNotEmpty)
-                              Text(
-                                load.destinationAddress!,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: Color(0xFF64748B),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (distKm != null && distKm > 0)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFBFDBFE)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.route_outlined,
-                                size: 14,
-                                color: AppColors.primaryBlue,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                LocationService.formatDistanceKm(distKm),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primaryBlue,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _infoPair(
-                        'Pickup Schedule'.tr,
-                        load.pickupFrom != null
-                            ? _formatDate(load.pickupFrom!)
-                            : 'Immediate',
-                      ),
-                      _infoPair(
-                        'Expected Delivery'.tr,
-                        load.deliveryTo != null
-                            ? _formatDate(load.deliveryTo!)
-                            : 'Flexible',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // ─── Commercials & Pricing Card ───
-            _buildCard(
-              title: 'Freight & Payment Terms'.tr,
-              icon: Icons.payments_outlined,
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Asking Freight'.tr,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            load.askingPrice != null && load.askingPrice! > 0
-                                ? currencyFormatter.format(load.askingPrice)
-                                : 'Negotiable Rate',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryBlue,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          load.priceType == 'PER_TON'
-                              ? 'Per Ton Rate'.tr
-                              : 'Fixed Rate'.tr,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF334155),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _infoPair(
-                        'Settlement Mode'.tr,
-                        load.paymentTerms.displayName,
-                      ),
-                      _infoPair(
-                        'Advance Required'.tr,
-                        load.advancePercentage != null
-                            ? '${load.advancePercentage}%'
-                            : 'Negotiable',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // ─── Commodity Specifications ───
-            _buildCard(
-              title: 'Commodity & Cargo Specs'.tr,
-              icon: Icons.inventory_2_outlined,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _infoPair(
-                          'Cargo Category'.tr,
-                          load.cargoType.displayName,
-                        ),
-                      ),
-                      Expanded(
-                        child: _infoPair(
-                          'Weight'.tr,
-                          load.weight != null
-                              ? '${load.weight} ${load.weightUnit.name}'
-                              : 'Not specified',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _infoPair(
-                          'Volume'.tr,
-                          load.volume != null
-                              ? '${load.volume} CFT'
-                              : 'Not specified',
-                        ),
-                      ),
-                      Expanded(
-                        child: _infoPair(
-                          'Packages Count'.tr,
-                          load.packageCount != null
-                              ? '${load.packageCount} units'
-                              : 'Loose / Bulk',
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (load.cargoDescription != null &&
-                      load.cargoDescription!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Material Description'.tr,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            load.cargoDescription!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // ─── Truck Requirements ───
-            _buildCard(
-              title: 'Required Vehicle Spec'.tr,
-              icon: Icons.local_shipping_outlined,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _infoPair(
-                      'Truck Type'.tr,
-                      load.requiredTruckType ?? 'Any Suitable'.tr,
-                    ),
-                  ),
-                  Expanded(
-                    child: _infoPair(
-                      'Body Type'.tr,
-                      load.requiredBodyType ?? 'Open / Container'.tr,
-                    ),
-                  ),
-                  if (load.requiredTruckLength != null)
-                    Expanded(
-                      child: _infoPair(
-                        'Min Length'.tr,
-                        '${load.requiredTruckLength} Ft',
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // ─── Shipper Card ───
-            _buildCard(
-              title: 'Posted By'.tr,
-              icon: Icons.business_outlined,
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.business,
-                      color: AppColors.primaryBlue,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          load.companyName ?? 'Verified Enterprise Shipper'.tr,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          load.verificationStatus ?? 'Identity & GST Verified'.tr,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF10B981),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!load.isOwn)
-                  IconButton.filled(
-                    onPressed: () => _startChat(context),
-                    icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      foregroundColor: AppColors.primaryBlue,
-                    ),
-                    tooltip: 'Chat with Shipper'.tr,
-                  ),
-                  const SizedBox(width: 8),
-                  if (!load.isOwn)
-                  IconButton.filled(
-                    onPressed: () => _makePhoneCall(null),
-                    icon: const Icon(Icons.call, size: 18),
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFFF1F5F9),
-                      foregroundColor: const Color(0xFF10B981),
-                    ),
-                    tooltip: 'Call Shipper'.tr,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // ─── Bottom Action CTA ───
-            if (load.isOwn)
-              Column(
-                children: [
-                  _buildOwnPostNotice(load.createdAt),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final updated = await Get.to(() => CreateLoadPostScreen(existing: load));
-                        // Close the (now stale) detail view so the list refreshes.
-                        if (updated == true) closeScreen(true);
-                      },
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: Text('Edit Post'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryBlue,
-                        side: const BorderSide(color: AppColors.primaryBlue),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            else
-            Row(
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () => _startChat(context),
-                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: Text('Chat'.tr),
+            _routeCard(distKm),
+            const SizedBox(height: 12),
+            _truckCard(),
+            const SizedBox(height: 12),
+            PriceBreakupCard(breakup: b, asTransporter: !load.isOwn, loading: _loadingBreakup && b == null),
+            const SizedBox(height: 12),
+            _termsCard(),
+            const SizedBox(height: 12),
+            _postedByCard(),
+            if (load.isOwn) ...[
+              const SizedBox(height: 12),
+              _ownPostNotice(load.createdAt),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final updated = await Get.to(() => CreateLoadPostScreen(existing: load));
+                    // Close the (now stale) detail view so the list refreshes.
+                    if (updated == true) closeScreen(true);
+                  },
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text('Edit Post'.tr, style: const TextStyle(fontWeight: FontWeight.w700)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryBlue,
                     side: const BorderSide(color: AppColors.primaryBlue),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SizedBox(
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        OfferBottomSheet.show(
-                          context: context,
-                          title: 'Submit Offer for Load'.tr,
-                          routeSubtitle:
-                              '${load.originCity} → ${load.destinationCity}',
-                          targetPrice: load.askingPrice,
-                          onSubmit: (amount, advancePct, terms, remarks) async {
-                            if (load.listingId == null) return;
-                            Get.dialog(
-                              const Center(child: CircularProgressIndicator()),
-                              barrierDismissible: false,
-                            );
-                            final service = MarketplaceService();
-                            final offer = MarketplaceOfferModel(
-                              listingId: load.listingId,
-                              offeredAmount: amount,
-                              advancePercentage: advancePct,
-                              paymentTerms: terms,
-                              remarks: remarks,
-                            );
-                            final success = await service.submitOffer(offer);
-                            if (Get.isDialogOpen ?? false) Get.back(); // close loader
-                            if (success) {
-                              Get.snackbar(
-                                'Bid Placed!'.tr,
-                                'Your offer of ₹@toStringAsFixed was sent to @shipper.'.trParams({'toStringAsFixed': '${amount.toStringAsFixed(0)}', 'shipper': '${load.companyName ?? "the shipper"}'}),
-                                snackPosition: SnackPosition.TOP,
-                                backgroundColor: const Color(0xFFECFDF5),
-                                colorText: const Color(0xFF065F46),
-                              );
-                            } else {
-                              Get.snackbar(
-                                'Bid Not Placed'.tr,
-                                service.lastError ?? 'Could not submit your bid. Please try again.'.tr,
-                                snackPosition: SnackPosition.TOP,
-                                backgroundColor: const Color(0xFFFEF2F2),
-                                colorText: const Color(0xFFDC2626),
-                              );
-                            }
-                          },
-                        );
-                      },
-                      icon: const Icon(Icons.gavel, size: 18),
-                      label: Text(
-                        'Submit Bid / Book Load'.tr,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+            ],
+            if (_done)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: _notice(
+                  Icons.check_circle_outline,
+                  'Your offer is in. Track it under My Activity.'.tr,
+                  const Color(0xFF065F46),
+                  const Color(0xFFECFDF5),
                 ),
-              ],
-            ),
-            const SizedBox(height: 20),
+              ),
           ],
         ),
       ),
     );
   }
 
-  /// Shown instead of the bid/request/chat actions on my own company's post.
-  Widget _buildOwnPostNotice(String? createdAt) {
+  // ─── Sections ───
+
+  Widget _routeCard(double? distKm) {
+    Widget stop(Color color, String title, String city, String? state, String? address, String? when) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: color, width: 3.5),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              Text(
+                (state?.isNotEmpty ?? false) ? '$city, $state' : city,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+              ),
+              if (address?.isNotEmpty ?? false)
+                Text(address!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              if (when != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.schedule_rounded, size: 13, color: AppColors.primaryBlue),
+                      const SizedBox(width: 4),
+                      Text(
+                        when,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryBlue),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stop(
+            const Color(0xFF16A34A),
+            'Loading'.tr,
+            load.originCity,
+            load.originState,
+            load.originAddress,
+            loadingWhen(load.pickupFrom),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 5, top: 2, bottom: 2),
+            child: Row(
+              children: [
+                Container(width: 2, height: 26, color: AppColors.border),
+                const SizedBox(width: 15),
+                if (distKm != null && distKm > 0)
+                  Text(
+                    '@km km by road'.trParams({'km': '${distKm.round()}'}),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+          stop(
+            const Color(0xFFDC2626),
+            'Unloading'.tr,
+            load.destinationCity,
+            load.destinationState,
+            load.destinationAddress,
+            load.deliveryFrom == null ? null : loadingWhen(load.deliveryFrom),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _truckCard() {
+    final shape = VehicleCatalog.shapeOf(load.requiredBodyType) ?? 'open';
+    final facts = <(String, String)>[
+      if (load.weight != null) ('Weight'.tr, '${_num(load.weight!)} ${load.weightUnit.displayName}'),
+      ('Material'.tr, cargoLabel(load.cargoType)),
+      if (load.packageCount != null && load.packageCount! > 0) ('Packages'.tr, '${load.packageCount}'),
+      if (load.volume != null && load.volume! > 0) ('Volume'.tr, '${_num(load.volume!)} CFT'),
+    ];
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 76,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.primaryBlueLight, borderRadius: BorderRadius.circular(12)),
+                child: TruckBodyIcon(shape: shape, width: 60, color: AppColors.primaryBlue),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Truck needed'.tr, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    const SizedBox(height: 2),
+                    Text(
+                      truckLabelOf(load),
+                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final f in facts)
+                Container(
+                  width: 140,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: AppColors.bgLight, borderRadius: BorderRadius.circular(10)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(f.$1, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text(
+                        f.$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (load.cargoDescription?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 12),
+            Text(load.cargoDescription!, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _termsCard() {
+    final hasPrice = (load.askingPrice ?? 0) > 0;
+    return _card(
+      child: Row(
+        children: [
+          Expanded(
+            child: _pair(
+              'Asking rate'.tr,
+              hasPrice
+                  ? '${inr(load.askingPrice!)}${load.priceType == 'PER_TON' ? ' / ${'ton'.tr}' : ''}'
+                  : 'Open to bids'.tr,
+            ),
+          ),
+          Expanded(child: _pair('Payment terms'.tr, paymentTermLabel(load.paymentTerms))),
+          if (load.instantBook && hasPrice)
+            const Tooltip(
+              message: 'Instant book',
+              child: Icon(Icons.bolt_rounded, color: Color(0xFF15803D)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _postedByCard() {
+    final verified = load.verificationStatus == 'VERIFIED';
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: AppColors.primaryBlueLight,
+                child: Text(
+                  (load.companyName?.isNotEmpty ?? false) ? load.companyName!.characters.first.toUpperCase() : '?',
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primaryBlue),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (load.companyName?.isNotEmpty ?? false) ? load.companyName! : 'Shipper'.tr,
+                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          verified ? Icons.verified_rounded : Icons.info_outline,
+                          size: 14,
+                          color: verified ? AppColors.primaryBlue : AppColors.textHint,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          verified ? 'Verified company'.tr : 'Not verified yet'.tr,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: verified ? AppColors.primaryBlue : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (!load.isOwn) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _startChat(context),
+                    icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                    label: Text('Chat'.tr),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryBlue,
+                      side: const BorderSide(color: AppColors.primaryBlue),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _makePhoneCall(null),
+                    icon: const Icon(Icons.call_outlined, size: 18),
+                    label: Text('Call'.tr),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF15803D),
+                      side: const BorderSide(color: Color(0xFF86EFAC)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Shown instead of the bid bar on my own company's post.
+  Widget _ownPostNotice(String? createdAt) {
     String when = '';
     if (createdAt != null) {
       try {
         when = ' on ${DateFormat('dd MMM yyyy, h:mm a').format(DateTime.parse(createdAt).toLocal())}';
       } catch (_) {}
     }
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFDE68A)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.storefront_outlined, color: Color(0xFF92400E)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'This is your company\'s post@when. Bids and requests from others appear under My Activity.'.trParams({'when': '$when'}),
-              style: const TextStyle(fontSize: 13, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
-      ),
+    return _notice(
+      Icons.storefront_outlined,
+      'This is your company\'s post@when. Bids and requests from others appear under My Activity.'.trParams({
+        'when': when,
+      }),
+      const Color(0xFF92400E),
+      const Color(0xFFFFFBEB),
     );
   }
 
-  Widget _buildCard({
-    required String title,
-    required IconData icon,
-    required Widget child,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 16, color: AppColors.primaryBlue),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          child,
-        ],
-      ),
-    );
-  }
+  // ─── Building blocks ───
 
-  Widget _infoPair(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _notice(IconData icon, String text, Color fg, Color bg) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: fg.withValues(alpha: 0.25)),
+    ),
+    child: Row(
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF1E293B),
+        Icon(icon, color: fg),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 13, color: fg, fontWeight: FontWeight.w600),
           ),
         ),
       ],
-    );
-  }
+    ),
+  );
 
-  String _formatDate(String isoDate) {
-    try {
-      final date = DateTime.parse(isoDate);
-      return DateFormat('dd MMM yyyy').format(date);
-    } catch (_) {
-      return isoDate;
-    }
-  }
+  Widget _card({required Widget child}) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: child,
+  );
+
+  Widget _pair(String label, String value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+      const SizedBox(height: 3),
+      Text(
+        value,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+      ),
+    ],
+  );
+
+  static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  // ─── Chat & call ───
 
   void _showChatErrorWithRetry(BuildContext context, String message) {
     if (!context.mounted) return;
@@ -698,52 +597,40 @@ class LoadDetailScreen extends StatelessWidget {
         SnackBar(
           content: Text(message),
           backgroundColor: const Color(0xFF991B1B),
-          action: SnackBarAction(
-            label: 'Retry'.tr,
-            textColor: Colors.white,
-            onPressed: () => _startChat(context),
-          ),
+          action: SnackBarAction(label: 'Retry'.tr, textColor: Colors.white, onPressed: () => _startChat(context)),
         ),
       );
   }
 
   Future<void> _startChat(BuildContext context) async {
     if (load.companyId == null || load.postedByStaffId == null) {
-      _showChatErrorWithRetry(
-        context,
-        'Unable to start chat: shipper participant details are unavailable.',
-      );
+      _showChatErrorWithRetry(context, 'Unable to start chat: shipper participant details are unavailable.');
       return;
     }
 
     try {
-      final chatService = service ?? MarketplaceService();
-      final conversation = await chatService.startConversation(
+      final conversation = await _service.startConversation(
         listingId: load.listingId,
         participantCompanyId: load.companyId!,
         participantStaffId: load.postedByStaffId!,
-        initialMessage:
-            'Hi, I am interested in your load @listingNumber: @originCity to @destinationCity.'.trParams({'listingNumber': '${load.listingNumber ?? ""}', 'originCity': '${load.originCity}', 'destinationCity': '${load.destinationCity}'}),
+        initialMessage: 'Hi, I am interested in your load @listingNumber: @originCity to @destinationCity.'.trParams({
+          'listingNumber': load.listingNumber ?? '',
+          'originCity': load.originCity,
+          'destinationCity': load.destinationCity,
+        }),
       );
 
       if (!context.mounted) return;
 
-      if (conversation != null &&
-          conversation.id != null &&
-          conversation.id! > 0) {
+      if (conversation != null && conversation.id != null && conversation.id! > 0) {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => MarketplaceChatScreen(
-              conversationId: conversation.id,
-              title: load.companyName ?? 'Shipper Chat'.tr,
-            ),
+            builder: (_) =>
+                MarketplaceChatScreen(conversationId: conversation.id, title: load.companyName ?? 'Shipper Chat'.tr),
           ),
         );
       } else {
-        _showChatErrorWithRetry(
-          context,
-          'Unable to start chat conversation. Please try again.',
-        );
+        _showChatErrorWithRetry(context, 'Unable to start chat conversation. Please try again.');
       }
     } catch (e) {
       _showChatErrorWithRetry(context, 'Unable to initiate chat: $e');
@@ -752,13 +639,7 @@ class LoadDetailScreen extends StatelessWidget {
 
   Future<void> _makePhoneCall(String? rawPhone) async {
     if (rawPhone == null || rawPhone.trim().isEmpty) {
-      Get.snackbar(
-        'Phone Unavailable'.tr,
-        'No phone number available for this contact.'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFFFEF2F2),
-        colorText: const Color(0xFF991B1B),
-      );
+      _toast('No phone number available for this contact.'.tr, error: true);
       return;
     }
     final cleanPhone = rawPhone.replaceAll(RegExp(r'[^0-9+]'), '');
@@ -766,13 +647,7 @@ class LoadDetailScreen extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     } else {
-      Get.snackbar(
-        'Call Failed'.tr,
-        'Could not launch phone dialer for @rawPhone'.trParams({'rawPhone': '$rawPhone'}),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFFFEF2F2),
-        colorText: const Color(0xFF991B1B),
-      );
+      _toast('Could not launch phone dialer for @rawPhone'.trParams({'rawPhone': rawPhone}), error: true);
     }
   }
 }

@@ -26,6 +26,8 @@ class _FeedService extends MarketplaceService {
     String? sortDir,
     int page = 0,
     int size = 20,
+    List<String> bodyTypes = const [],
+    List<String> lengthCodes = const [],
   }) {
     loadCalls++;
     if (hangLoads) return Completer<MarketplacePage<LoadPostModel>>().future;

@@ -1,14 +1,67 @@
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 import 'package:cargo_setu/services/location_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' show Trans;
 import 'package:intl/intl.dart';
+
 import '../models/load_post_model.dart';
 import '../models/marketplace_enums.dart';
-import 'package:get/get.dart' show Trans;
+import 'price_breakup_card.dart' show inr;
+import 'truck_body_icon.dart';
+import 'vehicle_type_picker.dart';
 
-/// Professional freight load card tailored for drivers, transporters, and shippers.
-/// Designed for high clarity in the field: large route badges, prominent pricing,
-/// and clear commodity indicators. NEVER exposes internal database IDs.
+/// "Today, 6 AM", "Tomorrow, 9 AM", "21 Dec" or "Ready now" when no date is set.
+String loadingWhen(String? isoDate, {DateTime? now}) {
+  if (isoDate == null || isoDate.isEmpty) return 'Ready now'.tr;
+  final DateTime when;
+  try {
+    when = DateTime.parse(isoDate).toLocal();
+  } catch (_) {
+    return isoDate;
+  }
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final day = DateUtils.dateOnly(when);
+  final diff = day.difference(today).inDays;
+  final hasTime = when.hour != 0 || when.minute != 0;
+  final time = hasTime ? DateFormat(when.minute == 0 ? 'h a' : 'h:mm a').format(when) : null;
+  String withTime(String d) => time == null ? d : '$d, $time';
+  if (diff == 0) return withTime('Today'.tr);
+  if (diff == 1) return withTime('Tomorrow'.tr);
+  if (diff < 0) return withTime(DateFormat('dd MMM').format(when));
+  return withTime(DateFormat('dd MMM').format(when));
+}
+
+/// Cargo name from the MKT_CARGO_TYPE option list, falling back to the app's own label.
+String cargoLabel(CargoType type) =>
+    OptionController.to.find(OptionLists.mktCargoType, type.name)?.label ?? type.displayName;
+
+/// Payment terms label from MKT_PAYMENT_TERM, falling back to the app's own label.
+String paymentTermLabel(PaymentTermType term) =>
+    OptionController.to.find(OptionLists.mktPaymentTerm, term.name)?.label ?? term.displayName;
+
+/// Advance percent a load asks for, from its payment terms.
+int? advancePercentOf(LoadPostModel load) {
+  switch (load.paymentTerms) {
+    case PaymentTermType.FULL_ADVANCE:
+    case PaymentTermType.CASH_TO_DRIVER:
+      return 100;
+    case PaymentTermType.HALF_ADVANCE:
+      return 50;
+    case PaymentTermType.ADVANCE_PERCENT:
+      return load.advancePercentage;
+    default:
+      return null;
+  }
+}
+
+String truckLabelOf(LoadPostModel load) =>
+    VehicleCatalog.label(load.requiredBodyType, load.requiredLengthCode) ??
+    ((load.requiredTruckType?.isNotEmpty ?? false) ? load.requiredTruckType! : 'Any truck'.tr);
+
+/// Marketplace load card: truck picture, route, when it loads, price and one action.
+/// Shows no internal database ids.
 class LoadCardWidget extends StatelessWidget {
   final LoadPostModel load;
   final VoidCallback onTap;
@@ -21,15 +74,11 @@ class LoadCardWidget extends StatelessWidget {
     required this.onBidTap,
   });
 
+  bool get _hasPrice => load.askingPrice != null && load.askingPrice! > 0;
+
   @override
   Widget build(BuildContext context) {
-    final currencyFormatter = NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: 0,
-    );
-    final distKm =
-        load.routeDistanceKm ??
+    final distKm = load.routeDistanceKm ??
         LocationService.estimateCityDistanceKm(
           originLat: load.originLat,
           originLng: load.originLng,
@@ -38,13 +87,18 @@ class LoadCardWidget extends StatelessWidget {
           destLng: load.destinationLng,
           destCity: load.destinationCity,
         );
+    final advance = advancePercentOf(load);
+    final shape = VehicleCatalog.shapeOf(load.requiredBodyType) ?? 'open';
+    final open = load.status == ListingStatus.PUBLISHED ||
+        load.status == ListingStatus.NEGOTIATING ||
+        load.status == ListingStatus.MATCHED;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withValues(alpha: 0.04),
@@ -56,286 +110,164 @@ class LoadCardWidget extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          key: ValueKey('load-card-${load.listingId ?? load.id}'),
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ─── Header: Post Number & Status Pill ───
+                // Truck needed + badges
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    Container(
+                      width: 52,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlueLight,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: TruckBodyIcon(shape: shape, width: 40, color: AppColors.primaryBlue),
+                    ),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryBlueLight,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              load.listingNumber ?? 'LOAD POST'.tr,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primaryBlue,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          if (load.isOwn) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF3C7),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                'YOUR POST'.tr,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF92400E),
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (load.companyName != null &&
-                              load.companyName!.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                load.companyName!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF475569),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                      child: Text(
+                        truckLabelOf(load),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    _buildStatusBadge(load.status),
+                    if (load.isOwn)
+                      _Badge(text: 'Your post'.tr, color: AppColors.primaryBlue)
+                    else if (load.instantBook && _hasPrice && open)
+                      _Badge(
+                        key: const ValueKey('instant-badge'),
+                        text: 'Instant book'.tr,
+                        color: const Color(0xFF15803D),
+                        icon: Icons.bolt_rounded,
+                      ),
+                    if (!open) ...[
+                      const SizedBox(width: 6),
+                      _Badge(text: load.status.displayName, color: AppColors.textSecondary),
+                    ],
                   ],
                 ),
-
                 const SizedBox(height: 14),
 
-                // ─── Route: Origin → Destination ───
+                // Route + price
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      children: [
-                        const Icon(
-                          Icons.circle,
-                          size: 10,
-                          color: Color(0xFF10B981),
-                        ),
-                        Container(
-                          width: 1.5,
-                          height: 24,
-                          color: const Color(0xFFCBD5E1),
-                          margin: const EdgeInsets.symmetric(vertical: 2),
-                        ),
-                        const Icon(
-                          Icons.location_on,
-                          size: 12,
-                          color: Color(0xFFEF4444),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            load.originState != null &&
-                                    load.originState!.isNotEmpty
-                                ? '${load.originCity}, ${load.originState}'
-                                : load.originCity,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            load.destinationState != null &&
-                                    load.destinationState!.isNotEmpty
-                                ? '${load.destinationCity}, ${load.destinationState}'
-                                : load.destinationCity,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // ─── Price Block ───
+                    Expanded(child: _Route(load: load)),
+                    const SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        if (load.askingPrice != null &&
-                            load.askingPrice! > 0) ...[
-                          Text(
-                            currencyFormatter.format(load.askingPrice),
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryBlue,
-                            ),
+                        Text(
+                          _hasPrice ? inr(load.askingPrice!) : 'Open to bids'.tr,
+                          style: TextStyle(
+                            fontSize: _hasPrice ? 19 : 14,
+                            fontWeight: FontWeight.w800,
+                            color: _hasPrice ? AppColors.textPrimary : AppColors.accentOrange,
                           ),
-                          Text(
-                            load.priceType == 'PER_TON'
-                                ? 'per ton'
-                                : 'Fixed Freight'.tr,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF64748B),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ] else ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'Negotiable'.tr,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF475569),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          !_hasPrice
+                              ? 'Quote your rate'.tr
+                              : load.priceType == 'PER_TON'
+                                  ? 'per ton'.tr
+                                  : 'Fixed freight'.tr,
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        ),
                       ],
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 14),
-
-                // ─── Specs Pills: Distance, Weight, Cargo Type, Truck Type ───
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    if (distKm != null && distKm > 0)
-                      _specPill(
-                        Icons.route_outlined,
-                        LocationService.formatDistanceKm(distKm),
-                      ),
-                    if (load.weight != null)
-                      _specPill(
-                        Icons.scale_outlined,
-                        '${load.weight} ${load.weightUnit.name}',
-                      ),
-                    _specPill(
-                      Icons.inventory_2_outlined,
-                      load.cargoType.displayName,
-                    ),
-                    if (load.requiredTruckType != null &&
-                        load.requiredTruckType!.isNotEmpty)
-                      _specPill(
-                        Icons.local_shipping_outlined,
-                        load.requiredTruckType!,
-                      ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
                 const SizedBox(height: 12),
 
-                // ─── Footer: Date & Quick Actions ───
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // Facts
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.event_outlined,
-                          size: 14,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          load.pickupFrom != null
-                              ? 'Pickup: @formatDate'.trParams({'formatDate': '${_formatDate(load.pickupFrom!)}'})
-                              : 'Immediate Pickup'.tr,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            color: Color(0xFF64748B),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (load.isOwn)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.schedule, size: 14, color: Color(0xFF92400E)),
-                          const SizedBox(width: 4),
-                          Text(
-                            load.createdAt != null
-                                ? 'Posted @formatPosted'.trParams({'formatPosted': '${_formatPosted(load.createdAt!)}'})
-                                : 'Posted by you'.tr,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF92400E),
+                    _Fact(icon: Icons.schedule_rounded, text: loadingWhen(load.pickupFrom)),
+                    if (distKm != null && distKm > 0)
+                      _Fact(icon: Icons.route_rounded, text: '${distKm.round()} km'),
+                    if (load.weight != null)
+                      _Fact(
+                        icon: Icons.scale_outlined,
+                        text: '${_num(load.weight!)} ${load.weightUnit.displayName}',
+                      ),
+                    _Fact(icon: Icons.inventory_2_outlined, text: cargoLabel(load.cargoType)),
+                    if (advance != null && advance > 0)
+                      _Fact(
+                        icon: Icons.payments_outlined,
+                        text: '@pct% advance'.trParams({'pct': '$advance'}),
+                        highlight: true,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AppColors.border),
+                const SizedBox(height: 10),
+
+                // Footer: who posted + action
+                Row(
+                  children: [
+                    Expanded(
+                      child: load.isOwn
+                          ? Text(
+                              load.createdAt != null
+                                  ? 'Posted @formatPosted'.trParams({'formatPosted': _formatPosted(load.createdAt!)})
+                                  : 'Posted by you'.tr,
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            )
+                          : Row(
+                              children: [
+                                if (load.verificationStatus == 'VERIFIED') ...[
+                                  const Icon(Icons.verified_rounded, size: 15, color: AppColors.primaryBlue),
+                                  const SizedBox(width: 4),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    (load.companyName?.isNotEmpty ?? false) ? load.companyName! : 'Shipper'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      )
-                    else
-                    SizedBox(
-                      height: 36,
-                      child: ElevatedButton.icon(
+                    ),
+                    if (!load.isOwn && open)
+                      FilledButton(
+                        key: const ValueKey('load-card-action'),
                         onPressed: onBidTap,
-                        icon: const Icon(Icons.gavel, size: 14),
-                        label: Text('Bid / Book'.tr),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: load.instantBook && _hasPrice
+                              ? const Color(0xFF15803D)
+                              : AppColors.primaryBlue,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          minimumSize: const Size(0, 36),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        child: Text(
+                          load.instantBook && _hasPrice ? 'Book now'.tr : 'Place bid'.tr,
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ],
@@ -346,77 +278,117 @@ class LoadCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(ListingStatus status) {
-    Color bg = const Color(0xFFF1F5F9);
-    Color fg = const Color(0xFF475569);
-
-    if (status == ListingStatus.PUBLISHED) {
-      bg = const Color(0xFFECFDF5);
-      fg = const Color(0xFF059669);
-    } else if (status == ListingStatus.NEGOTIATING ||
-        status == ListingStatus.MATCHED) {
-      bg = const Color(0xFFEFF6FF);
-      fg = const Color(0xFF2563EB);
-    } else if (status == ListingStatus.BOOKED) {
-      bg = const Color(0xFFFEF3C7);
-      fg = const Color(0xFFD97706);
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        status.displayName,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg),
-      ),
-    );
-  }
-
-  Widget _specPill(IconData icon, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: const Color(0xFF64748B)),
-          const SizedBox(width: 5),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF334155),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
+  static String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
   /// "21 Nov, 2:30 PM" in the device's local time.
-  String _formatPosted(String isoDate) {
+  static String _formatPosted(String isoDate) {
     try {
       return DateFormat('dd MMM, h:mm a').format(DateTime.parse(isoDate).toLocal());
     } catch (_) {
       return isoDate;
     }
   }
+}
 
-  String _formatDate(String isoDate) {
-    try {
-      final date = DateTime.parse(isoDate);
-      return DateFormat('dd MMM').format(date);
-    } catch (_) {
-      return isoDate;
-    }
+class _Route extends StatelessWidget {
+  final LoadPostModel load;
+  const _Route({required this.load});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget stop(String city, String? state, Color dot) => Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: dot, width: 3),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: city,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  children: [
+                    if (state != null && state.isNotEmpty)
+                      TextSpan(
+                        text: '  $state',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textSecondary),
+                      ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        stop(load.originCity, load.originState, const Color(0xFF16A34A)),
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Container(width: 2, height: 14, color: AppColors.border),
+        ),
+        stop(load.destinationCity, load.destinationState, const Color(0xFFDC2626)),
+      ],
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool highlight;
+  const _Fact({required this.icon, required this.text, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = highlight ? const Color(0xFF15803D) : AppColors.textSecondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: highlight ? const Color(0xFFF0FDF4) : AppColors.bgLight,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final String text;
+  final Color color;
+  final IconData? icon;
+  const _Badge({super.key, required this.text, required this.color, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 2)],
+          Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color)),
+        ],
+      ),
+    );
   }
 }

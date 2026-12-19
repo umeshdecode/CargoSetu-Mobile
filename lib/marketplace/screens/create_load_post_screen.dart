@@ -9,6 +9,11 @@ import '../models/load_post_model.dart';
 import '../models/marketplace_enums.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/city_autocomplete_field.dart';
+import '../widgets/load_card_widget.dart' show cargoLabel, paymentTermLabel;
+import '../widgets/truck_body_icon.dart';
+import '../widgets/vehicle_type_picker.dart';
+import 'package:cargo_setu/options/option_controller.dart';
+import 'package:cargo_setu/options/option_item.dart';
 
 /// Clean multi-step form to post freight load demand.
 /// Designed for easy data entry by shippers with clear visual sections,
@@ -56,8 +61,10 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
   final _descriptionCtrl = TextEditingController();
 
   // Truck Requirement
-  String _truckType = 'Any Standard Truck';
-  String _bodyType = 'Open Body';
+  /// VEHICLE_BODY_TYPE / VEHICLE_LENGTH codes; null means any truck / any length.
+  String? _bodyCode;
+  String? _lengthCode;
+  bool _instantBook = true;
   final _lengthCtrl = TextEditingController();
 
   // Commercials
@@ -74,6 +81,18 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
   void initState() {
     super.initState();
     _prefillFromExisting();
+    // Truck types, cargo types and payment terms come from the database.
+    Future.wait([
+      VehicleCatalog.load(),
+      OptionController.to.load([OptionLists.mktCargoType, OptionLists.mktPaymentTerm]),
+    ]).then((_) {
+      if (!mounted) return;
+      setState(() {
+        // Older posts saved labels like "Open Body"; keep only codes the catalogue knows.
+        if (VehicleCatalog.bodyLabel(_bodyCode) == null) _bodyCode = null;
+        if (VehicleCatalog.lengthLabel(_lengthCode) == null) _lengthCode = null;
+      });
+    });
   }
 
   /// Edit mode: fill the form with the load being edited.
@@ -99,11 +118,9 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
     _volumeCtrl.text = num(l.volume);
     _packageCountCtrl.text = l.packageCount?.toString() ?? '';
     _descriptionCtrl.text = l.cargoDescription ?? '';
-    // Dropdowns assert if the value is not one of their items, so only take known values.
-    const bodyTypes = ['Open Body', 'Container / Closed', 'Flatbed', 'Trailer', 'Refrigerated'];
-    const truckTypes = ['Any Standard Truck', '32 Ft Multi-Axle', '24 Ft Open', '19 Ft Container', 'Tata 407 / Pickup'];
-    if (bodyTypes.contains(l.requiredBodyType)) _bodyType = l.requiredBodyType!;
-    if (truckTypes.contains(l.requiredTruckType)) _truckType = l.requiredTruckType!;
+    _bodyCode = l.requiredBodyType;
+    _lengthCode = l.requiredLengthCode;
+    _instantBook = l.instantBook;
     _lengthCtrl.text = num(l.requiredTruckLength);
     _priceCtrl.text = num(l.askingPrice);
     if (l.priceType == 'FIXED' || l.priceType == 'PER_TON') _priceType = l.priceType!;
@@ -348,10 +365,10 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                   _dropdownInput<CargoType>(
                     label: 'Cargo Category *'.tr,
                     value: _cargoType,
-                    items: CargoType.values.map((c) {
+                    items: _cargoTypes().map((c) {
                       return DropdownMenuItem(
                         value: c,
-                        child: Text(c.displayName),
+                        child: Text(cargoLabel(c)),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -434,63 +451,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                 title: '3. Truck Requirements'.tr,
                 icon: Icons.local_shipping_outlined,
                 children: [
-                  _dropdownInput<String>(
-                    label: 'Body Type'.tr,
-                    value: _bodyType,
-                    items:
-                        [
-                              'Open Body',
-                              'Container / Closed',
-                              'Flatbed',
-                              'Trailer',
-                              'Refrigerated',
-                            ]
-                            .map(
-                              (b) => DropdownMenuItem(value: b, child: Text(b)),
-                            )
-                            .toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _bodyType = val);
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _dropdownInput<String>(
-                          label: 'Truck Category'.tr,
-                          value: _truckType,
-                          items:
-                              [
-                                    'Any Standard Truck',
-                                    '32 Ft Multi-Axle',
-                                    '24 Ft Open',
-                                    '19 Ft Container',
-                                    'Tata 407 / Pickup',
-                                  ]
-                                  .map(
-                                    (t) => DropdownMenuItem(
-                                      value: t,
-                                      child: Text(t),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (val) {
-                            if (val != null) setState(() => _truckType = val);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _textInput(
-                          controller: _lengthCtrl,
-                          label: 'Min Length (Ft)'.tr,
-                          hint: 'e.g. 32',
-                          keyboardType: TextInputType.number,
-                        ),
-                      ),
-                    ],
-                  ),
+                  _truckTypeTile(),
                 ],
               ),
 
@@ -552,7 +513,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                     items: PaymentTermType.values.map((t) {
                       return DropdownMenuItem(
                         value: t,
-                        child: Text(t.displayName),
+                        child: Text(paymentTermLabel(t)),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -595,6 +556,19 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       }).toList(),
                     ),
                   ],
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    key: const ValueKey('instant-book-switch'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _instantBook,
+                    onChanged: (v) => setState(() => _instantBook = v),
+                    title: Text('Allow instant booking'.tr,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                    subtitle: Text(
+                      'A transporter who accepts your asking freight books the load at once, without waiting for you.'.tr,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ],
               ),
 
@@ -712,8 +686,10 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       weightUnit: _weightUnit,
       volume: double.tryParse(_volumeCtrl.text.trim()),
       packageCount: int.tryParse(_packageCountCtrl.text.trim()),
-      requiredTruckType: _truckType,
-      requiredBodyType: _bodyType,
+      requiredTruckType: VehicleCatalog.label(_bodyCode, _lengthCode),
+      requiredBodyType: _bodyCode,
+      requiredLengthCode: _lengthCode,
+      instantBook: _instantBook,
       requiredTruckLength: double.tryParse(_lengthCtrl.text.trim()),
       askingPrice: double.tryParse(_priceCtrl.text.trim()),
       priceType: _priceType,
@@ -849,6 +825,75 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Cargo types in the MKT_CARGO_TYPE list order, or every type the app knows when the list is not loaded.
+  List<CargoType> _cargoTypes() {
+    final fromDb = OptionController.to
+        .list(OptionLists.mktCargoType)
+        .map((o) => CargoType.values.where((c) => c.name == o.code))
+        .expand((e) => e)
+        .toList();
+    final list = fromDb.isEmpty ? CargoType.values.where((c) => c != CargoType.ALL).toList() : fromDb;
+    if (!list.contains(_cargoType)) list.add(_cargoType);
+    return list;
+  }
+
+  Widget _truckTypeTile() {
+    final label = VehicleCatalog.label(_bodyCode, _lengthCode);
+    return InkWell(
+      key: const ValueKey('truck-type-tile'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        final picked = await VehicleTypePicker.pickOne(context, body: _bodyCode, length: _lengthCode);
+        if (picked != null) {
+          setState(() {
+            _bodyCode = picked.body;
+            _lengthCode = picked.length;
+          });
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 64,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlueLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: TruckBodyIcon(
+                shape: VehicleCatalog.shapeOf(_bodyCode) ?? 'open',
+                width: 50,
+                color: AppColors.primaryBlue,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Truck type'.tr, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  const SizedBox(height: 2),
+                  Text(
+                    label ?? 'Any truck'.tr,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+            Text('Change'.tr, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryBlue)),
+          ],
+        ),
+      ),
     );
   }
 
