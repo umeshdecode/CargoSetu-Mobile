@@ -65,6 +65,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
   String? _bodyCode;
   String? _lengthCode;
   bool _instantBook = true;
+  bool _fixedPrice = false;
   final _lengthCtrl = TextEditingController();
 
   // Commercials
@@ -121,6 +122,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
     _bodyCode = l.requiredBodyType;
     _lengthCode = l.requiredLengthCode;
     _instantBook = l.instantBook;
+    _fixedPrice = !l.priceNegotiable;
     _lengthCtrl.text = num(l.requiredTruckLength);
     _priceCtrl.text = num(l.askingPrice);
     if (l.priceType == 'FIXED' || l.priceType == 'PER_TON') _priceType = l.priceType!;
@@ -569,6 +571,18 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
+                  SwitchListTile(
+                    key: const ValueKey('fixed-price-switch'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _fixedPrice,
+                    onChanged: (v) => setState(() => _fixedPrice = v),
+                    title: Text('Fixed price, no bids'.tr,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                    subtitle: Text(
+                      'Transporters can only book at your price. They cannot ask for more or less.'.tr,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ],
               ),
 
@@ -690,6 +704,7 @@ class _CreateLoadPostScreenState extends State<CreateLoadPostScreen> {
       requiredBodyType: _bodyCode,
       requiredLengthCode: _lengthCode,
       instantBook: _instantBook,
+      priceNegotiable: !_fixedPrice,
       requiredTruckLength: double.tryParse(_lengthCtrl.text.trim()),
       askingPrice: double.tryParse(_priceCtrl.text.trim()),
       priceType: _priceType,

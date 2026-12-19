@@ -34,6 +34,7 @@ class _FakeService extends MarketplaceService {
   final List<double?> breakupAmounts = [];
   MarketplaceOfferModel? sentOffer;
   bool bookInstantly = true;
+  bool fixedPrice = false;
 
   @override
   Future<PriceBreakupModel?> getPriceBreakup({
@@ -57,9 +58,10 @@ class _FakeService extends MarketplaceService {
       shipperPays: freight,
       askingPrice: 42000,
       instantBook: true,
+      priceNegotiable: !fixedPrice,
       bidStep: 100,
-      minBid: 29400,
-      maxBid: 63000,
+      minBid: fixedPrice ? 42000 : 29400,
+      maxBid: fixedPrice ? 42000 : 63000,
     );
   }
 
@@ -70,7 +72,7 @@ class _FakeService extends MarketplaceService {
       listingId: offer.listingId,
       offeredAmount: offer.offeredAmount,
       bookingId: 9,
-      instantBooked: bookInstantly && offer.offeredAmount >= 42000,
+      instantBooked: bookInstantly && offer.offeredAmount == 42000,
     );
   }
 }
@@ -102,7 +104,7 @@ class _ActivityService extends MarketplaceService {
   }
 }
 
-LoadPostModel _load({double? price = 42000, bool own = false, bool instant = true}) => LoadPostModel(
+LoadPostModel _load({double? price = 42000, bool own = false, bool instant = true, bool fixed = false}) => LoadPostModel(
       listingId: 7,
       listingNumber: 'LD-20261219-0007',
       companyId: 3,
@@ -119,6 +121,7 @@ LoadPostModel _load({double? price = 42000, bool own = false, bool instant = tru
       requiredBodyType: 'CONTAINER',
       requiredLengthCode: 'L_19_22',
       instantBook: instant,
+      priceNegotiable: !fixed,
       askingPrice: price,
       priceType: 'FIXED',
       paymentTerms: PaymentTermType.HALF_ADVANCE,
@@ -240,16 +243,36 @@ void main() {
     // Going below the asking rate turns it into an offer the poster reviews.
     await tester.tap(find.byKey(const ValueKey('bid-minus')));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Below the asking rate: the poster will review it'), findsOneWidget);
+    expect(find.text('Not the posted rate: the poster will accept, counter or reject'), findsOneWidget);
+    expect(find.text('Send offer ₹41,900'), findsOneWidget);
     expect(service.breakupAmounts.last, 41900);
+    // Going above the asking rate is also only an offer: it never books by itself.
+    await tester.tap(find.byKey(const ValueKey('bid-plus')));
     await tester.tap(find.byKey(const ValueKey('bid-plus')));
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Send offer ₹42,100'), findsOneWidget);
+    if (shots) {
+      await expectLater(find.byKey(const ValueKey('shot')), matchesGoldenFile('../../build/m1_shots/offer_above_asking.png'));
+    }
+    expect(find.text('Book instantly at this rate'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('bid-minus')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Book at ₹42,000'), findsOneWidget);
 
     await tester.drag(find.byKey(const ValueKey('swipe-knob')), const Offset(400, 0));
     await tester.pumpAndSettle();
     expect(service.sentOffer!.offeredAmount, 42000);
     expect(service.sentOffer!.listingId, 7);
     expect(find.text('Load booked'), findsOneWidget);
+  });
+
+  testWidgets('fixed-price load has no -/+ and only books at the posted price', (tester) async {
+    final service = _FakeService()..fixedPrice = true;
+    await pump(tester, LoadDetailScreen(load: _load(fixed: true), service: service), shot: 'fixed_price_detail', height: 1400);
+    expect(find.byKey(const ValueKey('bid-minus')), findsNothing);
+    expect(find.byKey(const ValueKey('bid-plus')), findsNothing);
+    expect(find.text('Fixed price: book instantly at this rate'), findsOneWidget);
+    expect(find.text('Book at ₹42,000'), findsOneWidget);
   });
 
   testWidgets('own load shows Edit instead of the bid bar', (tester) async {
