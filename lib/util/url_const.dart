@@ -303,6 +303,10 @@ class Urls {
   static String marketplaceTripLocation(int id) =>
       "$marketplaceTrips/$id/location";
   static const String marketplaceActiveTrips = "$marketplaceTrips/active";
+  static String marketplaceBookingTracking(int bookingId) => "$marketplaceTrips/booking/$bookingId/tracking";
+  static const String driverMarketplaceTrips = "$driverMe/marketplace-trips";
+  static String driverMarketplaceTripStep(int tripId) => "$driverMarketplaceTrips/$tripId/step";
+  static String driverMarketplaceTripLocations(int tripId) => "$driverMarketplaceTrips/$tripId/locations";
 
   static const String marketplacePayments = "$marketplace/payments";
   static String marketplacePaymentHistory(int bookingId) =>

@@ -7,7 +7,7 @@ import 'package:get/get.dart' show Trans;
 
 /// Minimal "My Trips" list so staff can reach a trip's live-tracking screen.
 /// Plain StatefulWidget (no GetX) — this is a simple read-only list, matching
-/// the marketplace module's LiveTripScreen rather than the GetX-controller
+/// the marketplace module's TripTrackingScreen rather than the GetX-controller
 /// pattern used by the heavier vehicle/driver management screens.
 class TripListScreen extends StatefulWidget {
   const TripListScreen({super.key});

@@ -10,6 +10,8 @@ import '../models/marketplace_enums.dart';
 import '../models/marketplace_offer_model.dart';
 import '../widgets/load_card_widget.dart';
 import '../widgets/vehicle_filter_bar.dart';
+import '../tracking/trip_step_widgets.dart';
+import '../tracking/trip_tracking_screen.dart';
 import '../widgets/truck_card_widget.dart';
 import '../widgets/marketplace_filter_sheet.dart';
 import '../widgets/offer_bottom_sheet.dart';
@@ -1464,6 +1466,9 @@ class _MarketplaceHubView extends StatelessWidget {
     );
   }
 
+  static String? _tripException(String? state) =>
+      const {'DELAYED', 'BREAKDOWN', 'ACCIDENT', 'DISPUTED', 'CANCELLED'}.contains(state) ? state : null;
+
   Widget _buildBookingActivityCard({
     required BuildContext context,
     required MarketplaceHubController controller,
@@ -1647,6 +1652,10 @@ class _MarketplaceHubView extends StatelessWidget {
                 ),
               ),
             ],
+            if (controller.isOngoing(booking)) ...[
+              const SizedBox(height: 12),
+              TripProgressBar(step: booking.tripStep, exception: _tripException(booking.tripState)),
+            ],
             const SizedBox(height: 10),
             const Divider(height: 1, color: Color(0xFFF1F5F9)),
             const SizedBox(height: 8),
@@ -1654,6 +1663,14 @@ class _MarketplaceHubView extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
+                if (controller.isOngoing(booking) && booking.id != null && booking.tripId != null)
+                  FilledButton.icon(
+                    key: ValueKey('track-${booking.id}'),
+                    onPressed: () => Get.to(() => TripTrackingScreen(bookingId: booking.id!, service: controller.service)),
+                    icon: const Icon(Icons.location_on_outlined, size: 16),
+                    label: Text('Track'.tr),
+                    style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+                  ),
                 if ((canApprove || canRespondCounter) &&
                     booking.id != null) ...[
                   ElevatedButton.icon(

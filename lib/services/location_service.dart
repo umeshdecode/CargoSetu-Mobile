@@ -267,6 +267,38 @@ class LocationService {
     return results;
   }
 
+  static final Map<String, String?> _reverseCache = {};
+
+  /// A readable place for a point ("Pithampur, Dhar, Madhya Pradesh"), from Photon reverse geocoding.
+  /// Cached to about 100 m. Null when it can't be found.
+  static Future<String?> reverseAddress(double lat, double lng) async {
+    final key = '${lat.toStringAsFixed(3)},${lng.toStringAsFixed(3)}';
+    if (_reverseCache.containsKey(key)) return _reverseCache[key];
+    try {
+      final response = await _dio.get(
+        'https://photon.komoot.io/reverse',
+        queryParameters: {'lat': lat, 'lon': lng, 'limit': 1},
+      );
+      final features = (response.data is Map ? response.data['features'] : null) as List? ?? [];
+      String? text;
+      if (features.isNotEmpty) {
+        final p = (features.first as Map)['properties'] as Map? ?? {};
+        final parts = <String>[];
+        for (final k in ['name', 'locality', 'district', 'city', 'county', 'state']) {
+          final v = p[k]?.toString();
+          if (v != null && v.isNotEmpty && !parts.contains(v)) parts.add(v);
+        }
+        text = parts.take(4).join(', ');
+        if (text.isEmpty) text = null;
+      }
+      _reverseCache[key] = text;
+      return text;
+    } catch (e) {
+      log('⚠️ Reverse geocoding error: $e');
+      return null;
+    }
+  }
+
   /// Search locations/cities matching [query] with in-memory caching and fallback.
   static Future<List<LocationSuggestion>> searchLocations(String query) async {
     final trimmed = query.trim();
