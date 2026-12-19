@@ -18,7 +18,7 @@ class TeamBoardScreen extends StatefulWidget {
   State<TeamBoardScreen> createState() => _TeamBoardScreenState();
 }
 
-enum _Filter { all, notMarked, present, absent, late, outside }
+enum _Filter { all, notMarked, present, absent, leave, late, outside }
 
 class _TeamBoardScreenState extends State<TeamBoardScreen> {
   late final AttendanceService _api = widget.service ?? AttendanceService();
@@ -76,6 +76,8 @@ class _TeamBoardScreenState extends State<TeamBoardScreen> {
           return r.status?.isPresent == true;
         case _Filter.absent:
           return code == 'ABSENT';
+        case _Filter.leave:
+          return code == 'ON_LEAVE' || code == 'COMP_OFF' || code == 'UNPAID_LEAVE' || code == 'HALF_LEAVE';
         case _Filter.late:
           return r.lateMinutes > 0;
         case _Filter.outside:
@@ -199,6 +201,8 @@ class _TeamBoardScreenState extends State<TeamBoardScreen> {
             box('Late'.tr, b.count('late'), const Color(0xFFF59E0B), _Filter.late),
             const SizedBox(width: 8),
             box('Outside site'.tr, b.count('outside'), const Color(0xFFEA580C), _Filter.outside),
+            const SizedBox(width: 8),
+            box('On leave'.tr, b.count('leave'), const Color(0xFF14B8A6), _Filter.leave),
             const SizedBox(width: 8),
             box('Total'.tr, b.count('total'), AppColors.primaryBlue, _Filter.all),
           ],

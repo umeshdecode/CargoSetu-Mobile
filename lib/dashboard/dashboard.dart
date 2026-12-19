@@ -86,6 +86,17 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
+            // ─── Leave (everyone) ──────────────────────
+            _buildMenuTile(
+              icon: Icons.beach_access_outlined,
+              title: 'Leave'.tr,
+              subtitle: 'Apply leave, balance, comp off'.tr,
+              onTap: () {
+                Get.toNamed(AppRoutes.leave);
+              },
+            ),
+            const SizedBox(height: 10),
+
             // ─── Staff Management ──────────────────────
             _buildMenuTile(
               icon: Icons.admin_panel_settings_outlined,

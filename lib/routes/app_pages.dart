@@ -1,4 +1,5 @@
 import 'package:cargo_setu/attendance/screens/attendance_home_screen.dart';
+import 'package:cargo_setu/leave/screens/leave_home_screen.dart';
 import 'package:cargo_setu/auth/add_mobile_screen.dart';
 import 'package:cargo_setu/auth/sign_up_screen.dart';
 import 'package:cargo_setu/business_card/controllers/card_config_controller.dart';
@@ -199,6 +200,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.attendance,
       page: () => const AttendanceHomeScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.leave,
+      page: () => const LeaveHomeScreen(),
     ),
     GetPage(
       name: AppRoutes.cardCustomize,

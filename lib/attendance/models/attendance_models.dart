@@ -338,6 +338,8 @@ class AttendanceDayInfo {
   final DateTime date;
   final AttendanceStatus? status;
   final String? holidayName;
+  /// Leave type name when the day is (partly) on approved leave.
+  final String? leaveName;
   final DateTime? firstIn;
   final DateTime? lastOut;
   final bool openIn;
@@ -358,6 +360,7 @@ class AttendanceDayInfo {
     required this.date,
     this.status,
     this.holidayName,
+    this.leaveName,
     this.firstIn,
     this.lastOut,
     this.openIn = false,
@@ -379,6 +382,7 @@ class AttendanceDayInfo {
         date: _time(j['date']) ?? DateTime.now(),
         status: AttendanceStatus.fromJson(j['status']),
         holidayName: _str(j['holidayName']),
+        leaveName: j['leave'] is Map ? _str((j['leave'] as Map)['typeName']) : null,
         firstIn: _time(j['firstIn']),
         lastOut: _time(j['lastOut']),
         openIn: _bool(j['openIn']),

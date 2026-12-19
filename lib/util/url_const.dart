@@ -92,6 +92,22 @@ class Urls {
   static const String holidays = "$baseUrl/api/v2/cargosetu/holidays";
   static String holiday(int id) => "$holidays/$id";
   static const String holidaysCopy = "$holidays/copy";
+  static const String leave = "$baseUrl/api/v2/cargosetu/leave";
+  static const String leaveMe = "$leave/me";
+  static const String leaveBalances = "$leave/balances";
+  static String leaveHistory(int typeId) => "$leave/balances/$typeId/history";
+  static const String leaveAdjust = "$leave/balances/adjust";
+  static const String leavePreview = "$leave/preview";
+  static const String leaveRequests = "$leave/requests";
+  static String leaveRequest(int id) => "$leave/requests/$id";
+  static String leaveRequestAction(int id, String action) => "$leave/requests/$id/$action";
+  static String leaveDocument(int id) => "$leave/requests/$id/document";
+  static const String leaveCalendar = "$leave/calendar";
+  static const String leaveTypes = "$leave/types";
+  static String leaveType(int id) => "$leave/types/$id";
+  static const String compOff = "$leave/comp-off";
+  static const String compOffMe = "$leave/comp-off/me";
+  static String compOffAction(int id, String action) => "$leave/comp-off/$id/$action";
 
   // ─── BUSINESS CARD ──────────────────────────────────────
   static const String businessCardCompany = "$baseUrl/api/v2/cargosetu/business-card/company";

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cargo_setu/leave/screens/leave_home_screen.dart';
 import 'package:cargo_setu/staff_management/models/hr_models.dart';
 import 'package:cargo_setu/staff_management/services/hr_service.dart';
 import 'package:cargo_setu/theme/app_colors.dart';
@@ -188,6 +189,8 @@ class _AttendanceHomeScreenState extends State<AttendanceHomeScreen> {
                   _sectionLabel('MY ATTENDANCE'.tr),
                   _tile(Icons.calendar_month_outlined, 'My attendance'.tr, 'Month calendar and summary'.tr,
                       () => _open(MyAttendanceScreen(service: widget.service))),
+                  _tile(Icons.beach_access_outlined, 'Leave'.tr, 'Apply leave, balance, comp off'.tr,
+                      () => _open(const LeaveHomeScreen())),
                   _tile(Icons.edit_calendar_outlined, 'My corrections'.tr,
                       _today?.pendingRequests == null || _today!.pendingRequests == 0
                           ? 'Forgot to punch? Ask your manager'.tr
