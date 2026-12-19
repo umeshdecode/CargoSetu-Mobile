@@ -34,6 +34,8 @@ class TruckPostModel {
   /// Lump-sum price for the whole route (instead of, or as well as, a per-km rate).
   final double? fixedFreight;
   final bool priceNegotiable;
+  /// Takes loads to any city in India (no destination).
+  final bool allIndia;
   /// A shipper offering the fixed freight books the truck at once.
   final bool instantBook;
   /// VEHICLE_BODY_TYPE / VEHICLE_LENGTH codes of the truck, worked out by the server.
@@ -94,6 +96,7 @@ class TruckPostModel {
     this.minimumPrice,
     this.fixedFreight,
     this.priceNegotiable = true,
+    this.allIndia = false,
     this.instantBook = true,
     this.bodyTypeCode,
     this.lengthCode,
@@ -152,6 +155,7 @@ class TruckPostModel {
       minimumPrice: (json['minimumPrice'] as num?)?.toDouble(),
       fixedFreight: (json['fixedFreight'] as num?)?.toDouble(),
       priceNegotiable: json['priceNegotiable'] != false,
+      allIndia: json['allIndia'] == true,
       instantBook: json['instantBook'] != false,
       bodyTypeCode: json['bodyTypeCode']?.toString(),
       lengthCode: json['lengthCode']?.toString(),
@@ -223,6 +227,7 @@ class TruckPostModel {
       if (minimumPrice != null) 'minimumPrice': minimumPrice,
       if (fixedFreight != null) 'fixedFreight': fixedFreight,
       'priceNegotiable': priceNegotiable,
+      'allIndia': allIndia,
       'instantBook': instantBook,
     };
   }

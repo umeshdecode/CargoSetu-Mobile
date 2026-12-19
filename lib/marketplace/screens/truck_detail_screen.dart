@@ -268,7 +268,7 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                       ),
                     ],
                   ),
-                  if (truck.routeTo != null && truck.routeTo!.isNotEmpty) ...[
+                  if (truck.allIndia || (truck.routeTo != null && truck.routeTo!.isNotEmpty)) ...[
                     const SizedBox(height: 12),
                     const Divider(height: 1, color: Color(0xFFF1F5F9)),
                     const SizedBox(height: 12),
@@ -292,10 +292,12 @@ class _TruckDetailScreenState extends State<TruckDetailScreen> {
                                 ),
                               ),
                               Text(
-                                truck.routeToState != null &&
-                                        truck.routeToState!.isNotEmpty
-                                    ? '${truck.routeTo!}, ${truck.routeToState}'
-                                    : truck.routeTo!,
+                                truck.allIndia
+                                    ? 'All routes in India'.tr
+                                    : truck.routeToState != null &&
+                                            truck.routeToState!.isNotEmpty
+                                        ? '${truck.routeTo!}, ${truck.routeToState}'
+                                        : truck.routeTo!,
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,

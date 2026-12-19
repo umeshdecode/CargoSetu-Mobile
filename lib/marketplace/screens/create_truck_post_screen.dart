@@ -86,6 +86,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
   final _minPriceCtrl = TextEditingController();
   final _fixedFreightCtrl = TextEditingController();
   bool _priceNegotiable = true;
+  bool _allIndia = false;
 
   bool get _isEdit => widget.existing?.listingId != null;
 
@@ -188,6 +189,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
     _minPriceCtrl.text = num(t.minimumPrice);
     _fixedFreightCtrl.text = num(t.fixedFreight);
     _priceNegotiable = t.priceNegotiable;
+    _allIndia = t.allIndia;
   }
 
   Future<void> _loadFleetData() async {
@@ -430,7 +432,23 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
+        SwitchListTile(
+          key: const ValueKey('all-india-switch'),
+          contentPadding: EdgeInsets.zero,
+          value: _allIndia,
+          onChanged: (v) => setState(() {
+            _allIndia = v;
+            if (v) _fixedFreightCtrl.clear();
+          }),
+          secondary: const Icon(Icons.public, color: AppColors.primaryBlue),
+          title: Text('Available for all routes in India'.tr,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          subtitle: Text('Take loads going to any city. No destination needed.'.tr,
+              style: const TextStyle(fontSize: 12)),
+        ),
+        if (!_allIndia) ...[
+          const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -478,7 +496,8 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             ),
           ],
         ),
-        if (distanceKm != null && distanceKm > 0) ...[
+        ],
+        if (!_allIndia && distanceKm != null && distanceKm > 0) ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -843,17 +862,21 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        _buildTextField(
-          label: 'Fixed Price for this Route (₹)'.tr,
-          hint: 'e.g. 70000 for the whole trip'.tr,
-          controller: _fixedFreightCtrl,
-          keyboardType: TextInputType.number,
-          prefixText: '₹ ',
-        ),
+        if (!_allIndia) ...[
+          const SizedBox(height: 12),
+          _buildTextField(
+            label: 'Fixed Price for this Route (₹)'.tr,
+            hint: 'e.g. 70000 for the whole trip'.tr,
+            controller: _fixedFreightCtrl,
+            keyboardType: TextInputType.number,
+            prefixText: '₹ ',
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
-          'Quote a per-km rate, a fixed price for the whole route, or both.'.tr,
+          _allIndia
+              ? 'For all-India trucks, quote a rate per km and a minimum freight.'.tr
+              : 'Quote a per-km rate, a fixed price for the whole route, or both.'.tr,
           style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
         ),
         SwitchListTile(
@@ -937,7 +960,10 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           ),
         ],
       ),
-      child: Column(
+      // Own Material so switch tiles inside the white card show their ink (and don't assert).
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -957,6 +983,7 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
           const SizedBox(height: 14),
           ...children,
         ],
+      ),
       ),
     );
   }
@@ -1191,13 +1218,14 @@ class _CreateTruckPostScreenState extends State<CreateTruckPostScreen> {
             : null,
         currentLat: _currentLat,
         currentLng: _currentLng,
-        routeTo: _routeToCtrl.text.trim(),
-        routeToState: _routeToStateCtrl.text.trim().isNotEmpty
+        routeTo: _allIndia ? null : _routeToCtrl.text.trim(),
+        routeToState: !_allIndia && _routeToStateCtrl.text.trim().isNotEmpty
             ? _routeToStateCtrl.text.trim()
             : null,
-        routeToLat: _routeToLat,
-        routeToLng: _routeToLng,
-        routeDistanceKm: _estimatedDistanceKm,
+        routeToLat: _allIndia ? null : _routeToLat,
+        routeToLng: _allIndia ? null : _routeToLng,
+        allIndia: _allIndia,
+        routeDistanceKm: _allIndia ? null : _estimatedDistanceKm,
         returnRoute: _returnRouteCtrl.text.trim().isNotEmpty
             ? _returnRouteCtrl.text.trim()
             : null,

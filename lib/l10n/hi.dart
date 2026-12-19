@@ -2717,6 +2717,15 @@ const Map<String, String> hi = {
   'Remove @body': '@body हटाएँ',
   'Select all lengths': 'सभी लंबाई चुनें',
   'Swipe to book': 'बुक करने के लिए स्वाइप करें',
+  // Truck available for all routes in India; Post truck on home
+  'All routes in India': 'भारत के सभी रूट',
+  'Available for all routes in India': 'भारत के सभी रूट के लिए उपलब्ध',
+  'For all-India trucks, quote a rate per km and a minimum freight.': 'पूरे भारत वाले ट्रक के लिए प्रति किमी रेट और कम से कम भाड़ा डालें।',
+  'Goes anywhere in India': 'भारत में कहीं भी जाएगा',
+  'Mark your truck available for one route or all of India.': 'अपने ट्रक को एक रूट या पूरे भारत के लिए उपलब्ध करें।',
+  'Post truck': 'ट्रक पोस्ट करें',
+  'Take loads going to any city. No destination needed.': 'किसी भी शहर जाने वाला लोड लें। मंज़िल डालने की ज़रूरत नहीं।',
+  'Truck empty? Post it': 'ट्रक खाली है? पोस्ट करें',
   // Instant booking only at the posted price; fixed-price posts
   'Book at @amount': '@amount पर बुक करें',
   'Request booking at @amount': '@amount पर बुकिंग माँगें',
